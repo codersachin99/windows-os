@@ -104,3 +104,14 @@ drag and southeast resize under a translated 75% shell transform, checking
 physical displacement and unchanged opposite edges. This is a synthetic
 transform fixture, not proof of native browser zoom or source RTL parity.
 Request focused CI for both commits; no full visual acceptance claim.
+
+## RTL arrangement regression
+
+Frozen dcfced3e helper c() uses signed logical x in RTL, while showPreview()
+uses physical left/50% offsets and keyboard f() retains the same left/right
+cycle. The React adapter uses physical coordinates intentionally. Exercise
+an actual RTL titlebar drag to the physical left edge, mirrored Aero
+preview gradients, repeated Alt+Left to the physical right edge and restore.
+This covers arrangement, not all source RTL drag/resize/placement behavior.
+Scaled pointer CI 46241962128 was active at this checkpoint; no duplicate
+CI marker is added. Run the new RTL regression on the next focused run.

@@ -351,3 +351,31 @@ test("shell-relative pointer drag and resize preserve local geometry at 75 perce
   expect(Math.abs(resized.x-moved.x)).toBeLessThanOrEqual(1);
   expect(Math.abs(resized.y-moved.y)).toBeLessThanOrEqual(1);
 });
+
+test("source RTL snap commands retain physical left and right sides and mirror preview paint",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect(win).toHaveCSS("direction","rtl");
+  const original=(await win.boundingBox())!;
+  const title=(await win.locator(".windows-window__title").boundingBox())!;
+  await page.mouse.move(title.x+title.width/2,title.y+title.height/2);
+  await page.mouse.down();
+  await page.mouse.move(3,300,{steps:8});
+  const preview=page.locator('[data-test-window-snap-preview="left"]');
+  await expect(preview).toBeVisible();
+  expect(await preview.boundingBox()).toEqual({x:0,y:0,width:640,height:860});
+  const rtlPaint=await preview.evaluate(el=>getComputedStyle(el).backgroundImage);
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","ltr"));
+  await expect(preview).not.toHaveCSS("background-image",rtlPaint);
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await page.mouse.up();
+  await expect(win).toHaveAttribute("data-source-window-snapped","left");
+  expect(await win.boundingBox()).toEqual({x:0,y:0,width:640,height:860});
+  await page.keyboard.press("Alt+ArrowLeft");
+  await expect(win).toHaveAttribute("data-source-window-snapped","right");
+  expect(await win.boundingBox()).toEqual({x:640,y:0,width:640,height:860});
+  await page.keyboard.press("Alt+ArrowLeft");
+  await expect(win).not.toHaveAttribute("data-source-window-snapped",/./);
+  expect(await win.boundingBox()).toEqual(original);
+});
