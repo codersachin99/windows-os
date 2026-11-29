@@ -379,3 +379,29 @@ test("source RTL snap commands retain physical left and right sides and mirror p
   await expect(win).not.toHaveAttribute("data-source-window-snapped",/./);
   expect(await win.boundingBox()).toEqual(original);
 });
+
+/** Real Chromium touch input, not synthetic DOM pointer events. The frozen
+ * wrapper uses a 48px touch edge margin versus 8px for a mouse. */
+test("source touch titlebar snap uses the wider edge threshold",async({page},info)=>{
+  test.skip(info.project.name!=="chromium-mobile","Requires the touch-enabled Chromium project");
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const title=(await win.locator(".windows-window__title").boundingBox())!;
+  const client=await page.context().newCDPSession(page);
+  const preview=page.locator('[data-test-window-snap-preview]');
+  try{
+    await client.send("Input.dispatchTouchEvent",{type:"touchStart",
+      touchPoints:[{x:title.x+title.width/2,y:title.y+title.height/2}]});
+    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:60,y:300}]});
+    await expect(preview).toHaveCount(0);
+    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:30,y:300}]});
+    await expect(preview).toHaveAttribute("data-test-window-snap-preview","left");
+    await expect.poll(()=>preview.boundingBox()).toEqual({x:0,y:0,width:640,height:860});
+    await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await expect(preview).toHaveCount(0);
+    await expect(win).toHaveAttribute("data-source-window-snapped","left");
+    expect(await win.boundingBox()).toEqual({x:0,y:0,width:640,height:860});
+  }finally{
+    await client.detach();
+  }
+});

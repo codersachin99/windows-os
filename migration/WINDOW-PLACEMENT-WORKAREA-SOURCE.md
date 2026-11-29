@@ -126,3 +126,15 @@ rather than changing Vite or disabling checks. npm package version history
 lists 4.68.8; actual install and matching native binary remain to be verified
 by CI. Request focused checks at this new head, including pending RTL and
 scaled pointer regressions. No touch behavior changes in this repair.
+
+## Touch input regression
+
+CI 46242479965 at 268226d completed successfully, resolving the Rollup
+installation failure and verifying the scaled pointer and RTL regressions.
+The frozen dcfced3e wrapper uses p.touch=48 and p.mouse=8. Existing
+titlebar and resize handles already disable native touch panning. Add
+a Chromium mobile-project CDP touch gesture, testing outside (60px) and
+inside (30px) the touch margin, preview geometry and actual snap on
+release. Desktop project intentionally skips this touch-only case.
+Focused CI requested; no touch runtime change was necessary for this
+test. Native hardware, touch cancellation and dock cases remain unverified.
