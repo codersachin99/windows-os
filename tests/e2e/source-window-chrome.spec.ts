@@ -405,3 +405,57 @@ test("source touch titlebar snap uses the wider edge threshold",async({page},inf
     await client.detach();
   }
 });
+
+test("cancelled touch snap clears the preview and allows a fresh gesture",async({page},info)=>{
+  test.skip(info.project.name!=="chromium-mobile","Requires the touch-enabled Chromium project");
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const client=await page.context().newCDPSession(page);
+  const preview=page.locator('[data-test-window-snap-preview]');
+  async function start(){
+    const title=(await win.locator(".windows-window__title").boundingBox())!;
+    await client.send("Input.dispatchTouchEvent",{type:"touchStart",
+      touchPoints:[{x:title.x+title.width/2,y:title.y+title.height/2}]});
+  }
+  try{
+    await start();
+    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:30,y:300}]});
+    await expect(preview).toHaveAttribute("data-test-window-snap-preview","left");
+    await client.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]});
+    await expect(preview).toHaveCount(0);
+    await expect(win).not.toHaveAttribute("data-source-window-snapped",/./);
+    await start();
+    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:1250,y:300}]});
+    await expect(preview).toHaveAttribute("data-test-window-snap-preview","right");
+    await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await expect(preview).toHaveCount(0);
+    await expect(win).toHaveAttribute("data-source-window-snapped","right");
+    expect(await win.boundingBox()).toEqual({x:640,y:0,width:640,height:860});
+  }finally{
+    await client.detach();
+  }
+});
+
+test("source touch middle resize handle snaps vertically within its edge threshold",async({page},info)=>{
+  test.skip(info.project.name!=="chromium-mobile","Requires the touch-enabled Chromium project");
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const original=(await win.boundingBox())!;
+  const handle=(await win.locator('[data-test-window-resize="n"]').boundingBox())!;
+  const x=handle.x+handle.width/2;
+  const client=await page.context().newCDPSession(page);
+  const preview=page.locator('[data-test-window-snap-preview="vertical"]');
+  try{
+    await client.send("Input.dispatchTouchEvent",{type:"touchStart",
+      touchPoints:[{x,y:handle.y+handle.height/2}]});
+    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x,y:30}]});
+    await expect(preview).toBeVisible();
+    expect(await preview.boundingBox()).toEqual({x:original.x,y:0,width:original.width,height:860});
+    await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await expect(preview).toHaveCount(0);
+    await expect(win).toHaveAttribute("data-source-window-snapped","vertical");
+    expect(await win.boundingBox()).toEqual({x:original.x,y:0,width:original.width,height:860});
+  }finally{
+    await client.detach();
+  }
+});

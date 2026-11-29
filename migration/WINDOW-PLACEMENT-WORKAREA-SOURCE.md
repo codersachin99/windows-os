@@ -138,3 +138,15 @@ inside (30px) the touch margin, preview geometry and actual snap on
 release. Desktop project intentionally skips this touch-only case.
 Focused CI requested; no touch runtime change was necessary for this
 test. Native hardware, touch cancellation and dock cases remain unverified.
+
+## Touch cancellation and vertical resize regression
+
+The existing pointer cancellation handlers clear previews and release
+capture without committing a snap. Add real CDP touch cancellation,
+assert that a cancelled left snap never commits, and verify a fresh
+right snap can complete. Also exercise the source middle-edge vertical
+snap (v() and p.touch in dcfced3e) with actual touch input. Cancellation
+is a React safety regression, not a claim of verified legacy cancellation
+semantics. No production runtime changes in this checkpoint.
+CI 46245776591 was in progress; avoid duplicate CI, and include these
+mobile-only cases in the next focused run. Next: dock-aware snap coverage.
