@@ -95,3 +95,12 @@ Unit regression covers a translated 1.5x shell. Physical x coordinates
 remain intentional for the React adapter; full original RTL/zoom behavior
 requires browser verification. CI 46171813726 was still running when this
 slice was started; no duplicate focused CI requested in this commit.
+
+## Scaled pointer browser regression
+
+CI 46171813726 (db24b1d) succeeded, including responsive active preview.
+The subsequent shell-coordinate commit 2f81a8d skipped CI. Add real pointer
+drag and southeast resize under a translated 75% shell transform, checking
+physical displacement and unchanged opposite edges. This is a synthetic
+transform fixture, not proof of native browser zoom or source RTL parity.
+Request focused CI for both commits; no full visual acceptance claim.

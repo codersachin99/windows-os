@@ -318,3 +318,36 @@ test("source active half-screen preview follows resized work area",async({page})
   await expect(preview).toHaveCount(0);
   await expect.poll(()=>win.boundingBox()).toEqual({x:0,y:0,width:500,height:710});
 });
+
+/** Injected transform is a test fixture, not a personalization option. */
+test("shell-relative pointer drag and resize preserve local geometry at 75 percent scale",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  await page.locator(".windows-desktop").evaluate(node=>{
+    node.style.transformOrigin="top left";
+    node.style.transform="translate(20px, 30px) scale(0.75)";
+  });
+  const original=(await win.boundingBox())!;
+  const title=(await win.locator(".windows-window__title").boundingBox())!;
+  const x=title.x+Math.min(60,title.width/2),y=title.y+title.height/2;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x+30,y+24,{steps:5});
+  await page.mouse.up();
+  const moved=(await win.boundingBox())!;
+  expect(Math.abs(moved.x-original.x-30)).toBeLessThanOrEqual(1);
+  expect(Math.abs(moved.y-original.y-24)).toBeLessThanOrEqual(1);
+  expect(Math.abs(moved.width-original.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(moved.height-original.height)).toBeLessThanOrEqual(1);
+  const handle=(await win.locator('[data-test-window-resize="se"]').boundingBox())!;
+  const hx=handle.x+handle.width/2,hy=handle.y+handle.height/2;
+  await page.mouse.move(hx,hy);
+  await page.mouse.down();
+  await page.mouse.move(hx+24,hy+18,{steps:5});
+  await page.mouse.up();
+  const resized=(await win.boundingBox())!;
+  expect(Math.abs(resized.width-moved.width-24)).toBeLessThanOrEqual(1);
+  expect(Math.abs(resized.height-moved.height-18)).toBeLessThanOrEqual(1);
+  expect(Math.abs(resized.x-moved.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(resized.y-moved.y)).toBeLessThanOrEqual(1);
+});
