@@ -72,7 +72,7 @@ export function WindowFrame({ window: win, theme, dispatch, children, onRequestC
       dispatch({type:"RESTORE_WINDOW_FOR_DRAG",id:win.id,bounds});
       session.origin=bounds;session.startX=x;session.startY=y;session.restore=null;
     }else{
-      dispatch({type:"MOVE_WINDOW",id:win.id,x:session.origin.x+x-session.startX,y:session.origin.y+y-session.startY});
+      dispatch({type:"MOVE_WINDOW",id:win.id,x:session.origin.x+x-session.startX,y:session.origin.y+y-session.startY,workArea:session.area});
     }
     const mode=win.resizable===false?null:sourceDragSnap(x,y,session.area,session.touch,session.scaleX);
     if(mode!==session.mode){

@@ -162,3 +162,16 @@ These dock checks validate the migrated shell adapter, not paired source
 screenshots. Request focused CI including the pending touch cancellation
 and vertical resizing tests. Physical hardware and underlying original
 drag-resize component parity remain outstanding.
+
+## Measured work area for normal window dragging
+
+CI 46247337850 at 86e9b0f completed successfully, including touch
+cancellation/vertical resizing, both dock snap cases and live thresholds.
+Normal MOVE_WINDOW still clamped against static theme defaults, unlike
+the measured pointer snap/resize work area. Pass an optional validated
+workArea in the shared action; the reducer retains its static fallback
+for non-pointer callers and invalid measurements. Add a pure reducer
+regression and a macOS live dock reserve fixture verifying normal drag
+bounds. No new dock customization feature is implied. Focused CI requested.
+Next: inspect exact-head results, then return to remaining theme shell
+and Explorer parity. Original paired captures remain outstanding.

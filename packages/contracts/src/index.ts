@@ -88,7 +88,7 @@ export type DesktopAction =
   | { type: "OPEN_APP"; app: AppDefinition; file?: { path: string } }
   | { type: "CLEAR_WINDOW_LIMIT_ERROR" }
   | { type: "FOCUS_WINDOW"; id: string }
-  | { type: "MOVE_WINDOW"; id: string; x: number; y: number }
+  | { type: "MOVE_WINDOW"; id: string; x: number; y: number; workArea?:SourceWindowBounds }
   | { type: "RESIZE_WINDOW"; id: string; x: number; y: number; width: number; height: number }
   | { type: "MINIMIZE_WINDOW"; id: string }
   | { type: "SAVE_WINDOW_PLACEMENT"; id:string }

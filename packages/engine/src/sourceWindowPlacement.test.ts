@@ -60,3 +60,15 @@ describe("frozen Guest placement registry e4c9",()=>{
     expect(sourceCaptureWindowPlacement({...state.windows[0],restoreBounds:{x:40,y:50,width:500,height:300},maximized:true})).toEqual({x:40,y:50,width:500,height:300,maximized:true});
   });
 });
+
+describe("live shell work area during normal moves",()=>{
+  it("honors measured bounds, with invalid measurements falling back to the theme",()=>{
+    const initial={...desktopReducer(initialDesktopState(),{type:"GUEST_LOGIN"}),theme:"ubuntu" as const};
+    const opened=desktopReducer(initial,{type:"OPEN_APP",app:appRegistry.get("computer")!});
+    const id=opened.windows[0].id;
+    const moved=desktopReducer(opened,{type:"MOVE_WINDOW",id,x:0,y:0,workArea:{x:96,y:44,width:900,height:700}});
+    expect(moved.windows[0]).toMatchObject({x:96,y:44});
+    const fallback=desktopReducer(moved,{type:"MOVE_WINDOW",id,x:0,y:0,workArea:{x:96,y:44,width:0,height:700}});
+    expect(fallback.windows[0]).toMatchObject({x:64,y:32});
+  });
+});

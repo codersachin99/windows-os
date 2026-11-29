@@ -506,3 +506,25 @@ test("active drag reevaluates snap thresholds after viewport shrink",async({page
   await page.mouse.up();
   await expect.poll(()=>win.boundingBox()).toEqual({x:500,y:0,width:500,height:710});
 });
+
+test("normal macOS window drag honors live top bar and dock reservations",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=macos");
+  await page.locator('[data-test-source-logon-avatar="macos"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await expect(win).toBeVisible();
+  // Deliberate fixture: model a live reservation change without inventing a
+  // dock customization feature or relying on a particular physical screen.
+  await page.locator(".windows-desktop").evaluate(node=>{
+    node.style.setProperty("--source-macos-dock-reserve","120px");
+  });
+  const title=(await win.locator(".windows-window__title").boundingBox())!;
+  await page.mouse.move(title.x+title.width/2,title.y+title.height/2);
+  await page.mouse.down();
+  await page.mouse.move(700,770,{steps:8});
+  await page.mouse.up();
+  await expect(win).not.toHaveAttribute("data-source-window-snapped",/./);
+  const bounds=(await win.boundingBox())!;
+  expect(Math.abs(bounds.y+bounds.height-780)).toBeLessThanOrEqual(1);
+});

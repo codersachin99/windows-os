@@ -227,7 +227,10 @@ function reduceDesktop(state: DesktopState, action: DesktopAction): DesktopState
     case "MOVE_WINDOW": {
       const viewport={width:typeof globalThis.window==="undefined"?960:globalThis.window.innerWidth,
         height:typeof globalThis.window==="undefined"?700:globalThis.window.innerHeight};
-      const area=sourceWindowWorkAreaForTheme(state.theme,viewport);
+      const measured=action.workArea;
+      const area=measured&&[measured.x,measured.y,measured.width,measured.height].every(Number.isFinite)&&
+        measured.x>=0&&measured.y>=0&&measured.width>0&&measured.height>0
+        ?measured:sourceWindowWorkAreaForTheme(state.theme,viewport);
       return {...state,windows:state.windows.map(win=>win.id===action.id
         ? {...win,x:Math.max(area.x,Math.min(action.x,area.x+area.width-win.width)),
           y:Math.max(area.y,Math.min(action.y,area.y+area.height-win.height))}
