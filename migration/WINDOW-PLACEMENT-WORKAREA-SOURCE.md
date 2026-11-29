@@ -150,3 +150,15 @@ is a React safety regression, not a claim of verified legacy cancellation
 semantics. No production runtime changes in this checkpoint.
 CI 46245776591 was in progress; avoid duplicate CI, and include these
 mobile-only cases in the next focused run. Next: dock-aware snap coverage.
+
+## Live work-area thresholds and dock regression
+
+CI 46245776591 at 7625125 passed the actual Chromium touch snap regression.
+The source dcfced3e handleDrag and resize use getWorkArea() on each move.
+Refresh the current shell work area per pointer move instead of retaining
+stale initial bounds after viewport/dock changes. Add shrink-during-drag
+regression and macOS/Ubuntu left/right/maximize preview/commit checks.
+These dock checks validate the migrated shell adapter, not paired source
+screenshots. Request focused CI including the pending touch cancellation
+and vertical resizing tests. Physical hardware and underlying original
+drag-resize component parity remain outstanding.

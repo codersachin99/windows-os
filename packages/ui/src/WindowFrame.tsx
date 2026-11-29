@@ -63,6 +63,7 @@ export function WindowFrame({ window: win, theme, dispatch, children, onRequestC
   const pointerMove=(event:ReactPointerEvent<HTMLDivElement>)=>{
     const session=drag.current;
     if(!session||session.pointerId!==event.pointerId)return;
+    session.area=workArea()??session.area;
     const x=(event.clientX-session.shellLeft)/session.scaleX,y=(event.clientY-session.shellTop)/session.scaleY;
     if(!session.moved&&Math.hypot(x-session.startX,y-session.startY)<3)return;
     session.moved=true;
@@ -115,6 +116,7 @@ export function WindowFrame({ window: win, theme, dispatch, children, onRequestC
   const resizeMove=(event:ReactPointerEvent<HTMLDivElement>)=>{
     const session=resize.current;
     if(!session||session.pointerId!==event.pointerId)return;
+    session.area=workArea()??session.area;
     const bounds=sourceResizeBounds(session.origin,session.edge,
       (event.clientX-session.startX)/session.scaleX,(event.clientY-session.startY)/session.scaleY,session.area);
     session.last=bounds;

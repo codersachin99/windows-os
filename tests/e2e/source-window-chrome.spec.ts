@@ -459,3 +459,50 @@ test("source touch middle resize handle snaps vertically within its edge thresho
     await client.detach();
   }
 });
+
+/** Use actual migrated shell work-area reservations, not hardcoded Win7
+ * coordinates for the macOS top/bottom and Ubuntu top/left dock shells. */
+for(const {theme,left,top,bottom} of [
+  {theme:"macos",left:0,top:28,bottom:74},
+  {theme:"ubuntu",left:64,top:32,bottom:0}
+]){
+  test(theme+" snap preview and committed bounds exclude reserved bars and docks",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-source-logon-avatar="'+theme+'"]').click({timeout:12000});
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const win=page.locator('[data-test-window="computer"]');
+    await expect(win).toBeVisible();
+    const preview=page.locator("[data-test-window-snap-preview]");
+    const half=(1280-left)/2,height=900-top-bottom;
+    for(const mode of ["left","right","maximize"] as const){
+      const title=(await win.locator(".windows-window__title").boundingBox())!;
+      await page.mouse.move(title.x+title.width/2,title.y+title.height/2);
+      await page.mouse.down();
+      await page.mouse.move(mode==="left"?left+3:mode==="right"?1277:700,
+        mode==="maximize"?top+3:300,{steps:8});
+      await expect(preview).toHaveAttribute("data-test-window-snap-preview",mode);
+      const bounds={x:mode==="right"?left+half:left,y:top,
+        width:mode==="maximize"?1280-left:half,height};
+      await expect.poll(()=>preview.boundingBox()).toEqual(bounds);
+      await page.mouse.up();
+      await expect(preview).toHaveCount(0);
+      await expect.poll(()=>win.boundingBox()).toEqual(bounds);
+    }
+  });
+}
+test("active drag reevaluates snap thresholds after viewport shrink",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const title=(await win.locator(".windows-window__title").boundingBox())!;
+  await page.mouse.move(title.x+title.width/2,title.y+title.height/2);
+  await page.mouse.down();
+  await page.mouse.move(900,300,{steps:5});
+  const preview=page.locator("[data-test-window-snap-preview]");
+  await expect(preview).toHaveCount(0);
+  await page.setViewportSize({width:1000,height:750});
+  await page.mouse.move(997,300,{steps:5});
+  await expect(preview).toHaveAttribute("data-test-window-snap-preview","right");
+  await page.mouse.up();
+  await expect.poll(()=>win.boundingBox()).toEqual({x:500,y:0,width:500,height:710});
+});
