@@ -115,3 +115,14 @@ preview gradients, repeated Alt+Left to the physical right edge and restore.
 This covers arrangement, not all source RTL drag/resize/placement behavior.
 Scaled pointer CI 46241962128 was active at this checkpoint; no duplicate
 CI marker is added. Run the new RTL regression on the next focused run.
+
+## CI dependency resolution repair
+
+Run 46241962128 at 68fb146 failed in npm install before TypeScript or
+tests: registry tarball rollup-4.69.0.tgz returned HTTP 404 (E404).
+The repo intentionally has no committed npm lockfile; pin the existing
+Rollup 4.x transitive dependency to published 4.68.8 via package overrides
+rather than changing Vite or disabling checks. npm package version history
+lists 4.68.8; actual install and matching native binary remain to be verified
+by CI. Request focused checks at this new head, including pending RTL and
+scaled pointer regressions. No touch behavior changes in this repair.
