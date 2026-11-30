@@ -524,7 +524,7 @@
   backdrop-filter:none;gap:4px;
 }
 .windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .windows-taskbar__start{
-  flex:0 0 40px;width:40px;height:40px;margin:0;
+  flex:0 0 var(--taskbar-height);width:var(--taskbar-height);height:var(--taskbar-height);margin:0;
   border-radius:4px;
 }
 .windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .windows-taskbar__start img{
@@ -627,12 +627,13 @@
  * Win10 taskbar__wrapper/main-item/tray/startbutton. This is a bounded
  * shell adapter, not the full source Win10 Start menu or theme parity. */
 .windows-desktop[data-theme="win10"]{
+  --taskbar-height:48px;
   --source-win10-accent:var(--theme-accent,var(--theme-color,#0078d7));
   --source-win10-taskbar:#101010;
   font-family:"Segoe UI",Tahoma,sans-serif;
 }
 .windows-desktop[data-theme="win10"] .windows-taskbar{
-  height:40px;gap:1px;padding:0 4px;
+  height:var(--taskbar-height);gap:1px;padding:0 4px;
   color:#fff;background:#101010;
   border-top:0;box-shadow:none;backdrop-filter:none;
 }
@@ -654,7 +655,7 @@
   gap:1px;
 }
 .windows-desktop[data-theme="win10"] .windows-taskbar__application{
-  position:relative;flex-basis:40px;width:40px;height:40px;
+  position:relative;flex-basis:40px;width:40px;height:var(--taskbar-height);
   border:0;border-radius:0;background:transparent;box-shadow:none;color:#fff;
 }
 .windows-desktop[data-theme="win10"] .windows-taskbar__application:hover{
@@ -698,7 +699,7 @@
   /* A native button has UA padding and min-content sizing; explicitly clear
    * both so the original thin Win10 Show Desktop divider is actually 5px. */
   box-sizing:border-box;width:5px;min-width:5px;max-width:5px;
-  height:40px;flex:0 0 5px;padding:0;
+  height:var(--taskbar-height);flex:0 0 5px;padding:0;
   background:none;border:0;border-left:1px solid #707070;
   box-shadow:none;
 }

@@ -23,6 +23,7 @@ describe("frozen Guest placement registry e4c9",()=>{
   it("mirrors source work-area reservations for modern, classic and dock shells",()=>{
     const viewport={width:1000,height:750};
     expect(sourceWindowWorkAreaForTheme("win7",viewport)).toEqual({x:0,y:0,width:1000,height:710});
+    expect(sourceWindowWorkAreaForTheme("win10",viewport)).toEqual({x:0,y:0,width:1000,height:702});
     expect(sourceWindowWorkAreaForTheme("win11",viewport)).toEqual({x:0,y:0,width:1000,height:702});
     expect(sourceWindowWorkAreaForTheme("chromeos",viewport)).toEqual({x:0,y:0,width:1000,height:702});
     for(const theme of ["basic-2","basic-3","basic-4"] as const)

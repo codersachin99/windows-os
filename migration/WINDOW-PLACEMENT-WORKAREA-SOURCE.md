@@ -201,3 +201,18 @@ regressions to all classic variants. Widen the browser guest helper's
 theme union to cover the preceding Basic preview tests.
 CI 46349260047 was active when this slice started; no duplicate CI
 marker. New placement cases await the next focused verification.
+
+## Win10 source taskbar reserve
+
+CI 46349260047 at 446f323 completed successfully, including the Basic
+preview regressions. The source theme-win10-scss.js defines
+--taskbar-height:48px and startbutton-wrapper width:var(--taskbar-height).
+The React Win10 adapter used 40px in shell, Start and placement.
+Restore 48px in the CSS variable and dependent vertical dimensions,
+Start button width, Start popup offset and reducer fallback. Leave
+program button width unchanged pending shared taskbar source audit.
+Add saved placement, taskbar/Start boundary and maximized regressions.
+Request focused CI for this and previous Classic reserve checkpoint.
+Pinned source audit also found explicit XP 36px, Vista 32px and Onebit
+48px; those separate corrections remain pending to avoid broad changes
+in a single slice. No paired screenshot acceptance claimed.

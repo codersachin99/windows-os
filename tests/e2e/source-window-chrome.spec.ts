@@ -236,6 +236,7 @@ for(const {theme,avatar,minimumX,minimumY,bottom} of [
   {theme:"ubuntu",avatar:"ubuntu",minimumX:64,minimumY:32,bottom:0},
   {theme:"macos",avatar:"macos",minimumX:0,minimumY:28,bottom:74},
   {theme:"win11",avatar:"win7",minimumX:0,minimumY:0,bottom:48},
+  {theme:"win10",avatar:"win7",minimumX:0,minimumY:0,bottom:48},
   {theme:"chromeos",avatar:"win7",minimumX:0,minimumY:0,bottom:48},
   {theme:"win95",avatar:"win7",minimumX:0,minimumY:0,bottom:36},
   {theme:"basic-2",avatar:"win7",minimumX:0,minimumY:0,bottom:52},
@@ -563,3 +564,23 @@ for(const theme of ["basic-1","basic-2","basic-3","basic-4"] as const){
     await expect(win).toHaveAttribute("data-source-window-snapped","left");
   });
 }
+
+test("Win10 original 48px taskbar shares the maximized and Start workspace boundary",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=win10");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  const taskbar=page.locator('[data-test-taskbar="base"]');
+  await expect(taskbar).toHaveCSS("height","48px");
+  const start=page.locator("[data-test-start-button]");
+  await expect(start).toHaveCSS("width","48px");
+  await start.click();
+  const menu=page.locator("[data-test-start-menu]");
+  await expect(menu).toBeVisible();
+  const mb=(await menu.boundingBox())!;
+  expect(Math.abs(mb.y+mb.height-852)).toBeLessThanOrEqual(1);
+  await start.click();
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.getByRole("button",{name:"Maximize Computer"}).click();
+  await expect.poll(()=>win.boundingBox()).toEqual({x:0,y:0,width:1280,height:852});
+});
