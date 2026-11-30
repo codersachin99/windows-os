@@ -284,3 +284,19 @@ hit targets. Add real Computer/Bin focus and maximize/restore browser
 regression. Previous CI 46359729853 was running when this slice began;
 no duplicate CI marker. Remaining: exact Onebit glyph/drag wrapper
 and Explorer inner styling, Vista orb geometry, paired captures.
+
+## Onebit Explorer inner surfaces and Vista boundary
+
+CI 46359729853 at 8efa1a6: 165 browser passes, 3 skips, 2 Vista
+Start boundary failures. Onebit taskbar, saved placement and
+maximized geometry passed. Vista deviation increased from 2 to 3px
+when bottom moved from 31px to 32px. Apply a bounded 3px compensation
+in the React Vista Start rule; retain the strict regression and
+do not claim original source menu geometry from that compensation.
+Port Onebit source address/location, dark content/status surfaces,
+sidepane divider, listview header/selection and treeview selection
+in a scoped Explorer stylesheet. Existing app navigation/actions
+and drop targets remain intact. Add browser checks for real Desktop
+navigation and source surface paint. Focused CI requested for this
+and pending Onebit WindowMain. Remaining exact per-app details and
+paired source screenshots are not accepted yet.

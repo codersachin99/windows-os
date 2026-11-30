@@ -59,6 +59,7 @@ import "./sourceChromeOSExplorer.css";
 import "./sourceUbuntuExplorer.css";
 import "./sourceKubuntuExplorer.css";
 import "./sourceOxygenExplorer.css";
+import "./sourceOnebitExplorer.css";
 
 interface ExplorerAppProps {
   onOpenTextFile(path: string): void;

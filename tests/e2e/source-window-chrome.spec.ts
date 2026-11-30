@@ -705,3 +705,25 @@ test("Onebit original window frame inverts on focus and retains caption lifecycl
   await maximize.click();
   await expect.poll(()=>win.boundingBox()).toEqual(original);
 });
+
+test("Onebit Explorer inherits dark source regions and inverted navigation selection",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=onebit");
+  await page.locator('[data-test-source-logon-avatar="onebit"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const explorer=win.locator("[data-test-explorer]");
+  await expect(explorer).toBeVisible();
+  for(const selector of [".explorer-address",".explorer-content",".explorer-status"]){
+    await expect(explorer.locator(selector)).toHaveCSS("background-color","rgb(53, 43, 48)");
+    await expect(explorer.locator(selector)).toHaveCSS("color","rgb(230, 212, 191)");
+  }
+  await expect(explorer.locator(".explorer-address")).toHaveCSS("gap","8px");
+  const nav=explorer.locator(".explorer-navigation");
+  await expect(nav).toHaveCSS("border-right-width","2px");
+  const desktop=nav.getByRole("button",{name:"Desktop",exact:true});
+  await desktop.click();
+  await expect(desktop).toHaveAttribute("aria-current","location");
+  await expect(desktop).toHaveCSS("background-color","rgb(230, 212, 191)");
+  await expect(desktop).toHaveCSS("color","rgb(53, 43, 48)");
+});
