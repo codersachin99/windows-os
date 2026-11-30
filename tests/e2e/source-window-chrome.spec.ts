@@ -238,6 +238,7 @@ for(const {theme,avatar,minimumX,minimumY,bottom} of [
   {theme:"win11",avatar:"win7",minimumX:0,minimumY:0,bottom:48},
   {theme:"win10",avatar:"win7",minimumX:0,minimumY:0,bottom:48},
   {theme:"winvista",avatar:"win7",minimumX:0,minimumY:0,bottom:32},
+  {theme:"onebit",avatar:"onebit",minimumX:0,minimumY:0,bottom:48},
   {theme:"chromeos",avatar:"win7",minimumX:0,minimumY:0,bottom:48},
   {theme:"win95",avatar:"win7",minimumX:0,minimumY:0,bottom:36},
   {theme:"basic-2",avatar:"win7",minimumX:0,minimumY:0,bottom:52},
@@ -631,5 +632,19 @@ test("Vista original 32px taskbar and Start workspace boundary agree",async({pag
   await expect(win).toHaveClass(/is-maximized/);
   const bounds=(await win.boundingBox())!;
   expect(bounds).toMatchObject({x:0,width:1280,height:868});
+  expect(Math.abs(bounds.y)).toBeLessThanOrEqual(1);
+});
+
+test("Onebit original 48px taskbar and maximized work area agree",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=onebit");
+  await page.locator('[data-test-source-logon-avatar="onebit"]').click({timeout:12000});
+  await expect(page.locator(".windows-taskbar")).toHaveCSS("height","48px");
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.getByRole("button",{name:"Maximize Computer"}).click();
+  await expect(win).toHaveClass(/is-maximized/);
+  const bounds=(await win.boundingBox())!;
+  expect(bounds).toMatchObject({x:0,width:1280,height:852});
   expect(Math.abs(bounds.y)).toBeLessThanOrEqual(1);
 });

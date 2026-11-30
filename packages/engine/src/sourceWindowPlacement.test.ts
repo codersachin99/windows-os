@@ -24,6 +24,7 @@ describe("frozen Guest placement registry e4c9",()=>{
     const viewport={width:1000,height:750};
     expect(sourceWindowWorkAreaForTheme("win7",viewport)).toEqual({x:0,y:0,width:1000,height:710});
     expect(sourceWindowWorkAreaForTheme("winvista",viewport)).toEqual({x:0,y:0,width:1000,height:718});
+    expect(sourceWindowWorkAreaForTheme("onebit",viewport)).toEqual({x:0,y:0,width:1000,height:702});
     expect(sourceWindowWorkAreaForTheme("win10",viewport)).toEqual({x:0,y:0,width:1000,height:702});
     expect(sourceWindowWorkAreaForTheme("win11",viewport)).toEqual({x:0,y:0,width:1000,height:702});
     expect(sourceWindowWorkAreaForTheme("chromeos",viewport)).toEqual({x:0,y:0,width:1000,height:702});

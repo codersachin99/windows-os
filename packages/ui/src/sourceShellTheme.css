@@ -1015,3 +1015,16 @@
 .windows-desktop[data-theme="winvista"] .windows-startmenu{
   bottom:calc(var(--taskbar-height) - 1px);
 }
+
+/* Frozen theme-onebit-scss.js defines a 48px taskbar. Keep workspace,
+ * window preview and Start placement on the same reserve. Full Onebit
+ * taskbar skin (original border, controls and icon paint) is separate. */
+.windows-desktop[data-theme="onebit"]{
+  --taskbar-height:48px;
+}
+.windows-desktop[data-theme="onebit"] .windows-taskbar{
+  height:var(--taskbar-height);
+}
+.windows-desktop[data-theme="onebit"] .windows-startmenu{
+  bottom:calc(var(--taskbar-height) - 1px);
+}

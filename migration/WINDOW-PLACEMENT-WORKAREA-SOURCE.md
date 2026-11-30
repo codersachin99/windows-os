@@ -245,3 +245,15 @@ reserve; add saved placement and Start/maximize browser regressions.
 Original Vista Start wrapper (60x46, top:-10) requires a separate
 artwork/position audit and is intentionally not changed here.
 Focused CI requested. Onebit 48px remains next.
+
+## Onebit source work-area reserve
+
+Frozen theme-onebit-scss.js declares --taskbar-height:48px.
+Replace inherited 40px geometry for the Onebit shell with that
+reserve in taskbar, Start placement and placement reducer. Add unit,
+saved placement and maximized browser assertions with the original
+Onebit logon route. This is only a geometry correction; the original
+dark two-color taskbar wrapper, four-pixel border, Start wrapper,
+taskbar controls and other full-theme details need a separate audit.
+CI 46358738235 was still in progress; no duplicate CI marker.
+Verify this commit in the next focused run.

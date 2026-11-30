@@ -34,7 +34,7 @@ export function sourceWindowWorkAreaForTheme(theme:ThemeId,viewport:{width:numbe
   const left=theme==="ubuntu"?64:0;
   const top=theme==="ubuntu"?32:theme==="macos"?28:0;
   const bottom=theme==="macos"?74:theme==="ubuntu"?0:
-    ["win10","win11","win11dark","chromeos"].includes(theme)?48:
+    ["win10","win11","win11dark","chromeos","onebit"].includes(theme)?48:
     ["basic-2","basic-3","basic-4"].includes(theme)?52:
     theme==="winvista"?32:
     ["win95","win98","win2k","winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ"].includes(theme)?36:40;
