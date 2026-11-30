@@ -632,11 +632,20 @@ test("Vista original 32px taskbar and Start workspace boundary agree",async({pag
   const win=page.locator('[data-test-window="computer"]');
   await win.getByRole("button",{name:"Maximize Computer"}).click();
   await expect(win).toHaveClass(/is-maximized/);
-  const bounds=(await win.boundingBox())!;
-  expect(bounds).toMatchObject({x:0,width:1280,height:868});
-  // The current Vista frame reports a 3px visual origin offset in both projects.
-  // Preserve exact work-area dimensions; source-identical frame origin is pending.
-  expect(Math.abs(bounds.y)).toBeLessThanOrEqual(3);
+  // Wait for settled geometry after the maximize action, without widening
+  // the existing origin tolerance. Include parent/CSS state on failure.
+  await expect.poll(async()=>{
+    const bounds=(await win.boundingBox())!;
+    return {x:bounds.x,width:bounds.width,height:bounds.height};
+  }).toEqual({x:0,width:1280,height:868});
+  await expect.poll(async()=>{
+    const bounds=(await win.boundingBox())!;
+    return Math.abs(bounds.y);
+  },{message:JSON.stringify(await win.evaluate(el=>{
+    const c=getComputedStyle(el),parent=el.offsetParent?.getBoundingClientRect();
+    return {top:c.top,marginTop:c.marginTop,transform:c.transform,
+      parentTop:parent?.top,parentHeight:parent?.height,inline:(el as HTMLElement).style.inset};
+  }))}).toBeLessThanOrEqual(3);
 });
 
 test("Onebit original 48px taskbar and maximized work area agree",async({page})=>{
@@ -831,4 +840,33 @@ test("Vista source frame follows focus, glass, shadows and maximized border geom
   await expect(win).toHaveCSS("border-top-width","0px");
   await expect(win.locator(".windows-window__buttons")).toHaveCSS("top","0px");
   await expect(win.locator(".windows-window__body")).toHaveCSS("border-left-width","0px");
+});
+
+test("Vista original caption hover and pressed overlays preserve SVG and maximize action",async({page},info)=>{
+  test.skip(info.project.name==="chromium-mobile","Mouse hover and held pointer");
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const maximize=win.getByRole("button",{name:"Maximize Computer"});
+  const close=win.getByRole("button",{name:"Close Computer"});
+  const overlay=(button:ReturnType<Page["locator"]>,pseudo:"::before"|"::after")=>button.evaluate((el,p)=>{
+    const c=getComputedStyle(el,p);return {opacity:c.opacity,paint:c.backgroundImage,shadow:c.boxShadow};
+  },pseudo);
+  await page.mouse.move(10,10);
+  expect((await overlay(maximize,"::before")).opacity).toBe("0");
+  await close.hover();
+  await expect.poll(async()=>(await overlay(close,"::before")).opacity).toBe("1");
+  expect((await overlay(close,"::before")).paint).toContain("rgb(212, 40, 9)");
+  await maximize.hover();
+  await expect.poll(async()=>(await overlay(maximize,"::before")).opacity).toBe("1");
+  expect((await overlay(maximize,"::before")).paint).toContain("rgb(26, 108, 161)");
+  await page.mouse.down();
+  await expect.poll(async()=>(await overlay(maximize,"::after")).opacity).toBe("1");
+  expect((await overlay(maximize,"::after")).paint).toContain("rgb(9, 39, 71)");
+  await expect(maximize.locator("svg")).toHaveCSS("z-index","1");
+  await page.mouse.up();
+  await expect(win).toHaveClass(/is-maximized/);
+  await expect(maximize).toHaveAttribute("data-source-window-control","restore");
 });

@@ -92,3 +92,20 @@ classification is not yet mapped. Add functional focus, maximize and
 effect regression. CI 46511352288 was still running at start; no
 duplicate CI marker. Exact hover/pressed overlays, source background
 texture, body type classification and paired visual parity remain open.
+
+## Vista caption overlays and geometry diagnostics
+
+CI 46511352288 at 2fd51b9: 181 passed, 3 skipped, 2 failures.
+New Vista taskbar paint tests passed; both failures report a 6px
+absolute maximized vertical origin deviation (width/height and Start
+boundary passed). Retain the existing 3px bound, poll settled layout
+and include computed inset/margin/transform and offset parent geometry
+in failure messages. Explicitly zero maximized frame margin; exact
+cause is not established. Previous WindowMain commit already adds
+source zero border/padding, so verify both accumulated changes.
+Port original Vista ControlItem ::before/::after gradients, shadows,
+corner clipping, glyph stacking and disabled glyph opacity, keeping
+actual pointer actions unchanged. animate-controls is not wired;
+default to zero transition duration and respect reduced motion.
+Add mouse hover and held-button regression, focused CI requested.
+Full paired screenshot parity and source effect preference remain open.

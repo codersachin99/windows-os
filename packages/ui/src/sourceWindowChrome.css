@@ -557,3 +557,43 @@ button:not(.windows-window__close){
 .windows-desktop[data-theme="winvista"] .windows-window.is-maximized .windows-window__body{
   border-inline:0;
 }
+
+/* Pinned Vista ControlItem hover/pressed pseudo-elements. The source
+ * animate-controls setting has not been migrated; use its zero-duration
+ * fallback, rather than tying it to the unrelated taskbar preference. */
+.windows-desktop[data-theme="winvista"] .windows-window__buttons button{
+  isolation:isolate;
+}
+.windows-desktop[data-theme="winvista"] .windows-window__buttons button::before,
+.windows-desktop[data-theme="winvista"] .windows-window__buttons button::after{
+  content:"";position:absolute;inset:0;z-index:0;
+  pointer-events:none;opacity:0;border-radius:inherit;
+  box-shadow:0 0 7px 3px #5dc4f0,inset 0 0 0 1px rgba(255,255,255,.4666666667);
+}
+.windows-desktop[data-theme="winvista"] .windows-window__buttons button::before{
+  background:radial-gradient(circle at bottom,#0bfdfa,transparent 65%),linear-gradient(#b6d9ee 50%,#1a6ca1 50%);
+  transition:opacity calc(.5s * var(--effect-animate-controls,0));
+}
+.windows-desktop[data-theme="winvista"] .windows-window__buttons button::after{
+  background:radial-gradient(circle at bottom,#0bfdfa,transparent 65%),linear-gradient(#86a7bc 50%,#092747 50%);
+}
+.windows-desktop[data-theme="winvista"] .windows-window__buttons button:not(:disabled):hover::before{
+  opacity:1;transition:opacity calc(.15s * var(--effect-animate-controls,0));
+}
+.windows-desktop[data-theme="winvista"] .windows-window__buttons button:not(:disabled):active::after{opacity:1}
+.windows-desktop[data-theme="winvista"] .windows-window__buttons button.windows-window__close::before{
+  background:radial-gradient(circle at 50% 170%,#f4e676 10% 20%,transparent 60%),radial-gradient(circle at -60% 50%,rgba(0,0,0,.4666666667) 5% 10%,transparent 50%),radial-gradient(circle at 160% 50%,rgba(0,0,0,.4666666667) 5% 10%,transparent 50%),linear-gradient(#fb9d8b,#ee6d56 25% 50%,#d42809 50%);
+  box-shadow:0 0 7px 3px #e68e75,inset 0 0 0 1px rgba(255,255,255,.4666666667);
+}
+.windows-desktop[data-theme="winvista"] .windows-window__buttons button.windows-window__close::after{
+  background:radial-gradient(circle at 50% 170%,#dcc03f 10% 20%,transparent 60%),radial-gradient(circle at -60% 50%,rgba(0,0,0,.6666666667) 5% 10%,transparent 50%),radial-gradient(circle at 160% 50%,rgba(0,0,0,.6666666667) 5% 10%,transparent 50%),linear-gradient(#d1a894,#b67562 25% 50%,#7d0d01 50%);
+  box-shadow:0 0 7px 3px #e68e75,inset 0 0 0 1px rgba(255,255,255,.4666666667);
+}
+.windows-desktop[data-theme="winvista"] .windows-window__buttons button svg{position:relative;z-index:1}
+.windows-desktop[data-theme="winvista"] .windows-window__buttons button:disabled{opacity:1}
+.windows-desktop[data-theme="winvista"] .windows-window__buttons button:disabled svg{opacity:.4}
+/* Preserve absolute work-area placement without adding outer frame margin. */
+.windows-desktop[data-theme="winvista"] .windows-window.is-maximized{margin:0}
+@media(prefers-reduced-motion:reduce){
+  .windows-desktop[data-theme="winvista"] .windows-window__buttons button::before{transition:none}
+}
