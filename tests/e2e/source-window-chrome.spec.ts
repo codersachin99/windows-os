@@ -791,3 +791,44 @@ test("Vista original taskbar gradient and running program paint follow glass and
   await expect(program).not.toHaveClass(/is-active/);
   await expect(program).toHaveCSS("border-top-color","rgba(0, 0, 0, 0.4)");
 });
+
+test("Vista source frame follows focus, glass, shadows and maximized border geometry",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const shell=page.locator(".windows-desktop");
+  const close=win.getByRole("button",{name:"Close Computer"});
+  await expect(win).toHaveCSS("padding-top","6px");
+  await expect(win).toHaveCSS("border-top-left-radius","7px");
+  await expect(close).toHaveCSS("width","48px");
+  await expect(close).toHaveCSS("height","20px");
+  await expect(close).toHaveCSS("background-color","rgb(213, 79, 54)");
+  await expect(win.locator(".windows-window__buttons")).toHaveCSS("top","-5px");
+  await shell.evaluate(el=>{
+    el.removeAttribute("data-effect-enable-glass");
+    el.removeAttribute("data-effect-show-window-shadows");
+  });
+  await expect(win).toHaveCSS("backdrop-filter","none");
+  await expect(win).toHaveCSS("box-shadow","none");
+  await shell.evaluate(el=>{
+    el.setAttribute("data-effect-enable-glass","");
+    el.setAttribute("data-effect-show-window-shadows","");
+  });
+  await expect(win).toHaveCSS("backdrop-filter","blur(4px)");
+  await expect(win).toHaveCSS("box-shadow",/2px 2px 15px 1px/);
+  await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+  const bin=page.locator('[data-test-window="bin"]');
+  await expect(bin).toBeVisible();
+  await expect(win).toHaveCSS("border-top-left-radius","6px");
+  await expect(close).toHaveCSS("background-image","none");
+  await bin.locator('[data-source-window-control="close"]').click();
+  await expect(win).toHaveCSS("border-top-left-radius","7px");
+  await win.getByRole("button",{name:"Maximize Computer"}).click();
+  await expect(win).toHaveClass(/is-maximized/);
+  await expect(win).toHaveCSS("padding-top","0px");
+  await expect(win).toHaveCSS("border-top-width","0px");
+  await expect(win.locator(".windows-window__buttons")).toHaveCSS("top","0px");
+  await expect(win.locator(".windows-window__body")).toHaveCSS("border-left-width","0px");
+});

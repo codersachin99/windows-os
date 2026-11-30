@@ -77,3 +77,18 @@ including mirrored active displacement. Keep program width and
 shared launch/pin/preview behavior pending separate layout audit.
 Add focused desktop/mobile checks for pseudo-element paint, glass,
 real program focus and RTL. Request focused CI.
+
+## Vista source WindowMain and caption baseline
+
+Frozen theme-winvista-scss.js has the same core WindowMain idle/active
+gradients, 6px padding, 6/7px corner radii, glass and directional shadow
+rules as the already migrated Win7 Aero family. Extend the bounded
+shared frame block to Vista (not unrelated Aero peek state logic).
+Add original inactive/active control paint, directional corner and
+border rules, title glow, and body/maximized side border adaptation.
+Existing Vista SVG ControlItem glyphs and shared window lifecycle
+remain intact. Do not add generic body padding: panel/nonpanel source
+classification is not yet mapped. Add functional focus, maximize and
+effect regression. CI 46511352288 was still running at start; no
+duplicate CI marker. Exact hover/pressed overlays, source background
+texture, body type classification and paired visual parity remain open.
