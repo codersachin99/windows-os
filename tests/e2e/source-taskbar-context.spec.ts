@@ -153,3 +153,33 @@ test("Onebit checked desktop menu indicators use original radio and checkbox art
   await desktop.locator("[data-test-desktop-view]").click();
   await expect(menu.getByRole("menuitemradio",{name:"Large icons",exact:true})).toHaveAttribute("aria-checked","true");
 });
+
+test("Onebit Start menu uses original surface and portaled context actions",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=onebit");
+  await page.locator('[data-test-source-logon-avatar="onebit"]').click({timeout:12000});
+  await page.locator("[data-test-start-button]").click();
+  const start=page.locator("[data-test-start-menu]");
+  await expect(start).toHaveCSS("background-color","rgb(230, 212, 191)");
+  await expect(start).toHaveCSS("gap","4px");
+  await expect(start).toHaveCSS("padding-top","4px");
+  for(const pane of [".windows-startmenu__left",".windows-startmenu__right"]){
+    await expect(start.locator(pane)).toHaveCSS("background-color","rgb(53, 43, 48)");
+  }
+  await expect(start.locator(".windows-startmenu__avatar")).toBeHidden();
+  await expect(start.locator(".windows-startmenu__right hr").first()).toHaveCSS("height","3px");
+  await start.locator("[data-test-startmenu-search]").fill("Notepad");
+  const program=start.locator('[data-test-program="notepad"]');
+  await expect(program).toBeVisible();
+  await program.focus();
+  await expect(program).toHaveCSS("box-shadow","rgb(230, 212, 191) 0px 0px 0px 2px");
+  await program.click({button:"right"});
+  const popup=page.locator('body > [data-test-start-program-context="notepad"]');
+  await expect(popup).toHaveCSS("background-color","rgb(230, 212, 191)");
+  const open=popup.locator('[data-test-start-context-action="open"]');
+  await open.focus();
+  await expect(open).toHaveCSS("background-color","rgb(53, 43, 48)");
+  await open.click();
+  await expect(page.locator('[data-test-window="notepad"]')).toBeVisible();
+  await expect(popup).toHaveCount(0);
+});

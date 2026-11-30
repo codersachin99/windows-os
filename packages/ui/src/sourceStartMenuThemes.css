@@ -616,3 +616,50 @@ button:not(:disabled):hover{
 .windows-desktop:is([data-theme="win11"],[data-theme="win11dark"])[data-source-start-centered="true"] .windows-startmenu--win11{
   inset-inline-start:auto;left:50%;right:auto;transform:translateX(-50%);
 }
+
+/* Frozen theme-onebit-scss.js: StartMenuBase wrapper, left/right,
+ * program/link/all states, divider and textbox. Keep the shared
+ * launcher, search and portaled program context behavior. */
+.windows-desktop[data-theme="onebit"] .windows-startmenu{
+  --onebit-start-dark:#352b30;
+  --onebit-start-light:#e6d4bf;
+  --onebit-start-invert:brightness(0) saturate(100%) invert(16%) sepia(1%) saturate(5799%) hue-rotate(277deg) brightness(97%) contrast(94%);
+  color:var(--onebit-start-light);background:var(--onebit-start-light);
+  box-shadow:0 0 0 4px var(--onebit-start-dark),0 0 0 8px var(--onebit-start-light);
+  border:0;border-radius:0;gap:4px;padding:4px;margin:4px 8px;
+  max-width:calc(100vw - 16px);box-sizing:border-box;
+}
+.windows-desktop[data-theme="onebit"] :is(.windows-startmenu__left,.windows-startmenu__right){
+  background:var(--onebit-start-dark);color:var(--onebit-start-light);border:0;
+}
+.windows-desktop[data-theme="onebit"] .windows-startmenu__right{padding:8px}
+.windows-desktop[data-theme="onebit"] .windows-startmenu__avatar{display:none}
+.windows-desktop[data-theme="onebit"] .windows-startmenu__right>strong{color:inherit;text-shadow:none}
+.windows-desktop[data-theme="onebit"] .windows-startmenu :is(.windows-startmenu__program,.windows-startmenu__all-programs,.windows-startmenu__right button,.windows-startmenu__recent-grid button){
+  background:none;color:inherit;border:0;border-radius:0;box-shadow:none;
+}
+.windows-desktop[data-theme="onebit"] .windows-startmenu :is(.windows-startmenu__program,.windows-startmenu__all-programs,.windows-startmenu__right button,.windows-startmenu__recent-grid button):not(:disabled):is(:hover,:focus,.is-selected){
+  background:none;box-shadow:0 0 0 2px var(--onebit-start-light);
+}
+.windows-desktop[data-theme="onebit"] .windows-startmenu :is(.windows-startmenu__program,.windows-startmenu__all-programs,.windows-startmenu__right button,.windows-startmenu__recent-grid button):not(:disabled):active{
+  color:var(--onebit-start-dark);background:var(--onebit-start-light);
+  box-shadow:0 0 0 2px var(--onebit-start-light),inset 0 0 0 2px var(--onebit-start-dark);
+}
+.windows-desktop[data-theme="onebit"] .windows-startmenu :is(.windows-startmenu__program,.windows-startmenu__all-programs,.windows-startmenu__right button,.windows-startmenu__recent-grid button):not(:disabled):active img{filter:var(--onebit-start-invert)}
+.windows-desktop[data-theme="onebit"] .windows-startmenu__right hr{
+  flex:none;width:100%;height:3px;border:0;background:var(--onebit-start-light);
+}
+.windows-desktop[data-theme="onebit"] .windows-startmenu__search{
+  color:var(--onebit-start-light);background:var(--onebit-start-dark);border:2px solid var(--onebit-start-light);
+}
+.windows-desktop[data-theme="onebit"] .windows-startmenu__search :is(input,span){background:none;color:inherit}
+.windows-desktop[data-theme="onebit"] .windows-startmenu__search input::placeholder{color:inherit;opacity:.7}
+.windows-desktop[data-theme="onebit"] .windows-startmenu__search:focus-within{outline:1px solid var(--onebit-start-light)}
+.windows-desktop[data-theme="onebit"] .windows-startmenu__right .windows-startmenu__power{
+  color:var(--onebit-start-light);background:none;
+  box-shadow:0 0 0 2px var(--onebit-start-light),0 4px var(--onebit-start-light);
+}
+.windows-desktop[data-theme="onebit"] .windows-startmenu__right .windows-startmenu__power:not(:disabled):active{
+  color:var(--onebit-start-dark);background:var(--onebit-start-light);
+  box-shadow:0 0 0 2px var(--onebit-start-light),inset 0 0 0 2px var(--onebit-start-dark);transform:translateY(2px);
+}

@@ -325,3 +325,18 @@ paint and leave other theme text indicators unchanged. Add actual
 desktop focus and selection persistence regression. Request focused
 CI for this and pending menu palette. Exact Vista frame origin and
 Onebit portaled Start menu interaction remain outstanding.
+
+## Onebit StartMenuBase paint
+
+CI 46363489621 at b1ec703 passed focused browser, TypeScript, units,
+source checks and build; prior Onebit menu indicators and context
+palette green, Vista frame test uses documented tolerance.
+Port pinned theme-onebit-scss.js Start wrapper dual outlines, 4px
+gap/padding, 4px/8px margins, dark panes, hidden avatar, 8px right
+padding, 3px divider, hover/focus outline, pressed inversion and
+textbox palette to the shared React Start surface. Add a real
+Notepad search, keyboard focus and portaled program context launch
+regression. Keep current launcher structure and preferences unchanged
+until the exact source routing audit confirms the Onebit base family.
+No claim of full structural or paired visual parity. No CI marker
+for this small slice; include it in the next focused checkpoint.
