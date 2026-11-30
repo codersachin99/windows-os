@@ -648,3 +648,27 @@ test("Onebit original 48px taskbar and maximized work area agree",async({page})=
   expect(bounds).toMatchObject({x:0,width:1280,height:852});
   expect(Math.abs(bounds.y)).toBeLessThanOrEqual(1);
 });
+
+test("Onebit taskbar inherits original two-color wrapper and active program paint",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=onebit");
+  await page.locator('[data-test-source-logon-avatar="onebit"]').click({timeout:12000});
+  const taskbar=page.locator(".windows-taskbar");
+  await expect(taskbar).toHaveCSS("background-color","rgb(53, 43, 48)");
+  await expect(taskbar).toHaveCSS("border-top-width","4px");
+  await expect(taskbar).toHaveCSS("border-top-color","rgb(230, 212, 191)");
+  const start=page.locator("[data-test-start-button]");
+  await expect(start).toHaveCSS("background-color","rgb(230, 212, 191)");
+  await expect(start.locator("img")).toHaveCSS("width","24px");
+  await start.click();
+  await expect(start).toHaveClass(/is-active/);
+  await start.click();
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const program=page.locator('[data-test-taskbar-pin="computer"],[data-test-taskbar-running-group="computer"]').first();
+  await expect(program).toHaveClass(/is-active/);
+  await expect(program).toHaveCSS("background-color","rgb(230, 212, 191)");
+  await expect(program.locator("img")).toHaveCSS("width","24px");
+  await page.locator('[data-test-window="computer"]').getByRole("button",{name:"Minimize Computer"}).click();
+  await expect(program).not.toHaveClass(/is-active/);
+  await expect(program).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+});

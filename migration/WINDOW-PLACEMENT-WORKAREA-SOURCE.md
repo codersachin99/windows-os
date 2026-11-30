@@ -257,3 +257,17 @@ dark two-color taskbar wrapper, four-pixel border, Start wrapper,
 taskbar controls and other full-theme details need a separate audit.
 CI 46358738235 was still in progress; no duplicate CI marker.
 Verify this commit in the next focused run.
+
+## Onebit taskbar paint and Vista boundary repair
+
+CI 46358738235 at 56ab707 passed all fourteen XP cases; 159 browser
+passes, 3 skips and 2 Vista Start boundary failures (2px deviation).
+Anchor the Vista Start menu at the full 32px taskbar reserve rather
+than subtracting 1px; retain the original test tolerance and dimensions.
+Port Onebit source wrapper palette and 4px top border, main lane
+spacing, open/active program shadows, 24px program and Start icons,
+Start button paint, RTL margin and light tray foreground from pinned
+theme-onebit-scss.js. Keep existing shared launch and tray behavior.
+Add desktop/mobile taskbar interaction and paint regressions.
+Request focused CI for accumulated geometry and new Onebit paint.
+This is not full Onebit skin or paired screenshot acceptance.

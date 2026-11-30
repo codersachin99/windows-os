@@ -17,3 +17,8 @@
 .windows-desktop[data-source-onebit-tray] :is(.source-macos-action-center-popup,.source-macos-network-popup,.source-macos-datetime-popup)>button,.windows-desktop[data-source-onebit-tray] .source-macos-notification-history button,.windows-desktop[data-source-onebit-tray] .source-hidden-tray-customize{color:var(--onebit-tray-light)}
 .windows-desktop[data-source-onebit-tray] :is(.source-macos-battery-popup,.source-macos-volume-meter) input{accent-color:var(--onebit-tray-light)}
 .windows-desktop[data-source-onebit-tray] .source-macos-volume-mute img{filter:brightness(0) saturate(100%) invert(89%) sepia(12%) saturate(497%) hue-rotate(345deg) brightness(99%) contrast(85%)}
+
+/* Original .onebit .taskbar-item foreground is the light surface. */
+.windows-desktop[data-source-onebit-tray] .windows-taskbar__tray :is(.source-macos-action-center-trigger,.source-macos-network-trigger,.source-macos-battery-trigger,.source-macos-volume-trigger,.source-macos-datetime-trigger):not(:hover,:focus-visible,[aria-expanded="true"]){
+  color:var(--onebit-tray-light);
+}

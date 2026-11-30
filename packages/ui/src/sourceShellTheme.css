@@ -1013,7 +1013,7 @@
   height:var(--taskbar-height);
 }
 .windows-desktop[data-theme="winvista"] .windows-startmenu{
-  bottom:calc(var(--taskbar-height) - 1px);
+  bottom:var(--taskbar-height);
 }
 
 /* Frozen theme-onebit-scss.js defines a 48px taskbar. Keep workspace,
@@ -1027,4 +1027,51 @@
 }
 .windows-desktop[data-theme="onebit"] .windows-startmenu{
   bottom:calc(var(--taskbar-height) - 1px);
+}
+
+/* Onebit original taskbar__wrapper, main-item, startbutton-wrapper.
+ * Preserve shared program actions and existing tray popup behavior. */
+.windows-desktop[data-theme="onebit"] .windows-taskbar{
+  --onebit-taskbar-dark:#352b30;
+  --onebit-taskbar-light:#e6d4bf;
+  background:var(--onebit-taskbar-dark);
+  color:var(--onebit-taskbar-light);
+  border:0;border-top:4px solid var(--onebit-taskbar-light);
+  box-shadow:none;backdrop-filter:none;
+}
+.windows-desktop[data-theme="onebit"] .windows-taskbar__running{
+  gap:6px;padding:4px;box-sizing:border-box;
+}
+.windows-desktop[data-theme="onebit"] .windows-taskbar__application{
+  color:var(--onebit-taskbar-light);
+  border:0;border-radius:0;background:none;box-shadow:none;
+}
+.windows-desktop[data-theme="onebit"] .windows-taskbar__application:is(.is-running,[data-test-taskbar-running-group]){
+  box-shadow:0 0 0 2px var(--onebit-taskbar-light);
+}
+.windows-desktop[data-theme="onebit"] .windows-taskbar__application.is-active{
+  color:var(--onebit-taskbar-dark);background:var(--onebit-taskbar-light);
+  box-shadow:0 0 0 2px var(--onebit-taskbar-light),inset 0 0 0 2px var(--onebit-taskbar-dark);
+}
+.windows-desktop[data-theme="onebit"] .windows-taskbar__application img,
+.windows-desktop[data-theme="onebit"] .windows-taskbar__start img{
+  width:24px;height:24px;
+}
+.windows-desktop[data-theme="onebit"] .windows-taskbar__application.is-active img,
+.windows-desktop[data-theme="onebit"] .windows-taskbar__start img{
+  filter:brightness(0) saturate(100%) invert(16%) sepia(1%) saturate(5799%) hue-rotate(277deg) brightness(97%) contrast(94%);
+}
+.windows-desktop[data-theme="onebit"] .windows-taskbar__start{
+  display:grid;place-items:center;
+  margin:0 2px 2px 0;border:0;border-radius:0;
+  background:var(--onebit-taskbar-light);
+  box-shadow:0 0 0 2px var(--onebit-taskbar-light);
+}
+.windows-desktop[data-theme="onebit"]:dir(rtl) .windows-taskbar__start{margin:0 0 2px 2px}
+.windows-desktop[data-theme="onebit"] .windows-taskbar__start.is-active{
+  box-shadow:0 0 0 2px var(--onebit-taskbar-light),inset 0 0 0 2px var(--onebit-taskbar-dark);
+}
+.windows-desktop[data-theme="onebit"] .windows-taskbar__tray{padding:4px 0}
+.windows-desktop[data-theme="onebit"] .windows-taskbar__show-desktop{
+  background:var(--onebit-taskbar-light);border:0;box-shadow:none;
 }
