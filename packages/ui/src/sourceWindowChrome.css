@@ -480,3 +480,44 @@ button:not(.windows-window__close){
 .windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .windows-window__body{
   background:#fff;border:0;
 }
+
+/* Frozen theme-onebit-scss.js WindowMain / WindowControl.
+ * Preserve shared placement and resize hit targets; source outer rings
+ * are paint, not additional geometry. */
+.windows-desktop[data-theme="onebit"] .windows-window{
+  --onebit-frame-dark:#352b30;
+  --onebit-frame-light:#e6d4bf;
+  color:var(--onebit-frame-light);
+  background:var(--onebit-frame-dark);
+  border:0;border-radius:0;padding:4px;
+  box-shadow:0 0 0 4px var(--onebit-frame-dark),0 0 0 8px var(--onebit-frame-light);
+  backdrop-filter:none;
+}
+.windows-desktop[data-theme="onebit"] .windows-window.is-active{
+  color:var(--onebit-frame-dark);background:var(--onebit-frame-light);
+}
+.windows-desktop[data-theme="onebit"] .windows-window__titlebar{
+  flex-basis:28px;min-height:28px;font-weight:600;color:inherit;
+}
+.windows-desktop[data-theme="onebit"] .windows-window__titlebar>img{display:none}
+.windows-desktop[data-theme="onebit"] .windows-window__title{
+  font-weight:600;color:inherit;text-shadow:none;
+}
+.windows-desktop[data-theme="onebit"] .windows-window__buttons{
+  gap:4px;margin:0;align-self:center;
+}
+.windows-desktop[data-theme="onebit"] .windows-window__buttons button{
+  width:28px;height:28px;min-height:28px;
+  display:grid;place-items:center;
+  border:0;border-radius:0;background:none;box-shadow:none;color:inherit;
+}
+.windows-desktop[data-theme="onebit"] .windows-window__buttons button:not(:disabled):hover{
+  background:none;
+  box-shadow:0 0 0 2px var(--onebit-frame-light),inset 0 0 0 2px var(--onebit-frame-dark);
+}
+.windows-desktop[data-theme="onebit"] .windows-window__buttons button:not(:disabled):active{
+  color:var(--onebit-frame-light);background:var(--onebit-frame-dark);
+}
+.windows-desktop[data-theme="onebit"] .windows-window__body{
+  color:var(--onebit-frame-light);background:var(--onebit-frame-dark);border:0;
+}

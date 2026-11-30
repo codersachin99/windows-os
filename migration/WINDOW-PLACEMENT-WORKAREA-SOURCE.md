@@ -271,3 +271,16 @@ theme-onebit-scss.js. Keep existing shared launch and tray behavior.
 Add desktop/mobile taskbar interaction and paint regressions.
 Request focused CI for accumulated geometry and new Onebit paint.
 This is not full Onebit skin or paired screenshot acceptance.
+
+## Onebit source WindowMain skin
+
+Port frozen theme-onebit-scss.js WindowMain's two-color active/idle
+inversion, 4px padding and 4/8px outer rings, title weight 600,
+hidden caption artwork, 4px control gap, 28px controls and original
+hover/pressed styling. Apply source dark WindowBody surface without
+overriding individual app content. Shared geometry and generic
+ControlItem glyphs remain unchanged; outer ring paint does not change
+hit targets. Add real Computer/Bin focus and maximize/restore browser
+regression. Previous CI 46359729853 was running when this slice began;
+no duplicate CI marker. Remaining: exact Onebit glyph/drag wrapper
+and Explorer inner styling, Vista orb geometry, paired captures.

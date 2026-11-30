@@ -672,3 +672,36 @@ test("Onebit taskbar inherits original two-color wrapper and active program pain
   await expect(program).not.toHaveClass(/is-active/);
   await expect(program).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
 });
+
+test("Onebit original window frame inverts on focus and retains caption lifecycle",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=onebit");
+  await page.locator('[data-test-source-logon-avatar="onebit"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await expect(win).toHaveCSS("background-color","rgb(230, 212, 191)");
+  await expect(win).toHaveCSS("border-top-left-radius","0px");
+  await expect(win).toHaveCSS("padding-top","4px");
+  await expect(win).toHaveCSS("box-shadow","rgb(53, 43, 48) 0px 0px 0px 4px, rgb(230, 212, 191) 0px 0px 0px 8px");
+  await expect(win.locator(".windows-window__title")).toHaveCSS("font-weight","600");
+  await expect(win.locator(".windows-window__titlebar>img")).toBeHidden();
+  const buttons=win.locator(".windows-window__buttons");
+  await expect(buttons).toHaveCSS("gap","4px");
+  for(const button of await buttons.locator("button").all()){
+    await expect(button).toHaveCSS("width","28px");
+    await expect(button).toHaveCSS("height","28px");
+  }
+  await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+  const bin=page.locator('[data-test-window="bin"]');
+  await expect(bin).toHaveCSS("background-color","rgb(230, 212, 191)");
+  await expect(win).toHaveCSS("background-color","rgb(53, 43, 48)");
+  await bin.getByRole("button",{name:/Close/}).click();
+  await expect(win).toHaveCSS("background-color","rgb(230, 212, 191)");
+  const original=(await win.boundingBox())!;
+  const maximize=win.getByRole("button",{name:"Maximize Computer"});
+  await maximize.click();
+  await expect(win).toHaveClass(/is-maximized/);
+  await expect(maximize).toHaveAttribute("data-source-window-control","restore");
+  await maximize.click();
+  await expect.poll(()=>win.boundingBox()).toEqual(original);
+});
