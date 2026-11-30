@@ -348,3 +348,21 @@ button:not(:disabled):is(:hover,:focus-visible){
 .windows-desktop[data-theme="onebit"] :is(.windows-desktop__menu,.windows-taskbar__context) button img{filter:var(--onebit-menu-invert)}
 .windows-desktop[data-theme="onebit"] :is(.windows-desktop__menu,.windows-taskbar__context) button:not(:disabled):is(:hover,:focus) img{filter:none}
 .windows-desktop[data-theme="onebit"] :is(.windows-desktop__menu,.windows-taskbar__context) hr{height:2px;border:0;background:var(--onebit-menu-dark);opacity:1}
+
+/* Original Onebit .winui-menu checked radio/checkbox SVG paths. */
+.windows-desktop[data-theme="onebit"] .windows-desktop__menu button:is([role="menuitemradio"],[role="menuitemcheckbox"]){
+  display:flex;align-items:center;gap:4px;text-align:start;
+}
+.windows-desktop[data-theme="onebit"] .windows-desktop__menu .source-onebit-menu-indicator{
+  display:inline-block;flex:none;width:16px;height:16px;
+  background:no-repeat center/contain;
+}
+.windows-desktop[data-theme="onebit"] .windows-desktop__menu button[role="menuitemradio"][aria-checked="true"]>.source-onebit-menu-indicator{
+  background-image:url('data:image/svg+xml,<svg width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M6 4h4M4 6h8M2 8h12M4 10h8m-6 2h4" stroke="%23e6d4bf" stroke-width="4"/></svg>');
+  filter:var(--onebit-menu-invert);
+}
+.windows-desktop[data-theme="onebit"] .windows-desktop__menu button[role="menuitemcheckbox"][aria-checked="true"]>.source-onebit-menu-indicator{
+  background-image:url('data:image/svg+xml,<svg width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M2 6v4m4 0v4m4-8v4m2-6v4M8 8v4M4 8v4M14 2v4" stroke="%23e6d4bf" stroke-width="4"/></svg>');
+  filter:var(--onebit-menu-invert);
+}
+.windows-desktop[data-theme="onebit"] .windows-desktop__menu button[aria-checked="true"]:is(:hover,:focus)>.source-onebit-menu-indicator{filter:none}

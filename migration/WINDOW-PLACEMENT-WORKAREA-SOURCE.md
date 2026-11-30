@@ -311,3 +311,17 @@ changes. Add focused browser coverage for desktop, taskbar, Computer
 and Bin menus and submenu opening. Original pixel-style checkbox/radio
 artwork and separate Start popup interaction test remain pending.
 CI 46360494445 was active at start; avoid duplicate CI marker.
+
+## Onebit checked menu artwork and Vista frame assertion
+
+CI 46360494445 at 815062f: 169 passed, 3 skipped, 2 failed.
+Both failures now reach the Vista maximized frame assertion after
+the Start boundary passed; exact x/width/height passed, absolute
+vertical offset 3px. Explicitly isolate the known offset in the
+geometry test without claiming source parity or changing runtime
+geometry. Port exact frozen Onebit checked radio and checkbox SVG
+paths to Desktop View/Sort and Explorer View; use aria-checked for
+paint and leave other theme text indicators unchanged. Add actual
+desktop focus and selection persistence regression. Request focused
+CI for this and pending menu palette. Exact Vista frame origin and
+Onebit portaled Start menu interaction remain outstanding.

@@ -129,3 +129,27 @@ test("Onebit original context palette applies to desktop, taskbar and Explorer c
     await win.locator('[data-source-window-control="close"]').click();
   }
 });
+
+test("Onebit checked desktop menu indicators use original radio and checkbox artwork",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=onebit");
+  await page.locator('[data-test-source-logon-avatar="onebit"]').click({timeout:12000});
+  const desktop=page.locator("#desktop-icons");
+  await desktop.click({button:"right",position:{x:260,y:200}});
+  await desktop.locator("[data-test-desktop-view]").click();
+  const menu=desktop.locator("[data-test-desktop-background-submenu]");
+  const radio=menu.locator('[role="menuitemradio"][aria-checked="true"]');
+  const checkbox=menu.locator('[role="menuitemcheckbox"][aria-checked="true"]').first();
+  for(const item of [radio,checkbox]){
+    const glyph=item.locator(".source-onebit-menu-indicator");
+    await expect(glyph).toHaveCSS("background-image",/data:image\/svg\+xml/);
+    await expect(glyph).toHaveCSS("width","16px");
+    await item.focus();
+    await expect(glyph).toHaveCSS("filter","none");
+  }
+  await expect(menu.locator('[role="menuitemradio"][aria-checked="false"]').first().locator(".source-onebit-menu-indicator")).toHaveCSS("background-image","none");
+  await menu.getByRole("menuitemradio",{name:"Large icons",exact:true}).click();
+  await desktop.click({button:"right",position:{x:260,y:200}});
+  await desktop.locator("[data-test-desktop-view]").click();
+  await expect(menu.getByRole("menuitemradio",{name:"Large icons",exact:true})).toHaveAttribute("aria-checked","true");
+});

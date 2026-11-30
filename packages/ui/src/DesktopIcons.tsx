@@ -1333,13 +1333,13 @@ export function DesktopIcons({ apps, dispatch, theme = "win7" }: DesktopIconsPro
             .map(([value,label]) => <button key={value} role="menuitemradio"
               aria-checked={options.iconSize === value}
               onClick={() => changeSettings(() => layout.setIconSize(value as DesktopIconSize))}>
-              {options.iconSize === value ? "✓ " : "　"}{label}</button>)}
+              {theme==="onebit"?<span className="source-onebit-menu-indicator" aria-hidden="true"/>:(options.iconSize === value)?"✓ ":"　"}{label}</button>)}
           <button role="menuitemcheckbox" aria-checked={options.autoArrange}
             onClick={() => changeSettings(() => layout.setAutoArrange(!options.autoArrange))}>
-            {options.autoArrange ? "✓ " : "　"}Auto arrange icons</button>
+            {theme==="onebit"?<span className="source-onebit-menu-indicator" aria-hidden="true"/>:(options.autoArrange)?"✓ ":"　"}Auto arrange icons</button>
           <button role="menuitemcheckbox" aria-checked={options.showIcons}
             onClick={() => changeSettings(() => layout.setShowIcons(!options.showIcons))}>
-            {options.showIcons ? "✓ " : "　"}Show desktop icons</button>
+            {theme==="onebit"?<span className="source-onebit-menu-indicator" aria-hidden="true"/>:(options.showIcons)?"✓ ":"　"}Show desktop icons</button>
         </>}
         {menu.sortOpen&&<>
           {([
@@ -1350,13 +1350,13 @@ export function DesktopIcons({ apps, dispatch, theme = "win7" }: DesktopIconsPro
               data-test-desktop-sort-key={key}
               aria-checked={sortChoice.key===key}
               onClick={()=>applyDesktopSort(key)}>
-              {sortChoice.key===key?"✓ ":"　"}{label}</button>)}
+              {theme==="onebit"?<span className="source-onebit-menu-indicator" aria-hidden="true"/>:(sortChoice.key===key)?"✓ ":"　"}{label}</button>)}
           {([["asc","Ascending"],["desc","Descending"]] as const)
             .map(([direction,label])=><button key={direction}
               role="menuitemradio" data-test-desktop-sort-direction={direction}
               aria-checked={sortChoice.asc===(direction==="asc")}
               onClick={()=>applyDesktopSort(sortChoice.key,direction==="asc")}>
-              {sortChoice.asc===(direction==="asc")?"✓ ":"　"}{label}</button>)}
+              {theme==="onebit"?<span className="source-onebit-menu-indicator" aria-hidden="true"/>:(sortChoice.asc===(direction==="asc"))?"✓ ":"　"}{label}</button>)}
         </>}
         {menu.newOpen && <>
           <button role="menuitem" data-test-desktop-new-folder=""

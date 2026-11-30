@@ -1293,7 +1293,7 @@ export function ExplorerApp({
                 aria-checked={state.viewMode===mode.value}
                 data-test-explorer-context-mode={mode.value}
                 onClick={()=>contextAction(()=>session.setViewMode(mode.value))}>
-                {state.viewMode===mode.value?"✓ ":"　"}{mode.label}
+                {theme==="onebit"?<span className="source-onebit-menu-indicator" aria-hidden="true"/>:state.viewMode===mode.value?"✓ ":"　"}{mode.label}
               </button>):([
                 ["folder","Folder"],["richtext","Rich Text Document"],
                 ["text","Text Document"]
