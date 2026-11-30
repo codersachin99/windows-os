@@ -4,7 +4,7 @@ import {expect,test,type Page} from "@playwright/test";
  * legacy-win7@4e63290d/src/modules/themes/theme-{win7,winxp,win11}-scss.js.
  * Verify actual rendered frame/control metrics and active shell lifecycle,
  * not CSS text alone. */
-async function guestWindow(page:Page,theme:"win7"|"winxp"|"win11"){
+async function guestWindow(page:Page,theme:"win7"|"winxp"|"win11"|"basic-1"|"basic-2"|"basic-3"|"basic-4"){
   await page.goto("/?theme="+theme);
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
@@ -237,7 +237,10 @@ for(const {theme,avatar,minimumX,minimumY,bottom} of [
   {theme:"macos",avatar:"macos",minimumX:0,minimumY:28,bottom:74},
   {theme:"win11",avatar:"win7",minimumX:0,minimumY:0,bottom:48},
   {theme:"chromeos",avatar:"win7",minimumX:0,minimumY:0,bottom:48},
-  {theme:"win95",avatar:"win7",minimumX:0,minimumY:0,bottom:36}
+  {theme:"win95",avatar:"win7",minimumX:0,minimumY:0,bottom:36},
+  {theme:"basic-2",avatar:"win7",minimumX:0,minimumY:0,bottom:52},
+  {theme:"basic-3",avatar:"win7",minimumX:0,minimumY:0,bottom:52},
+  {theme:"basic-4",avatar:"win7",minimumX:0,minimumY:0,bottom:52}
 ]){
   test(theme+" saved Guest window respects source work-area edges",async({page})=>{
     await page.setViewportSize({width:1000,height:750});

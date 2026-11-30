@@ -26,7 +26,8 @@ export function sourceCaptureWindowPlacement(win:DesktopWindow):SourceWindowPlac
   return win.resizable===false?{x,y,maximized:false}:{x,y,width,height,maximized:win.maximized};
 }
 /** Source shells reserve different edges: Win11/ChromeOS 48px shelf, classic
- * Win9x 36px taskbar, macOS 28px menu + 74px dock and Ubuntu 32px menu
+ * Win7 Classic Basic 2–4 52px taskbar, Win9x 36px taskbar,
+ * macOS 28px menu + 74px dock and Ubuntu 32px menu
  * + 64px dock. Mirror the UI sourceWindowWorkArea in this pure reducer layer. */
 export interface SourcePlacementArea {x:number;y:number;width:number;height:number}
 export function sourceWindowWorkAreaForTheme(theme:ThemeId,viewport:{width:number;height:number}):SourcePlacementArea{
@@ -34,6 +35,7 @@ export function sourceWindowWorkAreaForTheme(theme:ThemeId,viewport:{width:numbe
   const top=theme==="ubuntu"?32:theme==="macos"?28:0;
   const bottom=theme==="macos"?74:theme==="ubuntu"?0:
     ["win11","win11dark","chromeos"].includes(theme)?48:
+    ["basic-2","basic-3","basic-4"].includes(theme)?52:
     ["win95","win98","win2k"].includes(theme)?36:40;
   const x=Math.min(left,Math.max(0,viewport.width-1));
   const y=Math.min(top,Math.max(0,viewport.height-1));

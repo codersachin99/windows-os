@@ -188,3 +188,16 @@ preview for all four Basic cards and independent glass effect gating for
 Basic 1. The glass flag test changes the existing shell effect attribute;
 it does not establish original automatic preset behavior.
 Focused CI requested. Paired visual captures remain outstanding.
+
+## Classic Basic work-area reserve
+
+Pinned theme-win7-classic-scss.js defines --taskbar-height:52px;
+the migrated sourceWin7ClassicContrast.css already applies it to
+Basic 2/3/4. The pure placement reducer incorrectly fell back to 40px,
+allowing restored oversized windows to overlap the bottom 12px of the
+taskbar. Align the fallback with 52px for Basic 2–4; retain 40px for
+Basic 1. Extend pure work-area and saved Guest placement browser
+regressions to all classic variants. Widen the browser guest helper's
+theme union to cover the preceding Basic preview tests.
+CI 46349260047 was active when this slice started; no duplicate CI
+marker. New placement cases await the next focused verification.
