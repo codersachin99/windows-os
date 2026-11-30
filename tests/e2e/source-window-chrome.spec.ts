@@ -528,3 +528,35 @@ test("normal macOS window drag honors live top bar and dock reservations",async(
   const bounds=(await win.boundingBox())!;
   expect(Math.abs(bounds.y+bounds.height-780)).toBeLessThanOrEqual(1);
 });
+
+/** Basic 1 inherits .win7 preview rules; Basic 2–4 use .win7-classic. */
+for(const theme of ["basic-1","basic-2","basic-3","basic-4"] as const){
+  test(theme+" snap preview inherits the original Win7 family paint",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    const win=await guestWindow(page,theme);
+    const title=(await win.locator(".windows-window__title").boundingBox())!;
+    await page.mouse.move(title.x+title.width/2,title.y+title.height/2);
+    await page.mouse.down();
+    await page.mouse.move(3,300,{steps:8});
+    const preview=page.locator('[data-test-window-snap-preview="left"]');
+    await expect(preview).toBeVisible();
+    if(theme==="basic-1"){
+      await expect(preview).toHaveCSS("border-top-left-radius","6px");
+      await expect(preview).toHaveCSS("background-image",/linear-gradient/);
+      const shell=page.locator(".windows-desktop");
+      await shell.evaluate(el=>el.removeAttribute("data-effect-enable-glass"));
+      await expect(preview).toHaveCSS("backdrop-filter","none");
+      await expect(preview).toHaveCSS("background-image",/linear-gradient/);
+      await shell.evaluate(el=>el.setAttribute("data-effect-enable-glass",""));
+      await expect(preview).toHaveCSS("backdrop-filter","blur(4px)");
+      await expect(preview).toHaveCSS("background-attachment","scroll, scroll, fixed");
+    }else{
+      await expect(preview).toHaveCSS("border-top-left-radius","0px");
+      await expect(preview).toHaveCSS("border-top-color","rgb(255, 255, 255)");
+      await expect(preview).toHaveCSS("background-image","none");
+    }
+    await page.mouse.up();
+    await expect(preview).toHaveCount(0);
+    await expect(win).toHaveAttribute("data-source-window-snapped","left");
+  });
+}

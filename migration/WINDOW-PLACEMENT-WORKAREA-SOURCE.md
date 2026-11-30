@@ -175,3 +175,16 @@ regression and a macOS live dock reserve fixture verifying normal drag
 bounds. No new dock customization feature is implied. Focused CI requested.
 Next: inspect exact-head results, then return to remaining theme shell
 and Explorer parity. Original paired captures remain outstanding.
+
+## Windows 7 Basic preview inheritance
+
+CI 46248153469 at 6926587 passed, including the measured normal drag fix.
+Pinned theme-win7-scss.js .win7 .window__snap-preview rules also cover
+Basic 1, which belongs to .win7 rather than .win7-classic (see
+AERO-BASIC-SOURCE.md and the frozen registry 3b8c). Basic 1 previously
+fell through to the classic outline. Extend all seven Win7/Vista preview
+selectors to Basic 1; retain Basic 2–4 classic outline. Test real drag
+preview for all four Basic cards and independent glass effect gating for
+Basic 1. The glass flag test changes the existing shell effect attribute;
+it does not establish original automatic preset behavior.
+Focused CI requested. Paired visual captures remain outstanding.
