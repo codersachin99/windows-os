@@ -183,3 +183,25 @@ test("Onebit Start menu uses original surface and portaled context actions",asyn
   await expect(page.locator('[data-test-window="notepad"]')).toBeVisible();
   await expect(popup).toHaveCount(0);
 });
+
+test("Onebit source default StartMenuBase exposes libraries, recent apps and configured power",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=onebit");
+  await page.locator('[data-test-source-logon-avatar="onebit"]').click({timeout:12000});
+  const startButton=page.locator("[data-test-start-button]");
+  await startButton.click();
+  const start=page.locator("[data-test-start-menu]");
+  for(const folder of ["documents","pictures","music"]){
+    await expect(start.locator('[data-test-startmenu-link="'+folder+'"]')).toBeVisible();
+  }
+  await expect(start.locator("[data-test-startmenu-power-action]")).toBeVisible();
+  await start.locator("[data-test-startmenu-search]").fill("Notepad");
+  await start.locator('[data-test-program="notepad"]').click();
+  const notepad=page.locator('[data-test-window="notepad"]');
+  await expect(notepad).toBeVisible();
+  await notepad.locator('[data-source-window-control="close"]').click();
+  await startButton.click();
+  await expect(start.locator('[data-test-recent-program="notepad"]')).toBeVisible();
+  await start.locator('[data-test-startmenu-link="documents"]').click();
+  await expect(page.locator('[data-test-window="computer"]')).toBeVisible();
+});

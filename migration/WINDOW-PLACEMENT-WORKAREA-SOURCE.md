@@ -340,3 +340,20 @@ regression. Keep current launcher structure and preferences unchanged
 until the exact source routing audit confirms the Onebit base family.
 No claim of full structural or paired visual parity. No CI marker
 for this small slice; include it in the next focused checkpoint.
+
+## Onebit StartMenuBase routing and behavior
+
+Pinned src/modules/system/main.js ct maps _default to startmenu-base
+module 9acc, then spreads pe["a"].startmenu. The runtime/vue-app.js
+startmenu map overrides ChromeOS, Win8/81, macOS/Ubuntu, Win31,
+Win9x, XP/Longhorn/Whistler, Win10, Win11 and Kubuntu/Oxygen.
+Onebit has no override, so it inherits StartMenuBase. The base
+module reads powerButtonAction and renders its library shortcuts.
+Include Onebit in the existing React base family, enabling shared
+recent program display, Documents/Pictures/Music links, power button
+and desktop-vs-touch focus policy. Do not run the avatar preview
+timer for Onebit because the original theme hides the avatar.
+Add functional regression for library links, recent launch and
+power control. Request focused CI for this and preceding paint.
+The base renderer is still partial (e.g. full search and alternative
+power menu), and paired source comparison remains pending.
