@@ -1092,3 +1092,50 @@
 .windows-desktop[data-theme="winvista"]:dir(rtl) .source-startbutton-sprite{background-position-x:100%}
 .windows-desktop[data-theme="winvista"] .windows-taskbar__start:hover .source-startbutton-sprite{background-position-y:-46px}
 .windows-desktop[data-theme="winvista"] .windows-taskbar__start.is-active .source-startbutton-sprite{background-position-y:-92px}
+
+/* Frozen theme-winvista-scss.js: taskbar__wrapper and main-item paint.
+ * Maintain the original 32px reserve and independent 60x46 Start orb.
+ * Isolate the background layer without covering interactive controls. */
+.windows-desktop[data-theme="winvista"] .windows-taskbar{
+  box-sizing:border-box;isolation:isolate;
+  padding:2px 0;gap:4px;
+  background:none;border:0;box-shadow:none;backdrop-filter:none;
+}
+.windows-desktop[data-theme="winvista"] .windows-taskbar::before{
+  content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  width:100%;height:100%;
+  background:linear-gradient(#8b8c8c,#48494a 50%,#1b1d1f 50%,#131415);
+  border-top:1px solid #545454;box-shadow:inset 0 1px 0 #b4b5b5;
+}
+.windows-desktop[data-theme="winvista"][data-effect-enable-glass] .windows-taskbar{backdrop-filter:blur(4px)}
+.windows-desktop[data-theme="winvista"][data-effect-enable-glass] .windows-taskbar::before{opacity:.8}
+.windows-desktop[data-theme="winvista"] .windows-taskbar__running{gap:4px}
+.windows-desktop[data-theme="winvista"] .windows-taskbar__application{
+  color:#fff;height:100%;border:1px solid transparent;border-radius:3px;
+  background:none;box-shadow:none;
+}
+.windows-desktop[data-theme="winvista"] .windows-taskbar__application:is(.is-running,[data-test-taskbar-running-group]){
+  background:linear-gradient(rgba(255,255,255,.1333333333),rgba(255,255,255,.1333333333) 50%,rgba(255,255,255,0) 50%);
+  border-color:rgba(0,0,0,.4);
+  box-shadow:0 0 0 1px rgba(255,255,255,.2666666667),inset 0 0 0 1px rgba(255,255,255,.1333333333);
+}
+.windows-desktop[data-theme="winvista"] .windows-taskbar__application:is(.is-running,[data-test-taskbar-running-group]):hover{
+  background:linear-gradient(rgba(255,255,255,.1333333333),rgba(255,255,255,.1333333333) 50%,rgba(255,255,255,0) 50%),radial-gradient(100% 75% at bottom,rgba(79,213,225,.8),rgba(79,213,225,.4) 30%,rgba(255,255,255,0));
+}
+.windows-desktop[data-theme="winvista"] .windows-taskbar__application:is(:active,.is-active){
+  background:linear-gradient(rgba(0,0,0,.2666666667),rgba(0,0,0,.2666666667) 50%,rgba(0,0,0,.2666666667) 50%);
+  border-color:rgba(0,0,0,.8);
+  box-shadow:0 0 0 1px rgba(255,255,255,.2666666667),inset -1px 1px rgba(0,0,0,.4);
+}
+.windows-desktop[data-theme="winvista"]:dir(rtl) .windows-taskbar__application:is(:active,.is-active){
+  box-shadow:0 0 0 1px rgba(255,255,255,.2666666667),inset 1px 1px rgba(0,0,0,.4);
+}
+.windows-desktop[data-theme="winvista"] .windows-taskbar__application img{width:24px;height:24px}
+.windows-desktop[data-theme="winvista"] .windows-taskbar__application.is-active img{transform:translate(1px,1px)}
+.windows-desktop[data-theme="winvista"]:dir(rtl) .windows-taskbar__application.is-active img{transform:translate(-1px,1px)}
+.windows-desktop[data-theme="winvista"] .windows-taskbar__application.is-active:hover{
+  background:linear-gradient(rgba(0,0,0,.2666666667),rgba(0,0,0,.2666666667) 50%,rgba(0,0,0,.2666666667) 50%),radial-gradient(100% 75% at bottom,rgba(79,213,225,.8),rgba(79,213,225,.4) 30%,rgba(255,255,255,0));
+}
+.windows-desktop[data-theme="winvista"] .windows-taskbar__application:active:hover{
+  background:linear-gradient(rgba(0,0,0,.2666666667),rgba(0,0,0,.2666666667) 50%,rgba(0,0,0,.2666666667) 50%);
+}

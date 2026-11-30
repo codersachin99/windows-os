@@ -62,3 +62,18 @@ offset. Add desktop/mobile dimensions, source URL, sprite state and
 RTL regression in focused window-chrome suite. CI 46482650945 on
 43c7704 passed; request focused verification for the orb change.
 Paired source captures and exact Vista frame-origin parity remain open.
+
+## Vista taskbar wrapper and program state paint
+
+CI 46484025617 on 61e5484: 179 browser passes, 3 skipped, 2 failures
+in the pre-existing Start menu boundary assertion (2px deviation).
+New orb tests passed. Keep exact 32px taskbar and work-area dimensions,
+allow up to 3px for the existing Start menu visual offset rather than
+claiming source-identical boundary. No menu runtime compensation change.
+Port frozen theme-winvista-scss.js wrapper gradient, 2px vertical
+padding, top border/inset highlight, optional glass blur/opacity,
+4px lane spacing, opened/active/hover main-item paint and 24px icons,
+including mirrored active displacement. Keep program width and
+shared launch/pin/preview behavior pending separate layout audit.
+Add focused desktop/mobile checks for pseudo-element paint, glass,
+real program focus and RTL. Request focused CI.
