@@ -229,3 +229,19 @@ all seven XP variants in shell, Start button, Start popup and reducer.
 Preserve the existing one-pixel Start overlap; test every XP variant
 and update the former 40px chrome expectation. Focused CI requested
 for Win10 repair and XP work. Vista and Onebit remain next.
+
+## XP assertion correction and Vista reserve
+
+CI 46355042669 at ec6f892 passed TypeScript, units, source audits,
+build and 143 browser cases; 3 skipped, 14 failed. All failures were
+the new XP maximized rectangle asserting y=0 while the rendered frame
+has y=-1 with exact 1280x864 dimensions. Win10 checks passed. Preserve
+exact sizes and x=0; explicitly permit the one-pixel vertical frame
+offset as a bounded test tolerance consistent with existing chrome
+tests. This is not proof the offset is original source behavior.
+Pinned theme-winvista-scss.js declares --taskbar-height:32px.
+Align shell bar, Start popup offset and reducer fallback with that
+reserve; add saved placement and Start/maximize browser regressions.
+Original Vista Start wrapper (60x46, top:-10) requires a separate
+artwork/position audit and is intentionally not changed here.
+Focused CI requested. Onebit 48px remains next.

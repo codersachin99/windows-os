@@ -1002,3 +1002,16 @@
 .windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .windows-taskbar[data-taskbar-centered="true"] .windows-taskbar__running{flex:0 1 auto;max-width:var(--source-centered-taskbar-width)}
 .windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .windows-taskbar[data-taskbar-centered="true"] .windows-taskbar__tray{left:auto;right:auto;inset-inline-end:17px}
 .windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .windows-taskbar[data-taskbar-centered="true"] .windows-taskbar__show-desktop{left:auto;right:auto;inset-inline-end:0}
+
+/* Frozen theme-winvista-scss.js: original 32px taskbar reserve.
+ * The Start orb wrapper has separate source geometry; keep its current
+ * artwork adapter independent until that wrapper is audited. */
+.windows-desktop[data-theme="winvista"]{
+  --taskbar-height:32px;
+}
+.windows-desktop[data-theme="winvista"] .windows-taskbar{
+  height:var(--taskbar-height);
+}
+.windows-desktop[data-theme="winvista"] .windows-startmenu{
+  bottom:calc(var(--taskbar-height) - 1px);
+}
