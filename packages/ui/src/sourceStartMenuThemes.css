@@ -7,7 +7,8 @@
  */
 .windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .windows-startmenu--winxp{
   width:min(360px,calc(100vw - 8px));
-  max-height:calc(100dvh - 44px);min-height:0;
+  max-height:calc(100dvh - var(--taskbar-height,36px) - 4px);min-height:0;
+  bottom:calc(var(--taskbar-height,36px) - 1px);
   grid-template-columns:minmax(0,1fr) minmax(0,1fr);
   grid-template-rows:auto minmax(0,1fr) auto;
   gap:0;padding:0;overflow:hidden;border-radius:6px 6px 0 0;

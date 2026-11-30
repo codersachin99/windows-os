@@ -216,3 +216,16 @@ Request focused CI for this and previous Classic reserve checkpoint.
 Pinned source audit also found explicit XP 36px, Vista 32px and Onebit
 48px; those separate corrections remain pending to avoid broad changes
 in a single slice. No paired screenshot acceptance claimed.
+
+## Win10 verification repair and XP taskbar reserve
+
+CI 46350315769 at 0a27fe1 passed TypeScript, units, source inventory,
+artwork and build; 141 browser passes, 3 skips and 2 failures, both
+Win10 Start width. The earlier unscoped string replacement modified
+Win11 instead of Win10. Restore Win11's prior 40px Start control
+and target the actual Win10 selector; retain strict 48px assertions.
+Pinned theme-winxp-scss.js defines --taskbar-height:36px. Apply it to
+all seven XP variants in shell, Start button, Start popup and reducer.
+Preserve the existing one-pixel Start overlap; test every XP variant
+and update the former 40px chrome expectation. Focused CI requested
+for Win10 repair and XP work. Vista and Onebit remain next.

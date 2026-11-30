@@ -36,7 +36,7 @@ export function sourceWindowWorkAreaForTheme(theme:ThemeId,viewport:{width:numbe
   const bottom=theme==="macos"?74:theme==="ubuntu"?0:
     ["win10","win11","win11dark","chromeos"].includes(theme)?48:
     ["basic-2","basic-3","basic-4"].includes(theme)?52:
-    ["win95","win98","win2k"].includes(theme)?36:40;
+    ["win95","win98","win2k","winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ"].includes(theme)?36:40;
   const x=Math.min(left,Math.max(0,viewport.width-1));
   const y=Math.min(top,Math.max(0,viewport.height-1));
   return {x,y,width:Math.max(1,viewport.width-x),height:Math.max(1,viewport.height-y-bottom)};

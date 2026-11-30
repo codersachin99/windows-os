@@ -15,7 +15,7 @@ async function guestWindow(page:Page,theme:"win7"|"winxp"|"win11"|"basic-1"|"bas
 }
 const chrome=[
   {theme:"win7",radius:"7px",border:"rgb(0, 0, 0)",height:20,close:48,taskbar:40},
-  {theme:"winxp",radius:"8px",border:"rgb(0, 85, 230)",height:24,close:24,taskbar:40},
+  {theme:"winxp",radius:"8px",border:"rgb(0, 85, 230)",height:24,close:24,taskbar:36},
   {theme:"win11",radius:"8px",border:"rgba(0, 0, 0, 0.2)",height:30,close:44,taskbar:48}
 ] as const;
 for(const rule of chrome){
@@ -584,3 +584,24 @@ test("Win10 original 48px taskbar shares the maximized and Start workspace bound
   await win.getByRole("button",{name:"Maximize Computer"}).click();
   await expect.poll(()=>win.boundingBox()).toEqual({x:0,y:0,width:1280,height:852});
 });
+
+for(const theme of ["winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ"]){
+  test(theme+" source 36px taskbar and maximized work area agree",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await expect(page.locator('[data-test-taskbar="base"]')).toHaveCSS("height","36px");
+    const start=page.locator("[data-test-start-button]");
+    await expect(start).toHaveCSS("height","36px");
+    await start.click();
+    const menu=page.locator("[data-test-start-menu]");
+    await expect(menu).toBeVisible();
+    const box=(await menu.boundingBox())!;
+    expect(Math.abs(box.y+box.height-864)).toBeLessThanOrEqual(1);
+    await start.click();
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const win=page.locator('[data-test-window="computer"]');
+    await win.getByRole("button",{name:"Maximize Computer"}).click();
+    await expect.poll(()=>win.boundingBox()).toEqual({x:0,y:0,width:1280,height:864});
+  });
+}
