@@ -330,3 +330,21 @@ button:not(:disabled):is(:hover,:focus-visible){
 ):dir(rtl) :is(.windows-desktop__menu,.windows-taskbar__context) button{
   padding-left:10px;padding-right:34px;
 }
+
+/* Frozen theme-onebit-scss.js .winui-menu palette and popup-button paint. */
+.windows-desktop[data-theme="onebit"] :is(.windows-desktop__menu,.windows-taskbar__context){
+  --onebit-menu-dark:#352b30;--onebit-menu-light:#e6d4bf;
+  --onebit-menu-invert:brightness(0) saturate(100%) invert(16%) sepia(1%) saturate(5799%) hue-rotate(277deg) brightness(97%) contrast(94%);
+  color:var(--onebit-menu-dark);background:var(--onebit-menu-light);
+  border:0;border-radius:0;
+  box-shadow:0 0 0 2px var(--onebit-menu-light),inset 0 0 0 2px var(--onebit-menu-dark);
+}
+.windows-desktop[data-theme="onebit"] :is(.windows-desktop__menu,.windows-taskbar__context) button{
+  color:var(--onebit-menu-dark);background:none;border-color:transparent;border-radius:0;
+}
+.windows-desktop[data-theme="onebit"] :is(.windows-desktop__menu,.windows-taskbar__context) button:not(:disabled):is(:hover,:focus){
+  color:var(--onebit-menu-light);background:var(--onebit-menu-dark);border-color:transparent;
+}
+.windows-desktop[data-theme="onebit"] :is(.windows-desktop__menu,.windows-taskbar__context) button img{filter:var(--onebit-menu-invert)}
+.windows-desktop[data-theme="onebit"] :is(.windows-desktop__menu,.windows-taskbar__context) button:not(:disabled):is(:hover,:focus) img{filter:none}
+.windows-desktop[data-theme="onebit"] :is(.windows-desktop__menu,.windows-taskbar__context) hr{height:2px;border:0;background:var(--onebit-menu-dark);opacity:1}

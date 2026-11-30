@@ -300,3 +300,14 @@ and drop targets remain intact. Add browser checks for real Desktop
 navigation and source surface paint. Focused CI requested for this
 and pending Onebit WindowMain. Remaining exact per-app details and
 paired source screenshots are not accepted yet.
+
+## Onebit context menu paint
+
+Port frozen theme-onebit-scss.js .winui-menu and taskbar popup palette,
+dual outline, inverted hover/focus, icon filters and 2px separators to
+desktop, taskbar, Explorer root/child and portaled Start context rules.
+Use existing menu placement and keyboard behavior; no action or geometry
+changes. Add focused browser coverage for desktop, taskbar, Computer
+and Bin menus and submenu opening. Original pixel-style checkbox/radio
+artwork and separate Start popup interaction test remain pending.
+CI 46360494445 was active at start; avoid duplicate CI marker.

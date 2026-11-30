@@ -89,3 +89,43 @@ test("source taskbar background context anchors to pointer and preserves divider
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
 });
+
+test("Onebit original context palette applies to desktop, taskbar and Explorer children",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=onebit");
+  await page.locator('[data-test-source-logon-avatar="onebit"]').click({timeout:12000});
+  const desktop=page.locator("#desktop-icons");
+  async function paint(menu:ReturnType<Page["locator"]>){
+    await expect(menu).toBeVisible();
+    await expect(menu).toHaveCSS("background-color","rgb(230, 212, 191)");
+    await expect(menu).toHaveCSS("border-top-left-radius","0px");
+    await expect(menu).toHaveCSS("box-shadow","rgb(230, 212, 191) 0px 0px 0px 2px, rgb(53, 43, 48) 0px 0px 0px 2px inset");
+  }
+  await desktop.click({button:"right",position:{x:260,y:200}});
+  const root=desktop.locator("[data-test-desktop-menu]");
+  await paint(root);
+  const refresh=root.getByRole("menuitem",{name:"Refresh",exact:true});
+  await refresh.focus();
+  await expect(refresh).toHaveCSS("background-color","rgb(53, 43, 48)");
+  await expect(refresh).toHaveCSS("color","rgb(230, 212, 191)");
+  await root.locator("[data-test-desktop-view]").click();
+  await paint(desktop.locator("[data-test-desktop-background-submenu]"));
+  await page.keyboard.press("Escape");
+  await expect(root).toHaveCount(0);
+  await openTaskbarBackgroundContext(page);
+  const taskbar=page.locator('[data-test-taskbar-context="background"]');
+  await paint(taskbar);
+  await page.keyboard.press("Escape");
+  for(const id of ["computer","bin"]){
+    await desktop.locator('[data-test-desktop-icon="'+id+'"]').dblclick();
+    const win=page.locator('[data-test-window="'+id+'"]');
+    const content=win.locator(".explorer-content"),box=(await content.boundingBox())!;
+    await content.click({button:"right",position:{x:Math.max(10,box.width-12),y:Math.max(10,box.height-12)}});
+    const menu=win.locator('[data-test-explorer-context="background"]');
+    await paint(menu);
+    await menu.locator("[data-test-explorer-context-view]").click();
+    await paint(menu.locator("[data-test-explorer-background-submenu]"));
+    await page.keyboard.press("Escape");
+    await win.locator('[data-source-window-control="close"]').click();
+  }
+});
