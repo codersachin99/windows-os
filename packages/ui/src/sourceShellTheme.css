@@ -1003,9 +1003,7 @@
 .windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .windows-taskbar[data-taskbar-centered="true"] .windows-taskbar__tray{left:auto;right:auto;inset-inline-end:17px}
 .windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .windows-taskbar[data-taskbar-centered="true"] .windows-taskbar__show-desktop{left:auto;right:auto;inset-inline-end:0}
 
-/* Frozen theme-winvista-scss.js: original 32px taskbar reserve.
- * The Start orb wrapper has separate source geometry; keep its current
- * artwork adapter independent until that wrapper is audited. */
+/* Frozen theme-winvista-scss.js: original 32px taskbar reserve. */
 .windows-desktop[data-theme="winvista"]{
   --taskbar-height:32px;
 }
@@ -1076,3 +1074,21 @@
 .windows-desktop[data-theme="onebit"] .windows-taskbar__show-desktop{
   background:var(--onebit-taskbar-light);border:0;box-shadow:none;
 }
+
+/* Vista's original startbutton-wrapper and 3-frame sprite.
+ * Keep the oversized control independent of the 32px workspace reserve. */
+.windows-desktop[data-theme="winvista"] .windows-taskbar__start{
+  flex:0 0 60px;width:60px;height:46px;
+  position:relative;top:-10px;margin:0;padding:0;
+  align-self:flex-start;border:0;border-radius:0;background:none;
+  box-shadow:none;
+}
+.windows-desktop[data-theme="winvista"] .windows-taskbar__start:is(:hover,:focus,.is-active){background:none}
+.windows-desktop[data-theme="winvista"] .source-startbutton-sprite{
+  display:block;width:100%;height:100%;
+  pointer-events:none;background-repeat:no-repeat;
+  background-size:100%;background-position:0 0;
+}
+.windows-desktop[data-theme="winvista"]:dir(rtl) .source-startbutton-sprite{background-position-x:100%}
+.windows-desktop[data-theme="winvista"] .windows-taskbar__start:hover .source-startbutton-sprite{background-position-y:-46px}
+.windows-desktop[data-theme="winvista"] .windows-taskbar__start.is-active .source-startbutton-sprite{background-position-y:-92px}

@@ -729,3 +729,29 @@ test("Onebit Explorer inherits dark source regions and inverted navigation selec
   await expect(desktop).toHaveCSS("background-color","rgb(230, 212, 191)");
   await expect(desktop).toHaveCSS("color","rgb(53, 43, 48)");
 });
+
+test("Vista original Start orb uses 60x46 sprite with idle hover and active frames",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  const start=page.locator("[data-test-start-button]");
+  const sprite=start.locator("[data-test-source-start-sprite]");
+  await expect(start).toHaveCSS("width","60px");
+  await expect(start).toHaveCSS("height","46px");
+  await expect(start).toHaveCSS("top","-10px");
+  await expect(page.locator(".windows-taskbar")).toHaveCSS("height","32px");
+  await expect(sprite).toHaveCSS("background-image",/start-button-winvista\.f48c809a\.webp/);
+  await page.mouse.move(350,200);
+  await expect(sprite).toHaveCSS("background-position-y","0px");
+  if(info.project.name!=="chromium-mobile"){
+    await start.hover();
+    await expect(sprite).toHaveCSS("background-position-y","-46px");
+  }
+  await start.click();
+  await expect(sprite).toHaveCSS("background-position-y","-92px");
+  await expect(page.locator("[data-test-start-menu]")).toBeVisible();
+  await start.click();
+  await expect(page.locator("[data-test-start-menu]")).toHaveCount(0);
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect(sprite).toHaveCSS("background-position-x","100%");
+});

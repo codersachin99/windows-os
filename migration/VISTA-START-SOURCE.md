@@ -47,3 +47,18 @@ Start content layout, source account behavior, installed shortcut
 catalog and source-paired screenshot fidelity all remain unaccepted.
 No whole theme is called implemented. New Vista tests require
 exact-head opt-in CI and original image comparison.
+
+## Vista source Start orb sprite
+
+Frozen theme-winvista-scss.js specifies a 60x46px relative wrapper,
+top:-10px, no hover/focus/active background, 100% sprite size,
+LTR/RTL horizontal alignment and y offsets 0/-46/-92px.
+The existing sourceShellAsset("winvista","start") resolves the pinned
+start-button-winvista.f48c809a.webp, but React rendered the full asset
+as an img. Render a background sprite instead; preserve shared click
+and keyboard action and the 32px workspace reserve. Anchor the wrapper
+at the top of the React flex lane before applying the source relative
+offset. Add desktop/mobile dimensions, source URL, sprite state and
+RTL regression in focused window-chrome suite. CI 46482650945 on
+43c7704 passed; request focused verification for the orb change.
+Paired source captures and exact Vista frame-origin parity remain open.
