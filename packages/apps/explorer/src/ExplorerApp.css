@@ -706,3 +706,23 @@
 .windows-desktop[data-theme="winvista"] .explorer-command .explorer-view{
   margin-left:0;margin-inline-start:auto;
 }
+
+
+/* Vista mounted root disk capacity, only when real quota is available.
+   Keep the VFS row and its existing selection/drop behavior. */
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-capacity{
+  display:flex;flex-direction:column;gap:3px;min-width:0;
+  color:#536b7c;font-size:11px;grid-column:2;grid-row:2 / span 2;
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-meter{
+  display:block;width:100%;height:12px;overflow:hidden;
+  border:1px solid #a9a9a9;box-sizing:border-box;
+  background:linear-gradient(#eee,#d5d5d5 50%,#f8f8f8);
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-meter>span{
+  display:block;height:100%;
+  background:linear-gradient(#bce5fa,#3da9e7 50%,#0783cb 50%,#73c5e8);
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-meter.is-full>span{
+  background:linear-gradient(#f9c2bf,#e7584e 50%,#c92b22 50%,#ed827a);
+}
