@@ -289,3 +289,25 @@ in addition to earlier desktop geometry and Vista navigation work.
 The older 95608b7 run/status could not be retrieved by the connector;
 this is an opt-in for changed head, not a rerun of that commit.
 No merge/release or full pixel acceptance claim.
+
+
+## Vista Computer mounted disk presentation
+
+Pinned computer.js listDisks/toDiskItem and computer-disk-item use
+getStats-backed disk identity, label, icon, Type/Total size/Free space
+details, and a capacity meter for known maxSize > 0 (full at >=90%).
+Vista root now maps actual mounted directory entries to disk labels
+and inherited exact source disk artwork, preserving their URI, selection
+and navigation. Only the Vista non-search Computer root uses this
+adapter; nested directories, Bin, and other themes are unchanged.
+The current runtime Guest quota is unknown (size=used=0), so no meter
+or made-up capacity is shown. For valid finite usage and positive
+capacity, format actual free space and clamp invalid metadata by rejecting
+it; zero usage is supported. CSS meter paint is an approximation pending
+exact source capture. Existing C: convention is retained until runtime
+disk type metadata is propagated. Group headings, optical root listing,
+removable mount behavior and browser quota acquisition remain pending.
+Commits 289083c, f57fcd1, 96b60f6, 72842dc, e68e31a.
+Unit/browser regressions committed, not executed. Prior 5097ddd focused
+CI query returns no PR-triggered runs; no duplicate CI marker requested.
+Main and frozen reference unchanged; no merge/release/pixel acceptance.
