@@ -1593,3 +1593,45 @@ test("Vista Sort by cascade orders real files and retains sort radio state",asyn
   await expect(entries).toHaveCount(3);
   expect(await order()).toEqual(["VistaSort-c.txt","VistaSort-b.txt","VistaSort-a.txt"]);
 });
+
+
+test("Vista range selection follows displayed sorted order and resets on background click",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const nav=win.locator(".explorer-navigation");
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles(
+    ["a","b","c","d"].map(name=>({name:"VistaRange-"+name+".txt",mimeType:"text/plain",buffer:Buffer.from(name)}))
+  );
+  const rows=win.locator('[data-test-explorer-item^="VistaRange-"]');
+  await expect(rows).toHaveCount(4);
+  const content=win.locator(".explorer-content");
+  await content.dispatchEvent("contextmenu",{clientX:600,clientY:350});
+  await win.locator('[data-test-explorer-context-sort]').click();
+  await win.locator('[data-test-explorer-sort-direction="desc"]').click();
+  const row=(name:string)=>win.locator('[data-test-explorer-item="VistaRange-'+name+'.txt"]');
+  const selected=()=>win.locator('[data-test-explorer-item^="VistaRange-"].is-selected');
+  await row("d").click();
+  await row("b").click({modifiers:["Shift"]});
+  await expect(selected()).toHaveCount(3);
+  await expect(row("c")).toHaveClass(/is-selected/);
+  await row("c").click({modifiers:["Shift"]});
+  await expect(selected()).toHaveCount(2);
+  await row("a").click({modifiers:["Control"]});
+  await expect(selected()).toHaveCount(3);
+  await row("b").click({modifiers:["Control","Shift"]});
+  await expect(selected()).toHaveCount(4);
+  await content.dispatchEvent("click",{ctrlKey:true});
+  await expect(selected()).toHaveCount(4);
+  await content.dispatchEvent("click");
+  await expect(selected()).toHaveCount(0);
+  await row("c").click({modifiers:["Shift"]});
+  await expect(selected()).toHaveCount(1);
+  await nav.getByRole("button",{name:"Computer",exact:true}).click();
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  await row("b").click({modifiers:["Shift"]});
+  await expect(selected()).toHaveCount(1);
+});
