@@ -1128,3 +1128,28 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await expect(win).toHaveCount(0);
   }
 });
+
+
+test("Vista Computer root displays the real mounted System disk",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const disk=win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]');
+  await expect(disk).toBeVisible();
+  await expect(disk).toHaveAttribute("aria-label","System (C:)");
+  await expect(disk).toHaveAttribute("data-source-icon-type","disk-os");
+  await expect(disk.locator("img")).toHaveAttribute("src","/assets/images/disk-os.1f1c9bad.webp");
+  await expect(disk.getByRole("meter")).toHaveCount(0);
+  await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  await expect(win.locator(".explorer-columns")).toContainText("Total size");
+  await expect(win.locator(".explorer-columns")).toContainText("Free space");
+  await disk.dblclick();
+  await expect(win.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"System (C:)",exact:true})).toHaveAttribute("aria-current","location");
+  await expect(win.locator('[data-test-explorer-item="Users"]')).toBeVisible();
+  await expect(disk).toHaveCount(0);
+  await win.getByRole("button",{name:"Back",exact:true}).click();
+  await expect(disk).toBeVisible();
+});
