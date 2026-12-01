@@ -953,14 +953,15 @@ export function ExplorerApp({
               <span className="listview__item-label" title={item.uri}
                 style={state.viewMode==="details"?{width:sourceComputerDetailsLabelWidth(false)}:undefined}>{displayName}</span>
               {(state.viewMode==="tiles"||state.viewMode==="content")&&disk.capacity&&
-                <span className="explorer-vista-disk-capacity" title={sourceGuest&&vistaQuota?.quota&&item.uri===SOURCE_COMPUTER_ROOT+"/drive0"?"Estimated browser storage quota for this origin; not physical disk capacity":undefined}>
+                <>
+                  {state.viewMode==="content"&&<SourceListViewExtra>{""}</SourceListViewExtra>}
                   <span role="meter" aria-label="Disk space used" aria-valuemin={0} aria-valuemax={100}
                     aria-valuenow={disk.capacity.percent}
-                    className={"explorer-vista-disk-meter"+(disk.capacity.full?" is-full":"")}>
+                    className={"explorer-vista-disk-meter"+(disk.capacity.full?" is-full":"")} title={sourceGuest&&vistaQuota?.quota&&item.uri===SOURCE_COMPUTER_ROOT+"/drive0"?"Estimated browser storage quota for this origin; not physical disk capacity":undefined}>
                     <span style={{width:disk.capacity.percent+"%"}}/>
                   </span>
-                  <span>{disk.capacity.text}</span>
-                </span>}
+                  <SourceListViewExtra>{disk.capacity.text}</SourceListViewExtra>
+                </>}
             </>:null;
             return <SourceListViewItem key={state.viewMode+":"+item.uri}
             itemKey={item.uri}
@@ -1009,7 +1010,7 @@ export function ExplorerApp({
                         <SourceListViewExtra key={index} width={SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH}
                           count={3} details>{value}</SourceListViewExtra>)}
                   </span>
-                : state.viewMode==="content"
+                : (state.viewMode==="content"||state.viewMode==="tiles")
                   ? <span className="listview__item-info">{diskInfo}</span>
                   : diskInfo}
             </> : state.viewMode === "content"
@@ -1041,7 +1042,7 @@ export function ExplorerApp({
                       width={SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH}
                       count={extras.length} details>{value}</SourceListViewExtra>)}
                 </span>
-              : state.viewMode === "tiles" && theme === "win7"
+              : state.viewMode === "tiles" && sourceDetails
               ? <span className="listview__item-info" data-test-source-tiles-info="">
                   {renamingUri === item.uri
                     ? <SourceListItemRename originalName={item.name}
@@ -1063,7 +1064,7 @@ export function ExplorerApp({
                     : found !== null ? sourceMarkedName(item.name, foundHighlights[item.uri]) : item.name}
                 </span>}
             {!disk && ((state.viewMode === "details" && !sourceDetails) ||
-                (state.viewMode === "tiles" && theme !== "win7")) &&
+                (state.viewMode === "tiles" && !sourceDetails)) &&
               sourceComputerItemExtras(item, state.viewMode).map((value,index) =>
                 <SourceListViewExtra key={index}>{value}</SourceListViewExtra>)}
           </SourceListViewItem>;
@@ -1079,7 +1080,9 @@ export function ExplorerApp({
                     <SourceListViewExtra key={index} width={SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH}
                       count={3} details>{value}</SourceListViewExtra>)}
                 </span>
-              : <span className="listview__item-label">DVD RW Drive (Z:)</span>}
+              : (state.viewMode==="tiles"||state.viewMode==="content")
+                ? <span className="listview__item-info"><span className="listview__item-label">DVD RW Drive (Z:)</span></span>
+                : <span className="listview__item-label">DVD RW Drive (Z:)</span>}
           </button>}
           {showEmpty && !state.busy && !searchBusy && !entries.length && <p className="explorer-empty">
             {state.search ? "No items match your search." : "This folder is empty."}
