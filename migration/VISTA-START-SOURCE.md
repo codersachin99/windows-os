@@ -597,3 +597,24 @@ paste/creation restrictions and search write guards, then clears search.
 Request focused CI for these changes and inline rename since the green
 6ea1db5 checkpoint. No claim of pass until verified; full acceptance
 and screenshot comparison remain pending.
+
+
+## Vista Explorer Sort by cascade
+
+Frozen main.js ExplorerMenu has Name, Size, Item type, Date modified,
+divider, Ascending, Descending. sortExplorer(key) flips direction on
+the same key and resets ascending on a different key. applyExplorerSort
+compares lowercase names/raw entry types, numeric size and mtime, with
+stable ties. Port comparator without mutating backing VFS entries.
+Vista background menu uses existing side-flipping cascade, keyboard
+navigation and radio selection. Preserve initial listing until sort
+is chosen, maintain sort choice per open Explorer window across refresh
+and navigation; this is an adapter improvement over direct source
+session.files mutation. Search ranking and fixed disk group partition
+remain separate. Other themes unchanged; Details header sorting not
+included in this slice. Commits 9090d28, d2b7324, 34a653e, 5d85e42,
+73b1cae. Unit comparator and live uploaded-file browser regressions
+added, not executed yet. Earlier d35a0f0 CI is separate and does not
+include sort commits. No duplicate marker; next inspect earlier CI and
+verify combined sorting/range selection work. Main and frozen source
+unchanged, no release or visual acceptance claim.
