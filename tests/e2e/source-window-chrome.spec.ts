@@ -1204,6 +1204,18 @@ test("Vista Computer shows estimated browser quota and updates on reload",async(
   const disk=win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]');
   const meter=disk.getByRole("meter");
   await expect(meter).toHaveAttribute("aria-valuenow","25");
+  await expect(meter).toHaveCSS("height","15px");
+  await expect(meter).toHaveCSS("max-width","90%");
+  await expect(meter).toHaveCSS("background-color","rgb(255, 255, 255)");
+  await expect(meter).toHaveCSS("border-top-color","rgb(142, 143, 143)");
+  await expect(meter).toHaveCSS("border-top-left-radius","3px");
+  const fill=meter.locator(":scope > span");
+  await expect(fill).toHaveCSS("background-color","rgb(6, 158, 180)");
+  await expect(fill).toHaveCSS("background-image",/linear-gradient.*radial-gradient.*radial-gradient.*linear-gradient.*linear-gradient/);
+  const group=win.locator('[data-test-vista-disk-group="Hard Disk Drives"]');
+  await expect(group.locator(".explorer-vista-disk-group-body")).toHaveCSS("padding-top","0px");
+  expect(await group.locator(".explorer-vista-disk-group-heading").evaluate(el=>getComputedStyle(el,"::after").borderTopColor)).toBe("rgba(0, 0, 0, 0.2)");
+
   await expect(disk).toContainText("3.0 KB free of 4.0 KB");
   await expect(disk.locator(".explorer-vista-disk-capacity")).toHaveAttribute("title",/not physical disk capacity/);
   await page.evaluate(()=>{
@@ -1212,6 +1224,12 @@ test("Vista Computer shows estimated browser quota and updates on reload",async(
   await win.getByRole("button",{name:"Reload current folder"}).click();
   await expect(meter).toHaveAttribute("aria-valuenow","90");
   await expect(meter).toHaveClass(/is-full/);
+  await expect(fill).toHaveCSS("background-color","rgb(239, 0, 0)");
+  await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+  await win.getByRole("menuitemradio",{name:"Content",exact:true}).click();
+  await expect(disk.locator(".listview__item-info").getByRole("meter")).toBeVisible();
+  await expect(meter).toHaveCSS("height","15px");
+
   await expect(disk).toContainText("1.0 KB free of 10.0 KB");
   await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
   await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
