@@ -479,3 +479,27 @@ folder extras and narrow viewport. Updated prior tooltip regression
 for the meter element. Tests not executed; no duplicate CI request.
 Next: List and four icon sizes, all eight view-mode transitions, then
 combined verification and failure resolution.
+
+
+## Vista List and four icon view layouts
+
+Frozen src/styles/shell/listview-list.css (blob 4a7dc019cc68fbca6b7429d2dafca100dfffd1c9)
+specifies 300px minimum, 25% width, 16px icon, 2px row and info
+padding. Share the previously ported Win7 rules with Vista. Frozen
+computer.css specifies small icons 160px minimum/30% width and 16px
+icon, medium 96px row/88px icon, large 144px row/128px icon, extra
+large 212px row/196px icon. The shared Explorer dimensions already
+match those source values. Add missing source item-info wrappers,
+2px horizontal info padding for List/Small, 4px for larger icons,
+center alignment and existing four-line clamped labels. Keep real
+selection, rename, drop, search highlighting and Bin display names.
+Disk and disabled optical rows use the same wrappers. Preserve
+the narrow viewport List adapter.
+Commits e03d39c, ca662d0, 8517241. Added eight-mode browser regression
+covering source dimensions, selected real file, unchanged location,
+menu radio state, slider index and narrow List view. Tests not run
+locally; exact screenshots remain unverified. Request one focused
+CI checkpoint for changed code since ae04b98, including all Vista
+listview and geometry changes. Next: inspect CI results and fix
+failures, then remaining source Explorer functional differences.
+No merge or release.
