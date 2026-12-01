@@ -763,3 +763,37 @@
 .windows-desktop[data-theme="winvista"] .explorer-vista-dvd:disabled{
   color:#64748b;cursor:default;opacity:1;background:transparent;border-color:transparent;
 }
+
+
+/* computer.css collapse-title:after extends a hairline to the far edge.
+   The Computer pane overrides generic collapse body padding to zero. */
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-heading::after{
+  content:"";width:100%;flex:1;border-top:1px solid rgba(0,0,0,.2);
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-heading{
+  white-space:nowrap;
+}
+.windows-desktop[data-theme="winvista"] .explorer-content .explorer-vista-disk-group-body{
+  padding:0;
+}
+.windows-desktop[data-theme="winvista"] .explorer-list.has-content [data-test-vista-mounted-disk]>.listview__item-info{
+  display:grid;grid-template-columns:minmax(144px,1fr) minmax(144px,1fr);
+  gap:6px;min-width:0;width:100%;align-items:center;
+}
+.windows-desktop[data-theme="winvista"] .explorer-list.has-content [data-test-vista-mounted-disk]>.listview__item-info>.listview__item-label{
+  grid-column:1;grid-row:1;
+}
+.windows-desktop[data-theme="winvista"] .explorer-list.has-content .explorer-vista-disk-capacity{
+  grid-column:2;grid-row:2;gap:0;
+}
+.windows-desktop[data-theme="winvista"] .explorer-list.has-tiles .explorer-vista-disk-capacity{
+  gap:0;
+}
+@media(max-width:580px){
+  .windows-desktop[data-theme="winvista"] .explorer-list.has-content [data-test-vista-mounted-disk]>.listview__item-info{
+    grid-template-columns:minmax(0,1fr);
+  }
+  .windows-desktop[data-theme="winvista"] .explorer-list.has-content .explorer-vista-disk-capacity{
+    grid-column:1;
+  }
+}
