@@ -726,3 +726,37 @@
 .windows-desktop[data-theme="winvista"] .explorer-vista-disk-meter.is-full>span{
   background:linear-gradient(#f9c2bf,#e7584e 50%,#c92b22 50%,#ed827a);
 }
+
+
+/* Frozen Vista winui-collapse: #039 1.125rem title, source hover paint
+   and 12px body padding. Counts and disclosure state are independent. */
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group{
+  min-width:0;
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-heading{
+  display:flex;align-items:center;gap:4px;width:100%;min-width:0;
+  color:#039;font:inherit;font-size:1.125rem;text-align:start;
+  padding:2px 4px;border:1px solid transparent;border-radius:3px;
+  background:transparent;cursor:pointer;
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-heading:hover{
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6666666667);
+  border-color:#b8d6fc;background:linear-gradient(to top,#f2f7fe,#fcfdfe);
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-heading:focus-visible{
+  outline:1px dotted currentColor;outline-offset:-3px;
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-heading[aria-expanded="true"] .explorer-vista-disclosure-glyph{
+  transform:rotate(45deg);
+}
+.windows-desktop[data-theme="winvista"]:dir(rtl) .explorer-vista-disk-group-heading[aria-expanded="false"] .explorer-vista-disclosure-glyph{
+  transform:scaleX(-1);
+}
+.windows-desktop[data-theme="winvista"]:dir(rtl) .explorer-vista-disk-group-heading[aria-expanded="true"] .explorer-vista-disclosure-glyph{
+  transform:scaleX(-1) rotate(45deg);
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-body{padding:12px}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-body[hidden]{display:none}
+.windows-desktop[data-theme="winvista"] .explorer-vista-dvd:disabled{
+  color:#64748b;cursor:default;opacity:1;background:transparent;border-color:transparent;
+}
