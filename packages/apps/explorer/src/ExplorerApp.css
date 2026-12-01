@@ -428,18 +428,18 @@
  * 08151a47ee1c05bff6db72c0c38016b91eb88deb).
  * Label and three source extras naturally occupy the two-column grid;
  * the prior full-row label and forced last-column overrides were not source. */
-.explorer-stage.is-source-win7 .explorer-list.has-content{
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content{
   min-width:fit-content;
 }
-.explorer-stage.is-source-win7 .explorer-list.has-content .explorer-item{
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .explorer-item{
   display:flex;align-items:center;gap:8px;width:100%;padding:4px;
 }
-.explorer-stage.is-source-win7 .explorer-list.has-content .listview__item-info{
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .listview__item-info{
   display:grid;gap:6px;grid-template-columns:minmax(144px,1fr) minmax(144px,1fr);
   width:100%;
 }
-.explorer-stage.is-source-win7 .explorer-list.has-content .listview__item-label,
-.explorer-stage.is-source-win7 .explorer-list.has-content .listview__item-extra:last-child{
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .listview__item-label,
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .listview__item-extra:last-child{
   grid-column:auto;
 }
 @media(max-width:580px){
@@ -447,31 +447,31 @@
   .explorer-stage.is-source-win7 .explorer-list.has-list .explorer-item{
     width:100%;min-width:0;
   }
-  .explorer-stage.is-source-win7 .explorer-list.has-content{
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content{
     min-width:0;
   }
-  .explorer-stage.is-source-win7 .explorer-list.has-content .listview__item-info{
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .listview__item-info{
     grid-template-columns:minmax(0,1fr);
   }
 }
 
 /* Pinned source Win7 Tiles css, blob 792221cf9f42cfe1579f5860fec0332e727f5381;
  * original 0616 item-info contains label and the 7662 extra slot. */
-.explorer-stage.is-source-win7 .explorer-list.has-tiles .explorer-item{
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .explorer-item{
   display:flex;align-items:center;gap:8px;
   min-width:256px;width:calc(20% - 8px);min-height:0;padding:4px;
 }
-.explorer-stage.is-source-win7 .explorer-list.has-tiles .listview__item-iconbox{
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .listview__item-iconbox{
   width:48px;height:48px;flex:0 0 48px;align-self:center;
 }
-.explorer-stage.is-source-win7 .explorer-list.has-tiles .listview__item-info{
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .listview__item-info{
   display:flex;flex-direction:column;gap:2px;min-width:0;width:100%;
 }
-.explorer-stage.is-source-win7 .explorer-list.has-tiles .listview__item-label{
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .listview__item-label{
   min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 @media(max-width:580px){
-  .explorer-stage.is-source-win7 .explorer-list.has-tiles .explorer-item{
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .explorer-item{
     width:100%;min-width:0;
   }
 }
@@ -710,10 +710,6 @@
 
 /* Vista mounted root disk capacity, only when real quota is available.
    Keep the VFS row and its existing selection/drop behavior. */
-.windows-desktop[data-theme="winvista"] .explorer-vista-disk-capacity{
-  display:flex;flex-direction:column;gap:3px;min-width:0;
-  color:#536b7c;font-size:11px;grid-column:2;grid-row:2 / span 2;
-}
 /* Source base vue-app.css winui-progress + Vista theme winui-progress.
    The meter deliberately excludes the non-meter track gradients. */
 .windows-desktop[data-theme="winvista"] .explorer-vista-disk-meter{
@@ -776,29 +772,6 @@
 .windows-desktop[data-theme="winvista"] .explorer-content .explorer-vista-disk-group-body{
   padding:0;
 }
-.windows-desktop[data-theme="winvista"] .explorer-list.has-content [data-test-vista-mounted-disk]>.listview__item-info{
-  display:grid;grid-template-columns:minmax(144px,1fr) minmax(144px,1fr);
-  gap:6px;min-width:0;width:100%;align-items:center;
-}
-.windows-desktop[data-theme="winvista"] .explorer-list.has-content [data-test-vista-mounted-disk]>.listview__item-info>.listview__item-label{
-  grid-column:1;grid-row:1;
-}
-.windows-desktop[data-theme="winvista"] .explorer-list.has-content .explorer-vista-disk-capacity{
-  grid-column:2;grid-row:2;gap:0;
-}
-.windows-desktop[data-theme="winvista"] .explorer-list.has-tiles .explorer-vista-disk-capacity{
-  gap:0;
-}
-@media(max-width:580px){
-  .windows-desktop[data-theme="winvista"] .explorer-list.has-content [data-test-vista-mounted-disk]>.listview__item-info{
-    grid-template-columns:minmax(0,1fr);
-  }
-  .windows-desktop[data-theme="winvista"] .explorer-list.has-content .explorer-vista-disk-capacity{
-    grid-column:1;
-  }
-}
-
-
 /* Frozen theme-winvista-scss.js listview paint.
    Focus and active override hover, as in the original. The disabled
    optical placeholder is deliberately not presented as actionable. */
@@ -839,5 +812,27 @@
 @media(min-width:581px){
   .explorer-stage.is-source-vista .explorer-vista-disk-group:has(.has-details){
     min-width:880px;
+  }
+}
+
+/* Frozen computer-disk-item slots: label, optional empty Content extra,
+   progress, free-space extra. Use the same flow as ordinary file info. */
+.explorer-stage.is-source-vista .explorer-list.has-content .explorer-item{
+  min-height:0;
+}
+.explorer-stage.is-source-vista .explorer-list.has-tiles .listview__item-info{
+  align-items:stretch;
+}
+.explorer-stage.is-source-vista .explorer-list.has-content .listview__item-info{
+  align-items:center;min-width:0;
+}
+.explorer-stage.is-source-vista .explorer-list.has-content .explorer-vista-disk-meter{
+  min-width:0;
+}
+@media(max-width:580px){
+  /* No empty second-column spacer in the one-column responsive adapter. */
+  .explorer-stage.is-source-vista .explorer-list.has-content
+  [data-test-vista-mounted-disk] .listview__item-info>.listview__item-extra:empty{
+    display:none;
   }
 }
