@@ -982,3 +982,57 @@ test("Vista Computer treeview disclosures preserve real folder selection",async(
   await computerToggle.click();
   await expect(drive).toHaveAttribute("aria-current","location");
 });
+
+
+test("Vista original history sprites and breadcrumb addressbar navigate real Guest folders",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const address=win.locator(".explorer-address");
+  const history=address.getByRole("navigation",{name:"Folder history"});
+  const back=history.getByRole("button",{name:"Back",exact:true});
+  const forward=history.getByRole("button",{name:"Forward",exact:true});
+  const crumbs=address.getByRole("navigation",{name:"Folder path"});
+  const location=address.locator(".explorer-address__location-wrapper");
+  const search=address.getByRole("searchbox",{name:"Search files"});
+  const refresh=address.getByRole("button",{name:"Reload current folder"});
+  await expect(address.getByRole("button",{name:"Up",exact:true})).toHaveCount(0);
+  await expect(history).toHaveCSS("gap","0px");
+  await expect(back).toHaveCSS("width","27px");
+  await expect(back).toHaveCSS("height","27px");
+  await expect(back).toHaveCSS("background-image",/data:image\/webp;base64,/);
+  await expect(back).toBeDisabled();
+  await expect(back).toHaveCSS("background-position-y","-81px");
+  await expect(forward).toHaveCSS("transform","matrix(-1, 0, 0, 1, 0, 0)");
+  await expect(location).toHaveCSS("height","25px");
+  await expect(search).toHaveCSS("height","25px");
+  await expect(refresh).toHaveCSS("border-left-color","rgb(85, 93, 99)");
+  await expect(crumbs.getByRole("button",{name:"Computer",exact:true})).toBeVisible();
+  const nav=win.locator(".explorer-navigation");
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  const documents=crumbs.getByRole("button",{name:"Documents",exact:true});
+  await expect(documents).toHaveAttribute("aria-current","location");
+  await expect(documents).toHaveCSS("line-height","22px");
+  await expect(back).toBeEnabled();
+  if(info.project.name!=="chromium-mobile"){
+    await back.hover();
+    await expect(back).toHaveCSS("background-position-y","-27px");
+  }
+  await back.click();
+  await expect(crumbs.getByRole("button",{name:"Computer",exact:true})).toHaveAttribute("aria-current","location");
+  await expect(forward).toBeEnabled();
+  await forward.click();
+  await expect(documents).toHaveAttribute("aria-current","location");
+  await refresh.click();
+  await expect(documents).toHaveAttribute("aria-current","location");
+  await search.focus();
+  await expect(search).toHaveCSS("background-color","rgb(255, 255, 255)");
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect(refresh).toHaveCSS("border-right-color","rgb(85, 93, 99)");
+  await page.setViewportSize({width:390,height:844});
+  await expect(address).toBeVisible();
+  await expect(search).toBeVisible();
+  await expect(crumbs).toHaveCSS("overflow-x","auto");
+});
