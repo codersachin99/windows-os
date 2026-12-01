@@ -765,7 +765,7 @@ export function ExplorerApp({
   };
   const requestRename = () => {
     if (!selected || isBin || protectedSelection || hasProtectedRoot([selected.uri])) return;
-    if (theme === "win7") {
+    if (theme === "win7" || theme === "winvista") {
       setRenamingUri(selected.uri);
     } else {
       setName(selected.name);
