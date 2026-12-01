@@ -645,3 +645,28 @@ context test pattern (4bb314c). This is a test-interaction diagnosis,
 not yet a verified fix. Request focused CI for combined sorting and
 selection, including repaired write-boundary test. No full visual
 acceptance, main merge or release.
+
+
+## Vista Explorer source rubber-band selection
+
+Recovered exact frozen shared~bsod~games~main.js module 03f3.
+Source uses Euclidean 4px start threshold, content-local coordinates
+clamped to initial scroll extents, strict 22c9 rectangle intersection,
+Ctrl/Meta additive base (not toggle), edge auto-scroll 12px per frame
+within 24px of the edge, scroll-triggered hit recomputation, and
+pointerup/cancel cleanup. computer.js canBandSelect requires active
+folder; Computer overview remains disabled. Port source geometry and
+pointer lifecycle to live rendered data-key rows; exclude disabled
+rows, headers and native item drags. Consume the post-drag background
+click so selection remains. Original computer.css band border #39f
+and background rgba(51,153,255,.2). Commit f893647, a8601d1,
+9200aaf, b2c9f4d; geometry unit regression 04184b7; browser interaction
+6851038, a65006c. The React adapter permits touch pointer events but
+does not override browser native scrolling; real touch gestures and
+RTL horizontal scrolling still need dedicated verification. Auto-scroll
+is implemented but not yet browser-verified. Earlier bc508f0 run
+46633237044 passed TypeScript, unit tests and build; browser stage
+still running at last inspection. It does not include these new band
+commits. No duplicate CI request. Next: inspect that run, repair any
+failures, and verify band with combined checkpoint. No merge, release
+or full screenshot parity claim.
