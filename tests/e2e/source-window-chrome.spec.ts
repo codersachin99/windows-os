@@ -1086,3 +1086,45 @@ test("Vista instant search uses real Guest results and clears virtual location",
   await binSearch.fill("");
   await expect(binCrumbs.getByRole("button",{name:"Recycle Bin",exact:true})).toBeVisible();
 });
+
+
+test("Vista Computer and Bin inherit original menubar paint and actionable View",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  for(const app of ["computer","bin"]){
+    await page.locator('[data-test-desktop-icon="'+app+'"]').dblclick();
+    const win=page.locator('[data-test-window="'+app+'"]');
+    const toolbar=win.locator(".explorer-command");
+    await expect(toolbar).toHaveCSS("background-image",/rgb\(127, 166, 191\).*rgb\(57, 118, 156\).*rgb\(4, 73, 117\).*rgb\(74, 145, 170\)/);
+    await expect(toolbar).toHaveCSS("border-top-color","rgb(176, 200, 216)");
+    await expect(toolbar).toHaveCSS("border-bottom-color","rgb(2, 40, 65)");
+    const organize=toolbar.getByRole("button",{name:"Organize",exact:true});
+    const view=toolbar.getByRole("button",{name:"View",exact:true});
+    await expect(organize).toHaveCSS("color","rgb(255, 255, 255)");
+    await expect(view).toHaveCSS("color","rgb(255, 255, 255)");
+    if(info.project.name!=="chromium-mobile"){
+      await organize.hover();
+      await expect(organize).toHaveCSS("box-shadow",/rgba\(255, 255, 255, 0.333\).*inset|inset.*rgba\(255, 255, 255, 0.333\)/);
+    }
+    await organize.click();
+    const menu=toolbar.getByRole("menu",{name:"Organize",exact:true});
+    await expect(menu).toBeVisible();
+    await expect(menu.getByRole("menuitem",{name:"Close",exact:true})).toHaveCSS("color","rgb(27, 57, 86)");
+    await expect(menu.getByRole("menuitem",{name:"Undo",exact:true})).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await view.click();
+    const options=toolbar.getByRole("menu",{name:"View options"});
+    await expect(options.getByRole("menuitemradio")).toHaveCount(8);
+    await expect(options.getByRole("slider")).toHaveAttribute("max","7");
+    await options.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+    await expect(win.locator(".explorer-list")).toHaveClass(/has-details/);
+    await view.click();
+    await expect(options.getByRole("menuitemradio",{name:"Details",exact:true})).toHaveAttribute("aria-checked","true");
+    await options.getByRole("menuitemradio",{name:"Tiles",exact:true}).click();
+    await expect(win.locator(".explorer-list")).toHaveClass(/has-tiles/);
+    await win.locator('[data-source-window-control="close"]').click();
+    await expect(win).toHaveCount(0);
+  }
+});
