@@ -31,6 +31,25 @@ describe("legacy volume/session boundary", () => {
     expect(session.pathConfig.drives).toEqual([]);
     expect(session.toUri("C:\\file.txt")).toBeNull();
   });
+  it("does not materialize optical or disconnected removable device directories", async () => {
+    const store=new VirtualFileStore();
+    const session=new LegacyVolumeSession(store,{...runtime,disks:[
+      {...runtime.disks[0],type:"system",mounted:true},
+      {letter:"Z",path:"/storage/system/optical",type:"disc",mounted:true},
+      {letter:"E",path:"/storage/system/usb",type:"removable",mounted:false},
+      {letter:"F",path:"/storage/system/unknown-usb",type:"removable"},
+      {letter:"G",path:"/storage/system/connected-usb",type:"removable",mounted:true}
+    ]});
+    await session.mount();
+    expect(session.toUri("Z:\\file.txt")).toBeNull();
+    expect(session.toUri("E:\\file.txt")).toBeNull();
+    expect(session.toUri("F:\\file.txt")).toBeNull();
+    expect(session.toUri("G:\\file.txt")).toBe("/storage/system/connected-usb/file.txt");
+    expect(await store.stat("/storage/system/optical")).toBeNull();
+    expect(await store.stat("/storage/system/usb")).toBeNull();
+    expect(await store.stat("/storage/system/unknown-usb")).toBeNull();
+    expect(await store.stat("/storage/system/connected-usb")).toMatchObject({type:"directory"});
+  });
   it("rejects duplicates, paths outside source root and occupied mounts", async () => {
     expect(() => new LegacyVolumeSession(new VirtualFileStore(), {
       ...runtime, disks: [runtime.disks[0], runtime.disks[0]]
