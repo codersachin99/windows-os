@@ -1460,3 +1460,42 @@ test("Vista mounted System drive cannot be renamed or removed through ordinary f
   await win.getByRole("button",{name:"Back",exact:true}).click();
   await expect(disk).toBeVisible();
 });
+
+
+test("Vista source inline rename preserves the file extension and supports cancellation",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles({
+    name:"VistaBefore.txt",mimeType:"text/plain",buffer:Buffer.from("Vista inline rename preserves bytes")
+  });
+  const before=win.locator('[data-test-explorer-item="VistaBefore.txt"]');
+  await expect(before).toBeVisible();
+  const view=win.locator(".explorer-command").getByRole("button",{name:"View",exact:true});
+  await view.click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  await before.click();
+  await before.press("F2");
+  const rename=win.locator('[data-test-source-listview-rename]');
+  await expect(rename).toBeFocused();
+  await expect(rename).toHaveValue("VistaBefore");
+  await expect(rename).toHaveAttribute("maxlength","30");
+  await expect(rename).toHaveCSS("width","204px");
+  await rename.fill("VistaCancelled");
+  await rename.press("Escape");
+  await expect(rename).toHaveCount(0);
+  await expect(before).toBeVisible();
+  await before.click({button:"right"});
+  await win.getByRole("menuitem",{name:"Rename",exact:true}).click();
+  await expect(rename).toBeFocused();
+  await rename.fill("VistaAfter");
+  await rename.press("Enter");
+  await expect(before).toHaveCount(0);
+  const after=win.locator('[data-test-explorer-item="VistaAfter.txt"]');
+  await expect(after).toBeVisible();
+  await after.dblclick();
+  await expect(page.locator('[data-test-window="notepad"] .cm-content')).toContainText("Vista inline rename preserves bytes");
+});
