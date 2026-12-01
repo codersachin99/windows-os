@@ -934,6 +934,22 @@ test("Vista Computer treeview disclosures preserve real folder selection",async(
   const desktop=quick.getByRole("button",{name:"Desktop",exact:true});
   const home=computer.getByRole("button",{name:"Computer",exact:true});
   const drive=computer.locator(".explorer-vista-group-body button:not(:disabled)").first();
+  const dvd=computer.getByRole("button",{name:"DVD RW Drive (Z:)",exact:true});
+  await expect(drive).toHaveText("System (C:)");
+  await expect(dvd).toBeDisabled();
+  for(const [button,filename] of [
+    [desktop,"desktop.96562ad8.webp"],
+    [drive,"disk-os.1f1c9bad.webp"],
+    [dvd,"disk-cd.4027c51c.webp"]
+  ] as const){
+    const image=button.locator("img");
+    await expect(image).toHaveAttribute("src","/assets/images/"+filename);
+    await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+  for(const filename of ["disk-data.592813cc.webp","disk-connected.429ce7d2.webp","disk-disconnected.e00e808d.webp"]){
+    const response=await page.request.get("/assets/images/"+filename);
+    expect(response.ok()).toBe(true);
+  }
   await expect(quickToggle).toHaveAttribute("aria-expanded","true");
   await expect(computerToggle).toHaveAttribute("aria-expanded","true");
   await desktop.click();
