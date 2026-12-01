@@ -1132,6 +1132,9 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
 
 test("Vista Computer root displays the real mounted System disk",async({page})=>{
   await page.setViewportSize({width:1280,height:900});
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>({})});
+  });
   await page.goto("/?theme=winvista");
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
@@ -1187,4 +1190,40 @@ test("Vista Computer disk groups collapse independently without mounting optical
   await win.getByRole("button",{name:"Back",exact:true}).click();
   await expect(hdd).toHaveAttribute("aria-expanded","true");
   await expect(removable).toHaveAttribute("aria-expanded","true");
+});
+
+test("Vista Computer shows estimated browser quota and updates on reload",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>({quota:4096,usage:1024})});
+  });
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const disk=win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]');
+  const meter=disk.getByRole("meter");
+  await expect(meter).toHaveAttribute("aria-valuenow","25");
+  await expect(disk).toContainText("3.0 KB free of 4.0 KB");
+  await expect(disk.locator(".explorer-vista-disk-capacity")).toHaveAttribute("title",/not physical disk capacity/);
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>({quota:10240,usage:9216})});
+  });
+  await win.getByRole("button",{name:"Reload current folder"}).click();
+  await expect(meter).toHaveAttribute("aria-valuenow","90");
+  await expect(meter).toHaveClass(/is-full/);
+  await expect(disk).toContainText("1.0 KB free of 10.0 KB");
+  await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  await expect(disk).toContainText("10.0 KB");
+  await expect(disk).toContainText("1.0 KB");
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>{throw new Error("unavailable")}});
+  });
+  await win.getByRole("button",{name:"Reload current folder"}).click();
+  await expect(disk).not.toContainText("10.0 KB");
+  await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+  await win.getByRole("menuitemradio",{name:"Tiles",exact:true}).click();
+  await expect(meter).toHaveCount(0);
+  await expect(win.locator('[data-test-vista-optical-device]').getByRole("meter")).toHaveCount(0);
 });
