@@ -854,7 +854,8 @@ export function ExplorerApp({
       case "send-to":case "properties":break;
     }
   };
-  const detailsSourceWidth=theme==="win7"?SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH:undefined;
+  const sourceDetails=theme==="win7"||theme==="winvista";
+  const detailsSourceWidth=sourceDetails?SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH:undefined;
   const navigationHome = <button className="explorer-navigation__home"
           aria-current={state.path===(recycleBinPath??"/")?"location":undefined}
           onClick={() => void execute(() => session.open(recycleBinPath ?? "/"))}>
@@ -949,7 +950,8 @@ export function ExplorerApp({
               sourceComputerIconArtwork(item,shortcutIcons[item.uri],theme);
             const displayName=disk?.label??item.name;
             const diskInfo=disk?<>
-              <span className="listview__item-label" title={item.uri}>{displayName}</span>
+              <span className="listview__item-label" title={item.uri}
+                style={state.viewMode==="details"?{width:sourceComputerDetailsLabelWidth(false)}:undefined}>{displayName}</span>
               {(state.viewMode==="tiles"||state.viewMode==="content")&&disk.capacity&&
                 <span className="explorer-vista-disk-capacity" title={sourceGuest&&vistaQuota?.quota&&item.uri===SOURCE_COMPUTER_ROOT+"/drive0"?"Estimated browser storage quota for this origin; not physical disk capacity":undefined}>
                   <span role="meter" aria-label="Disk space used" aria-valuemin={0} aria-valuemax={100}
@@ -998,13 +1000,18 @@ export function ExplorerApp({
                 alt="" draggable={false} />
             </span>
             {disk ? <>
-              {state.viewMode==="content"
-                ? <span className="listview__item-info">{diskInfo}</span>
-                : diskInfo}
-              {state.viewMode==="details"&&[disk.typeLabel,
-                disk.capacity?sourceSizeFromBytes(disk.capacity.size):"",
-                disk.capacity?sourceSizeFromBytes(disk.capacity.free):""].map((value,index)=>
-                  <SourceListViewExtra key={index}>{value}</SourceListViewExtra>)}
+              {state.viewMode==="details"
+                ? <span className="listview__item-info" data-test-source-details-info="">
+                    {diskInfo}
+                    {[disk.typeLabel,
+                      disk.capacity?sourceSizeFromBytes(disk.capacity.size):"",
+                      disk.capacity?sourceSizeFromBytes(disk.capacity.free):""].map((value,index)=>
+                        <SourceListViewExtra key={index} width={SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH}
+                          count={3} details>{value}</SourceListViewExtra>)}
+                  </span>
+                : state.viewMode==="content"
+                  ? <span className="listview__item-info">{diskInfo}</span>
+                  : diskInfo}
             </> : state.viewMode === "content"
               ? <span className="listview__item-info" data-test-source-content-extras="">
                   {renamingUri === item.uri
@@ -1018,7 +1025,7 @@ export function ExplorerApp({
                   {sourceComputerItemExtras(item, "content", found !== null, volume).map((value,index) =>
                     <SourceListViewExtra key={index}>{value}</SourceListViewExtra>)}
                 </span>
-              : state.viewMode === "details" && theme === "win7"
+              : state.viewMode === "details" && sourceDetails
               ? <span className="listview__item-info" data-test-source-details-info="">
                   {renamingUri === item.uri
                     ? <SourceListItemRename originalName={item.name}
@@ -1055,7 +1062,7 @@ export function ExplorerApp({
                   {isBin && item.originalPath ? item.originalPath.split("/").pop()
                     : found !== null ? sourceMarkedName(item.name, foundHighlights[item.uri]) : item.name}
                 </span>}
-            {!disk && ((state.viewMode === "details" && theme !== "win7") ||
+            {!disk && ((state.viewMode === "details" && !sourceDetails) ||
                 (state.viewMode === "tiles" && theme !== "win7")) &&
               sourceComputerItemExtras(item, state.viewMode).map((value,index) =>
                 <SourceListViewExtra key={index}>{value}</SourceListViewExtra>)}
@@ -1065,16 +1072,21 @@ export function ExplorerApp({
             data-test-vista-optical-device="" aria-label="DVD RW Drive (Z:)"
             title="The source Z: DVD device is not writable or mounted">
             <span className="listview__item-iconbox"><img src={sourceNavigationArtwork("winvista","disk-cd")!} alt=""/></span>
-            <span className="listview__item-label">DVD RW Drive (Z:)</span>
-            {state.viewMode==="details"&&["Removable Disk","",""].map((value,index)=>
-              <SourceListViewExtra key={index}>{value}</SourceListViewExtra>)}
+            {state.viewMode==="details"
+              ? <span className="listview__item-info" data-test-source-details-info="">
+                  <span className="listview__item-label" style={{width:sourceComputerDetailsLabelWidth(false)}}>DVD RW Drive (Z:)</span>
+                  {["Removable Disk","",""].map((value,index)=>
+                    <SourceListViewExtra key={index} width={SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH}
+                      count={3} details>{value}</SourceListViewExtra>)}
+                </span>
+              : <span className="listview__item-label">DVD RW Drive (Z:)</span>}
           </button>}
           {showEmpty && !state.busy && !searchBusy && !entries.length && <p className="explorer-empty">
             {state.search ? "No items match your search." : "This folder is empty."}
           </p>}
         </SourceListView>
   );
-  return <div className={"windows-explorer explorer-stage"+(theme==="win7"?" is-source-win7":theme==="win10"?" is-source-win10":(theme==="win8"||theme==="win81")?" is-source-win8":"")} data-test-explorer="" onKeyDown={handleKeys}>
+  return <div className={"windows-explorer explorer-stage"+(theme==="win7"?" is-source-win7":theme==="winvista"?" is-source-vista":theme==="win10"?" is-source-win10":(theme==="win8"||theme==="win81")?" is-source-win8":"")} data-test-explorer="" onKeyDown={handleKeys}>
     <div className="explorer-address">
       {sourceAddressBar
         ? <SourceWin7Navigation
@@ -1233,7 +1245,7 @@ export function ExplorerApp({
           }
         }}>
         {state.viewMode === "details" && <SourceListViewHeader
-          className="explorer-columns" useSourceWidths={theme==="win7"}
+          className="explorer-columns" useSourceWidths={sourceDetails}
           columns={vistaDiskRoot?[
             {key:"name",label:"Name",width:detailsSourceWidth},
             {key:"type",label:"Type",width:detailsSourceWidth},
