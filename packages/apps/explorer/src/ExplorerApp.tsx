@@ -871,9 +871,10 @@ export function ExplorerApp({
             ?? sourceShellAsset(theme,"computer") ?? legacyArt.computer}
             alt="" /> DVD RW Drive (Z:)
         </button>}</>;
+  const sourceAddressBar=theme==="win7"||theme==="winvista";
   return <div className={"windows-explorer explorer-stage"+(theme==="win7"?" is-source-win7":theme==="win10"?" is-source-win10":(theme==="win8"||theme==="win81")?" is-source-win8":"")} data-test-explorer="" onKeyDown={handleKeys}>
     <div className="explorer-address">
-      {theme === "win7"
+      {sourceAddressBar
         ? <SourceWin7Navigation
             canGoBack={state.canGoBack} canGoForward={state.canGoForward}
             onBack={() => void execute(() => session.back())}
@@ -882,21 +883,21 @@ export function ExplorerApp({
             <button aria-label="Back" disabled={!state.canGoBack} onClick={() => void execute(() => session.back())}>◀</button>
             <button aria-label="Forward" disabled={!state.canGoForward} onClick={() => void execute(() => session.forward())}>▶</button>
           </>}
-      {/* Original Computer's Win7 address bar contains only the Back/Forward
+      {/* Original Computer's Win7/Vista address bar contains only the Back/Forward
           nav, location and optional search slot. Preserve the migration-era
           Up control solely for other themes until their source layouts port. */}
       {showExplorerUpControl(theme) &&
         <button aria-label="Up" disabled={state.path === "/"}
           onClick={() => void execute(() => session.up())}>↑</button>}
-      <div className={"explorer-address__location" + (theme === "win7" ? " is-source-win7" : "")}>
+      <div className={"explorer-address__location" + (sourceAddressBar ? " is-source-win7" : "")}>
         <span className="explorer-address__label">Address:</span>
         <span className="explorer-address__location-wrapper">
           <input aria-label="Folder address" readOnly
-            tabIndex={theme === "win7" ? -1 : undefined}
-            className={theme === "win7" ? "explorer-address__source-path-input" : undefined}
+            tabIndex={sourceAddressBar ? -1 : undefined}
+            className={sourceAddressBar ? "explorer-address__source-path-input" : undefined}
             value={isBin && state.path === recycleBinPath ? "Recycle Bin" : state.path === "/" ? "Computer" : state.path} />
           <SourceAddressProgress fraction={searchBusy ? searchFraction : null} />
-          {theme === "win7" && <>
+          {sourceAddressBar && <>
             <SourceWin7Breadcrumbs
               items={sourceExplorerAddressBreadcrumbs(state.path, volume?.pathConfig,
                 trashPath, showSourceSearchLocation, classicSourceSearch)}
