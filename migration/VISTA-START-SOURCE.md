@@ -572,3 +572,28 @@ Mount root protection unchanged. New tests not yet executed.
 No duplicate CI request at this checkpoint; group with next
 functional repair. Next: verify original file operation
 availability, then remaining theme-specific parity.
+
+
+## Vista virtual overview and search operation availability
+
+Frozen computer.js toolbar New folder requires activePath and !isSearch;
+pasteToActive and selectAll require activePath; mounted overview has a
+null activePath in the original. Source openMenu suppresses background
+context menus in search. Frozen main.js Explorer background Paste and
+Copy Path require a path, and New is hidden for limited destinations.
+React Vista stores the real mount container as its overview, so derive
+explicit overview/virtual-search predicates instead of treating the
+container or the underlying search scope as an ordinary writable folder.
+Hide New folder and background New, disable upload/paste at overview
+and search, guard direct creation/upload/paste/drag destination actions,
+omit background drop target markers, suppress background search menu
+and root Ctrl+A. Actual disk rows remain valid drop destinations at
+overview; ordinary directories retain operations. Existing root item
+read/open and supported shortcut creation remain available. Context
+New starts inline rename in Vista as in Win7. Other themes retain their
+preexisting adapter behavior, pending separate audit. Changes 9e3b720,
+409c376, 600aab5. Regression uses a real file, copies it, checks root
+paste/creation restrictions and search write guards, then clears search.
+Request focused CI for these changes and inline rename since the green
+6ea1db5 checkpoint. No claim of pass until verified; full acceptance
+and screenshot comparison remain pending.
