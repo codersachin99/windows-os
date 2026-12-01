@@ -42,6 +42,7 @@ import {sourceBinItemMenu,type SourceBinItemAction} from "./sourceBinItemMenu";
 import {sourceExplorerItemMenu,sourceExplorerDownloadableItems,
   sourceExplorerSendToMenu,type SourceExplorerItemAction} from "./sourceExplorerItemMenu";
 import {sourceExplorerSubmenuPlacement} from "./sourceExplorerSubmenuPlacement";
+import { SOURCE_EXPLORER_SORT_OPTIONS,sourceExplorerSortBy,sourceSortExplorerEntries,type SourceExplorerSort } from "./sourceExplorerSort";
 import { SourceListView, SourceListViewExtra, SourceListViewHeader } from "@windows-os/ui/listview";
 import { SourceListViewItem, sourceListItemHighlightParts } from "@windows-os/ui/listitem";
 import { SourceListItemRename } from "@windows-os/ui/rename";
@@ -181,7 +182,7 @@ export function ExplorerApp({
   const [confirm, setConfirm] = useState<"recycle" | "permanent" | "empty" | null>(null);
   const [context, setContext] = useState<{
     kind:"item"|"background"; x:number;y:number;
-    anchorX:number;anchorY:number;viewOpen:boolean;newOpen:boolean;
+    anchorX:number;anchorY:number;viewOpen:boolean;newOpen:boolean;sortOpen:boolean;
     sendToOpen:boolean;uri?:string
   }|null>(null);
   const contextRef=useRef<HTMLDivElement>(null);
@@ -279,7 +280,11 @@ export function ExplorerApp({
   const showSourceSearchLocation = searchBusy || found !== null;
   const classicSourceSearch = Boolean(initialFind || (initialSourceSearch &&
     initialSourceSearch.namePattern !== null));
-  const visible = found ?? session.visible();
+  const [vistaSort,setVistaSort]=useState<SourceExplorerSort|null>(null);
+  const displayedSort=vistaSort??{key:"name",ascending:true} as const;
+  const unsorted=found??session.visible();
+  const visible=theme==="winvista"&&vistaSort&&found===null
+    ?sourceSortExplorerEntries(unsorted,vistaSort):unsorted;
   // Stable data signature: icon-map renders do not cause filesystem read loops.
   const sourceShortcutEntries=visible.filter(sourceIsShortcutEntry);
   const sourceShortcutSignature=sourceShortcutEntries.map(item=>
@@ -714,10 +719,10 @@ export function ExplorerApp({
   // the same separate side-flipping BaseMenu as item Send to. Position it
   // against its trigger after layout, without changing root menu height.
   useLayoutEffect(()=>{
-    if(context?.kind!=="background"||(!context.viewOpen&&!context.newOpen))return;
+    if(context?.kind!=="background"||(!context.viewOpen&&!context.newOpen&&!context.sortOpen))return;
     const parent=contextRef.current,child=backgroundSubmenuRef.current;
     const selector=context.viewOpen?"[data-test-explorer-context-view]":
-      "[data-test-explorer-context-new]";
+      context.sortOpen?"[data-test-explorer-context-sort]":"[data-test-explorer-context-new]";
     const trigger=parent?.querySelector<HTMLElement>(selector);
     if(!parent||!child||!trigger)return;
     const bounds=parent.getBoundingClientRect();
@@ -734,7 +739,7 @@ export function ExplorerApp({
     // dismiss it before the pointer reaches the child.
     child.dataset.cascade=placement.top>=bounds.height||
       placement.top+child.offsetHeight<=0?"stacked":"adjacent";
-  },[context?.kind,context?.viewOpen,context?.newOpen,context?.x,context?.y,contextViewport]);
+  },[context?.kind,context?.viewOpen,context?.newOpen,context?.sortOpen,context?.x,context?.y,contextViewport]);
   const copyExplorerPath=()=>{
     const path=state.path;
     if(vistaOverview)return;
@@ -769,7 +774,7 @@ export function ExplorerApp({
     if (kind === "item" && uri && !state.selected.includes(uri)) session.select(uri);
     if (kind === "background") session.clearSelection();
     setContext({
-      kind,uri,viewOpen:false,newOpen:false,sendToOpen:false,
+      kind,uri,viewOpen:false,newOpen:false,sortOpen:false,sendToOpen:false,
       anchorX:event.clientX,anchorY:event.clientY,
       x:event.clientX,y:event.clientY
     });
@@ -1329,11 +1334,11 @@ export function ExplorerApp({
           event.target.closest("button"):null;
         if(!button||button.parentElement!==contextRef.current)return;
         if(button.hasAttribute("data-test-explorer-context-view")||
-          button.hasAttribute("data-test-explorer-context-new"))return;
-        if((context.viewOpen||context.newOpen)&&
+          button.hasAttribute("data-test-explorer-context-new")||button.hasAttribute("data-test-explorer-context-sort"))return;
+        if((context.viewOpen||context.newOpen||context.sortOpen)&&
           backgroundSubmenuRef.current?.dataset.cascade==="stacked")return;
-        if(context.viewOpen||context.newOpen)setContext(current=>current?{
-          ...current,viewOpen:false,newOpen:false
+        if(context.viewOpen||context.newOpen||context.sortOpen)setContext(current=>current?{
+          ...current,viewOpen:false,newOpen:false,sortOpen:false
         }:current);
       }}
       onKeyDown={event=>{
@@ -1346,13 +1351,14 @@ export function ExplorerApp({
         if(sourceMenuArrowFocus(focusHost,event.target,event.key)){
           event.preventDefault();return;
         }
-        if(event.key==="ArrowLeft"&&(context.viewOpen||context.newOpen||context.sendToOpen)){
+        if(event.key==="ArrowLeft"&&(context.viewOpen||context.newOpen||context.sortOpen||context.sendToOpen)){
           event.preventDefault();
           const parent=context.viewOpen?"[data-test-explorer-context-view]":
             context.newOpen?"[data-test-explorer-context-new]":
+            context.sortOpen?"[data-test-explorer-context-sort]":
               "[data-test-explorer-item-send-to]";
           setContext(current=>current?{
-            ...current,viewOpen:false,newOpen:false,sendToOpen:false
+            ...current,viewOpen:false,newOpen:false,sortOpen:false,sendToOpen:false
           }:current);
           window.requestAnimationFrame(()=>contextRef.current
             ?.querySelector<HTMLButtonElement>(parent)?.focus({preventScroll:true}));
@@ -1391,7 +1397,7 @@ export function ExplorerApp({
                 sendToRef.current?.dataset.cascade==="stacked")return current;
               return current.sendToOpen===open?current:{
                 ...current,sendToOpen:open,
-                viewOpen:false,newOpen:false
+                viewOpen:false,newOpen:false,sortOpen:false
               };
             });
           }}
@@ -1399,7 +1405,7 @@ export function ExplorerApp({
             if(action.id==="send-to"&&event.key==="ArrowRight"){
               event.preventDefault();
               setContext(current=>current?{
-                ...current,sendToOpen:true,viewOpen:false,newOpen:false
+                ...current,sendToOpen:true,viewOpen:false,newOpen:false,sortOpen:false
               }:current);
               window.requestAnimationFrame(()=>sendToRef.current
                 ?.querySelector<HTMLButtonElement>('button:not(:disabled)')
@@ -1410,7 +1416,7 @@ export function ExplorerApp({
             if(action.id==="send-to"){
               setContext(current=>current?{
                 ...current,sendToOpen:true,
-                viewOpen:false,newOpen:false
+                viewOpen:false,newOpen:false,sortOpen:false
               }:current);
             }else contextAction(()=>runSourceItemAction(action.id));
           }}>{action.label}</button>)}
@@ -1437,13 +1443,13 @@ export function ExplorerApp({
         <button role="menuitem" aria-expanded={context.viewOpen}
           aria-haspopup="menu" data-test-explorer-context-view=""
           onPointerMove={()=>setContext(current=>current&&!current.viewOpen&&
-            !(current.newOpen&&backgroundSubmenuRef.current?.dataset.cascade==="stacked")
-            ? {...current,viewOpen:true,newOpen:false}:current)}
+            !((current.newOpen||current.sortOpen)&&backgroundSubmenuRef.current?.dataset.cascade==="stacked")
+            ? {...current,viewOpen:true,newOpen:false,sortOpen:false}:current)}
           onKeyDown={event=>{
             if(event.key==="ArrowRight"){
               event.preventDefault();
               setContext(current=>current?{
-                ...current,viewOpen:true,newOpen:false
+                ...current,viewOpen:true,newOpen:false,sortOpen:false
               }:current);
               window.requestAnimationFrame(()=>backgroundSubmenuRef.current
                 ?.querySelector<HTMLButtonElement>('[role="menuitemradio"]')
@@ -1451,8 +1457,22 @@ export function ExplorerApp({
             }
           }}
           onClick={()=>setContext(current=>current?{
-            ...current,viewOpen:true,newOpen:false
+            ...current,viewOpen:true,newOpen:false,sortOpen:false
           }:current)}>View ▸</button>
+        {theme==="winvista"&&<button role="menuitem" aria-expanded={context.sortOpen}
+          aria-haspopup="menu" data-test-explorer-context-sort=""
+          onPointerMove={()=>setContext(current=>current&&!current.sortOpen&&
+            !((current.viewOpen||current.newOpen)&&backgroundSubmenuRef.current?.dataset.cascade==="stacked")
+            ?{...current,sortOpen:true,viewOpen:false,newOpen:false}:current)}
+          onKeyDown={event=>{
+            if(event.key==="ArrowRight"){
+              event.preventDefault();
+              setContext(current=>current?{...current,sortOpen:true,viewOpen:false,newOpen:false}:current);
+              window.requestAnimationFrame(()=>backgroundSubmenuRef.current
+                ?.querySelector<HTMLButtonElement>('[role="menuitemradio"]')?.focus({preventScroll:true}));
+            }
+          }}
+          onClick={()=>setContext(current=>current?{...current,sortOpen:true,viewOpen:false,newOpen:false}:current)}>Sort by ▸</button>}
         <button role="menuitem" onClick={()=>contextAction(
           refreshFolder
         )}>Refresh</button>
@@ -1478,13 +1498,13 @@ export function ExplorerApp({
           <button role="menuitem" aria-expanded={context.newOpen}
             aria-haspopup="menu" data-test-explorer-context-new=""
             onPointerMove={()=>setContext(current=>current&&!current.newOpen&&
-              !(current.viewOpen&&backgroundSubmenuRef.current?.dataset.cascade==="stacked")
-              ? {...current,newOpen:true,viewOpen:false}:current)}
+              !((current.viewOpen||current.sortOpen)&&backgroundSubmenuRef.current?.dataset.cascade==="stacked")
+              ? {...current,newOpen:true,viewOpen:false,sortOpen:false}:current)}
             onKeyDown={event=>{
               if(event.key==="ArrowRight"){
                 event.preventDefault();
                 setContext(current=>current?{
-                  ...current,newOpen:true,viewOpen:false
+                  ...current,newOpen:true,viewOpen:false,sortOpen:false
                 }:current);
                 window.requestAnimationFrame(()=>backgroundSubmenuRef.current
                   ?.querySelector<HTMLButtonElement>('[data-test-explorer-context-new-kind="folder"]')
@@ -1492,23 +1512,35 @@ export function ExplorerApp({
               }
             }}
             onClick={()=>setContext(current=>current?{
-              ...current,newOpen:true,viewOpen:false
+              ...current,newOpen:true,viewOpen:false,sortOpen:false
             }:current)}>New ▸</button>
         </>}
         <button role="menuitem" disabled title="Source Explorer Properties not migrated">
           Properties</button>
-        {(context.viewOpen||context.newOpen)&&
+        {(context.viewOpen||context.newOpen||context.sortOpen)&&
           <div ref={backgroundSubmenuRef} role="menu"
             className="explorer-context-menu__submenu"
             data-test-explorer-background-submenu=""
-            aria-label={context.viewOpen?"View":"New"}>
+            aria-label={context.viewOpen?"View":context.sortOpen?"Sort by":"New"}>
             {context.viewOpen?SOURCE_VIEW_MODES.map(mode=>
               <button key={mode.value} role="menuitemradio"
                 aria-checked={state.viewMode===mode.value}
                 data-test-explorer-context-mode={mode.value}
                 onClick={()=>contextAction(()=>session.setViewMode(mode.value))}>
                 {theme==="onebit"?<span className="source-onebit-menu-indicator" aria-hidden="true"/>:state.viewMode===mode.value?"✓ ":"　"}{mode.label}
-              </button>):([
+              </button>):context.sortOpen?<>
+              {SOURCE_EXPLORER_SORT_OPTIONS.map(option=><button key={option.key} role="menuitemradio"
+                aria-checked={displayedSort.key===option.key} data-test-explorer-sort-key={option.key}
+                onClick={()=>contextAction(()=>setVistaSort(current=>sourceExplorerSortBy(current??{key:"name",ascending:true},option.key)))}>
+                {displayedSort.key===option.key?"✓ ":"　"}{option.label}
+              </button>)}
+              <div role="separator" className="explorer-sort-separator"/>
+              {[true,false].map(ascending=><button key={String(ascending)} role="menuitemradio"
+                aria-checked={displayedSort.ascending===ascending} data-test-explorer-sort-direction={ascending?"asc":"desc"}
+                onClick={()=>contextAction(()=>setVistaSort(current=>({key:current?.key??"name",ascending})))}>
+                {displayedSort.ascending===ascending?"✓ ":"　"}{ascending?"Ascending":"Descending"}
+              </button>)}
+            </>:([
                 ["folder","Folder"],["richtext","Rich Text Document"],
                 ["text","Text Document"]
               ] as const).map(([kind,label])=>
