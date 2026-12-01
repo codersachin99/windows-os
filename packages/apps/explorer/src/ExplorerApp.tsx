@@ -17,6 +17,7 @@ import {
 import { fileClipboard, fileDragSession, fileStore, sourceFilesystemRuntime,
   SOURCE_FINAL_DESKTOP_MENU_FLAGS } from "@windows-os/sdk";
 import { ExplorerSession, type ExplorerViewMode } from "./model";
+import {useSourceExplorerBand} from "./useSourceExplorerBand";
 import { SearchDialog } from "@windows-os/apps/search-dialog";
 import { SearchCompanion } from "@windows-os/apps/search-companion";
 import { SOURCE_INSTANT_SEARCH_DELAY_MS, sourceExplorerSearchStyle, sourceWin7InstantSearch } from "./searchStyle";
@@ -411,6 +412,8 @@ export function ExplorerApp({
   const vistaVirtualSearch=theme==="winvista"&&!isBin&&
     (showSourceSearchLocation||Boolean(state.search.trim()));
   const canWriteCurrentFolder=!isBin&&!vistaOverview&&!vistaVirtualSearch;
+  const bandEnabled=theme==="winvista"&&!vistaOverview;
+  const band=useSourceExplorerBand(bandEnabled,state.path,state.selected,paths=>session.selectPaths(paths));
   const canWriteDropDirectory=(directory:string)=>!isBin&&
     !(theme==="winvista"&&(vistaVirtualSearch||
       directory===(volume?.pathConfig.root??"/")));
@@ -1289,13 +1292,15 @@ export function ExplorerApp({
         data-windows-os-drop-directory={canWriteCurrentFolder ? state.path : undefined}
         aria-label="Folder contents"
         ref={contentRef} tabIndex={-1}
+        data-source-band-enabled={bandEnabled?"":undefined}
+        onPointerDown={band.startBand}
         onDragOver={event => overDrop(event, state.path)}
         onDragLeave={event => {
           if (!event.currentTarget.contains(event.relatedTarget as Node)) setDropTarget(null);
         }}
         onDrop={event => dropFiles(event, state.path)}
         onClick={event=>{
-          if(theme!=="winvista"||event.ctrlKey||event.metaKey)return;
+          if(theme!=="winvista"||band.consumeDrag()||event.ctrlKey||event.metaKey)return;
           const target=event.target;
           if(target instanceof Element&&
             !target.closest(".explorer-item,button,input,select,textarea,[role=menu]"))
@@ -1330,6 +1335,8 @@ export function ExplorerApp({
           {vistaOtherEntries.length>0&&renderFileList(vistaOtherEntries,false,false)}
         </> : renderFileList(visible)}
 
+        {band.rect&&<div aria-hidden="true" className="computer__pane-band" data-test-explorer-band=""
+          style={{left:band.rect.left,top:band.rect.top,width:band.rect.right-band.rect.left,height:band.rect.bottom-band.rect.top}}/>}
         {state.busy && <p className="explorer-empty">Loading...</p>}
       </section>
     </div>
