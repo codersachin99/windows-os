@@ -1289,3 +1289,51 @@ test("Vista Explorer source list paint follows real selection and keyboard focus
   expect(await first.evaluate(el=>getComputedStyle(el,"::after").backgroundColor)).toBe("rgba(0, 0, 0, 0.133)");
   await expect(first).toHaveCSS("position","relative");
 });
+
+
+test("Vista Details uses source column geometry for mounted disks and ordinary files",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const view=win.locator(".explorer-command").getByRole("button",{name:"View",exact:true});
+  await view.click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  const columns=win.locator(".explorer-columns .listview__header-column");
+  const disk=win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]');
+  const dvd=win.locator('[data-test-vista-optical-device]');
+  await expect(columns).toHaveCount(4);
+  await expect(columns.nth(2)).toContainText("Total size");
+  await expect(columns.nth(3)).toContainText("Free space");
+  for(const column of await columns.all())await expect(column).toHaveCSS("width","220px");
+  for(const row of [disk,dvd]){
+    await expect(row.locator(".listview__item-iconbox")).toHaveCSS("width","16px");
+    await expect(row.locator(".listview__item-iconbox")).toHaveCSS("height","16px");
+    await expect(row.locator(".listview__item-label")).toHaveCSS("width","204px");
+    const extras=row.locator(".listview__item-extra");
+    await expect(extras).toHaveCount(3);
+    for(const extra of await extras.all())await expect(extra).toHaveCSS("width","220px");
+  }
+  await expect(dvd).toBeDisabled();
+  await disk.dblclick();
+  await expect(columns.nth(1)).toContainText("Date modified");
+  await expect(columns.nth(3)).toContainText("Size");
+  const users=win.locator('[data-test-explorer-item="Users"]');
+  await expect(users.locator(".listview__item-iconbox")).toHaveCSS("width","16px");
+  const label=users.locator(".listview__item-label");
+  await expect(label).toHaveCSS("width","204px");
+  await expect(users.locator(".listview__item-extra")).toHaveCount(3);
+  await expect(label).toHaveCSS("border-left-width","1px");
+  await page.locator(".windows-desktop").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect(label).toHaveCSS("border-right-width","1px");
+  await expect(label).toHaveCSS("border-left-width","0px");
+  await page.locator(".windows-desktop").evaluate(el=>el.removeAttribute("dir"));
+  const content=win.locator(".explorer-content");
+  expect(await content.evaluate(el=>el.scrollWidth>=880)).toBe(true);
+  await page.setViewportSize({width:390,height:844});
+  await expect(columns.nth(1)).toBeHidden();
+  await expect(columns.nth(2)).toBeHidden();
+  await expect(columns.nth(3)).toBeVisible();
+  await expect(users).toBeVisible();
+});
