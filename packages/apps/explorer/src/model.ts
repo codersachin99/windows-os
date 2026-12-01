@@ -2,6 +2,7 @@ import {
   FileStoreError, getParentDirectory, normalizeFileUri,
   type FileEntry, type VirtualFileStore
 } from "@windows-os/filesystem";
+import {sourceExplorerPick} from "./sourceExplorerSelection";
 
 /**
  * Source-following Explorer navigation/session state from computer.js:
@@ -30,6 +31,7 @@ export class ExplorerSession {
   private stop: (() => void) | null = null;
   private closed = false;
   private revision = 0;
+  private selectionAnchor:string|null=null;
 
   constructor(private readonly filesystem: VirtualFileStore, path = "/", rootPath?: string) {
     const initial = normalizeFileUri(path);
@@ -85,15 +87,25 @@ export class ExplorerSession {
     const search = this.state.search.trim().toLocaleLowerCase();
     return this.state.items.filter(item => item.name.toLocaleLowerCase().includes(search));
   }
-  select(uri: string, toggle = false): void {
-    if (toggle) {
-      const selected = this.state.selected.includes(uri)
-        ? this.state.selected.filter(x => x !== uri) : [...this.state.selected, uri];
-      this.set({ selected });
-    } else this.set({ selected: [uri] });
+  select(uri:string,toggle=false):void {
+    this.pick(uri,{toggle});
   }
-  selectAll(): void { this.set({ selected: this.visible().map(item => item.uri) }); }
-  clearSelection(): void { this.set({ selected: [] }); }
+  pick(uri:string,options:{toggle?:boolean;range?:boolean;order?:readonly string[]}={}):void{
+    const next=sourceExplorerPick({
+      selection:this.state.selected,anchor:this.selectionAnchor,
+      order:options.order??this.visible().map(item=>item.uri),path:uri,
+      toggle:options.toggle,range:options.range
+    });
+    this.selectionAnchor=next.anchor;
+    this.set({selected:next.selection});
+  }
+  selectPaths(paths:readonly string[]):void{
+    const selected=Array.from(new Set(paths.filter(Boolean)));
+    this.selectionAnchor=selected[0]??null;
+    this.set({selected});
+  }
+  selectAll():void{this.selectPaths(this.visible().map(item=>item.uri));}
+  clearSelection():void{this.selectPaths([]);}
   search(query: string): void { this.set({ search: query }); }
   setViewMode(viewMode: ExplorerViewMode): void { this.set({ viewMode }); }
 
@@ -127,6 +139,7 @@ export class ExplorerSession {
       this.paths = [...this.paths.slice(0, this.position + 1), uri];
       this.position = this.paths.length - 1;
     }
+    this.selectionAnchor=null;
     this.set({ path: uri, selected: [], search: "", ...this.history() });
     await this.refresh();
   }
