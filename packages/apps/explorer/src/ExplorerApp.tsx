@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
 import {legacyArt,sourceShellAsset,sourceThemeProgramArt,sourceThemeSpecialFolderArt} from "@windows-os/assets";
 import {
   searchFiles, SourceSearchIndex, decodeSourceFindPath, decodeSourceSearchPath, sourceFindSearchRequest,
@@ -99,6 +99,26 @@ const viewOptions: { value: ExplorerViewMode; label: string }[] = [
  * original Computer session/view model. Source disks, shell actions, drag/drop
  * and trash semantics are still pending and intentionally not fabricated.
  */
+/** Frozen Computer TreeviewCollapse: independently open by default;
+ * disclosure changes only visibility, not the active filesystem path. */
+function VistaNavigationGroup({name,header,children}:{
+  name:string;header:ReactNode;children:ReactNode;
+}){
+  const [open,setOpen]=useState(true);
+  const id=useId();
+  return <div className="explorer-vista-group" data-test-vista-navigation-group={name}>
+    <div className="explorer-vista-group-header">
+      <button type="button" className="explorer-vista-group-caret"
+        aria-label={"Toggle "+name+" treeview"} aria-expanded={open} aria-controls={id}
+        onClick={()=>setOpen(value=>!value)}>
+        <span aria-hidden="true"/>
+      </button>
+      {header}
+    </div>
+    <div id={id} className="explorer-vista-group-body" hidden={!open}>{children}</div>
+  </div>;
+}
+
 export function ExplorerApp({
   onOpenTextFile, onOpenPhotoFile, onOpenMediaFile, onLaunchSourceProgram, initialPath, recycleBinPath, onOpenFind,
   onClose, theme = "win7"
@@ -799,6 +819,44 @@ export function ExplorerApp({
     }
   };
   const detailsSourceWidth=theme==="win7"?SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH:undefined;
+  const navigationHome = <button className="explorer-navigation__home"
+          aria-current={state.path===(recycleBinPath??"/")?"location":undefined}
+          onClick={() => void execute(() => session.open(recycleBinPath ?? "/"))}>
+          <img src={isBin
+            ? sourceShellAsset(theme,visible.length?"binFull":"bin") ?? legacyArt.recycleBin
+            : sourceShellAsset(theme,"computer") ?? legacyArt.computer} alt="" />
+          {isBin ? "Recycle Bin" : "Computer"}
+        </button>;
+  const navigationDrives = <>{!isBin && volume?.pathConfig.drives.map(drive =>
+          <button key={drive.letter} className="explorer-navigation__home"
+            aria-current={state.path===volume.pathConfig.root+"/"+drive.path?"location":undefined}
+            onClick={() => void execute(() => session.open(
+              volume.pathConfig.root + "/" + drive.path
+            ))} title={drive.label + " (" + drive.letter + ":)"}>
+            <img src={sourceThemeProgramArt(theme,drive.letter==="C"?"disk-os":"disk-data")
+              ?? sourceShellAsset(theme,"computer") ?? legacyArt.computer} alt="" />
+            {drive.label} ({drive.letter}:)
+          </button>
+        )}</>;
+  const navigationQuick = <>{!isBin && volume && <button className="explorer-navigation__home"
+          aria-current={state.path===volume.desktopPath?"location":undefined}
+          onClick={() => void execute(() => session.open(volume.desktopPath))}>
+          <img src={sourceThemeProgramArt(theme,"desktop") ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> Desktop
+        </button>}
+        {shortcuts.map(shortcut =>
+          <button key={shortcut.label} className="explorer-navigation__home"
+            aria-current={state.path===shortcut.path?"location":undefined}
+            onClick={() => void execute(() => session.open(shortcut.path))}>
+            <img src={sourceThemeSpecialFolderArt(theme,shortcut.label)
+              ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> {shortcut.label}
+          </button>
+        )}</>;
+  const navigationDvd = <>{sourceGuest && <button className="explorer-navigation__home" disabled
+          title="The source Z: DVD device is not writable or mounted">
+          <img src={sourceThemeProgramArt(theme,"disk-cd")
+            ?? sourceShellAsset(theme,"computer") ?? legacyArt.computer}
+            alt="" /> DVD RW Drive (Z:)
+        </button>}</>;
   return <div className={"windows-explorer explorer-stage"+(theme==="win7"?" is-source-win7":theme==="win10"?" is-source-win10":(theme==="win8"||theme==="win81")?" is-source-win8":"")} data-test-explorer="" onKeyDown={handleKeys}>
     <div className="explorer-address">
       {theme === "win7"
@@ -927,44 +985,20 @@ export function ExplorerApp({
         initialScope={state.path} initialNamePattern={namePattern}
         onSearch={searchInComputer} onClose={() => setShowCompanion(false)} /> :
       <aside className="explorer-navigation">
-        <button className="explorer-navigation__home"
-          aria-current={state.path===(recycleBinPath??"/")?"location":undefined}
-          onClick={() => void execute(() => session.open(recycleBinPath ?? "/"))}>
-          <img src={isBin
-            ? sourceShellAsset(theme,visible.length?"binFull":"bin") ?? legacyArt.recycleBin
-            : sourceShellAsset(theme,"computer") ?? legacyArt.computer} alt="" />
-          {isBin ? "Recycle Bin" : "Computer"}
-        </button>
-        {!isBin && volume?.pathConfig.drives.map(drive =>
-          <button key={drive.letter} className="explorer-navigation__home"
-            aria-current={state.path===volume.pathConfig.root+"/"+drive.path?"location":undefined}
-            onClick={() => void execute(() => session.open(
-              volume.pathConfig.root + "/" + drive.path
-            ))} title={drive.label + " (" + drive.letter + ":)"}>
-            <img src={sourceThemeProgramArt(theme,drive.letter==="C"?"disk-os":"disk-data")
-              ?? sourceShellAsset(theme,"computer") ?? legacyArt.computer} alt="" />
-            {drive.label} ({drive.letter}:)
-          </button>
-        )}
-        {!isBin && volume && <button className="explorer-navigation__home"
-          aria-current={state.path===volume.desktopPath?"location":undefined}
-          onClick={() => void execute(() => session.open(volume.desktopPath))}>
-          <img src={sourceThemeProgramArt(theme,"desktop") ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> Desktop
-        </button>}
-        {shortcuts.map(shortcut =>
-          <button key={shortcut.label} className="explorer-navigation__home"
-            aria-current={state.path===shortcut.path?"location":undefined}
-            onClick={() => void execute(() => session.open(shortcut.path))}>
-            <img src={sourceThemeSpecialFolderArt(theme,shortcut.label)
-              ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> {shortcut.label}
-          </button>
-        )}
-        {sourceGuest && <button className="explorer-navigation__home" disabled
-          title="The source Z: DVD device is not writable or mounted">
-          <img src={sourceThemeProgramArt(theme,"disk-cd")
-            ?? sourceShellAsset(theme,"computer") ?? legacyArt.computer}
-            alt="" /> DVD RW Drive (Z:)
-        </button>}
+        {theme==="winvista" && !isBin ? <>
+          <VistaNavigationGroup name="Quick access" header={<span className="explorer-vista-group-label">Quick access</span>}>
+            {navigationQuick}
+          </VistaNavigationGroup>
+          <VistaNavigationGroup name="Computer" header={navigationHome}>
+            {navigationDrives}
+            {navigationDvd}
+          </VistaNavigationGroup>
+        </> : <>
+          {navigationHome}
+          {navigationDrives}
+          {navigationQuick}
+          {navigationDvd}
+        </>}
       </aside>}
       <section className={"explorer-content" +
           (dropTarget === state.path ? " is-drop-target" : "")}
