@@ -399,11 +399,22 @@ export function ExplorerApp({
   ];
   const hasProtectedRoot=(paths:readonly string[])=>paths.some(path=>protectedRoots.includes(path));
   const protectedSelection=hasProtectedRoot(state.selected);
+  // Vista uses the mounted Computer container as its virtual overview;
+  // neither that container nor shell:search is a source write destination.
+  const vistaOverview=theme==="winvista"&&!isBin&&
+    state.path===(volume?.pathConfig.root??"/");
+  const vistaVirtualSearch=theme==="winvista"&&!isBin&&
+    (showSourceSearchLocation||Boolean(state.search.trim()));
+  const canWriteCurrentFolder=!isBin&&!vistaOverview&&!vistaVirtualSearch;
+  const canWriteDropDirectory=(directory:string)=>!isBin&&
+    !(theme==="winvista"&&(vistaVirtualSearch||
+      directory===(volume?.pathConfig.root??"/")));
+
   const submitPrompt = (event: FormEvent) => {
     event.preventDefault();
     const text = name.trim();
     void execute(async () => {
-      if (prompt === "folder") await session.createFolder(text);
+      if (prompt === "folder" && canWriteCurrentFolder) await session.createFolder(text);
       else if (prompt === "rename" && selected && !hasProtectedRoot([selected.uri])) await session.rename(selected.uri, text);
       setPrompt(null);
       setName("");
@@ -438,6 +449,7 @@ export function ExplorerApp({
     fileClipboard.prepare(state.selected, mode);
   };
   const pasteSelection = () => void execute(async () => {
+    if(!canWriteCurrentFolder)return;
     await fileClipboard.paste(fileStore, state.path);
   });
   /** Original ExplorerItemMenu Download operates only on eligible file bytes.
@@ -481,7 +493,7 @@ export function ExplorerApp({
     !isBin && (Array.from(event.dataTransfer.types).includes(SHELL_DRAG_TYPE)
       || Array.from(event.dataTransfer.types).includes("Files"));
   const overDrop = (event: DragEvent<HTMLElement>, directory: string) => {
-    if (!canDrop(event)) return;
+    if (!canDrop(event)||!canWriteDropDirectory(directory)) return;
     event.preventDefault();
     event.stopPropagation();
     const internal = Array.from(event.dataTransfer.types).includes(SHELL_DRAG_TYPE);
@@ -490,7 +502,7 @@ export function ExplorerApp({
     if (dropTarget !== directory) setDropTarget(directory);
   };
   const dropFiles = (event: DragEvent<HTMLElement>, directory: string) => {
-    if (!canDrop(event)) return;
+    if (!canDrop(event)||!canWriteDropDirectory(directory)) return;
     event.preventDefault();
     event.stopPropagation();
     setDropTarget(null);
@@ -506,7 +518,7 @@ export function ExplorerApp({
     });
   };
   const upload = (files: FileList | null) => {
-    if (!files || isBin) return;
+    if (!files || !canWriteCurrentFolder) return;
     void execute(() => importDroppedFiles(fileStore, Array.from(files), state.path));
   };
   const handleKeys = (event: import("react").KeyboardEvent<HTMLDivElement>) => {
@@ -531,7 +543,7 @@ export function ExplorerApp({
     } else if (event.key.toLowerCase() === "v" && clipboardState.paths.length) {
       event.preventDefault(); pasteSelection();
     } else if (event.key.toLowerCase() === "a") {
-      event.preventDefault(); session.selectAll();
+      event.preventDefault(); if(!vistaOverview)session.selectAll();
     }
   };
   const runSearch = (query?: SourceFindQuery) => {
@@ -725,6 +737,7 @@ export function ExplorerApp({
   },[context?.kind,context?.viewOpen,context?.newOpen,context?.x,context?.y,contextViewport]);
   const copyExplorerPath=()=>{
     const path=state.path;
+    if(vistaOverview)return;
     if(!path){setMessage("No mounted folder path is available.");return;}
     if(!navigator.clipboard?.writeText){
       setMessage("Clipboard permission is unavailable.");return;
@@ -737,10 +750,11 @@ export function ExplorerApp({
   /** Source main.js ExplorerMenu New submenu creates the same safe Guest
    * folder/TXT/RTF objects as Desktop New, not host filesystem files. */
   const createSourceExplorerItem=(kind:DesktopNewItem)=>{
+    if(!canWriteCurrentFolder)return;
     void execute(async()=>{
       const uri=await createSourceDesktopItem(fileStore,state.path,kind);
       session.select(uri);
-      if(theme==="win7")setRenamingUri(uri);
+      if(theme==="win7"||theme==="winvista")setRenamingUri(uri);
     });
   };
 
@@ -750,6 +764,7 @@ export function ExplorerApp({
   ) => {
     event.preventDefault();
     event.stopPropagation();
+    if(kind==="background"&&vistaVirtualSearch)return;
     contextReturnFocus.current=event.currentTarget;
     if (kind === "item" && uri && !state.selected.includes(uri)) session.select(uri);
     if (kind === "background") session.clearSelection();
@@ -787,7 +802,7 @@ export function ExplorerApp({
 
   const organizeItems = sourceOrganizeItems({
     selectedPaths:state.selected, protectedRoots,
-    clipboardHasPaths:clipboardState.paths.length > 0,
+    clipboardHasPaths:canWriteCurrentFolder&&clipboardState.paths.length > 0,
     canMoveToTrash:Boolean(trashPath), isRecycleBin:isBin,
     recycleBinPath, canCloseWindow:Boolean(onClose)
   });
@@ -819,7 +834,7 @@ export function ExplorerApp({
   const canSendToDesktop=Boolean(!isBin&&sourceDesktopPath&&contextSelection.length&&
     contextSelection.every(item=>item.uri.startsWith(SOURCE_COMPUTER_ROOT+"/")&&
       !item.originalPath&&!sourceIsShortcutEntry(item)));
-  const canCompressGuest=Boolean(!isBin&&contextSelection.length&&
+  const canCompressGuest=Boolean(canWriteCurrentFolder&&contextSelection.length&&
     contextSelection.every(item=>!item.originalPath)&&
     sourceCanCompressSelection(state.path,contextSelection.map(item=>item.uri)));
   const sendToItems=sourceExplorerSendToMenu(canSendToDesktop,canCompressGuest);
@@ -1001,7 +1016,7 @@ export function ExplorerApp({
               ?shortcutIcons[item.uri]:undefined}
             data-source-icon-artwork={icon.exactSourceArtwork?"original":
               sourceShortcutCustomIconURL(shortcutIcons[item.uri]??"")?"custom":"fallback"}
-            data-windows-os-drop-directory={!isBin && item.type === "directory" ? item.uri : undefined}
+            data-windows-os-drop-directory={item.type === "directory"&&canWriteDropDirectory(item.uri) ? item.uri : undefined}
             aria-label={displayName}
             onClick={event => session.select(item.uri, event.ctrlKey || event.metaKey)}
             onContextMenu={event => showContext(event, "item", item.uri)}
@@ -1213,9 +1228,9 @@ export function ExplorerApp({
             legacy null Computer sentinel. Do not hide this existing action
             on root/search screens: it is used by Explorer, Bin and search
             workflows and must remain available for backwards compatibility. */}
-        <button onClick={() => { setName(""); setPrompt("folder"); }}>New folder</button>
-        <button type="button" onClick={() => fileInput.current?.click()}>Upload</button>
-        <input ref={fileInput} aria-label="Upload files" type="file" multiple hidden
+        {canWriteCurrentFolder&&<button onClick={() => { setName(""); setPrompt("folder"); }}>New folder</button>}
+        <button type="button" disabled={!canWriteCurrentFolder} onClick={() => fileInput.current?.click()}>Upload</button>
+        <input ref={fileInput} aria-label="Upload files" type="file" multiple hidden disabled={!canWriteCurrentFolder}
           onChange={event => {
             upload(event.currentTarget.files);
             event.currentTarget.value = "";
@@ -1223,7 +1238,7 @@ export function ExplorerApp({
         <button onClick={requestRename} disabled={state.selected.length !== 1 || protectedSelection}>Rename</button>
         <button disabled={!state.selected.length || protectedSelection} onClick={() => copySelection("cut")}>Cut</button>
         <button disabled={!state.selected.length || protectedSelection} onClick={() => copySelection("copy")}>Copy</button>
-        <button disabled={!clipboardState.paths.length} onClick={pasteSelection}>Paste</button>
+        <button disabled={!canWriteCurrentFolder||!clipboardState.paths.length} onClick={pasteSelection}>Paste</button>
         <button disabled={!state.selected.length || !trashPath || protectedSelection} onClick={requestDelete}
           title={trashPath ? "Move selected items to the Recycle Bin" : "Source trashPath not mounted"}>Delete</button>
       </>}
@@ -1259,7 +1274,7 @@ export function ExplorerApp({
       </aside>}
       <section className={"explorer-content" +
           (dropTarget === state.path ? " is-drop-target" : "")}
-        data-windows-os-drop-directory={isBin ? undefined : state.path}
+        data-windows-os-drop-directory={canWriteCurrentFolder ? state.path : undefined}
         aria-label="Folder contents"
         ref={contentRef} tabIndex={-1}
         onDragOver={event => overDrop(event, state.path)}
@@ -1449,20 +1464,20 @@ export function ExplorerApp({
           Empty Recycle Bin</button>}
         {!isBin&&<button role="menuitem"
           onClick={()=>contextAction(pasteSelection)}
-          disabled={!clipboardState.paths.length}>Paste</button>}
+          disabled={!canWriteCurrentFolder||!clipboardState.paths.length}>Paste</button>}
         {SOURCE_FINAL_DESKTOP_MENU_FLAGS.showMenuCopyPath&&
-          <button role="menuitem" data-test-explorer-context-copy-path=""
+          <button role="menuitem" data-test-explorer-context-copy-path="" disabled={vistaOverview}
             onClick={()=>contextAction(copyExplorerPath)}>Copy Path</button>}
         {SOURCE_FINAL_DESKTOP_MENU_FLAGS.showUploadFiles&&
           <button role="menuitem" data-test-explorer-context-upload=""
-            disabled={isBin}
+            disabled={!canWriteCurrentFolder}
             onClick={()=>contextAction(()=>fileInput.current?.click())}>
             Upload Files</button>}
         {SOURCE_FINAL_DESKTOP_MENU_FLAGS.showMapDirectory&&
           <button role="menuitem" data-test-explorer-context-map-directory=""
             disabled title="Mapped directory host-permission adapter is not yet migrated">
             Map Directory</button>}
-        {!isBin&&<>
+        {canWriteCurrentFolder&&<>
           <button role="menuitem" aria-expanded={context.newOpen}
             aria-haspopup="menu" data-test-explorer-context-new=""
             onPointerMove={()=>setContext(current=>current&&!current.newOpen&&
