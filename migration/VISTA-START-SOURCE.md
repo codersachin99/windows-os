@@ -388,3 +388,30 @@ No browser or unit test execution verified. Prior focused run
 5097ddd was not retrievable through the PR-only workflow lookup;
 no duplicate CI marker requested. Next: original Vista disk meter
 paint, file-list selection/hover parity, combined verification.
+
+
+## Vista source disk meter paint and Computer collapse overrides
+
+Frozen src/styles/system/vue-app.css base winui-progress specifies
+15px height, 2px vertical margin, clipped fill. Frozen
+theme-winvista-scss.js sets white track, #8e8f8f 1px border,
+3px radius; meter excludes non-meter track gradients. Exact five
+fill gradients and inset highlight are copied, with theme variables
+--progress-bg--meter=#069eb4 and --progress-bg--error=#ef0000.
+computer.css is-disk max-width 90%; retain the existing 90% warning
+threshold and validated browser estimate. No invented animation.
+computer.css also supplies collapse-title:after hairline and the
+more-specific Computer pane collapse-body padding:0; restore both
+instead of generic 12px theme padding. Content disk information
+now uses a two-column info grid with meter in the second column;
+narrow layout remains a responsive adapter. Other listview geometry
+and meter/text grid parity await screenshot acceptance.
+Commits d4cb317, a669c56, b03f6e3, 86386d6.
+Browser regressions assert actual computed source paint, 90% error
+fill, divider and Content placement. Not executed here. Previous
+5097ddd workflow lookup still returns no PR-triggered runs.
+Request one focused CI checkpoint on changed head for accumulated
+disk grouping, capacity, type safety and source meter paint together
+with prior Vista Explorer changes. No merge, release or full
+pixel-parity claim. Next: source Vista listview hover, active and
+focus styling, then resolve verification failures.
