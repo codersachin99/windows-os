@@ -415,3 +415,23 @@ disk grouping, capacity, type safety and source meter paint together
 with prior Vista Explorer changes. No merge, release or full
 pixel-parity claim. Next: source Vista listview hover, active and
 focus styling, then resolve verification failures.
+
+
+## Vista listview hover, focus, active and header paint
+
+Frozen theme-winvista-scss.js listview rules: position relative,
+1px transparent border, 3px radius; hover #b8d6fc border and
+linear-gradient(to top,#f2f7fe,#fcfdfe); focus/active #7da2ce border
+and linear-gradient(to top,#c1dcfc,#dcebfc). Both use inset white
+alpha 2/3 shadow. Focus/active wins over hover. Apply to Explorer
+and hoisted Bin rows only under winvista, preserving real selection
+and keyboard actions. Disabled optical placeholder does not acquire
+interactive paint. Details header uses source #fff 50%/#f7f8fa 0/
+#f1f2f4 gradient and #d5d5d5 border. Content rows have source
+1px separator at bottom:-1px with black alpha 2/15, except final row.
+Commits 258899e, 88b12c3. Browser regression uploads real Guest files,
+checks selection transfer, hover, focus, header and Content separator.
+No local execution or screenshot acceptance yet. The ae04b98 focused
+CI lookup returned no PR-triggered runs; no duplicate marker requested.
+Next: original Details/Tiles/Content geometry and eight view modes,
+then focused verification. Main, frozen source and releases unchanged.
