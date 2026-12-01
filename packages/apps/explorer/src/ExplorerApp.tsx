@@ -12,7 +12,7 @@ import {
   importDroppedFiles, SHELL_DRAG_TYPE,
   sourceExecutablePath, SOURCE_START_MENU_PROGRAMS,
   SOURCE_COMPUTER_ROOT, SOURCE_GUEST_PROFILE, SOURCE_WIN2K_START_SEARCH_PATH,
-  matchesSourceKind, type FileEntry, type SourceSearchHighlight
+  matchesSourceKind, sourceSizeFromBytes, type FileEntry, type SourceSearchHighlight
 } from "@windows-os/filesystem";
 import { fileClipboard, fileDragSession, fileStore, sourceFilesystemRuntime,
   SOURCE_FINAL_DESKTOP_MENU_FLAGS } from "@windows-os/sdk";
@@ -36,6 +36,7 @@ import {
   SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH
 } from "./sourceComputerExtras";
 import {sourceComputerIconArtwork,sourceShortcutCustomIconURL} from "./sourceComputerIcons";
+import {sourceVistaMountedDisk} from "./sourceComputerDisks";
 import {sourceBinItemMenu,type SourceBinItemAction} from "./sourceBinItemMenu";
 import {sourceExplorerItemMenu,sourceExplorerDownloadableItems,
   sourceExplorerSendToMenu,type SourceExplorerItemAction} from "./sourceExplorerItemMenu";
@@ -879,6 +880,7 @@ export function ExplorerApp({
             alt="" /> DVD RW Drive (Z:)
         </button>}</>;
   const sourceAddressBar=theme==="win7"||theme==="winvista";
+  const vistaDiskRoot=theme==="winvista"&&!isBin&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation;
   return <div className={"windows-explorer explorer-stage"+(theme==="win7"?" is-source-win7":theme==="win10"?" is-source-win10":(theme==="win8"||theme==="win81")?" is-source-win8":"")} data-test-explorer="" onKeyDown={handleKeys}>
     <div className="explorer-address">
       {sourceAddressBar
@@ -1039,7 +1041,12 @@ export function ExplorerApp({
         }}>
         {state.viewMode === "details" && <SourceListViewHeader
           className="explorer-columns" useSourceWidths={theme==="win7"}
-          columns={[
+          columns={vistaDiskRoot?[
+            {key:"name",label:"Name",width:detailsSourceWidth},
+            {key:"type",label:"Type",width:detailsSourceWidth},
+            {key:"total-size",label:"Total size",width:detailsSourceWidth},
+            {key:"free-space",label:"Free space",width:detailsSourceWidth}
+          ]:[
             {key:"name",label:"Name",width:detailsSourceWidth},
             {key:"date",label:"Date modified",width:detailsSourceWidth},
             {key:"type",label:"Type",width:detailsSourceWidth},
@@ -1053,11 +1060,14 @@ export function ExplorerApp({
           className={"explorer-list " +
           (state.viewMode.includes("icons") ? "has-icons is-" + state.viewMode.split("-")[0] : "")}>
           {visible.map(item => {
-            const icon=sourceComputerIconArtwork(item,shortcutIcons[item.uri],theme);
+            const disk=vistaDiskRoot?sourceVistaMountedDisk(item,volume?.pathConfig):null;
+            const icon=disk?{sourceType:disk.iconType,src:disk.src,exactSourceArtwork:true}:
+              sourceComputerIconArtwork(item,shortcutIcons[item.uri],theme);
+            const displayName=disk?.label??item.name;
             return <SourceListViewItem key={state.viewMode+":"+item.uri}
             itemKey={item.uri}
             itemType={sourceIsShortcutEntry(item)?"shortcut":item.type}
-            itemLabel={item.name}
+            itemLabel={displayName}
             active={state.selected.includes(item.uri)}
             toggle={showSourceCheckboxes ? () => session.select(item.uri,true) : undefined}
             draggable={!isBin}
@@ -1072,13 +1082,14 @@ export function ExplorerApp({
               (state.selected.includes(item.uri) ? "is-selected " : "") +
               (dropTarget === item.uri ? "is-drop-target" : "")}
             data-test-explorer-item={item.name}
+            data-test-vista-mounted-disk={disk?item.uri:undefined}
             data-source-icon-type={icon?.sourceType}
             data-source-icon-override={sourceIsShortcutEntry(item)
               ?shortcutIcons[item.uri]:undefined}
             data-source-icon-artwork={icon.exactSourceArtwork?"original":
               sourceShortcutCustomIconURL(shortcutIcons[item.uri]??"")?"custom":"fallback"}
             data-windows-os-drop-directory={!isBin && item.type === "directory" ? item.uri : undefined}
-            aria-label={item.name}
+            aria-label={displayName}
             onClick={event => session.select(item.uri, event.ctrlKey || event.metaKey)}
             onContextMenu={event => showContext(event, "item", item.uri)}
             onClickOutside={context?.kind === "item" && context.uri === item.uri
@@ -1090,7 +1101,22 @@ export function ExplorerApp({
               <img src={icon.src}
                 alt="" draggable={false} />
             </span>
-            {state.viewMode === "content"
+            {disk ? <>
+              <span className="listview__item-label" title={item.uri}>{displayName}</span>
+              {(state.viewMode==="tiles"||state.viewMode==="content")&&disk.capacity&&
+                <span className="explorer-vista-disk-capacity">
+                  <span role="meter" aria-label="Disk space used" aria-valuemin={0} aria-valuemax={100}
+                    aria-valuenow={disk.capacity.percent}
+                    className={"explorer-vista-disk-meter"+(disk.capacity.full?" is-full":"")}>
+                    <span style={{width:disk.capacity.percent+"%"}}/>
+                  </span>
+                  <span>{disk.capacity.text}</span>
+                </span>}
+              {state.viewMode==="details"&&[disk.typeLabel,
+                disk.capacity?sourceSizeFromBytes(disk.capacity.size):"",
+                disk.capacity?sourceSizeFromBytes(disk.capacity.free):""].map((value,index)=>
+                  <SourceListViewExtra key={index}>{value}</SourceListViewExtra>)}
+            </> : state.viewMode === "content"
               ? <span className="listview__item-info" data-test-source-content-extras="">
                   {renamingUri === item.uri
                     ? <SourceListItemRename originalName={item.name}
@@ -1140,7 +1166,7 @@ export function ExplorerApp({
                   {isBin && item.originalPath ? item.originalPath.split("/").pop()
                     : found !== null ? sourceMarkedName(item.name, foundHighlights[item.uri]) : item.name}
                 </span>}
-            {((state.viewMode === "details" && theme !== "win7") ||
+            {!disk && ((state.viewMode === "details" && theme !== "win7") ||
                 (state.viewMode === "tiles" && theme !== "win7")) &&
               sourceComputerItemExtras(item, state.viewMode).map((value,index) =>
                 <SourceListViewExtra key={index}>{value}</SourceListViewExtra>)}
