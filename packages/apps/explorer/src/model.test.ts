@@ -46,6 +46,25 @@ describe("source-following Explorer navigation contract", () => {
     expect(explorer.snapshot().selected).toEqual(["/beta.txt"]);
     explorer.close();
   });
+  it("uses displayed range order and resets the selection anchor on navigation",async()=>{
+    const fs=new VirtualFileStore();
+    await fs.mkdir("/folder");
+    for(const name of ["a","b","c"])await fs.write(name,"/"+name+".txt");
+    const explorer=new ExplorerSession(fs);
+    await explorer.refresh();
+    const order=["/c.txt","/b.txt","/a.txt"];
+    explorer.pick("/c.txt",{order});
+    explorer.pick("/a.txt",{order,range:true});
+    expect(explorer.snapshot().selected).toEqual(order);
+    explorer.clearSelection();
+    explorer.pick("/a.txt",{order,range:true});
+    expect(explorer.snapshot().selected).toEqual(["/a.txt"]);
+    await explorer.open("/folder");
+    await explorer.back();
+    explorer.pick("/c.txt",{order,range:true});
+    expect(explorer.snapshot().selected).toEqual(["/c.txt"]);
+    explorer.close();
+  });
   it("refreshes automatically when a shared Notepad document is written", async () => {
     const fs = new VirtualFileStore();
     const explorer = new ExplorerSession(fs);
