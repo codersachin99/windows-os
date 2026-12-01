@@ -69,6 +69,8 @@ export function sourceGuestMounts(): LegacyRuntimeMounts {
       letter: "C",
       path: SOURCE_SYSTEM_DISK,
       label: "System",
+      type: "system",
+      mounted: true,
       size: 0,
       used: 0
     }],
