@@ -1,7 +1,7 @@
 /**
  * Pinned legacy-win7/src/modules/runtime/vue-app.js explorerSearch map
  * (webpack module f3ad). The source theme resolver uses regex-like keys.
- * Default "win7" is NOT a classic search surface: it uses the main Explorer
+ * Default "win7" and "winvista" are NOT classic search surfaces: it uses the main Explorer
  * search input, rather than XP Companion, Win95 Find or Win31 dialog.
  */
 export type SourceExplorerSearchStyle = "companion" | "find" | "dialog" | null;
@@ -15,7 +15,7 @@ export type SourceExplorerSearchStyle = "companion" | "find" | "dialog" | null;
 export const SOURCE_INSTANT_SEARCH_DELAY_MS = 300;
 
 export function sourceWin7InstantSearch(theme: string, _recycleBin: boolean): boolean {
-  return theme === "win7";
+  return theme === "win7" || theme === "winvista";
 }
 
 
