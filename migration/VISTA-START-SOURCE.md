@@ -127,3 +127,25 @@ tighten all seven XP maximized-origin cases. Add Vista repeated
 toggle, focus, scroll attempt and exact canvas/taskbar bounds checks.
 The scroll mechanism is a source-informed diagnosis pending browser
 verification; no further tolerance relaxation. Request focused CI.
+
+
+## Vista Computer navigation treeview
+
+Frozen src/modules/apps/computer.js renders computer__pane-navigation
+(min-w-[200px], py-4, pl-2, border-black/10, scrollable Y) with
+treeview-collapse/treeview-main. It does not render WindowSidepane.
+Do not apply Vista's decorative inline WebP sidepane to this tree.
+Port pinned theme-winvista-scss.js treeview__button line height,
+transparent border, 3px radius and exact hover/active gradients,
+outline and inset highlight to existing navigation buttons.
+Use white WindowBody background, 200px desktop lane, logical divider
+and mirrored padding; keep the existing narrow-screen horizontal
+adapter, actual file navigation, and disabled DVD state.
+Implementation c4c750c; regression ff63c32 covers real location
+selection, hover, RTL and responsive navigation. Source hierarchy,
+collapse/caret behavior and decorative WindowSidepane artwork on
+actual consumers remain open, as does paired screenshot parity.
+The preceding geometry checkpoint 43a6a2f requested focused CI;
+connector returns no run or combined status, so its outcome is
+unverified. Do not duplicate CI while awaiting that checkpoint;
+include these commits in the next opt-in focused run.
