@@ -9,6 +9,9 @@ export interface LegacyDrive {
   label?: string;
   size?: number;
   used?: number;
+  /** Original getStats type and optional isMounted result. */
+  type?: string;
+  mounted?: boolean;
 }
 export interface LegacyPathConfig {
   root: string;
@@ -21,13 +24,31 @@ export interface LegacyDriveStats {
   label?: string;
   size?: number;
   used?: number;
+  /** Original getStats type and optional isMounted result. */
+  type?: string;
+  mounted?: boolean;
 }
 export function drivesFromLegacyStats(stats: readonly LegacyDriveStats[]): LegacyDrive[] {
-  return stats.filter(d => Boolean(d.path && d.letter)).map(d => ({
+  // Optical and explicitly disconnected devices are presentation metadata,
+  // not writable virtual mounts. Never create a directory for either.
+  return stats.filter(d => Boolean(d.path && d.letter) &&
+    d.type!=="disc" && d.mounted!==false).map(d => ({
     letter: (d.letter as string).toUpperCase(),
     path: (d.path as string).split("/").filter(Boolean).pop() ?? "",
-    label: d.label ?? "", size: d.size ?? 0, used: d.used ?? 0
+    label: d.label ?? "", size: d.size ?? 0, used: d.used ?? 0,
+    ...(d.type!==undefined?{type:d.type}:{}),
+    ...(d.mounted!==undefined?{mounted:d.mounted}:{})
   }));
+}
+export type SourceDriveIconKey="disk-os"|"disk-data"|"disk-cd"|"disk-connected"|"disk-disconnected";
+/** Original 4cca.getDiskIconType(type, isMounted). For old adapter
+ * configs without type, retain the previous C: system convention only. */
+export function sourceDriveIconKey(drive:Pick<LegacyDrive,"letter"|"type"|"mounted">):SourceDriveIconKey{
+  const type=drive.type??(drive.letter.toUpperCase()==="C"?"system":"data");
+  if(type==="disc")return "disk-cd";
+  if(type==="system")return "disk-os";
+  if(type==="removable")return drive.mounted===true?"disk-connected":"disk-disconnected";
+  return "disk-data";
 }
 export function parseWindowsPath(path: string): {
   letter: string | null; segments: string[]; rooted: boolean
