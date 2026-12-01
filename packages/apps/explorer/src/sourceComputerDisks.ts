@@ -1,18 +1,18 @@
 import {sourceNavigationArtwork} from "@windows-os/assets";
-import {sourceSizeFromBytes,type LegacyPathConfig,type FileEntry} from "@windows-os/filesystem";
+import {sourceSizeFromBytes,sourceDriveIconKey,type LegacyPathConfig,type FileEntry} from "@windows-os/filesystem";
 
 /** Pinned Computer.listDisks/toDiskItem and 4cca disk icon dispatch.
  * Resolve only actual mounted root entries; never relabel a nested folder.
- * Until runtime type metadata is propagated, the existing C: convention
- * identifies the system disk. Unknown capacity is not a zero-sized disk. */
+ * Use source drive type and mount status, with the old letter fallback only
+ * for untyped adapter configurations. Unknown capacity is not a zero-sized disk. */
 export function sourceVistaMountedDisk(
   entry:Pick<FileEntry,"uri"|"type">,config:LegacyPathConfig|null|undefined
 ){
   if(!config||entry.type!=="directory")return null;
   const drive=config.drives.find(d=>entry.uri===config.root.replace(/\/$/,"")+"/"+d.path);
   if(!drive)return null;
-  const system=drive.letter.toUpperCase()==="C";
-  const iconType=system?"disk-os":"disk-data";
+  const iconType=sourceDriveIconKey(drive);
+  const system=iconType==="disk-os";
   const label=(drive.label||"")+" ("+drive.letter.toUpperCase()+":)";
   const size=drive.size,used=drive.used;
   const capacity=typeof size==="number"&&Number.isFinite(size)&&size>0&&
