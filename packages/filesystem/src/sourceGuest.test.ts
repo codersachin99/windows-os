@@ -13,7 +13,7 @@ describe("pinned legacy source Guest disk and special folders", () => {
     expect(runtime.root).toBe("/EXTERNAL/computer");
     expect(runtime.disks).toEqual([{
       letter: "C", path: "/EXTERNAL/computer/drive0",
-      label: "System", size: 0, used: 0
+      label: "System", type: "system", mounted: true, size: 0, used: 0
     }]);
     expect(runtime.desktopPath).toBe("/EXTERNAL/computer/drive0/Users/Guest/Desktop");
     expect(runtime.trashPath).toBe(
