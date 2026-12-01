@@ -219,7 +219,11 @@ export function ExplorerApp({
   useEffect(() => fileClipboard.subscribe(setClipboardState), []);
   useEffect(() => sourceFilesystemRuntime.subscribe(setVolume), []);
   useEffect(() => {
-    currentSearch.current?.abort();
+    const previous=currentSearch.current;
+    // Invalidate before aborting: a promise already resolved or queued
+    // for settlement must not restore results after clearing/navigating.
+    currentSearch.current=null;
+    previous?.abort();
     setFound(null);
     setFoundHighlights({});
     setSearchBusy(false);
@@ -232,7 +236,10 @@ export function ExplorerApp({
     // after the simulated cleanup rather than leaving Search unsubscribed.
     const disconnect = searchIndex.connect();
     return () => {
-      currentSearch.current?.abort();
+      const previous=currentSearch.current;
+      currentSearch.current=null;
+      previous?.abort();
+      searchActive.current=false;
       disconnect();
     };
   }, [searchIndex]);
@@ -537,7 +544,7 @@ export function ExplorerApp({
       setFoundHighlights(result.highlights ?? {});
       setSearchTruncated(result.truncated);
     }).catch(cause => {
-      if (currentSearch.current !== controller && cause instanceof Error && cause.name === "AbortError") return;
+      if (currentSearch.current !== controller) return;
       if (cause instanceof Error && cause.name !== "AbortError") setMessage(cause.message);
     }).finally(() => {
       if (currentSearch.current === controller) {
@@ -957,7 +964,7 @@ export function ExplorerApp({
       {/* Pinned Computer.toolbar(): a non-classic shell:search location adds
           a disabled Save search entry; bin.js inherits Computer.toolbar().
           React represents that virtual location while results are active. */}
-      {theme === "win7" && (searchBusy || found !== null) &&
+      {sourceAddressBar && (searchBusy || found !== null) &&
         <button type="button" disabled title="Original Save search is not implemented">
           Save search
         </button>}
