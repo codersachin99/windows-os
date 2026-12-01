@@ -521,3 +521,30 @@ No browser tests reached in the latest run; no claim of pixel parity.
 Request one focused run on the corrected head, not a retry of the
 unchanged failing commit. Next inspect the new unit/build/browser
 results before further parity work. Main and frozen source unchanged.
+
+
+## Vista browser verification recovery and mount safety
+
+Corrected 0d4cbf3 run 46626643946 (job 142570010949) passed
+TypeScript, all 845 unit tests (173 files), migration inventory,
+source artwork, Contacts fidelity, production build and Chromium
+installation. Focused browser step: 198 passed, 4 skipped, 12 failed.
+Six failures per viewport (desktop and mobile): selected navigation
+button still received hover border; five disk-related tests did not
+reach the mounted disk overview because default Computer opened
+the VFS "/" instead of pathConfig.root. Evidence: sidebar initial
+Computer selected, disk locator absent, ordinary Details headers
+instead of Total size/Free space. Correct default Vista launch and
+Computer navigation target to actual mounted root (27244f4),
+preserving explicit folder/search and Bin paths. Active sidebar
+paint now excludes active buttons from hover selector (b49d662).
+Re-test these diagnoses before claiming fixes verified.
+Separate consistency repair: existing Organize protectedRoots
+policy now applies to direct rename, delete, cut/copy and drag
+entry points and item menu availability (d8c541e, 4391add).
+Ordinary descendants remain actionable, disk opens normally.
+Unit and browser regression contracts added (05fd19f, 4474a9b).
+These changes were not included in 0d4cbf3's successful unit stage.
+Request a single focused rerun on changed head. Next: inspect
+browser output; address remaining root-view geometry or selector
+failures. No main merge, release, or screenshot acceptance.
