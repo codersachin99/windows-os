@@ -548,3 +548,27 @@ These changes were not included in 0d4cbf3's successful unit stage.
 Request a single focused rerun on changed head. Next: inspect
 browser output; address remaining root-view geometry or selector
 failures. No main merge, release, or screenshot acceptance.
+
+
+## Verified Vista checkpoint and inline rename
+
+6ea1db5 run 46627820214 job 142574101477 succeeded:
+173 unit test files, 846 tests passed; focused browser suite
+212 passed, 4 skipped, zero failed. All 12 preceding browser
+failures resolved on both desktop and mobile Chromium. TypeScript,
+source inventory, byte-identical theme artwork, Contacts fidelity
+and Vite build also passed. Complete acceptance suite and visual
+capture were skipped by workflow selection, so no full pixel
+parity claim.
+
+Frozen computer.js contentItems/rename and shared 0616 list item
+editing use a stem input, not a separate modal. Enable existing
+SourceListItemRename for Vista (b3a5b24), retain 30-character
+limit, original extension, Enter/blur commit and Escape cancel.
+Keep the Details name column 204px and allow icon view input to
+fit its label area (fb1d65c). Added actual-file F2/context-menu
+rename regression, cancellation and Notepad bytes check (697b5f1).
+Mount root protection unchanged. New tests not yet executed.
+No duplicate CI request at this checkpoint; group with next
+functional repair. Next: verify original file operation
+availability, then remaining theme-specific parity.
