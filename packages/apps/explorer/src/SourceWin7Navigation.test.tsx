@@ -16,9 +16,10 @@ describe("source Win7 27px Explorer history navigation", () => {
     expect(html).toMatch(/aria-label="Forward"[^>]*disabled=""/);
     expect(html).not.toMatch(/aria-label="Back"[^>]*disabled=""/);
   });
-  it("omits the migration-era Up control only for the source Win7 addressbar", () => {
+  it("omits the migration-era Up control for the source Win7 and Vista addressbars", () => {
     expect(showExplorerUpControl("win7")).toBe(false);
-    for (const theme of ["winxp", "win11", "win10", "winvista", "win31", "win95", "win98"] as const) {
+    expect(showExplorerUpControl("winvista")).toBe(false);
+    for (const theme of ["winxp", "win11", "win10", "win31", "win95", "win98"] as const) {
       expect(showExplorerUpControl(theme)).toBe(true);
     }
   });
