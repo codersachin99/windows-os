@@ -548,7 +548,11 @@ export function ExplorerApp({
     } else if (event.key.toLowerCase() === "v" && clipboardState.paths.length) {
       event.preventDefault(); pasteSelection();
     } else if (event.key.toLowerCase() === "a") {
-      event.preventDefault(); if(!vistaOverview)session.selectAll();
+      event.preventDefault();
+      if(!vistaOverview){
+        if(theme==="winvista")session.selectPaths(visible.map(item=>item.uri));
+        else session.selectAll();
+      }
     }
   };
   const runSearch = (query?: SourceFindQuery) => {
@@ -1023,7 +1027,13 @@ export function ExplorerApp({
               sourceShortcutCustomIconURL(shortcutIcons[item.uri]??"")?"custom":"fallback"}
             data-windows-os-drop-directory={item.type === "directory"&&canWriteDropDirectory(item.uri) ? item.uri : undefined}
             aria-label={displayName}
-            onClick={event => session.select(item.uri, event.ctrlKey || event.metaKey)}
+            onClick={event => {
+              if(theme==="winvista")session.pick(item.uri,{
+                toggle:!vistaOverview&&(event.ctrlKey||event.metaKey),
+                range:!vistaOverview&&event.shiftKey,order:visible.map(entry=>entry.uri)
+              });
+              else session.select(item.uri,event.ctrlKey||event.metaKey);
+            }}
             onContextMenu={event => showContext(event, "item", item.uri)}
             onClickOutside={context?.kind === "item" && context.uri === item.uri
               ? () => setContext(null) : undefined}
@@ -1284,6 +1294,13 @@ export function ExplorerApp({
           if (!event.currentTarget.contains(event.relatedTarget as Node)) setDropTarget(null);
         }}
         onDrop={event => dropFiles(event, state.path)}
+        onClick={event=>{
+          if(theme!=="winvista"||event.ctrlKey||event.metaKey)return;
+          const target=event.target;
+          if(target instanceof Element&&
+            !target.closest(".explorer-item,button,input,select,textarea,[role=menu]"))
+            session.clearSelection();
+        }}
         onContextMenu={event => {
           if (!(event.target as HTMLElement).closest(".explorer-item")) {
             showContext(event, "background");
