@@ -614,7 +614,14 @@
 .windows-desktop[data-theme="winvista"] .explorer-vista-group-header{display:flex;align-items:center;min-width:0}
 .windows-desktop[data-theme="winvista"] .explorer-vista-group-header>.explorer-navigation__home{flex:1;min-width:0}
 .windows-desktop[data-theme="winvista"] .explorer-vista-group-label{
+  display:flex;align-items:center;gap:4px;
   color:#000;line-height:1.5;padding:6px;white-space:nowrap;
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-label img{
+  width:24px;height:24px;object-fit:contain;flex-shrink:0;
+}
+@media(max-width:580px){
+  .windows-desktop[data-theme="winvista"] .explorer-vista-group-label img{width:18px;height:18px}
 }
 .windows-desktop[data-theme="winvista"] .explorer-vista-group-caret{
   display:grid;place-items:center;flex:0 0 16px;width:16px;height:24px;
