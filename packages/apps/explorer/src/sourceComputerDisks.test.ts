@@ -13,6 +13,18 @@ describe("Vista Computer mounted disk metadata",()=>{
     expect(sourceVistaMountedDisk({...entry,uri:entry.uri+"/Users"},config)).toBeNull();
     expect(sourceVistaMountedDisk({...entry,type:"file"},config)).toBeNull();
   });
+  it("prefers actual source type over drive letter and retains removable artwork",()=>{
+    const drive={path:"drive0",label:"System",letter:"D",type:"system",mounted:true};
+    expect(sourceVistaMountedDisk(entry,{root,drives:[drive]})).toMatchObject({
+      label:"System (D:)",iconType:"disk-os",typeLabel:"System"
+    });
+    expect(sourceVistaMountedDisk(entry,{root,drives:[{...drive,letter:"C",type:"data"}]})).toMatchObject({
+      iconType:"disk-data",src:"/assets/images/disk-data.592813cc.webp"
+    });
+    expect(sourceVistaMountedDisk(entry,{root,drives:[{...drive,type:"removable"}]})).toMatchObject({
+      iconType:"disk-connected",src:"/assets/images/disk-connected.429ce7d2.webp"
+    });
+  });
   it("formats valid real capacity and flags 90 percent usage",()=>{
     const config={root,drives:[{letter:"C",path:"drive0",label:"System",size:10240,used:9216}]};
     expect(sourceVistaMountedDisk(entry,config)?.capacity).toEqual({
