@@ -1119,11 +1119,11 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await expect(options.getByRole("menuitemradio")).toHaveCount(8);
     await expect(options.getByRole("slider")).toHaveAttribute("max","7");
     await options.getByRole("menuitemradio",{name:"Details",exact:true}).click();
-    await expect(win.locator(".explorer-list")).toHaveClass(/has-details/);
+    await expect(win.locator(".explorer-list").first()).toHaveClass(/has-details/);
     await view.click();
     await expect(options.getByRole("menuitemradio",{name:"Details",exact:true})).toHaveAttribute("aria-checked","true");
     await options.getByRole("menuitemradio",{name:"Tiles",exact:true}).click();
-    await expect(win.locator(".explorer-list")).toHaveClass(/has-tiles/);
+    await expect(win.locator(".explorer-list").first()).toHaveClass(/has-tiles/);
     await win.locator('[data-source-window-control="close"]').click();
     await expect(win).toHaveCount(0);
   }
@@ -1152,4 +1152,39 @@ test("Vista Computer root displays the real mounted System disk",async({page})=>
   await expect(disk).toHaveCount(0);
   await win.getByRole("button",{name:"Back",exact:true}).click();
   await expect(disk).toBeVisible();
+});
+
+test("Vista Computer disk groups collapse independently without mounting optical media",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const internal=win.locator('[data-test-vista-disk-group="Hard Disk Drives"]');
+  const external=win.locator('[data-test-vista-disk-group="Devices with Removable Storage"]');
+  const hdd=internal.getByRole("button",{name:"Hard Disk Drives (1)",exact:true});
+  const removable=external.getByRole("button",{name:"Devices with Removable Storage (1)",exact:true});
+  const disk=internal.locator('[data-test-vista-mounted-disk]');
+  const dvd=external.locator('[data-test-vista-optical-device]');
+  await expect(hdd).toHaveAttribute("aria-expanded","true");
+  await expect(removable).toHaveAttribute("aria-expanded","true");
+  await expect(hdd).toHaveCSS("color","rgb(0, 51, 153)");
+  await expect(dvd).toBeDisabled();
+  await expect(dvd.locator("img")).toHaveAttribute("src","/assets/images/disk-cd.4027c51c.webp");
+  await expect(dvd).not.toHaveAttribute("data-windows-os-drop-directory",/.+/);
+  await expect(dvd.getByRole("meter")).toHaveCount(0);
+  await hdd.click();
+  await expect(disk).toBeHidden();
+  await expect(dvd).toBeVisible();
+  await removable.click();
+  await expect(dvd).toBeHidden();
+  await hdd.click();
+  await expect(disk).toBeVisible();
+  await expect(removable).toHaveAttribute("aria-expanded","false");
+  await disk.dblclick();
+  await expect(win.locator('[data-test-vista-disk-group]')).toHaveCount(0);
+  await expect(win.locator('[data-test-explorer-item="Users"]')).toBeVisible();
+  await win.getByRole("button",{name:"Back",exact:true}).click();
+  await expect(hdd).toHaveAttribute("aria-expanded","true");
+  await expect(removable).toHaveAttribute("aria-expanded","true");
 });
