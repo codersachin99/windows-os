@@ -900,6 +900,17 @@ export function ExplorerApp({
   const sourceAddressBar=theme==="win7"||theme==="winvista";
   const vistaDiskRoot=theme==="winvista"&&!isBin&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation;
   const [vistaQuota,setVistaQuota]=useState<{volume:typeof volume;quota:SourceStorageQuota|null}|null>(null);
+  const [quotaRevision,setQuotaRevision]=useState(0);
+  useEffect(()=>{
+    if(!vistaDiskRoot||!sourceGuest)return;
+    return fileStore.subscribe(()=>setQuotaRevision(value=>value+1));
+  },[vistaDiskRoot,sourceGuest]);
+  const refreshFolder=()=>{
+    void execute(()=>session.refresh()).then(()=>{
+      if(vistaDiskRoot&&sourceGuest)setQuotaRevision(value=>value+1);
+    });
+  };
+
   useEffect(()=>{
     if(!vistaDiskRoot||!sourceGuest||!volume){
       setVistaQuota(null);
@@ -911,7 +922,7 @@ export function ExplorerApp({
       if(current)setVistaQuota({volume,quota});
     });
     return ()=>{current=false};
-  },[vistaDiskRoot,sourceGuest,volume,state.busy]);
+  },[vistaDiskRoot,sourceGuest,volume,state.busy,quotaRevision]);
   const vistaDiskConfig=sourceGuestQuotaConfig(volume?.pathConfig,
     vistaQuota&&vistaQuota.volume===volume?vistaQuota.quota:null);
 
@@ -1092,7 +1103,7 @@ export function ExplorerApp({
               onNavigate={path => void execute(() => session.open(path))} />
             <button type="button" className="explorer-address__source-refresh"
               aria-label="Reload current folder" title="Refresh"
-              onClick={() => void execute(() => session.refresh())}>
+              onClick={refreshFolder}>
               <img className="explorer-address__source-refresh-icon"
                 src={legacyArt.fileExplorerRefresh} alt="" />
             </button>
@@ -1171,7 +1182,7 @@ export function ExplorerApp({
         <button disabled={!state.selected.length || !trashPath} onClick={requestDelete}
           title={trashPath ? "Move selected items to the Recycle Bin" : "Source trashPath not mounted"}>Delete</button>
       </>}
-      <button onClick={() => void execute(() => session.refresh())}>Refresh</button>
+      <button onClick={refreshFolder}>Refresh</button>
       {(sourceAddressBar || theme === "win10" || theme === "win8" || theme === "win81")
         ? <SourceViewMenu value={state.viewMode} onChange={view => session.setViewMode(view)} />
         : <label>View:
@@ -1386,7 +1397,7 @@ export function ExplorerApp({
             ...current,viewOpen:true,newOpen:false
           }:current)}>View ▸</button>
         <button role="menuitem" onClick={()=>contextAction(
-          ()=>void execute(()=>session.refresh())
+          refreshFolder
         )}>Refresh</button>
         {isBin&&<button role="menuitem" disabled={!state.items.length}
           onClick={()=>contextAction(()=>setConfirm("empty"))}>
