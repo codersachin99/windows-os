@@ -109,3 +109,21 @@ actual pointer actions unchanged. animate-controls is not wired;
 default to zero transition duration and respect reduced motion.
 Add mouse hover and held-button regression, focused CI requested.
 Full paired screenshot parity and source effect preference remain open.
+
+## Fixed desktop coordinate space (pending verification)
+
+CI 46512666618 at e3b8a85: 184 passed, 4 skipped, 2 failed.
+Vista caption and frame regressions passed. Both remaining failures
+recorded computed window top 0, marginTop 0, no transform, correct
+inline inset, but offset parent top -6 and height 900.
+The fixed React shell used overflow:hidden, which allows programmatic
+scroll including focus/scrollIntoView. Vista's source oversized orb
+extends below its lane, matching the observed 6px displacement.
+Change only the outer shell to overflow:clip to prevent scrolling;
+retain all nested app/menu scrollers, magnifier transform, original
+orb size and taskbar reserve. Remove the Vista Start bottom 3px
+compensation and restore exact origin and boundary checks. Also
+tighten all seven XP maximized-origin cases. Add Vista repeated
+toggle, focus, scroll attempt and exact canvas/taskbar bounds checks.
+The scroll mechanism is a source-informed diagnosis pending browser
+verification; no further tolerance relaxation. Request focused CI.

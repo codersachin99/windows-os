@@ -1011,8 +1011,7 @@
   height:var(--taskbar-height);
 }
 .windows-desktop[data-theme="winvista"] .windows-startmenu{
-  /* Compensate for the 3px gap observed in the rendered React menu. */
-  bottom:calc(var(--taskbar-height) - 3px);
+  bottom:var(--taskbar-height);
 }
 
 /* Frozen theme-onebit-scss.js defines a 48px taskbar. Keep workspace,

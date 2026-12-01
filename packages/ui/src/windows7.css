@@ -66,7 +66,11 @@ button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 .windows-desktop {
   --taskbar-height: 40px;
-  position: fixed; inset: 0; overflow: hidden; background: #187fd5; color: #fff;
+  /* The desktop is a fixed coordinate space, not a scroll container.
+     Unlike hidden, clip also prevents focus-induced programmatic scroll
+     when a Start orb, frame or zoomed canvas protrudes past the viewport.
+     Keep nested application and popup scroll containers unchanged. */
+  position: fixed; inset: 0; overflow: clip; background: #187fd5; color: #fff;
   font: 12px "Segoe UI", Tahoma, sans-serif; user-select: none;
 }
 /* Source Magnifier targets the desktop surface, not the host document.

@@ -605,12 +605,7 @@ for(const theme of ["winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ
     const win=page.locator('[data-test-window="computer"]');
     await win.getByRole("button",{name:"Maximize Computer"}).click();
     await expect(win).toHaveClass(/is-maximized/);
-    // The existing XP frame has a one-pixel visual vertical offset.
-    // Keep strict size and horizontal origin, and the existing chrome
-    // tolerance for frame origin until paired source captures resolve it.
-    const bounds=(await win.boundingBox())!;
-    expect(bounds).toMatchObject({x:0,width:1280,height:864});
-    expect(Math.abs(bounds.y)).toBeLessThanOrEqual(1);
+    await expect.poll(()=>win.boundingBox()).toEqual({x:0,y:0,width:1280,height:864});
   });
 }
 
@@ -618,34 +613,43 @@ test("Vista original 32px taskbar and Start workspace boundary agree",async({pag
   await page.setViewportSize({width:1280,height:900});
   await page.goto("/?theme=winvista");
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
-  await expect(page.locator('[data-test-taskbar="base"]')).toHaveCSS("height","32px");
+  const shell=page.locator(".windows-desktop");
+  const canvas=page.locator("[data-test-magnify-target]");
+  const bar=page.locator('[data-test-taskbar="base"]');
+  await expect(bar).toHaveCSS("height","32px");
+  await expect(shell).toHaveCSS("overflow-y","clip");
   const start=page.locator("[data-test-start-button]");
-  await start.click();
-  const menu=page.locator("[data-test-start-menu]");
-  await expect(menu).toBeVisible();
-  const mb=(await menu.boundingBox())!;
-  // The existing React menu adapter has a small visual overlap/gap.
-  // Keep the exact taskbar reserve assertion separate from this paint bound.
-  expect(Math.abs(mb.y+mb.height-868)).toBeLessThanOrEqual(3);
-  await start.click();
+  async function stableOrigin(){
+    await expect.poll(()=>shell.evaluate(el=>({x:el.scrollLeft,y:el.scrollTop}))).toEqual({x:0,y:0});
+    await expect.poll(()=>canvas.boundingBox()).toEqual({x:0,y:0,width:1280,height:900});
+    await expect.poll(()=>bar.boundingBox()).toEqual({x:0,y:868,width:1280,height:32});
+  }
+  await stableOrigin();
+  // The source 46px orb protrudes beyond the 32px lane; the desktop
+  // must not pan even when the browser tries to reveal a focused control.
+  await start.focus();
+  await start.scrollIntoViewIfNeeded();
+  await shell.evaluate(el=>{el.scrollLeft=100;el.scrollTop=100});
+  await stableOrigin();
+  for(let attempt=0;attempt<3;attempt++){
+    await start.click();
+    const menu=page.locator("[data-test-start-menu]");
+    await expect(menu).toBeVisible();
+    await expect.poll(async()=>{
+      const box=(await menu.boundingBox())!;
+      return box.y+box.height;
+    }).toBe(868);
+    await stableOrigin();
+    await start.click();
+    await expect(menu).toHaveCount(0);
+    await stableOrigin();
+  }
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const win=page.locator('[data-test-window="computer"]');
   await win.getByRole("button",{name:"Maximize Computer"}).click();
   await expect(win).toHaveClass(/is-maximized/);
-  // Wait for settled geometry after the maximize action, without widening
-  // the existing origin tolerance. Include parent/CSS state on failure.
-  await expect.poll(async()=>{
-    const bounds=(await win.boundingBox())!;
-    return {x:bounds.x,width:bounds.width,height:bounds.height};
-  }).toEqual({x:0,width:1280,height:868});
-  await expect.poll(async()=>{
-    const bounds=(await win.boundingBox())!;
-    return Math.abs(bounds.y);
-  },{message:JSON.stringify(await win.evaluate(el=>{
-    const c=getComputedStyle(el),parent=el.offsetParent?.getBoundingClientRect();
-    return {top:c.top,marginTop:c.marginTop,transform:c.transform,
-      parentTop:parent?.top,parentHeight:parent?.height,inline:(el as HTMLElement).style.inset};
-  }))}).toBeLessThanOrEqual(3);
+  await expect.poll(()=>win.boundingBox()).toEqual({x:0,y:0,width:1280,height:868});
+  await stableOrigin();
 });
 
 test("Onebit original 48px taskbar and maximized work area agree",async({page})=>{
