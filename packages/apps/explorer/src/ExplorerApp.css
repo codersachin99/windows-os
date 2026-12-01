@@ -566,3 +566,42 @@
 .explorer-context-menu__submenu button {
   width:100%; white-space:normal; overflow-wrap:anywhere;
 }
+
+
+/* Frozen legacy Computer navigation uses computer__pane-navigation and
+   treeview__button, not WindowSidepane (which has unrelated decorative art).
+   Preserve the existing mobile horizontal adapter and real Guest actions. */
+.windows-desktop[data-theme="winvista"] .explorer-navigation{
+  background:#fff;border:0;border-inline-end:1px solid rgba(0,0,0,.1);
+}
+@media(min-width:581px){
+  .windows-desktop[data-theme="winvista"] .explorer-navigation{
+    flex:0 0 200px;min-width:200px;box-sizing:border-box;
+    padding:16px 0 16px 8px;overflow-x:hidden;overflow-y:auto;
+  }
+  .windows-desktop[data-theme="winvista"] .explorer-navigation:dir(rtl){
+    padding:16px 8px 16px 0;
+  }
+}
+.windows-desktop[data-theme="winvista"] .explorer-navigation__home{
+  line-height:1.5;border-radius:3px;border:1px solid transparent;
+  color:#000;text-align:start;
+}
+.windows-desktop[data-theme="winvista"] .explorer-navigation__home:not(:disabled):hover{
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6666666667);
+  border-color:#b8d6fc;
+  background:linear-gradient(to top,#f2f7fe,#fcfdfe);
+}
+.windows-desktop[data-theme="winvista"] .explorer-navigation__home[aria-current="location"]{
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6666666667);
+  border-color:#7da2ce;
+  background:linear-gradient(to top,#c1dcfc,#dcebfc);
+}
+.windows-desktop[data-theme="winvista"] .explorer-navigation__home:disabled{
+  color:#6f8295;
+}
+@media(max-width:580px){
+  .windows-desktop[data-theme="winvista"] .explorer-navigation{
+    border:0;border-bottom:1px solid rgba(0,0,0,.1);
+  }
+}
