@@ -996,7 +996,7 @@ export function ExplorerApp({
         onSearch={searchInComputer} onClose={() => setShowCompanion(false)} /> :
       <aside className="explorer-navigation">
         {theme==="winvista" && !isBin ? <>
-          <VistaNavigationGroup name="Quick access" header={<span className="explorer-vista-group-label">Quick access</span>}>
+          <VistaNavigationGroup name="Quick access" header={<span className="explorer-vista-group-label"><img src={legacyArt.favorite} alt=""/>Quick access</span>}>
             {navigationQuick}
           </VistaNavigationGroup>
           <VistaNavigationGroup name="Computer" header={navigationHome}>
