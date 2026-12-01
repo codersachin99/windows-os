@@ -336,3 +336,30 @@ disk type propagation, live storage quota and mapped/removable mounts.
 Previous 5097ddd focused CI lookup returned no PR-triggered runs;
 no duplicate CI marker requested. Next: propagate source disk type
 metadata and investigate real browser quota before exact meter paint.
+
+
+## Vista disk type and mount-state propagation
+
+Frozen shared~plugin-embed~sandbox~system-cache~vue-app~vue-store.js
+module 4cca disk icon dispatch uses disc -> disk-cd, system -> disk-os,
+removable + isMounted -> disk-connected/disk-disconnected, otherwise
+disk-data. Original Guest initialization records type=system, while
+getStats exposes optical and Android devices separately. Preserve optional
+type and mounted fields in LegacyDriveStats/LegacyDrive. Guest's actual
+system mount explicitly records system and mounted=true. Untyped legacy
+adapter configurations keep their old C: fallback; an explicit type
+always wins. Vista's navigation and root-list icon selection use the
+shared classifier, and non-system mounted entries enter the external
+group including connected removable artwork.
+Writable path normalization excludes disc, explicitly disconnected devices,
+and removable devices without confirmed mount state; no synthetic writable
+directory for an unmounted device. The existing Guest optical presentation
+is unchanged. Confirmed removable metadata describes the virtual mount
+only; no native permission or media adapter is introduced here.
+Commits 833caa1, 3391856, ded0bbc, b3c04c4, 8e9c40b, fbf7411,
+62fa4ce, 42c5f90, fe8e519. Regression contracts cover non-C system,
+C data, connected/disconnected/unknown removable, optical, and path safety.
+No local test execution; prior 5097ddd workflow lookup still returns no
+PR-triggered runs. No duplicate CI request. Next: original quota/usage
+acquisition using navigator.storage.estimate with validation and clear
+origin-wide quota semantics, then source disk meter paint.
