@@ -7,10 +7,12 @@ describe("pinned vue-app.js f3ad theme search dispatch", () => {
       expect(sourceExplorerSearchStyle(theme)).toBeNull();
     }
   });
-  it("inherits the same Win7 instant search in Computer and Bin", () => {
+  it("inherits the same Win7 and Vista instant search in Computer and Bin", () => {
     expect(sourceWin7InstantSearch("win7", false)).toBe(true);
     expect(sourceWin7InstantSearch("win7", true)).toBe(true);
-    for (const theme of ["winxp","win10","win11","winvista","win95","win98","win31"]) {
+    expect(sourceWin7InstantSearch("winvista", false)).toBe(true);
+    expect(sourceWin7InstantSearch("winvista", true)).toBe(true);
+    for (const theme of ["winxp","win10","win11","win95","win98","win31"]) {
       expect(sourceWin7InstantSearch(theme, false)).toBe(false);
       expect(sourceWin7InstantSearch(theme, true)).toBe(false);
     }
