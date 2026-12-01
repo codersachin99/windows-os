@@ -348,7 +348,7 @@
   .explorer-command .explorer-view__trigger { padding:2px 6px; }
 }
 
-/* Original 0616 inline list-item rename input, only in the Win7 source view. */
+/* Original 0616 inline list-item rename input, used in Win7 and Vista. */
 .explorer-item .listview__item-label.is-input {
   min-width:0;max-width:100%;box-sizing:border-box;
   padding:0 2px;background:#fff;color:#152535;border:1px solid #699ccd;
@@ -854,4 +854,17 @@
 }
 .explorer-stage.is-source-vista .explorer-list.has-icons:not(.is-small) .listview__item-info{
   box-sizing:border-box;width:100%;min-width:0;padding:0 4px;
+}
+
+/* Keep the Vista Details name column aligned while editing. */
+.explorer-stage.is-source-vista .explorer-list.has-details .listview__item-label.is-input{
+  width:204px;flex:0 0 204px;text-align:start;
+}
+.explorer-stage.is-source-vista .explorer-list.has-icons .listview__item-label.is-input{
+  display:block;white-space:nowrap;text-align:start;width:100%;
+}
+@media(max-width:580px){
+  .explorer-stage.is-source-vista .explorer-list.has-details .listview__item-label.is-input{
+    flex:1 1 0;
+  }
 }
