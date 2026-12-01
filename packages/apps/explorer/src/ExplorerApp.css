@@ -674,3 +674,35 @@
 .windows-desktop[data-theme="winvista"]:dir(rtl) .explorer-address__source-disclosure{
   transform:scaleX(-1);
 }
+
+
+/* Frozen theme-winvista-scss.js: .window__wrapper.is-computer
+   .window__menubar (also inherited by the hoisted Bin Computer).
+   Style only toolbar triggers, never the nested Organize/View popup rows. */
+.windows-desktop[data-theme="winvista"] .explorer-command{
+  background:linear-gradient(#7fa6bf,#39769c 50%,#044975 50%,#4a91aa);
+  border:1px solid rgba(0,0,0,.6666666667);
+  border-top-color:#b0c8d8;border-bottom-color:#022841;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.3333333333);
+  min-width:0;
+}
+.windows-desktop[data-theme="winvista"] .is-maximized .explorer-command{
+  border-inline-width:0;
+}
+.windows-desktop[data-theme="winvista"] .explorer-command
+:is(:scope>button,.explorer-organize>button,.explorer-view>button){
+  background:transparent;color:#fff;border:1px solid transparent;
+  box-shadow:none;white-space:nowrap;
+}
+.windows-desktop[data-theme="winvista"] .explorer-command
+:is(:scope>button,.explorer-organize>button,.explorer-view>button):not(:disabled):is(:hover,[aria-expanded="true"]){
+  background:transparent;border-color:transparent;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.3333333333);
+}
+.windows-desktop[data-theme="winvista"] .explorer-command
+:is(:scope>button,.explorer-organize>button,.explorer-view>button):focus-visible{
+  outline:1px dotted #fff;outline-offset:-3px;
+}
+.windows-desktop[data-theme="winvista"] .explorer-command .explorer-view{
+  margin-left:0;margin-inline-start:auto;
+}
