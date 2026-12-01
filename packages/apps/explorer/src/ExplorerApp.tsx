@@ -37,6 +37,7 @@ import {
 } from "./sourceComputerExtras";
 import {sourceComputerIconArtwork,sourceShortcutCustomIconURL} from "./sourceComputerIcons";
 import {sourceVistaMountedDisk} from "./sourceComputerDisks";
+import {sourceReadStorageQuota,sourceGuestQuotaConfig,type SourceStorageQuota} from "./sourceStorageQuota";
 import {sourceBinItemMenu,type SourceBinItemAction} from "./sourceBinItemMenu";
 import {sourceExplorerItemMenu,sourceExplorerDownloadableItems,
   sourceExplorerSendToMenu,type SourceExplorerItemAction} from "./sourceExplorerItemMenu";
@@ -898,15 +899,31 @@ export function ExplorerApp({
         </button>}</>;
   const sourceAddressBar=theme==="win7"||theme==="winvista";
   const vistaDiskRoot=theme==="winvista"&&!isBin&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation;
+  const [vistaQuota,setVistaQuota]=useState<{volume:typeof volume;quota:SourceStorageQuota|null}|null>(null);
+  useEffect(()=>{
+    if(!vistaDiskRoot||!sourceGuest||!volume){
+      setVistaQuota(null);
+      return;
+    }
+    if(state.busy)return;
+    let current=true;
+    void sourceReadStorageQuota().then(quota=>{
+      if(current)setVistaQuota({volume,quota});
+    });
+    return ()=>{current=false};
+  },[vistaDiskRoot,sourceGuest,volume,state.busy]);
+  const vistaDiskConfig=sourceGuestQuotaConfig(volume?.pathConfig,
+    vistaQuota&&vistaQuota.volume===volume?vistaQuota.quota:null);
+
   const vistaSystemEntries=vistaDiskRoot?visible.filter(item=>
-    sourceVistaMountedDisk(item,volume?.pathConfig)?.iconType==="disk-os"):[];
+    sourceVistaMountedDisk(item,vistaDiskConfig)?.iconType==="disk-os"):[];
   const vistaOtherDisks=vistaDiskRoot?visible.filter(item=>{
-    const disk=sourceVistaMountedDisk(item,volume?.pathConfig);
+    const disk=sourceVistaMountedDisk(item,vistaDiskConfig);
     return disk!==null&&disk.iconType!=="disk-os";
   }):[];
   // Keep adapter-created root files visible rather than silently removing them.
   const vistaOtherEntries=vistaDiskRoot?visible.filter(item=>
-    !sourceVistaMountedDisk(item,volume?.pathConfig)):[];
+    !sourceVistaMountedDisk(item,vistaDiskConfig)):[];
   const renderFileList=(entries:readonly FileEntry[],includeDvd=false,showEmpty=true)=>(
     <SourceListView
           variant={state.viewMode === "details" ? "details" :
@@ -916,7 +933,7 @@ export function ExplorerApp({
           className={"explorer-list " +
           (state.viewMode.includes("icons") ? "has-icons is-" + state.viewMode.split("-")[0] : "")}>
           {entries.map(item => {
-            const disk=vistaDiskRoot?sourceVistaMountedDisk(item,volume?.pathConfig):null;
+            const disk=vistaDiskRoot?sourceVistaMountedDisk(item,vistaDiskConfig):null;
             const icon=disk?{sourceType:disk.iconType,src:disk.src,exactSourceArtwork:true}:
               sourceComputerIconArtwork(item,shortcutIcons[item.uri],theme);
             const displayName=disk?.label??item.name;
@@ -960,7 +977,7 @@ export function ExplorerApp({
             {disk ? <>
               <span className="listview__item-label" title={item.uri}>{displayName}</span>
               {(state.viewMode==="tiles"||state.viewMode==="content")&&disk.capacity&&
-                <span className="explorer-vista-disk-capacity">
+                <span className="explorer-vista-disk-capacity" title={sourceGuest&&vistaQuota?.quota&&item.uri===SOURCE_COMPUTER_ROOT+"/drive0"?"Estimated browser storage quota for this origin; not physical disk capacity":undefined}>
                   <span role="meter" aria-label="Disk space used" aria-valuemin={0} aria-valuemax={100}
                     aria-valuenow={disk.capacity.percent}
                     className={"explorer-vista-disk-meter"+(disk.capacity.full?" is-full":"")}>
