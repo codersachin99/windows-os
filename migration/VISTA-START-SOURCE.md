@@ -213,3 +213,28 @@ removable mount behavior, root listing disk classification, other
 themes and paired screenshot acceptance remain open.
 Next: Vista original WindowAddressbar and Computer toolbar source
 mapping, then focused verification. Main and frozen source untouched.
+
+
+## Vista original WindowAddressbar history and breadcrumbs
+
+Pinned computer.js renders window-addressbar with icon/location/progress,
+window-addressbar-nav Back/Next, and non-classic search slot. No Up
+control in this original template. Compare both embedded WebP data URLs
+in packages/ui/src/sourceWin7HistoryNav.css against frozen
+theme-winvista-scss.js: both are identical (1183 and 3675 data-URL
+characters). Reuse shared history nav, clickable mounted Guest
+breadcrumbs and refresh action for Vista Computer and Bin. Hide the
+migration-only Up and Address label; retain the hidden readonly
+path test contract. Scope source 25px translucent fields, border,
+highlight, hover/focus paint, 22px breadcrumb line-height, refresh
+divider and directional breadcrumb caret to Vista. No Win7 changes
+except documenting the same Up contract. Tests cover real folder
+history, source sprite geometry and state, refresh, RTL and narrow
+viewport. Commits 15a51b8, 0d78d80, b6f7a13, 3cf081e.
+Instant search and source placeholder behavior remain a separate
+slice; retain existing Find and search controls in this increment.
+Sibling disclosure menus, exact address wrapper spacing and paired
+screenshots remain outstanding. No local browser or exact-head CI
+result; previous 95608b7 checkpoint remains unverified and no
+duplicate run requested. Next: source non-classic instant search
+for Vista, then original Computer menubar paint/behavior.
