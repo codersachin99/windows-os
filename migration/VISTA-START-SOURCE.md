@@ -503,3 +503,21 @@ CI checkpoint for changed code since ae04b98, including all Vista
 listview and geometry changes. Next: inspect CI results and fix
 failures, then remaining source Explorer functional differences.
 No merge or release.
+
+
+## CI recovery: Vista history-only contract
+
+Push-triggered Actions runs recovered through the GitHub Actions
+run collection filtered by head SHA (the PR-only lookup omitted them).
+43a6a2f run 46579267721 succeeded; 5097ddd run 46589932160 and
+ae04b98 run 46607462288 failed during unit tests. Latest 6776b84
+run 46626371386 passed TypeScript and stopped at unit tests:
+844 passed, 1 failed (173 test files, 172 passed). Job 142569065955
+logs identify SourceWin7Navigation.test.tsx line 22: old expectation
+that Vista retains Up conflicts with the source history-only
+addressbar. Correct the test to assert false for both Win7 and Vista,
+while retaining true for other tested themes (ff0c536).
+No browser tests reached in the latest run; no claim of pixel parity.
+Request one focused run on the corrected head, not a retry of the
+unchanged failing commit. Next inspect the new unit/build/browser
+results before further parity work. Main and frozen source unchanged.
