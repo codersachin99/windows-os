@@ -1245,3 +1245,47 @@ test("Vista Computer shows estimated browser quota and updates on reload",async(
   await expect(meter).toHaveCount(0);
   await expect(win.locator('[data-test-vista-optical-device]').getByRole("meter")).toHaveCount(0);
 });
+
+
+test("Vista Explorer source list paint follows real selection and keyboard focus",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles([
+    {name:"vista-paint-alpha.txt",mimeType:"text/plain",buffer:Buffer.from("alpha")},
+    {name:"vista-paint-beta.txt",mimeType:"text/plain",buffer:Buffer.from("beta")}
+  ]);
+  const alpha=win.locator('[data-test-explorer-item="vista-paint-alpha.txt"]');
+  const beta=win.locator('[data-test-explorer-item="vista-paint-beta.txt"]');
+  await expect(alpha).toBeVisible();
+  await expect(beta).toBeVisible();
+  await expect(alpha).toHaveCSS("border-top-left-radius","3px");
+  await alpha.click();
+  await expect(alpha).toHaveClass(/is-selected/);
+  await expect(alpha).toHaveCSS("border-top-color","rgb(125, 162, 206)");
+  await expect(alpha).toHaveCSS("background-image",/rgb\(193, 220, 252\).*rgb\(220, 235, 252\)/);
+  if(info.project.name!=="chromium-mobile"){
+    await beta.hover();
+    await expect(beta).toHaveCSS("border-top-color","rgb(184, 214, 252)");
+    await expect(beta).toHaveCSS("background-image",/rgb\(242, 247, 254\).*rgb\(252, 253, 254\)/);
+  }
+  await beta.focus();
+  await expect(beta).toBeFocused();
+  await expect(beta).toHaveCSS("border-top-color","rgb(125, 162, 206)");
+  await beta.click();
+  await expect(beta).toHaveClass(/is-selected/);
+  await expect(alpha).not.toHaveClass(/is-selected/);
+  const view=win.locator(".explorer-command").getByRole("button",{name:"View",exact:true});
+  await view.click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  await expect(win.locator(".explorer-columns")).toHaveCSS("background-image",/rgb\(255, 255, 255\).*rgb\(247, 248, 250\).*rgb\(241, 242, 244\)/);
+  await expect(win.locator(".explorer-columns")).toHaveCSS("border-bottom-color","rgb(213, 213, 213)");
+  await view.click();
+  await win.getByRole("menuitemradio",{name:"Content",exact:true}).click();
+  const first=win.locator(".explorer-list .explorer-item").first();
+  expect(await first.evaluate(el=>getComputedStyle(el,"::after").backgroundColor)).toBe("rgba(0, 0, 0, 0.133)");
+  await expect(first).toHaveCSS("position","relative");
+});
