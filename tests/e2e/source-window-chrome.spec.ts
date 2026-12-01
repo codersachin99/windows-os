@@ -921,6 +921,16 @@ test("Vista Computer treeview disclosures preserve real folder selection",async(
   const computer=nav.locator('[data-test-vista-navigation-group="Computer"]');
   const quickToggle=quick.getByRole("button",{name:"Toggle Quick access treeview"});
   const computerToggle=computer.getByRole("button",{name:"Toggle Computer treeview"});
+  await expect(quick.locator(".explorer-vista-group-body button")).toHaveText([
+    "Desktop","Downloads","Documents","Music","Pictures","Videos"
+  ]);
+  const favorite=quick.locator(".explorer-vista-group-label img");
+  await expect(favorite).toHaveAttribute("src","/assets/images/favorites.dd995bcb.webp");
+  await expect.poll(()=>favorite.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  const glyph=quickToggle.locator("svg");
+  await expect(glyph).toHaveAttribute("viewBox","0 0 576 1280");
+  await expect(glyph.locator("path")).toHaveAttribute("transform","translate(576 0) scale(-1 1)");
+  await expect(glyph).toHaveCSS("transform","matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)");
   const desktop=quick.getByRole("button",{name:"Desktop",exact:true});
   const home=computer.getByRole("button",{name:"Computer",exact:true});
   const drive=computer.locator(".explorer-vista-group-body button:not(:disabled)").first();
@@ -930,6 +940,7 @@ test("Vista Computer treeview disclosures preserve real folder selection",async(
   await expect(desktop).toHaveAttribute("aria-current","location");
   await quickToggle.click();
   await expect(quickToggle).toHaveAttribute("aria-expanded","false");
+  await expect(glyph).toHaveCSS("transform","none");
   await expect(quick.locator(".explorer-vista-group-body")).toBeHidden();
   await expect(quick.locator('button[aria-current="location"]')).toHaveCount(1);
   await expect(drive).toBeVisible();
