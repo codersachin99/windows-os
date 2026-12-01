@@ -188,3 +188,28 @@ desktop-origin, Vista paint, disclosure groups and artwork. Prior
 this is a newer exact-head verification request, not a repeat of
 that same commit. Inspect actual result before acceptance. PR #1
 stays draft; main, releases and frozen reference remain unchanged.
+
+
+## Inherited original disk and Desktop navigation artwork
+
+Pinned src/config/icons.registry.json confirms default desktop, favorite,
+disk-os, disk-data, disk-cd, disk-connected and disk-disconnected keys,
+with no Vista-specific overrides for these keys. Original 4cca selects
+disc/system/removable(mounted or unmounted)/other by disk type.
+Import all five missing default disk images with byte-identical Git
+blob hashes (1a43518); existing Desktop and Favorites blobs also match.
+Keep actual eleven Vista overrides separate. Add a navigation resolver
+that prefers theme-specific artwork, then the verified default registry
+keys; use it for Vista navigation only to avoid unreviewed visual
+changes across other themes. Current adapter identifies system C:
+by letter and has a disabled unmounted Z: optical device; no fabricated
+removable mounts. Add six missing hash entries to import audit and
+browser assertions for the live Desktop, C: and disabled Z: icons,
+plus HTTP availability of the other three imported assets.
+Commits ae00ed1, 654f417, b63ece1, a5dd659.
+Previous 95608b7 CI request still has no returned run/status; do not
+duplicate CI marker. Browser results, non-C system-disk type mapping,
+removable mount behavior, root listing disk classification, other
+themes and paired screenshot acceptance remain open.
+Next: Vista original WindowAddressbar and Computer toolbar source
+mapping, then focused verification. Main and frozen source untouched.
