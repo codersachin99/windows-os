@@ -948,6 +948,18 @@ export function ExplorerApp({
             const icon=disk?{sourceType:disk.iconType,src:disk.src,exactSourceArtwork:true}:
               sourceComputerIconArtwork(item,shortcutIcons[item.uri],theme);
             const displayName=disk?.label??item.name;
+            const diskInfo=disk?<>
+              <span className="listview__item-label" title={item.uri}>{displayName}</span>
+              {(state.viewMode==="tiles"||state.viewMode==="content")&&disk.capacity&&
+                <span className="explorer-vista-disk-capacity" title={sourceGuest&&vistaQuota?.quota&&item.uri===SOURCE_COMPUTER_ROOT+"/drive0"?"Estimated browser storage quota for this origin; not physical disk capacity":undefined}>
+                  <span role="meter" aria-label="Disk space used" aria-valuemin={0} aria-valuemax={100}
+                    aria-valuenow={disk.capacity.percent}
+                    className={"explorer-vista-disk-meter"+(disk.capacity.full?" is-full":"")}>
+                    <span style={{width:disk.capacity.percent+"%"}}/>
+                  </span>
+                  <span>{disk.capacity.text}</span>
+                </span>}
+            </>:null;
             return <SourceListViewItem key={state.viewMode+":"+item.uri}
             itemKey={item.uri}
             itemType={sourceIsShortcutEntry(item)?"shortcut":item.type}
@@ -986,16 +998,9 @@ export function ExplorerApp({
                 alt="" draggable={false} />
             </span>
             {disk ? <>
-              <span className="listview__item-label" title={item.uri}>{displayName}</span>
-              {(state.viewMode==="tiles"||state.viewMode==="content")&&disk.capacity&&
-                <span className="explorer-vista-disk-capacity" title={sourceGuest&&vistaQuota?.quota&&item.uri===SOURCE_COMPUTER_ROOT+"/drive0"?"Estimated browser storage quota for this origin; not physical disk capacity":undefined}>
-                  <span role="meter" aria-label="Disk space used" aria-valuemin={0} aria-valuemax={100}
-                    aria-valuenow={disk.capacity.percent}
-                    className={"explorer-vista-disk-meter"+(disk.capacity.full?" is-full":"")}>
-                    <span style={{width:disk.capacity.percent+"%"}}/>
-                  </span>
-                  <span>{disk.capacity.text}</span>
-                </span>}
+              {state.viewMode==="content"
+                ? <span className="listview__item-info">{diskInfo}</span>
+                : diskInfo}
               {state.viewMode==="details"&&[disk.typeLabel,
                 disk.capacity?sourceSizeFromBytes(disk.capacity.size):"",
                 disk.capacity?sourceSizeFromBytes(disk.capacity.free):""].map((value,index)=>
