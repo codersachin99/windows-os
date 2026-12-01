@@ -12,7 +12,7 @@ import {
   importDroppedFiles, SHELL_DRAG_TYPE,
   sourceExecutablePath, SOURCE_START_MENU_PROGRAMS,
   SOURCE_COMPUTER_ROOT, SOURCE_GUEST_PROFILE, SOURCE_WIN2K_START_SEARCH_PATH,
-  matchesSourceKind, sourceSizeFromBytes, type FileEntry, type SourceSearchHighlight
+  matchesSourceKind, sourceSizeFromBytes, sourceDriveIconKey, type FileEntry, type SourceSearchHighlight
 } from "@windows-os/filesystem";
 import { fileClipboard, fileDragSession, fileStore, sourceFilesystemRuntime,
   SOURCE_FINAL_DESKTOP_MENU_FLAGS } from "@windows-os/sdk";
@@ -872,7 +872,7 @@ export function ExplorerApp({
             onClick={() => void execute(() => session.open(
               volume.pathConfig.root + "/" + drive.path
             ))} title={drive.label + " (" + drive.letter + ":)"}>
-            <img src={navigationArtwork(drive.letter==="C"?"disk-os":"disk-data")
+            <img src={navigationArtwork(theme==="winvista"?sourceDriveIconKey(drive):drive.letter==="C"?"disk-os":"disk-data")
               ?? sourceShellAsset(theme,"computer") ?? legacyArt.computer} alt="" />
             {drive.label} ({drive.letter}:)
           </button>
@@ -900,8 +900,10 @@ export function ExplorerApp({
   const vistaDiskRoot=theme==="winvista"&&!isBin&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation;
   const vistaSystemEntries=vistaDiskRoot?visible.filter(item=>
     sourceVistaMountedDisk(item,volume?.pathConfig)?.iconType==="disk-os"):[];
-  const vistaOtherDisks=vistaDiskRoot?visible.filter(item=>
-    sourceVistaMountedDisk(item,volume?.pathConfig)?.iconType==="disk-data"):[];
+  const vistaOtherDisks=vistaDiskRoot?visible.filter(item=>{
+    const disk=sourceVistaMountedDisk(item,volume?.pathConfig);
+    return disk!==null&&disk.iconType!=="disk-os";
+  }):[];
   // Keep adapter-created root files visible rather than silently removing them.
   const vistaOtherEntries=vistaDiskRoot?visible.filter(item=>
     !sourceVistaMountedDisk(item,volume?.pathConfig)):[];
