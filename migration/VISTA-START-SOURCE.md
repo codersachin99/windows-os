@@ -618,3 +618,30 @@ added, not executed yet. Earlier d35a0f0 CI is separate and does not
 include sort commits. No duplicate marker; next inspect earlier CI and
 verify combined sorting/range selection work. Main and frozen source
 unchanged, no release or visual acceptance claim.
+
+
+## Vista source range selection and background click
+
+Frozen shared~bsod~games~main.js modules cb81 and 22c9 export d:
+session select resets anchor to first selected; pick uses inclusive
+ordered range with original anchor preserved; toggle+range retains
+selected items outside range; toggle updates anchor even when removing
+an item; missing anchor falls back to ordinary pick. Port exact helper
+(deb4b48), integrate session selection and anchor reset on navigation
+(24a3b18), and wire Vista to displayed sorted/search order rather than
+unsorted VFS order (c2a0f62). Computer overview remains single-select
+as frozen computer.js canMultiSelect requires activePath. Plain blank
+background click clears, Ctrl/Meta click preserves; Ctrl+A uses visible
+results outside overview. Other theme click behavior unchanged.
+Unit tests b1157f2, abf99fe, browser test ab1a03d exercise sorted ranges,
+anchor, Ctrl+Shift and background. Drag-box remains next.
+Earlier d35a0f0 CI run 46631251333 passed TypeScript/build and 846
+unit tests; browser 214 passed, 4 skipped, 2 failed. Both failures
+occurred at the synthetic background contextmenu event in the new
+write-boundary regression, before checking disabled Paste. Inline
+rename passed desktop/mobile. Replace synthetic contextmenu dispatches
+with real bottom-right blank-area right clicks using existing keyboard
+context test pattern (4bb314c). This is a test-interaction diagnosis,
+not yet a verified fix. Request focused CI for combined sorting and
+selection, including repaired write-boundary test. No full visual
+acceptance, main merge or release.
