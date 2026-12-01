@@ -855,6 +855,7 @@ export function ExplorerApp({
     }
   };
   const sourceDetails=theme==="win7"||theme==="winvista";
+  const vistaPlainInfo=theme==="winvista"&&(state.viewMode==="list"||state.viewMode.includes("icons"));
   const detailsSourceWidth=sourceDetails?SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH:undefined;
   const navigationHome = <button className="explorer-navigation__home"
           aria-current={state.path===(recycleBinPath??"/")?"location":undefined}
@@ -1010,7 +1011,7 @@ export function ExplorerApp({
                         <SourceListViewExtra key={index} width={SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH}
                           count={3} details>{value}</SourceListViewExtra>)}
                   </span>
-                : (state.viewMode==="content"||state.viewMode==="tiles")
+                : (state.viewMode==="content"||state.viewMode==="tiles"||vistaPlainInfo)
                   ? <span className="listview__item-info">{diskInfo}</span>
                   : diskInfo}
             </> : state.viewMode === "content"
@@ -1055,6 +1056,17 @@ export function ExplorerApp({
                   {sourceComputerItemExtras(item, "tiles").map((value,index) =>
                     <SourceListViewExtra key={index}>{value}</SourceListViewExtra>)}
                 </span>
+              : vistaPlainInfo
+              ? <span className="listview__item-info" data-test-source-plain-info="">
+                  {renamingUri===item.uri
+                    ? <SourceListItemRename originalName={item.name}
+                        onCommit={value=>commitInlineRename(item.uri,value)}
+                        onCancel={()=>setRenamingUri(null)}/>
+                    : <span className="listview__item-label" title={item.uri}>
+                        {isBin&&item.originalPath?item.originalPath.split("/").pop()
+                          :found!==null?sourceMarkedName(item.name,foundHighlights[item.uri]):item.name}
+                      </span>}
+                </span>
               : renamingUri === item.uri
               ? <SourceListItemRename originalName={item.name}
                   onCommit={value => commitInlineRename(item.uri, value)}
@@ -1080,7 +1092,7 @@ export function ExplorerApp({
                     <SourceListViewExtra key={index} width={SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH}
                       count={3} details>{value}</SourceListViewExtra>)}
                 </span>
-              : (state.viewMode==="tiles"||state.viewMode==="content")
+              : (state.viewMode==="tiles"||state.viewMode==="content"||vistaPlainInfo)
                 ? <span className="listview__item-info"><span className="listview__item-label">DVD RW Drive (Z:)</span></span>
                 : <span className="listview__item-label">DVD RW Drive (Z:)</span>}
           </button>}
