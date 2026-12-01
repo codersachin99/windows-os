@@ -1530,7 +1530,7 @@ test("Vista Computer overview and search results are not writable folders",async
   await content.focus();
   await page.keyboard.press("Control+v");
   await expect(file).toHaveCount(0);
-  await content.dispatchEvent("contextmenu",{clientX:600,clientY:400});
+  await content.click({button:"right",position:{x:Math.max(10,(await content.boundingBox())!.width-12),y:Math.max(10,(await content.boundingBox())!.height-12)}});
   const menu=win.locator('[data-test-explorer-context="background"]');
   await expect(menu.getByRole("menuitem",{name:"Paste",exact:true})).toBeDisabled();
   await expect(menu.getByRole("menuitem",{name:"New ▸",exact:true})).toHaveCount(0);
@@ -1542,7 +1542,7 @@ test("Vista Computer overview and search results are not writable folders",async
   await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
   await expect(upload).toBeDisabled();
   await expect(toolbar.getByRole("button",{name:"Paste",exact:true})).toBeDisabled();
-  await content.dispatchEvent("contextmenu",{clientX:600,clientY:400});
+  await content.click({button:"right",position:{x:Math.max(10,(await content.boundingBox())!.width-12),y:Math.max(10,(await content.boundingBox())!.height-12)}});
   await expect(menu).toHaveCount(0);
   await expect(file).toBeVisible();
   await search.fill("");
@@ -1569,7 +1569,7 @@ test("Vista Sort by cascade orders real files and retains sort radio state",asyn
   const content=win.locator(".explorer-content");
   const submenu=win.getByRole("menu",{name:"Sort by",exact:true});
   const openSort=async()=>{
-    await content.dispatchEvent("contextmenu",{clientX:600,clientY:350});
+    await content.click({button:"right",position:{x:Math.max(10,(await content.boundingBox())!.width-12),y:Math.max(10,(await content.boundingBox())!.height-12)}});
     await win.locator('[data-test-explorer-context-sort]').click();
     await expect(submenu).toBeVisible();
     await expect(submenu.getByRole("menuitemradio")).toHaveCount(6);
@@ -1609,7 +1609,7 @@ test("Vista range selection follows displayed sorted order and resets on backgro
   const rows=win.locator('[data-test-explorer-item^="VistaRange-"]');
   await expect(rows).toHaveCount(4);
   const content=win.locator(".explorer-content");
-  await content.dispatchEvent("contextmenu",{clientX:600,clientY:350});
+  await content.click({button:"right",position:{x:Math.max(10,(await content.boundingBox())!.width-12),y:Math.max(10,(await content.boundingBox())!.height-12)}});
   await win.locator('[data-test-explorer-context-sort]').click();
   await win.locator('[data-test-explorer-sort-direction="desc"]').click();
   const row=(name:string)=>win.locator('[data-test-explorer-item="VistaRange-'+name+'.txt"]');
