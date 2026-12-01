@@ -158,9 +158,16 @@ export function ExplorerApp({
   const startPath = startWithCompanion ? SOURCE_COMPUTER_ROOT : initialSourceSearch
     ? initialSourceSearch.scope || SOURCE_COMPUTER_ROOT
     : initialFind?.scope ?? initialPath;
+  // Source Computer's empty location represents its disk overview, not the
+  // adapter's virtual filesystem "/" directory. Resolve only the default
+  // Vista launch; preserve explicit folder/search and Bin destinations.
+  const initialComputerPath=theme==="winvista"&&!isBin&&!initialFind&&!initialSourceSearch&&
+    (!startPath||startPath==="/")
+      ? sourceFilesystemRuntime.snapshot()?.pathConfig.root??startPath
+      : startPath;
   const session = useMemo(() => new ExplorerSession(
-    fileStore, recycleBinPath ?? startPath ?? "/", recycleBinPath
-  ), [startPath, recycleBinPath]);
+    fileStore, recycleBinPath ?? initialComputerPath ?? "/", recycleBinPath
+  ), [initialComputerPath, recycleBinPath]);
   // Original Computer owns a per-window listing cache; close it on unmount,
   // not on every search, so repeated Find searches reuse the same index.
   const searchIndex = useMemo(() => new SourceSearchIndex(fileStore), []);
@@ -862,9 +869,10 @@ export function ExplorerApp({
   const sourceDetails=theme==="win7"||theme==="winvista";
   const vistaPlainInfo=theme==="winvista"&&(state.viewMode==="list"||state.viewMode.includes("icons"));
   const detailsSourceWidth=sourceDetails?SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH:undefined;
+  const computerHomePath=theme==="winvista"?volume?.pathConfig.root??"/":"/";
   const navigationHome = <button className="explorer-navigation__home"
-          aria-current={state.path===(recycleBinPath??"/")?"location":undefined}
-          onClick={() => void execute(() => session.open(recycleBinPath ?? "/"))}>
+          aria-current={state.path===(recycleBinPath??computerHomePath)?"location":undefined}
+          onClick={() => void execute(() => session.open(recycleBinPath ?? computerHomePath))}>
           <img src={isBin
             ? sourceShellAsset(theme,visible.length?"binFull":"bin") ?? legacyArt.recycleBin
             : sourceShellAsset(theme,"computer") ?? legacyArt.computer} alt="" />
