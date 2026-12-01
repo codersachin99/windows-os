@@ -261,3 +261,31 @@ history replacement and original search-control layout remain to audit.
 No source screenshot or browser acceptance claim. Previous 95608b7
 workflow lookup returns no PR runs; no duplicate CI marker this batch.
 Next: Vista menubar source styling and combined focused verification.
+
+
+## Vista original Computer menubar paint and View control
+
+Frozen computer.js renders window-main with is-computer, asToolbar
+window-menubar, Organize, conditional Save search/New folder, and
+right-aligned icon-only View (eight source modes and 0..7 slider).
+bin.js hoists that same Computer component. Source theme-winvista-scss.js
+sets menubar gradient #7fa6bf/#39769c 50%/#044975 50%/#4a91aa,
+top #b0c8d8, bottom #022841, inset white alpha 1/3 highlight,
+white direct toolbar button text and inset hover. Apply the source paint
+to Vista only, remove inline borders on maximized windows, retain
+logical trailing View alignment. Direct trigger selectors deliberately
+exclude nested popup rows. Reuse existing SourceViewMenu with original
+art, real ExplorerSession view state and unchanged Organize actions.
+Keep extra working file-operation buttons, responsive overflow and Bin
+restore/delete controls rather than removing functionality in this slice.
+Commits 90084c0, 065db5c, d34976b, 0ba3a8e.
+Toolbar item inventory/spacing, original conditional visibility, popup
+geometry, drive listing and paired screenshot parity remain incomplete.
+Regression checks paint, Organize keyboard dismiss and real eight-mode
+View switching for Computer and Bin; tests not yet executed here.
+Request one new accumulated focused CI checkpoint [run-ci] [taskbar-check]
+covering inherited drive artwork, addressbar, instant search and toolbar
+in addition to earlier desktop geometry and Vista navigation work.
+The older 95608b7 run/status could not be retrieved by the connector;
+this is an opt-in for changed head, not a rerun of that commit.
+No merge/release or full pixel acceptance claim.
