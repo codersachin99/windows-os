@@ -797,3 +797,30 @@
     grid-column:1;
   }
 }
+
+
+/* Frozen theme-winvista-scss.js listview paint.
+   Focus and active override hover, as in the original. The disabled
+   optical placeholder is deliberately not presented as actionable. */
+.windows-desktop[data-theme="winvista"] .explorer-columns{
+  background:linear-gradient(#fff 50%,#f7f8fa 0,#f1f2f4);
+  border-color:#d5d5d5;
+}
+.windows-desktop[data-theme="winvista"] .explorer-item{
+  position:relative;border:1px solid transparent;border-radius:3px;
+}
+.windows-desktop[data-theme="winvista"] .explorer-item:not(:disabled):hover{
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6666666667);
+  border-color:#b8d6fc;background:linear-gradient(to top,#f2f7fe,#fcfdfe);
+}
+.windows-desktop[data-theme="winvista"] .explorer-item:not(:disabled):is(:focus,.is-active,.is-selected){
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6666666667);
+  border-color:#7da2ce;background:linear-gradient(to top,#c1dcfc,#dcebfc);
+}
+.windows-desktop[data-theme="winvista"] .explorer-item:focus{
+  outline:none;
+}
+.windows-desktop[data-theme="winvista"] .explorer-list.has-content .explorer-item:not(:last-child)::after{
+  position:absolute;bottom:-1px;left:0;right:0;content:"";height:1px;
+  background:rgba(0,0,0,.1333333333);pointer-events:none;
+}
