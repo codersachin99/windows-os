@@ -149,3 +149,27 @@ The preceding geometry checkpoint 43a6a2f requested focused CI;
 connector returns no run or combined status, so its outcome is
 unverified. Do not duplicate CI while awaiting that checkpoint;
 include these commits in the next opt-in focused run.
+
+
+## Vista Computer navigation disclosure groups
+
+Pinned computer.js renders independent open Quick access and Computer
+treeview-collapse groups; caret only toggles visibility, and Computer
+header separately navigates home. Reuse the actual mounted Guest
+shortcut/drive buttons (same session and aria-current path) in a
+Vista-only group adapter. Keep both groups initially open; hiding
+a group's body does not change the current folder. The header remains
+available and supports separate keyboard disclosure with aria-expanded
+and unique aria-controls. Apply source 16px group spacing and an
+indented body; use an explicit horizontal layout on narrow viewports.
+Other themes and Recycle Bin retain the existing navigation structure.
+
+Implementation 46217dc, paint 2dc3d1a, browser contract 5a83a2d.
+The Quick access favorite artwork, precise shared BaseDisclosure art,
+original special-folder inventory and conditional mapped Network group
+still require source audit; no fabricated network entries. The caret
+is a CSS approximation, not pixel-verified source artwork. No claim
+of full navigation or original screenshot parity. The earlier
+43a6a2f opt-in run is not exposed by the connector's PR-only run
+lookup; no duplicate CI marker in this batch. Include in the next
+explicit focused CI checkpoint.
