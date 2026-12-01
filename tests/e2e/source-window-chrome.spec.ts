@@ -874,3 +874,38 @@ test("Vista original caption hover and pressed overlays preserve SVG and maximiz
   await expect(win).toHaveClass(/is-maximized/);
   await expect(maximize).toHaveAttribute("data-source-window-control","restore");
 });
+
+
+test("Vista Computer navigation uses original treeview paint and real location selection",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const nav=page.locator('[data-test-window="computer"] .explorer-navigation');
+  await expect(nav).toBeVisible();
+  await expect(nav).toHaveCSS("width","200px");
+  await expect(nav).toHaveCSS("background-color","rgb(255, 255, 255)");
+  await expect(nav).toHaveCSS("overflow-y","auto");
+  const computer=nav.getByRole("button",{name:"Computer",exact:true});
+  const desktop=nav.getByRole("button",{name:"Desktop",exact:true});
+  await expect(computer).toHaveAttribute("aria-current","location");
+  await expect(computer).toHaveCSS("border-top-color","rgb(125, 162, 206)");
+  await expect(computer).toHaveCSS("background-image",/rgb\(193, 220, 252\)/);
+  await expect(desktop).toHaveCSS("border-top-left-radius","3px");
+  if(info.project.name!=="chromium-mobile"){
+    await desktop.hover();
+    await expect(desktop).toHaveCSS("border-top-color","rgb(184, 214, 252)");
+    await expect(desktop).toHaveCSS("background-image",/rgb\(242, 247, 254\)/);
+  }
+  await desktop.click();
+  await expect(desktop).toHaveAttribute("aria-current","location");
+  await expect(desktop).toHaveCSS("border-top-color","rgb(125, 162, 206)");
+  await expect(computer).not.toHaveAttribute("aria-current","location");
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect(nav).toHaveCSS("padding-right","8px");
+  await expect(nav).toHaveCSS("border-left-width","1px");
+  await page.setViewportSize({width:390,height:844});
+  await expect(nav).toHaveCSS("overflow-x","auto");
+  await expect(nav).toHaveCSS("min-width","0px");
+  await expect(desktop).toHaveAttribute("aria-current","location");
+});
