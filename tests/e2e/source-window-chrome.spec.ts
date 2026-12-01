@@ -1387,3 +1387,51 @@ test("Vista Tiles and Content share original file and drive information geometry
   await page.setViewportSize({width:390,height:844});
   await expect(users).toHaveCSS("min-width","0px");
 });
+
+
+test("Vista Explorer preserves selection and location across all eight source views",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles({
+    name:"vista-eight-view-regression-long-file-name.txt",mimeType:"text/plain",buffer:Buffer.from("eight views")
+  });
+  const item=win.locator('[data-test-explorer-item="vista-eight-view-regression-long-file-name.txt"]');
+  await expect(item).toBeVisible();
+  await item.click();
+  const view=win.locator(".explorer-command").getByRole("button",{name:"View",exact:true});
+  const modes=[
+    {name:"Extra large icons",icon:196,width:212,clamp:true},
+    {name:"Large icons",icon:128,width:144,clamp:true},
+    {name:"Medium icons",icon:88,width:96,clamp:true},
+    {name:"Small icons",icon:16,min:160},
+    {name:"List",icon:16,min:300},
+    {name:"Details",icon:16,min:880},
+    {name:"Tiles",icon:48,min:256},
+    {name:"Content",icon:48}
+  ];
+  for(const [index,mode] of modes.entries()){
+    await view.click();
+    await win.getByRole("menuitemradio",{name:mode.name,exact:true}).click();
+    await expect(item).toBeVisible();
+    await expect(item).toHaveClass(/is-selected/);
+    await expect(item.locator(".listview__item-iconbox")).toHaveCSS("width",mode.icon+"px");
+    await expect(item.locator(".listview__item-iconbox")).toHaveCSS("height",mode.icon+"px");
+    if(mode.width!==undefined)await expect(item).toHaveCSS("width",mode.width+"px");
+    if(mode.min!==undefined)await expect(item).toHaveCSS("min-width",mode.min+"px");
+    if(mode.clamp)await expect(item.locator(".listview__item-label")).toHaveCSS("-webkit-line-clamp","4");
+    await expect(win.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"Documents",exact:true})).toBeVisible();
+    await view.click();
+    await expect(win.getByRole("menuitemradio",{name:mode.name,exact:true})).toHaveAttribute("aria-checked","true");
+    await expect(win.getByRole("slider",{name:"View size"})).toHaveValue(String(index));
+    await page.keyboard.press("Escape");
+  }
+  await view.click();
+  await win.getByRole("menuitemradio",{name:"List",exact:true}).click();
+  await page.setViewportSize({width:390,height:844});
+  await expect(item).toHaveCSS("min-width","0px");
+  await expect(item).toBeVisible();
+});
