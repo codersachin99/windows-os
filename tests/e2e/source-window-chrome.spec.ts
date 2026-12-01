@@ -1550,3 +1550,46 @@ test("Vista Computer overview and search results are not writable folders",async
   await expect(upload).toBeEnabled();
   await expect(content).toHaveAttribute("data-windows-os-drop-directory","/EXTERNAL/computer/drive0/Users/Guest/Documents");
 });
+
+
+test("Vista Sort by cascade orders real files and retains sort radio state",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles([
+    {name:"VistaSort-a.txt",mimeType:"text/plain",buffer:Buffer.from("longest")},
+    {name:"VistaSort-b.txt",mimeType:"text/plain",buffer:Buffer.from("x")},
+    {name:"VistaSort-c.txt",mimeType:"text/plain",buffer:Buffer.from("mid")}
+  ]);
+  const entries=win.locator('[data-test-explorer-item^="VistaSort-"]');
+  await expect(entries).toHaveCount(3);
+  const content=win.locator(".explorer-content");
+  const submenu=win.getByRole("menu",{name:"Sort by",exact:true});
+  const openSort=async()=>{
+    await content.dispatchEvent("contextmenu",{clientX:600,clientY:350});
+    await win.locator('[data-test-explorer-context-sort]').click();
+    await expect(submenu).toBeVisible();
+    await expect(submenu.getByRole("menuitemradio")).toHaveCount(6);
+  };
+  const order=async()=>entries.evaluateAll(rows=>rows.map(row=>row.getAttribute("data-test-explorer-item")));
+  await openSort();
+  await expect(submenu.locator('[data-test-explorer-sort-key="name"]')).toHaveAttribute("aria-checked","true");
+  await submenu.locator('[data-test-explorer-sort-key="size"]').click();
+  expect(await order()).toEqual(["VistaSort-b.txt","VistaSort-c.txt","VistaSort-a.txt"]);
+  await openSort();
+  await expect(submenu.locator('[data-test-explorer-sort-key="size"]')).toHaveAttribute("aria-checked","true");
+  await submenu.locator('[data-test-explorer-sort-key="size"]').click();
+  expect(await order()).toEqual(["VistaSort-a.txt","VistaSort-c.txt","VistaSort-b.txt"]);
+  await openSort();
+  await submenu.locator('[data-test-explorer-sort-key="name"]').click();
+  expect(await order()).toEqual(["VistaSort-a.txt","VistaSort-b.txt","VistaSort-c.txt"]);
+  await openSort();
+  await submenu.locator('[data-test-explorer-sort-direction="desc"]').click();
+  expect(await order()).toEqual(["VistaSort-c.txt","VistaSort-b.txt","VistaSort-a.txt"]);
+  await win.locator(".explorer-command").getByRole("button",{name:"Refresh",exact:true}).click();
+  await expect(entries).toHaveCount(3);
+  expect(await order()).toEqual(["VistaSort-c.txt","VistaSort-b.txt","VistaSort-a.txt"]);
+});
