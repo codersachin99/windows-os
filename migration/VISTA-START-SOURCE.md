@@ -363,3 +363,28 @@ No local test execution; prior 5097ddd workflow lookup still returns no
 PR-triggered runs. No duplicate CI request. Next: original quota/usage
 acquisition using navigator.storage.estimate with validation and clear
 origin-wide quota semantics, then source disk meter paint.
+
+
+## Vista Guest browser storage quota
+
+Frozen shared~plugin-embed~sandbox~system-cache~vue-app~vue-store.js
+getStats reads navigator.storage.estimate() quota and usage. Reuse that
+browser API in Vista's Guest Computer root, validating finite positive
+quota and finite nonnegative usage <= quota. A failed/unsupported estimate
+leaves capacity unknown (or retains explicit supplied mount capacity).
+Overlay the estimate ephemerally only on the canonical drive0 system
+disk; no duplicated origin quota across data/removable disks, no mount
+configuration writes, no host-disk or localStorage allocation claim.
+Refresh on root entry, explicit folder reload and successful VFS
+changes while root is open; stale effect resolutions are ignored.
+The existing meter and details columns now consume the estimate; tooltip
+distinguishes estimated origin storage from physical disk capacity.
+The current localStorage-backed VFS may have a smaller actual write limit.
+Unit tests exercise validation, failure and immutable metadata overlay;
+browser regression injects deterministic estimates, changes quota on
+reload, checks 90% full warning and failed-estimate fallback.
+Commits dff139a, 86ab93c, 2be489b, ac4a642, 37a7570.
+No browser or unit test execution verified. Prior focused run
+5097ddd was not retrievable through the PR-only workflow lookup;
+no duplicate CI marker requested. Next: original Vista disk meter
+paint, file-list selection/hover parity, combined verification.
