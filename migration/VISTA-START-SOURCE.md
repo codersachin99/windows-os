@@ -435,3 +435,24 @@ No local execution or screenshot acceptance yet. The ae04b98 focused
 CI lookup returned no PR-triggered runs; no duplicate marker requested.
 Next: original Details/Tiles/Content geometry and eight view modes,
 then focused verification. Main, frozen source and releases unchanged.
+
+
+## Vista source Details geometry
+
+Frozen src/styles/shell/listview-details.css specifies flex rows,
+16px icon boxes, 2px vertical row padding, flex information, 4px
+horizontal cell padding and transparent leading cell borders. Frozen
+computer.js specifies ae=220, se=16, ne=204; disk rows use Type,
+Total size, Free space and ordinary files use Date modified, Type,
+Size. Reuse the Win7 Details layout under a separate Vista stage
+class, with 220px columns, 204px label, actual extras and logical
+leading borders. Mounted disk and non-mounted DVD rows use the same
+information wrapper and widths; DVD remains disabled. Preserve
+horizontal scrolling on desktop and the existing narrow name/final
+column adapter, not a claim of exact source mobile layout.
+Commits 3e6190d, 1740fac, f56d7b2. Browser regression asserts disk,
+optical, real directory columns, icon/label sizes, RTL and narrow
+viewport. Tests not executed. No duplicate CI request; latest known
+ae04b98 verification result remains unavailable through PR-only
+lookup. Next: source Tiles/Content layout then icon/list view modes
+and combined verification. No merge or release.
