@@ -238,3 +238,26 @@ screenshots remain outstanding. No local browser or exact-head CI
 result; previous 95608b7 checkpoint remains unverified and no
 duplicate run requested. Next: source non-classic instant search
 for Vista, then original Computer menubar paint/behavior.
+
+
+## Vista original instant search
+
+Frozen computer.js window-addressbar-search has instant enabled whenever
+classicSearch is null. Its search(e) sets searchText and calls delayedSearch.type,
+and openSearch(e) opens or replaces shell:search; empty terms return to the
+real scope. Vue theme search map has no Vista classic-search override.
+Enable the existing 300ms instant-search adapter for Vista Computer and
+hoisted Recycle Bin, including dynamic location placeholders, virtual
+result label, progress, and disabled Save search command. Keep the actual
+Guest index and trash-root restrictions. Shared cancellation now clears
+controller identity before abort (also on effect cleanup); reject stale
+errors, progress and result publications. Other themes retain previous
+dispatch. Unit and browser regressions cover real uploaded Guest results,
+clearing pending debounce, and empty Bin query scope.
+Commits a539e16, 5dc9787, 02ca7de, ba19f53.
+This is reuse of the existing Win7 search adapter, not full source
+shell:search history parity: recursive/default filter behavior, query
+history replacement and original search-control layout remain to audit.
+No source screenshot or browser acceptance claim. Previous 95608b7
+workflow lookup returns no PR runs; no duplicate CI marker this batch.
+Next: Vista menubar source styling and combined focused verification.
