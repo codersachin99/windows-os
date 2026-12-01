@@ -414,13 +414,13 @@
 /* Exact pinned legacy src/styles/shell/listview-list.css (blob
  * 4a7dc019cc68fbca6b7429d2dafca100dfffd1c9), scoped to Win7.
  * Do not force unfinished WinXP/Win31 themes to adopt its geometry. */
-.explorer-stage.is-source-win7 .explorer-list.has-list .explorer-item{
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-list .explorer-item{
   display:flex;align-items:center;min-width:300px;width:25%;padding:2px;
 }
-.explorer-stage.is-source-win7 .explorer-list.has-list .listview__item-iconbox{
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-list .listview__item-iconbox{
   width:16px;height:16px;flex:0 0 16px;
 }
-.explorer-stage.is-source-win7 .explorer-list.has-list .listview__item-info{
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-list .listview__item-info{
   padding:0 2px;
 }
 
@@ -444,7 +444,7 @@
 }
 @media(max-width:580px){
   /* Responsive adaptation for an actual narrow browser window. */
-  .explorer-stage.is-source-win7 .explorer-list.has-list .explorer-item{
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-list .explorer-item{
     width:100%;min-width:0;
   }
   .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content{
@@ -835,4 +835,23 @@
   [data-test-vista-mounted-disk] .listview__item-info>.listview__item-extra:empty{
     display:none;
   }
+}
+
+/* Frozen computer.css icon view info padding and alignment.
+   Icon box and tile widths are already source dimensions in the
+   shared Explorer rules. Keep info shrinkable for long filenames. */
+.explorer-stage.is-source-vista .explorer-list:is(.has-list,.has-icons.is-small) .explorer-item{
+  align-items:center;text-align:start;
+}
+.explorer-stage.is-source-vista .explorer-list:is(.has-list,.has-icons.is-small) .listview__item-info{
+  min-width:0;padding:0 2px;overflow:hidden;
+}
+.explorer-stage.is-source-vista .explorer-list:is(.has-list,.has-icons.is-small) .listview__item-label{
+  display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.explorer-stage.is-source-vista .explorer-list.has-icons:not(.is-small) .explorer-item{
+  align-items:center;
+}
+.explorer-stage.is-source-vista .explorer-list.has-icons:not(.is-small) .listview__item-info{
+  box-sizing:border-box;width:100%;min-width:0;padding:0 4px;
 }
