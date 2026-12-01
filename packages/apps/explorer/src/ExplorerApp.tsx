@@ -111,7 +111,10 @@ function VistaNavigationGroup({name,header,children}:{
       <button type="button" className="explorer-vista-group-caret"
         aria-label={"Toggle "+name+" treeview"} aria-expanded={open} aria-controls={id}
         onClick={()=>setOpen(value=>!value)}>
-        <span aria-hidden="true"/>
+        <svg aria-hidden="true" viewBox="0 0 576 1280" className="explorer-vista-disclosure-glyph">
+          <path fill="currentColor" transform="translate(576 0) scale(-1 1)"
+            d="M576 192v896q0 26-19 45t-45 19t-45-19L19 685Q0 666 0 640t19-45l448-448q19-19 45-19t45 19t19 45"/>
+        </svg>
       </button>
       {header}
     </div>
@@ -294,6 +297,13 @@ export function ExplorerApp({
     { label: "Music", path: SOURCE_GUEST_PROFILE + "/Music" },
     { label: "Videos", path: SOURCE_GUEST_PROFILE + "/Videos" }
   ] : [];
+
+  // Pinned filesystem specialFolders order; Programs is a separate
+  // Start Menu path, not a Quick access library in the original Computer.
+  const navigationShortcuts=theme==="winvista" && !isBin
+    ? ["Downloads","Documents","Music","Pictures","Videos"].flatMap(label =>
+      shortcuts.filter(shortcut=>shortcut.label===label))
+    : shortcuts;
 
   const execute = async (operation: () => Promise<unknown>) => {
     setMessage("");
@@ -843,7 +853,7 @@ export function ExplorerApp({
           onClick={() => void execute(() => session.open(volume.desktopPath))}>
           <img src={sourceThemeProgramArt(theme,"desktop") ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> Desktop
         </button>}
-        {shortcuts.map(shortcut =>
+        {navigationShortcuts.map(shortcut =>
           <button key={shortcut.label} className="explorer-navigation__home"
             aria-current={state.path===shortcut.path?"location":undefined}
             onClick={() => void execute(() => session.open(shortcut.path))}>
