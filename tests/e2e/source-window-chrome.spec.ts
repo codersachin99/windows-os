@@ -1635,3 +1635,48 @@ test("Vista range selection follows displayed sorted order and resets on backgro
   await row("b").click({modifiers:["Shift"]});
   await expect(selected()).toHaveCount(1);
 });
+
+
+test("Vista source rubber band selects files from a blank pane and preserves additive base",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles([
+    {name:"VistaBand-a.txt",mimeType:"text/plain",buffer:Buffer.from("a")},
+    {name:"VistaBand-b.txt",mimeType:"text/plain",buffer:Buffer.from("b")}
+  ]);
+  const rows=win.locator('[data-test-explorer-item^="VistaBand-"]');
+  await expect(rows).toHaveCount(2);
+  const content=win.locator(".explorer-content");
+  const box=(await content.boundingBox())!;
+  const first=(await rows.first().boundingBox())!;
+  const last=(await rows.last().boundingBox())!;
+  const band=win.locator("[data-test-explorer-band]");
+  const x=Math.min(box.x+box.width-15,first.x+first.width/2);
+  const y=box.y+box.height-16;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x,y-2);
+  await expect(band).toHaveCount(0);
+  await page.mouse.move(x,Math.min(first.y,last.y)+5,{steps:8});
+  await expect(band).toBeVisible();
+  await expect(band).toHaveCSS("border-top-color","rgb(51, 153, 255)");
+  await page.mouse.move(Math.min(box.x+box.width-15,Math.max(first.x+first.width,last.x+last.width)-5),Math.min(first.y,last.y)+5,{steps:5});
+  await expect(rows.first()).toHaveClass(/is-selected/);
+  await page.mouse.up();
+  await expect(band).toHaveCount(0);
+  await expect(rows.first()).toHaveClass(/is-selected/);
+  await rows.first().click();
+  await page.keyboard.down("Control");
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(Math.min(box.x+box.width-15,last.x+last.width-5),last.y+5,{steps:8});
+  await page.mouse.up();
+  await page.keyboard.up("Control");
+  await expect(rows.first()).toHaveClass(/is-selected/);
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).click();
+  await expect(content).not.toHaveAttribute("data-source-band-enabled","");
+});
