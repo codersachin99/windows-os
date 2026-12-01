@@ -311,3 +311,28 @@ Commits 289083c, f57fcd1, 96b60f6, 72842dc, e68e31a.
 Unit/browser regressions committed, not executed. Prior 5097ddd focused
 CI query returns no PR-triggered runs; no duplicate CI marker requested.
 Main and frozen reference unchanged; no merge/release/pixel acceptance.
+
+
+## Vista Computer disk groups and optical presentation
+
+Frozen computer.js listDisks partitions system vs other disks; root
+uses initially open collapse-list with title and count. Pinned
+assets/locales/en-US.json hdd = Hard Disk Drives, removable-devices =
+Devices with Removable Storage. Vista winui-collapse title #039 at
+1.125rem, 12px body padding and exact source hover gradient/border
+are applied to independent group headings. Render the same mounted
+file-list rows inside each group (preserve URI, view mode, selection,
+context and navigation), plus the already represented Guest Z: DVD
+device as a disabled non-mounted row with original disk-cd asset.
+No fabricated URI, capacity or drop target for optical media.
+Preserve non-disk root entries in a separate list because the adapter
+currently allows root files. Count the displayed optical device in
+root status. Keep other themes and nested directories unchanged.
+Commits 8b1a69d, 39f8d5e, 185ac49. Browser tests assert group
+counts, independent collapse, real C: navigation and DVD disabled
+semantics; adjust previous Vista view regression for multiple lists.
+Unverified: browser run, exact collapse header layout/caret geometry,
+disk type propagation, live storage quota and mapped/removable mounts.
+Previous 5097ddd focused CI lookup returned no PR-triggered runs;
+no duplicate CI marker requested. Next: propagate source disk type
+metadata and investigate real browser quota before exact meter paint.
