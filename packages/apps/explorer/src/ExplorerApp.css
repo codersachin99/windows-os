@@ -648,3 +648,29 @@
   .windows-desktop[data-theme="winvista"] .explorer-vista-group-label{font-size:11px;padding:3px 6px}
   .windows-desktop[data-theme="winvista"] .explorer-vista-group-body[hidden]{display:none}
 }
+
+
+/* Vista WindowAddressbar shares the exact pinned Win7 history sprites
+   and breadcrumb dimensions. Scope inherited field paint to Vista only. */
+.windows-desktop[data-theme="winvista"] .explorer-address{
+  background:transparent;
+}
+.windows-desktop[data-theme="winvista"] .explorer-address :is(.explorer-address__location-wrapper,.explorer-address__search){
+  box-sizing:border-box;height:25px;
+  background-color:rgba(255,255,255,.6666666667);
+  border:1px solid rgba(0,0,0,.6666666667);
+  box-shadow:0 0 0 1px rgba(255,255,255,.4666666667),inset 0 0 0 1px #fff;
+  border-radius:2px;
+}
+.windows-desktop[data-theme="winvista"] .explorer-address :is(.explorer-address__location-wrapper,.explorer-address__search):hover{
+  background-color:rgba(255,255,255,.8666666667);
+}
+.windows-desktop[data-theme="winvista"] .explorer-address .explorer-address__search:focus{background-color:#fff}
+.windows-desktop[data-theme="winvista"] .explorer-address__source-crumb{line-height:22px}
+.windows-desktop[data-theme="winvista"] .explorer-address .explorer-address__source-refresh{
+  border:0;border-inline-start:1px solid #555d63;
+}
+.windows-desktop[data-theme="winvista"] .explorer-address__source-refresh:active > *{transform:none}
+.windows-desktop[data-theme="winvista"]:dir(rtl) .explorer-address__source-disclosure{
+  transform:scaleX(-1);
+}
