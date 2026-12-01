@@ -1217,7 +1217,7 @@ test("Vista Computer shows estimated browser quota and updates on reload",async(
   expect(await group.locator(".explorer-vista-disk-group-heading").evaluate(el=>getComputedStyle(el,"::after").borderTopColor)).toBe("rgba(0, 0, 0, 0.2)");
 
   await expect(disk).toContainText("3.0 KB free of 4.0 KB");
-  await expect(disk.locator(".explorer-vista-disk-capacity")).toHaveAttribute("title",/not physical disk capacity/);
+  await expect(meter).toHaveAttribute("title",/not physical disk capacity/);
   await page.evaluate(()=>{
     Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>({quota:10240,usage:9216})});
   });
@@ -1336,4 +1336,54 @@ test("Vista Details uses source column geometry for mounted disks and ordinary f
   await expect(columns.nth(2)).toBeHidden();
   await expect(columns.nth(3)).toBeVisible();
   await expect(users).toBeVisible();
+});
+
+
+test("Vista Tiles and Content share original file and drive information geometry",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>({quota:4096,usage:1024})});
+  });
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const view=win.locator(".explorer-command").getByRole("button",{name:"View",exact:true});
+  const changeView=async(name:string)=>{
+    await view.click();
+    await win.getByRole("menuitemradio",{name,exact:true}).click();
+  };
+  const disk=win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]');
+  const info=disk.locator(".listview__item-info");
+  await changeView("Tiles");
+  await expect(disk).toHaveCSS("display","flex");
+  await expect(disk).toHaveCSS("min-width","256px");
+  await expect(disk).toHaveCSS("gap","8px");
+  await expect(disk.locator(".listview__item-iconbox")).toHaveCSS("width","48px");
+  await expect(info).toHaveCSS("flex-direction","column");
+  await expect(info).toHaveCSS("gap","2px");
+  await expect(info.getByRole("meter")).toBeVisible();
+  await expect(info.locator(".listview__item-extra")).toHaveCount(1);
+  await changeView("Content");
+  await expect(info).toHaveCSS("display","grid");
+  await expect(info).toHaveCSS("gap","6px");
+  await expect(info.locator(".listview__item-extra")).toHaveCount(2);
+  await expect(info.locator(".listview__item-extra").first()).toHaveText("");
+  await expect(info.locator(".listview__item-extra").last()).toHaveText("3.0 KB free of 4.0 KB");
+  const meter=info.getByRole("meter");
+  const positions=await info.evaluate(el=>Array.from(el.children).map(child=>{
+    const r=child.getBoundingClientRect();return {x:r.x,y:r.y};
+  }));
+  expect(positions[2].x).toBe(positions[0].x);
+  expect(positions[3].x).toBe(positions[1].x);
+  expect(positions[2].y).toBeGreaterThan(positions[0].y);
+  await expect(meter).toBeVisible();
+  await disk.dblclick();
+  const users=win.locator('[data-test-explorer-item="Users"]');
+  await expect(users.locator(".listview__item-info")).toHaveCSS("display","grid");
+  await changeView("Tiles");
+  await expect(users.locator(".listview__item-info")).toHaveCSS("flex-direction","column");
+  await expect(users.locator(".listview__item-extra")).toHaveText("File folder");
+  await page.setViewportSize({width:390,height:844});
+  await expect(users).toHaveCSS("min-width","0px");
 });
