@@ -19,6 +19,14 @@ from pathlib import Path
 LEGACY_SHA = "26b9f0ce7a1665dee89a7c81824bec09e2c75776"
 # Git blob SHA from the pinned original repository's recursive tree.
 FILES: dict[str, dict[str, str]] = {
+    "navigation-defaults": {
+        "disk-cd.4027c51c.webp": "e49e4308c9fa2ff7e53545eaf0fe4d0cddd48031",
+        "disk-connected.429ce7d2.webp": "4da7082724df67cd66e1c75c6c90259f3ffac3da",
+        "disk-data.592813cc.webp": "b04589e69bcef812399a8ba801b0bce2a53dafc3",
+        "disk-disconnected.e00e808d.webp": "ee950442cd4ee132cbe2a1a34ea48e258e9655f2",
+        "disk-os.1f1c9bad.webp": "440e3c7b9efd2753eebf1f93cdf9a4342ee1a150",
+        "favorites.dd995bcb.webp": "60745d1581e0ca7b7f729553b949124db8cb972f",
+    },
     "taskbar-popup": {
         "pin.356eaf87.webp": "60b65c5608cb76650c53ceac52a08da071318cb8",
         "close.15c502bb.webp": "e1a9ad1ca2072705748533675abad78984264cbf",
