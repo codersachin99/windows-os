@@ -173,3 +173,18 @@ of full navigation or original screenshot parity. The earlier
 43a6a2f opt-in run is not exposed by the connector's PR-only run
 lookup; no duplicate CI marker in this batch. Include in the next
 explicit focused CI checkpoint.
+
+
+## Original Vista disclosure glyph and Quick access order
+
+Pinned shared~bin~bsod~camera~chrome~computer~cpanel~games~ie~notepad~paint~personalize~player~recorder~sni~17da8929.js module 6115 uses fa:caret-right rotated 45deg when open on Vista; plugin-iconify.js defines that alias as horizontally flipped caret-left (576x1280). Use the exact source path and flip with the existing accessible toggle; retain directional RTL mirroring. Pinned shared~plugin-embed~sandbox~system-cache~vue-app~vue-store.js lists Desktop, Downloads, Documents, Music, Pictures, Videos, in that order. Remove Programs only from Vista Quick access; other themes retain their current shortcuts. Games is conditionally appended in Computer source and resolves to shell:games, not a disk folder; its virtual location and mapped Network integration remain pending.
+
+Imported assets/images/favorites.dd995bcb.webp byte-for-byte (original and target Git blob 60745d1581e0ca7b7f729553b949124db8cb972f), registered it in legacyArt and used it for Vista's source favorite header key. The exact default theme registry linkage remains to be audited; icon dimensions and RTL layout are adapter choices pending paired screenshots. Browser regression verifies loaded art, source glyph, rotation and six mounted library labels, with independent disclosure behavior retained. No pixel parity claim.
+
+Commits c080874, da6c487, 66242b2, 2fba881, c234af7, 78a6991, 7c21def.
+Deliberate focused [run-ci] [taskbar-check] checkpoint for accumulated
+desktop-origin, Vista paint, disclosure groups and artwork. Prior
+43a6a2f outcome remains unavailable through PR-only run lookup;
+this is a newer exact-head verification request, not a repeat of
+that same commit. Inspect actual result before acceptance. PR #1
+stays draft; main, releases and frozen reference remain unchanged.
