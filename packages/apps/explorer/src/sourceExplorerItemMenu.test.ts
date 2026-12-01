@@ -83,6 +83,21 @@ describe("pinned main.js ExplorerItemMenu, ordinary Computer files",()=>{
       selected:[file("memo.txt")],canRecycle:true,isAndroidFile:true
     }).some(item=>item.id==="download")).toBe(false);
   });
+  it("protects actual mount roots but keeps ordinary descendants actionable",()=>{
+    const root="/EXTERNAL/computer/drive0";
+    const disk={...file("drive0","directory"),uri:root};
+    const protectedRoots=["/EXTERNAL/computer",root];
+    const menu=sourceExplorerItemMenu({selected:[disk],canRecycle:true,protectedRoots});
+    expect(menu.find(item=>item.id==="open")?.disabled).toBe(false);
+    for(const id of ["cut","copy","delete","rename"])
+      expect(menu.find(item=>item.id===id)?.disabled).toBe(true);
+    const mixed=sourceExplorerItemMenu({selected:[disk,file("memo.txt")],canRecycle:true,protectedRoots});
+    for(const id of ["cut","copy","delete"])
+      expect(mixed.find(item=>item.id===id)?.disabled).toBe(true);
+    const ordinary=sourceExplorerItemMenu({selected:[file("memo.txt")],canRecycle:true,protectedRoots});
+    for(const id of ["cut","copy","delete","rename"])
+      expect(ordinary.find(item=>item.id===id)?.disabled).toBe(false);
+  });
   it("disables deletion when no actual Guest Recycle Bin is mounted",()=>{
     expect(sourceExplorerItemMenu({
       selected:[file("a.txt")],canRecycle:false
