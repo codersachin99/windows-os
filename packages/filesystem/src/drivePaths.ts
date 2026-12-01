@@ -32,7 +32,8 @@ export function drivesFromLegacyStats(stats: readonly LegacyDriveStats[]): Legac
   // Optical and explicitly disconnected devices are presentation metadata,
   // not writable virtual mounts. Never create a directory for either.
   return stats.filter(d => Boolean(d.path && d.letter) &&
-    d.type!=="disc" && d.mounted!==false).map(d => ({
+    d.type!=="disc" && d.mounted!==false &&
+    (d.type!=="removable" || d.mounted===true)).map(d => ({
     letter: (d.letter as string).toUpperCase(),
     path: (d.path as string).split("/").filter(Boolean).pop() ?? "",
     label: d.label ?? "", size: d.size ?? 0, used: d.used ?? 0,
