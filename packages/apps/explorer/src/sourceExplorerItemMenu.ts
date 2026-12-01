@@ -26,6 +26,7 @@ export interface SourceExplorerSendToEntry{
 export interface SourceExplorerItemMenuInput{
   selected:readonly FileEntry[];
   canRecycle:boolean;
+  protectedRoots?:readonly string[];
   /** True only for a readable mounted-Guest ZIP with an atomic extractor. */
   canExtractGuestZip?:boolean;
   inArchive?:boolean;
@@ -64,6 +65,7 @@ export function sourceExplorerItemMenu(
   const count=input.selected.length;
   if(!count)return [];
   const multiple=count>1;
+  const protectedSelection=input.selected.some(entry=>input.protectedRoots?.includes(entry.uri));
   const inArchive=Boolean(input.inArchive);
   const first=input.selected[0];
   const isArchiveFile=Boolean(first&&first.type==="file"&&
@@ -80,10 +82,10 @@ export function sourceExplorerItemMenu(
     add("extract-here","Extract here",!(input.canExtractGuestZip&&/\.zip$/i.test(first?.name??"")));
   if(!inArchive)add("send-to","Send to ▸");
   if(downloadable)add("download","Download");
-  add("cut","Cut",inArchive);
-  add("copy","Copy",inArchive);
-  add("delete","Delete",inArchive||!input.canRecycle);
-  if(!multiple&&!inArchive)add("rename","Rename");
+  add("cut","Cut",inArchive||protectedSelection);
+  add("copy","Copy",inArchive||protectedSelection);
+  add("delete","Delete",inArchive||!input.canRecycle||protectedSelection);
+  if(!multiple&&!inArchive)add("rename","Rename",protectedSelection);
   add("properties","Properties",true);
   return options;
 }
