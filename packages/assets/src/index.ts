@@ -64,6 +64,7 @@ export const legacyArt = {
   personalize: "/assets/images/personal.ccbfdd3a.webp",
   // Original c170 game icons and shell:games folder, verified by pinned Git blob SHA.
   games: "/assets/images/games.e71bd970.webp",
+  favorite: "/assets/images/favorites.dd995bcb.webp",
   chess: "/assets/images/chess.92e3ebb6.webp",
   mahjong: "/assets/images/mahjong.129fbf1a.webp",
   minesweeper: "/assets/images/minesweeper.d2b56ae5.webp",
