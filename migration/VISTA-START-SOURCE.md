@@ -456,3 +456,26 @@ viewport. Tests not executed. No duplicate CI request; latest known
 ae04b98 verification result remains unavailable through PR-only
 lookup. Next: source Tiles/Content layout then icon/list view modes
 and combined verification. No merge or release.
+
+
+## Vista Tiles and Content geometry
+
+Frozen src/styles/apps/computer.css specifies Tiles flex rows with
+8px gap, 4px padding, 256px minimum width, calc(20% - 8px) width,
+48px icon box, and column info with 2px gap. Content uses flex rows
+with 48px icon and a two-column minmax(144px,1fr) info grid with 6px
+gap. Share these rules with the already ported Win7 layout under
+the separate Vista stage class. Ordinary files and directories reuse
+real source type/size/date extras. Disk info follows original
+computer-disk-item slot order: label, optional empty Content extra,
+meter, free-space extra (no blank extra in Tiles). The white/teal/red
+meter paint and estimate tooltip are retained; optical remains
+disabled without capacity. Narrow viewport stacks Content and expands
+Tiles, retaining the existing responsive adapter rather than claiming
+source mobile screenshot parity.
+Commits a4dd3ed, c3adba9, c971a37. Browser regression checks Tiles
+and Content geometry, real disk meter/text slot positioning, ordinary
+folder extras and narrow viewport. Updated prior tooltip regression
+for the meter element. Tests not executed; no duplicate CI request.
+Next: List and four icon sizes, all eight view-mode transitions, then
+combined verification and failure resolution.
