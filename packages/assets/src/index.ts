@@ -712,6 +712,23 @@ export const sourceVistaIconArtwork=Object.freeze({
   "start": "/assets/images/start-button-winvista.f48c809a.webp",
   "sticky": "/assets/images/sticky-winvista.2eb5a2ad.webp"
 });
+/** Pinned icons.registry.json default keys inherited by Vista. Keep these
+ * separate from the eleven actual themes.winvista overrides. */
+export const sourceDefaultNavigationArtwork=Object.freeze({
+  "desktop": "/assets/images/desktop.96562ad8.webp",
+  "favorite": "/assets/images/favorites.dd995bcb.webp",
+  "disk-cd": "/assets/images/disk-cd.4027c51c.webp",
+  "disk-connected": "/assets/images/disk-connected.429ce7d2.webp",
+  "disk-data": "/assets/images/disk-data.592813cc.webp",
+  "disk-disconnected": "/assets/images/disk-disconnected.e00e808d.webp",
+  "disk-os": "/assets/images/disk-os.1f1c9bad.webp"
+});
+export function sourceNavigationArtwork(theme:string,key:string):string|null{
+  const themed=sourceThemeProgramArt(theme,key);
+  if(themed)return themed;
+  return Object.prototype.hasOwnProperty.call(sourceDefaultNavigationArtwork,key)
+    ?sourceDefaultNavigationArtwork[key as keyof typeof sourceDefaultNavigationArtwork]:null;
+}
 function sourceVistaIcon(key:string):string|null{
   return Object.prototype.hasOwnProperty.call(sourceVistaIconArtwork,key)
     ?sourceVistaIconArtwork[key as keyof typeof sourceVistaIconArtwork]:null;
