@@ -993,7 +993,7 @@ export function ExplorerApp({
           title={trashPath ? "Move selected items to the Recycle Bin" : "Source trashPath not mounted"}>Delete</button>
       </>}
       <button onClick={() => void execute(() => session.refresh())}>Refresh</button>
-      {(theme === "win7" || theme === "win10" || theme === "win8" || theme === "win81")
+      {(sourceAddressBar || theme === "win10" || theme === "win8" || theme === "win81")
         ? <SourceViewMenu value={state.viewMode} onChange={view => session.setViewMode(view)} />
         : <label>View:
             <select aria-label="Explorer view" value={state.viewMode}
