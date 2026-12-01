@@ -385,18 +385,25 @@ export function ExplorerApp({
     }
   };
 
+  const protectedRoots = [
+    "/", ...(volume ? [volume.pathConfig.root, ...volume.pathConfig.drives.map(
+      drive => volume.pathConfig.root.replace(/\/$/, "") + "/" + drive.path
+    )] : [])
+  ];
+  const hasProtectedRoot=(paths:readonly string[])=>paths.some(path=>protectedRoots.includes(path));
+  const protectedSelection=hasProtectedRoot(state.selected);
   const submitPrompt = (event: FormEvent) => {
     event.preventDefault();
     const text = name.trim();
     void execute(async () => {
       if (prompt === "folder") await session.createFolder(text);
-      else if (prompt === "rename" && selected) await session.rename(selected.uri, text);
+      else if (prompt === "rename" && selected && !hasProtectedRoot([selected.uri])) await session.rename(selected.uri, text);
       setPrompt(null);
       setName("");
     });
   };
   const requestDelete = () => {
-    if (!state.selected.length) return;
+    if (!state.selected.length || protectedSelection) return;
     if (isBin) setConfirm("permanent");
     else if (trashPath) setConfirm("recycle");
   };
@@ -408,7 +415,7 @@ export function ExplorerApp({
         await fileStore.emptyTrash(recycleBinPath);
       } else if (operation === "permanent" && recycleBinPath) {
         for (const path of state.selected) await fileStore.removeTree(path);
-      } else if (operation === "recycle" && trashPath) {
+      } else if (operation === "recycle" && trashPath && !protectedSelection) {
         for (const path of state.selected) await fileStore.trash(path, trashPath);
       }
     });
@@ -420,7 +427,7 @@ export function ExplorerApp({
     });
   };
   const copySelection = (mode: "cut" | "copy") => {
-    if (!state.selected.length) return;
+    if (!state.selected.length || protectedSelection) return;
     fileClipboard.prepare(state.selected, mode);
   };
   const pasteSelection = () => void execute(async () => {
@@ -451,6 +458,7 @@ export function ExplorerApp({
   const startDrag = (event: DragEvent<HTMLElement>, uri: string) => {
     if (isBin) { event.preventDefault(); return; }
     const paths = state.selected.includes(uri) ? state.selected : [uri];
+    if(hasProtectedRoot(paths)){event.preventDefault();return;}
     const token = fileDragSession.begin(paths);
     dragToken.current = token;
     event.dataTransfer.setData(SHELL_DRAG_TYPE, token);
@@ -749,7 +757,7 @@ export function ExplorerApp({
     action();
   };
   const requestRename = () => {
-    if (!selected || isBin) return;
+    if (!selected || isBin || protectedSelection || hasProtectedRoot([selected.uri])) return;
     if (theme === "win7") {
       setRenamingUri(selected.uri);
     } else {
@@ -759,6 +767,7 @@ export function ExplorerApp({
   };
   const commitInlineRename = (uri: string, value: string) => {
     setRenamingUri(null);
+    if(hasProtectedRoot([uri]))return;
     const nextName = value.trim();
     if (!nextName) {
       setMessage("File name cannot be empty.");
@@ -769,11 +778,6 @@ export function ExplorerApp({
     void execute(() => session.rename(uri, nextName));
   };
 
-  const protectedRoots = [
-    "/", ...(volume ? [volume.pathConfig.root, ...volume.pathConfig.drives.map(
-      drive => volume.pathConfig.root.replace(/\/$/, "") + "/" + drive.path
-    )] : [])
-  ];
   const organizeItems = sourceOrganizeItems({
     selectedPaths:state.selected, protectedRoots,
     clipboardHasPaths:clipboardState.paths.length > 0,
@@ -801,7 +805,8 @@ export function ExplorerApp({
     contextSelection[0].type==="file"&&!contextSelection[0].originalPath&&
     sourceCanExtractGuestZip(state.path,contextSelection[0].uri));
   const contextItemMenu=sourceExplorerItemMenu({
-    selected:contextSelection,canRecycle:Boolean(trashPath),canExtractGuestZip
+    selected:contextSelection,canRecycle:Boolean(trashPath),canExtractGuestZip,
+    protectedRoots
   });
   const sourceDesktopPath=volume?.desktopPath??null;
   const canSendToDesktop=Boolean(!isBin&&sourceDesktopPath&&contextSelection.length&&
@@ -970,7 +975,7 @@ export function ExplorerApp({
             itemLabel={displayName}
             active={state.selected.includes(item.uri)}
             toggle={showSourceCheckboxes ? () => session.select(item.uri,true) : undefined}
-            draggable={!isBin}
+            draggable={!isBin&&!hasProtectedRoot([item.uri])}
             onDragStart={event => startDrag(event, item.uri)}
             onDragEnd={endDrag}
             onDragOver={item.type === "directory" && !isBin
@@ -1207,11 +1212,11 @@ export function ExplorerApp({
             upload(event.currentTarget.files);
             event.currentTarget.value = "";
           }} />
-        <button onClick={requestRename} disabled={state.selected.length !== 1}>Rename</button>
-        <button disabled={!state.selected.length} onClick={() => copySelection("cut")}>Cut</button>
-        <button disabled={!state.selected.length} onClick={() => copySelection("copy")}>Copy</button>
+        <button onClick={requestRename} disabled={state.selected.length !== 1 || protectedSelection}>Rename</button>
+        <button disabled={!state.selected.length || protectedSelection} onClick={() => copySelection("cut")}>Cut</button>
+        <button disabled={!state.selected.length || protectedSelection} onClick={() => copySelection("copy")}>Copy</button>
         <button disabled={!clipboardState.paths.length} onClick={pasteSelection}>Paste</button>
-        <button disabled={!state.selected.length || !trashPath} onClick={requestDelete}
+        <button disabled={!state.selected.length || !trashPath || protectedSelection} onClick={requestDelete}
           title={trashPath ? "Move selected items to the Recycle Bin" : "Source trashPath not mounted"}>Delete</button>
       </>}
       <button onClick={refreshFolder}>Refresh</button>
