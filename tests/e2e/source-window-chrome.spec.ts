@@ -1036,3 +1036,53 @@ test("Vista original history sprites and breadcrumb addressbar navigate real Gue
   await expect(search).toBeVisible();
   await expect(crumbs).toHaveCSS("overflow-x","auto");
 });
+
+
+test("Vista instant search uses real Guest results and clears virtual location",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const search=win.getByRole("searchbox",{name:"Search files"});
+  const crumbs=win.getByRole("navigation",{name:"Folder path"});
+  await expect(search).toHaveAttribute("placeholder","Search Documents");
+  await expect(win.getByRole("button",{name:"Find files",exact:true})).toHaveCount(0);
+  await win.locator('input[aria-label="Upload files"]').setInputFiles([
+    {name:"vista-instant-alpha.txt",mimeType:"text/plain",buffer:Buffer.from("alpha")},
+    {name:"vista-instant-beta.txt",mimeType:"text/plain",buffer:Buffer.from("beta")}
+  ]);
+  const alpha=win.locator('[data-test-explorer-item="vista-instant-alpha.txt"]');
+  const beta=win.locator('[data-test-explorer-item="vista-instant-beta.txt"]');
+  await expect(alpha).toBeVisible();
+  await expect(beta).toBeVisible();
+  await search.fill("vista-instant-alpha");
+  await expect(crumbs.getByText("Search Results in Documents",{exact:true})).toBeVisible();
+  await expect(win.getByRole("status").filter({hasText:/^1 found/})).toBeVisible();
+  await expect(alpha).toBeVisible();
+  await expect(beta).toHaveCount(0);
+  await expect(win.getByRole("button",{name:"Save search",exact:true})).toBeDisabled();
+  await search.fill("vista-instant-beta");
+  await search.fill("");
+  await expect(crumbs.getByRole("button",{name:"Documents",exact:true})).toBeVisible();
+  await expect(alpha).toBeVisible();
+  await expect(beta).toBeVisible();
+  // A cleared query must not be resurrected by a pending debounce or result.
+  await page.waitForTimeout(400);
+  await expect(crumbs.getByRole("button",{name:"Documents",exact:true})).toBeVisible();
+  await expect(alpha).toBeVisible();
+  await expect(beta).toBeVisible();
+  await win.locator('[data-source-window-control="close"]').click();
+  await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+  const bin=page.locator('[data-test-window="bin"]');
+  const binSearch=bin.getByRole("searchbox",{name:"Search files"});
+  const binCrumbs=bin.getByRole("navigation",{name:"Folder path"});
+  await expect(binSearch).toHaveAttribute("placeholder","Search Recycle Bin");
+  await expect(bin.getByRole("button",{name:"Find files",exact:true})).toHaveCount(0);
+  await binSearch.fill("vista-nonexistent-search-fixture");
+  await expect(binCrumbs.getByText("Search Results in Recycle Bin",{exact:true})).toBeVisible();
+  await expect(bin.getByRole("status").filter({hasText:/^0 found/})).toBeVisible();
+  await binSearch.fill("");
+  await expect(binCrumbs.getByRole("button",{name:"Recycle Bin",exact:true})).toBeVisible();
+});
