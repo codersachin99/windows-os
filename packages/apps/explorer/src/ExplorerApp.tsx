@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
-import {legacyArt,sourceShellAsset,sourceThemeProgramArt,sourceThemeSpecialFolderArt} from "@windows-os/assets";
+import {legacyArt,sourceShellAsset,sourceThemeProgramArt,sourceThemeSpecialFolderArt,sourceNavigationArtwork} from "@windows-os/assets";
 import {
   searchFiles, SourceSearchIndex, decodeSourceFindPath, decodeSourceSearchPath, sourceFindSearchRequest,
   sourceMountedSearchRoots,
@@ -837,13 +837,17 @@ export function ExplorerApp({
             : sourceShellAsset(theme,"computer") ?? legacyArt.computer} alt="" />
           {isBin ? "Recycle Bin" : "Computer"}
         </button>;
+  // Vista inherits the default disk and Desktop registry keys. Other
+  // themes keep their pre-existing artwork while their parity is audited.
+  const navigationArtwork=(key:string)=>theme==="winvista"
+    ?sourceNavigationArtwork(theme,key):sourceThemeProgramArt(theme,key);
   const navigationDrives = <>{!isBin && volume?.pathConfig.drives.map(drive =>
           <button key={drive.letter} className="explorer-navigation__home"
             aria-current={state.path===volume.pathConfig.root+"/"+drive.path?"location":undefined}
             onClick={() => void execute(() => session.open(
               volume.pathConfig.root + "/" + drive.path
             ))} title={drive.label + " (" + drive.letter + ":)"}>
-            <img src={sourceThemeProgramArt(theme,drive.letter==="C"?"disk-os":"disk-data")
+            <img src={navigationArtwork(drive.letter==="C"?"disk-os":"disk-data")
               ?? sourceShellAsset(theme,"computer") ?? legacyArt.computer} alt="" />
             {drive.label} ({drive.letter}:)
           </button>
@@ -851,7 +855,7 @@ export function ExplorerApp({
   const navigationQuick = <>{!isBin && volume && <button className="explorer-navigation__home"
           aria-current={state.path===volume.desktopPath?"location":undefined}
           onClick={() => void execute(() => session.open(volume.desktopPath))}>
-          <img src={sourceThemeProgramArt(theme,"desktop") ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> Desktop
+          <img src={navigationArtwork("desktop") ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> Desktop
         </button>}
         {navigationShortcuts.map(shortcut =>
           <button key={shortcut.label} className="explorer-navigation__home"
@@ -863,7 +867,7 @@ export function ExplorerApp({
         )}</>;
   const navigationDvd = <>{sourceGuest && <button className="explorer-navigation__home" disabled
           title="The source Z: DVD device is not writable or mounted">
-          <img src={sourceThemeProgramArt(theme,"disk-cd")
+          <img src={navigationArtwork("disk-cd")
             ?? sourceShellAsset(theme,"computer") ?? legacyArt.computer}
             alt="" /> DVD RW Drive (Z:)
         </button>}</>;
@@ -996,7 +1000,7 @@ export function ExplorerApp({
         onSearch={searchInComputer} onClose={() => setShowCompanion(false)} /> :
       <aside className="explorer-navigation">
         {theme==="winvista" && !isBin ? <>
-          <VistaNavigationGroup name="Quick access" header={<span className="explorer-vista-group-label"><img src={legacyArt.favorite} alt=""/>Quick access</span>}>
+          <VistaNavigationGroup name="Quick access" header={<span className="explorer-vista-group-label"><img src={navigationArtwork("favorite")??legacyArt.favorite} alt=""/>Quick access</span>}>
             {navigationQuick}
           </VistaNavigationGroup>
           <VistaNavigationGroup name="Computer" header={navigationHome}>
