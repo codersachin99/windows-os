@@ -620,12 +620,14 @@
   display:grid;place-items:center;flex:0 0 16px;width:16px;height:24px;
   padding:0;border:0;background:transparent;color:#535353;cursor:pointer;
 }
-.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret span{
-  width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;
-  transform:rotate(-45deg);
+/* Pinned 6115 BaseDisclosure uses Iconify fa:caret-right (flipped
+   caret-left), with rotate-45 for open on Vista, not a chevron. */
+.windows-desktop[data-theme="winvista"] .explorer-vista-disclosure-glyph{
+  width:.45em;height:1em;display:block;transform-origin:center;
 }
-.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret:dir(rtl) span{transform:rotate(135deg)}
-.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret[aria-expanded="true"] span{transform:rotate(45deg)}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret:dir(rtl) .explorer-vista-disclosure-glyph{transform:scaleX(-1)}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret[aria-expanded="true"] .explorer-vista-disclosure-glyph{transform:rotate(45deg)}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret:dir(rtl)[aria-expanded="true"] .explorer-vista-disclosure-glyph{transform:scaleX(-1) rotate(45deg)}
 .windows-desktop[data-theme="winvista"] .explorer-vista-group-caret:focus-visible{outline:1px dotted #535353;outline-offset:-2px}
 .windows-desktop[data-theme="winvista"] .explorer-vista-group-body{padding-inline-start:16px}
 .windows-desktop[data-theme="winvista"] .explorer-vista-group-body[hidden]{display:none}
