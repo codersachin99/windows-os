@@ -670,3 +670,32 @@ still running at last inspection. It does not include these new band
 commits. No duplicate CI request. Next: inspect that run, repair any
 failures, and verify band with combined checkpoint. No merge, release
 or full screenshot parity claim.
+
+
+## Vista touch checkbox gate and Details header source audit
+
+Frozen computer.js showCheckboxes requires configuration opt-in,
+touch input, canMultiSelect (not overview), and a nonempty selection.
+Port the predicate and include Vista without altering the established
+Win7 compatibility path. Final showItemCheckboxes=false remains
+authoritative; do not invent visible checkboxes or a long-press mode.
+Actual mobile tap regression checks replacement selection and no
+checkboxes, and pure tests cover every gate (a7e7b2f, b239ff9,
+832e0b3, 8b3f109). Existing 03f3 pointer band allows touch input,
+but source Computer pane has no touch-action:none override; retain
+native browser scrolling and pointer cancellation. Touch drag-box
+and RTL horizontal auto-scroll still need dedicated verification.
+
+Audited frozen a321 in shared~bin~bsod~camera~computer~cpanel~games~
+installer-screen~notepad~paint~player~recorder~shortcut~49e2ebd6.js:
+Details column buttons render key, label, width and border only,
+without click handlers or sort arrows. Do not introduce column-click
+sorting as purported original functionality; retain Sort by cascade.
+
+Prior bc508f0 run 46633237044 now returns 404 and head-filtered Actions
+collection is empty; final browser result unavailable. Its TypeScript,
+unit and build stages were previously observed passing. Last complete
+green checkpoint remains 6ea1db5. Request one focused CI on current
+head including sorting, range selection, band and touch changes.
+No claim of current acceptance until verified. Next: inspect CI
+failures, then audit Recycle Bin functionality. No main merge or release.
