@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {sourceExplorerPick} from "./sourceExplorerSelection";
+import {sourceExplorerPick,sourceExplorerShowCheckboxes} from "./sourceExplorerSelection";
 
 const order=["c","a","b","d","e"];
 describe("source 22c9 Explorer selection",()=>{
@@ -22,5 +22,15 @@ describe("source 22c9 Explorer selection",()=>{
       .toEqual({selection:["c"],anchor:"c"});
     expect(sourceExplorerPick({selection:[],anchor:null,order,path:"b",range:true}))
       .toEqual({selection:["b"],anchor:"b"});
+  });
+});
+
+describe("source Computer touch checkbox availability",()=>{
+  it("requires opt-in, touch, an active folder and at least one selection",()=>{
+    expect(sourceExplorerShowCheckboxes(true,true,true,1)).toBe(true);
+    expect(sourceExplorerShowCheckboxes(false,true,true,1)).toBe(false);
+    expect(sourceExplorerShowCheckboxes(true,false,true,1)).toBe(false);
+    expect(sourceExplorerShowCheckboxes(true,true,false,1)).toBe(false);
+    expect(sourceExplorerShowCheckboxes(true,true,true,0)).toBe(false);
   });
 });
