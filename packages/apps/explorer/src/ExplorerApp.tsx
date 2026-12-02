@@ -18,6 +18,7 @@ import { fileClipboard, fileDragSession, fileStore, sourceFilesystemRuntime,
   SOURCE_FINAL_DESKTOP_MENU_FLAGS } from "@windows-os/sdk";
 import { ExplorerSession, type ExplorerViewMode } from "./model";
 import {useSourceExplorerBand} from "./useSourceExplorerBand";
+import {sourceExplorerShowCheckboxes} from "./sourceExplorerSelection";
 import { SearchDialog } from "@windows-os/apps/search-dialog";
 import { SearchCompanion } from "@windows-os/apps/search-companion";
 import { SOURCE_INSTANT_SEARCH_DELAY_MS, sourceExplorerSearchStyle, sourceWin7InstantSearch } from "./searchStyle";
@@ -322,9 +323,12 @@ export function ExplorerApp({
   const sourceIsTouch = typeof window !== "undefined" && (
     window.matchMedia("(pointer: coarse)").matches || navigator.maxTouchPoints > 0
   );
-  const showSourceCheckboxes = theme === "win7" &&
-    SOURCE_FINAL_DESKTOP_MENU_FLAGS.showItemCheckboxes &&
-    sourceIsTouch && state.selected.length > 0;
+  const sourceCheckboxMultiSelect=theme==="win7"||
+    (theme==="winvista"&&(isBin||state.path!==(volume?.pathConfig.root??"/")));
+  const showSourceCheckboxes=sourceExplorerShowCheckboxes(
+    SOURCE_FINAL_DESKTOP_MENU_FLAGS.showItemCheckboxes,sourceIsTouch,
+    sourceCheckboxMultiSelect,state.selected.length
+  );
   const selected = state.items.find(item => item.uri === state.selected[0])
     ?? found?.find(item => item.uri === state.selected[0]);
   const sourceGuest = !isBin && volume?.pathConfig.root === SOURCE_COMPUTER_ROOT;
