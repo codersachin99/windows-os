@@ -21,3 +21,11 @@ export function sourceExplorerPick({selection,anchor,order,path,toggle=false,ran
   };
   return {selection:[path],anchor:path};
 }
+
+/** Frozen computer.js showCheckboxes: opt-in, touch, multi-select,
+ * and at least one selected item. Final source config opts out. */
+export function sourceExplorerShowCheckboxes(
+  enabled:boolean,isTouch:boolean,canMultiSelect:boolean,selectionCount:number
+):boolean{
+  return enabled&&isTouch&&canMultiSelect&&selectionCount>0;
+}
