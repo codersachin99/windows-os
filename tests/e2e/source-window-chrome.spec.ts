@@ -1684,3 +1684,39 @@ test("Vista source rubber band selects files from a blank pane and preserves add
   await win.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).click();
   await expect(content).not.toHaveAttribute("data-source-band-enabled","");
 });
+
+
+test("Vista source touch selection keeps disabled checkboxes hidden and overview single-select",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const disk=win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]');
+  await expect(disk).toBeVisible();
+  await disk.click();
+  await expect(disk).toHaveClass(/is-selected/);
+  await expect(win.locator("[data-test-item-checkbox]")).toHaveCount(0);
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles([
+    {name:"VistaTouch-a.txt",mimeType:"text/plain",buffer:Buffer.from("a")},
+    {name:"VistaTouch-b.txt",mimeType:"text/plain",buffer:Buffer.from("b")}
+  ]);
+  const a=win.locator('[data-test-explorer-item="VistaTouch-a.txt"]');
+  const b=win.locator('[data-test-explorer-item="VistaTouch-b.txt"]');
+  await expect(a).toBeVisible();
+  await expect(b).toBeVisible();
+  if(info.project.name==="chromium-mobile"){
+    await a.tap();
+    await expect(a).toHaveClass(/is-selected/);
+    await b.tap();
+  }else{
+    await a.click();
+    await expect(a).toHaveClass(/is-selected/);
+    await b.click();
+  }
+  await expect(b).toHaveClass(/is-selected/);
+  await expect(a).not.toHaveClass(/is-selected/);
+  await expect(win.locator("[data-test-item-checkbox]")).toHaveCount(0);
+  await expect(win.locator("[data-test-explorer-band]")).toHaveCount(0);
+});
