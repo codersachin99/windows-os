@@ -41,6 +41,7 @@ import {sourceComputerIconArtwork,sourceShortcutCustomIconURL} from "./sourceCom
 import {sourceVistaMountedDisk} from "./sourceComputerDisks";
 import {sourceReadStorageQuota,sourceGuestQuotaConfig,type SourceStorageQuota} from "./sourceStorageQuota";
 import {sourceBinItemMenu,type SourceBinItemAction} from "./sourceBinItemMenu";
+import {sourceBinSelectedPaths,sourceBinCanRestore,sourceEachInBin} from "./sourceBinOperations";
 import {sourceExplorerItemMenu,sourceExplorerDownloadableItems,
   sourceExplorerSendToMenu,type SourceExplorerItemAction} from "./sourceExplorerItemMenu";
 import {sourceExplorerSubmenuPlacement} from "./sourceExplorerSubmenuPlacement";
@@ -181,7 +182,7 @@ export function ExplorerApp({
   const [renamingUri, setRenamingUri] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
-  const [confirm, setConfirm] = useState<"recycle" | "permanent" | "empty" | null>(null);
+  const [confirm, setConfirm] = useState<{operation:"recycle"|"permanent"|"empty";paths:string[];trashPath:string} | null>(null);
   const [context, setContext] = useState<{
     kind:"item"|"background"; x:number;y:number;
     anchorX:number;anchorY:number;viewOpen:boolean;newOpen:boolean;sortOpen:boolean;
@@ -409,6 +410,8 @@ export function ExplorerApp({
   ];
   const hasProtectedRoot=(paths:readonly string[])=>paths.some(path=>protectedRoots.includes(path));
   const protectedSelection=hasProtectedRoot(state.selected);
+  const binSelection=recycleBinPath?sourceBinSelectedPaths(state.selected,recycleBinPath):[];
+  const binRestoreAvailable=sourceBinCanRestore(binSelection.map(path=>visible.find(item=>item.uri===path)??{}));
   // Vista uses the mounted Computer container as its virtual overview;
   // neither that container nor shell:search is a source write destination.
   const vistaOverview=theme==="winvista"&&!isBin&&
@@ -433,28 +436,31 @@ export function ExplorerApp({
     });
   };
   const requestDelete = () => {
-    if (!state.selected.length || protectedSelection) return;
-    if (isBin) setConfirm("permanent");
-    else if (trashPath) setConfirm("recycle");
+    if (!state.selected.length || protectedSelection || !trashPath) return;
+    const paths=isBin?binSelection:[...state.selected];
+    if(paths.length)setConfirm({operation:isBin?"permanent":"recycle",paths,trashPath});
+  };
+  const requestEmptyBin=()=>{
+    if(recycleBinPath&&state.items.length)
+      setConfirm({operation:"empty",paths:[],trashPath:recycleBinPath});
   };
   const executeDelete = () => {
-    const operation = confirm;
+    const pending=confirm;
     setConfirm(null);
+    if(!pending||pending.trashPath!==trashPath)return;
     void execute(async () => {
-      if (operation === "empty" && recycleBinPath) {
+      if(pending.operation==="empty"&&recycleBinPath){
         await fileStore.emptyTrash(recycleBinPath);
-      } else if (operation === "permanent" && recycleBinPath) {
-        for (const path of state.selected) await fileStore.removeTree(path);
-      } else if (operation === "recycle" && trashPath && !protectedSelection) {
-        for (const path of state.selected) await fileStore.trash(path, trashPath);
+      }else if(pending.operation==="permanent"&&recycleBinPath){
+        await sourceEachInBin(sourceBinSelectedPaths(pending.paths,recycleBinPath),path=>fileStore.removeTree(path));
+      }else if(pending.operation==="recycle"&&!isBin&&!hasProtectedRoot(pending.paths)){
+        for(const path of pending.paths)await fileStore.trash(path,pending.trashPath);
       }
     });
   };
   const restoreSelection = () => {
-    if (!recycleBinPath) return;
-    void execute(async () => {
-      for (const path of state.selected) await fileStore.restore(path, recycleBinPath);
-    });
+    if (!recycleBinPath||!binRestoreAvailable) return;
+    void execute(()=>sourceEachInBin(binSelection,path=>fileStore.restore(path,recycleBinPath)));
   };
   const copySelection = (mode: "cut" | "copy") => {
     if (!state.selected.length || protectedSelection) return;
@@ -1241,9 +1247,9 @@ export function ExplorerApp({
           Save search
         </button>}
       {isBin ? <>
-        <button disabled={!selected?.originalPath} onClick={restoreSelection}>Restore</button>
-        <button disabled={!state.selected.length} onClick={requestDelete}>Delete permanently</button>
-        <button disabled={!state.items.length} onClick={() => setConfirm("empty")}>Empty Recycle Bin</button>
+        <button disabled={!binRestoreAvailable} onClick={restoreSelection}>Restore</button>
+        <button disabled={!binSelection.length} onClick={requestDelete}>Delete permanently</button>
+        <button disabled={!state.items.length} onClick={requestEmptyBin}>Empty Recycle Bin</button>
       </> : <>
         {/* Vista's Computer overview and virtual search are not writable
             destinations. Preserve existing behavior for unaudited themes. */}
@@ -1393,7 +1399,7 @@ export function ExplorerApp({
         }
       }}>
       {context.kind === "item" && context.uri && (isBin ? <>
-        {sourceBinItemMenu(Boolean(selected?.originalPath)).map(action=>
+        {sourceBinItemMenu(binRestoreAvailable).map(action=>
           <button key={action.id} role="menuitem"
             data-test-bin-context-action={action.id}
             disabled={action.disabled}
@@ -1505,7 +1511,7 @@ export function ExplorerApp({
           refreshFolder
         )}>Refresh</button>
         {isBin&&<button role="menuitem" disabled={!state.items.length}
-          onClick={()=>contextAction(()=>setConfirm("empty"))}>
+          onClick={()=>contextAction(requestEmptyBin)}>
           Empty Recycle Bin</button>}
         {!isBin&&<button role="menuitem"
           onClick={()=>contextAction(pasteSelection)}
@@ -1585,8 +1591,8 @@ export function ExplorerApp({
     {confirm && <SourceMessageDialog
       label="Confirm file operation"
       data={{type:"confirm",header:"Confirm file operation",
-        message:confirm === "empty" ? "Permanently delete every item in the Recycle Bin?" :
-          confirm === "permanent" ? "Permanently delete the selected items?" :
+        message:confirm.operation === "empty" ? "Permanently delete every item in the Recycle Bin?" :
+          confirm.operation === "permanent" ? "Permanently delete the selected items?" :
           "Move the selected items to the Recycle Bin?"}}
       onAnswer={accepted => {
         if(accepted) void executeDelete();
