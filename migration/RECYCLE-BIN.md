@@ -21,3 +21,23 @@ Opt-in [GitHub Actions run 43157555063](https://github.com/codersachin99/windows
 ## First-run Guest mount now source-derived
 
 Unlike the earlier test-only source mount fixture, the Guest login now initializes the original `drive0` system disk and `Users/Guest` special folders directly from pinned webpack source definitions. An explicitly supplied prior source mount still takes precedence. The Bin resolves under `Users/Guest/AppData/Roaming/WindowsOS/Windows/RecycleBin`. The updated first-login and persisted Bin browser tests passed [CI 43164294440](https://github.com/codersachin99/windows-os/actions/runs/43164294440). Device-specific Capacitor URI support and native source data import are still outstanding.
+
+
+## Source batch restore and permanent deletion (Vista and shared Explorer)
+
+Frozen shared~bsod~games~main.js eachInBin attempts every selected
+TrashRestore/TrashRemove action and reports the first error afterward.
+React previously aborted the entire loop on the first conflict. Port
+ordered continuation, restrict targets to direct children of the
+configured Bin, and require restore metadata on all selected entries.
+Existing VFS collision rejection and per-item atomicity remain intact.
+Capture pending delete paths and the mounted trash path when opening
+confirmation instead of reading mutable selection on confirmation.
+Retain confirmation for Empty Bin as deliberate safety adaptation.
+Commits 3faa6a8, aabf919, 69b6228. Unit tests include a real VFS
+restore collision followed by a successful independent restore, byte
+preservation, first-error reporting and path eligibility. Not executed
+on this new head. Earlier 60a6983 run 46889582506 passed TypeScript,
+unit tests and Vite build, browser stage still in progress at inspection.
+No duplicate CI request. Next inspect that run, add live multi-item
+Bin regression and verify combined changes. No merge or release.
