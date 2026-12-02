@@ -1,0 +1,24 @@
+import {getParentDirectory,normalizeFileUri,type FileEntry} from "@windows-os/filesystem";
+
+/** Only direct entries of the configured Bin may be restored or erased.
+ * Never turn a selected path outside the hoisted Bin into removeTree. */
+export function sourceBinSelectedPaths(paths:readonly string[],trashPath:string):string[]{
+  const root=normalizeFileUri(trashPath);
+  return [...new Set(paths.map(normalizeFileUri))].filter(path=>
+    path!==root&&getParentDirectory(path)===root);
+}
+
+export function sourceBinCanRestore(entries:readonly Pick<FileEntry,"originalPath">[]):boolean{
+  return entries.length>0&&entries.every(entry=>Boolean(entry.originalPath));
+}
+
+/** Frozen shared~bsod~games~main.js eachInBin: try all items, then
+ * surface the first failure. Each operation retains its VFS atomicity. */
+export async function sourceEachInBin(paths:readonly string[],operation:(path:string)=>Promise<unknown>):Promise<void>{
+  const failures:unknown[]=[];
+  for(const path of paths){
+    try{await operation(path);}
+    catch(cause){failures.push(cause);}
+  }
+  if(failures.length)throw failures[0];
+}
