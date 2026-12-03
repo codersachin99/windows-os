@@ -220,9 +220,9 @@ export function ExplorerApp({
   },[Boolean(context)]);
   const [clipboardState, setClipboardState] = useState(() => fileClipboard.snapshot());
   const [subfolders, setSubfolders] = useState(
-    initialSourceSearch?.subfolders ?? initialFind?.subfolders ?? false);
+    (!virtualSearchHistory?initialSourceSearch?.subfolders:undefined) ?? initialFind?.subfolders ?? false);
   const [namePattern, setNamePattern] = useState(
-    initialSourceSearch?.namePattern ?? initialFind?.namePattern ?? "");
+    (!virtualSearchHistory?initialSourceSearch?.namePattern:undefined) ?? initialFind?.namePattern ?? "");
   const [found, setFound] = useState<FileEntry[] | null>(null);
   const [foundHighlights, setFoundHighlights] = useState<
     Readonly<Record<string, readonly SourceSearchHighlight[]>>
@@ -282,7 +282,7 @@ export function ExplorerApp({
   }), [searchIndex]);
   // Original computer.js 'location' computed: a virtual search path has a
   // single non-clickable result label instead of the real VFS folder trail.
-  const showSourceSearchLocation = searchBusy || found !== null;
+  const showSourceSearchLocation = searchBusy || found !== null || state.virtualSearchScope!==undefined;
   const classicSourceSearch = virtualSearchHistory
     ?state.virtualSearchOptions?.namePattern!=null
     :Boolean(initialFind || (initialSourceSearch && initialSourceSearch.namePattern !== null));
@@ -1240,11 +1240,19 @@ export function ExplorerApp({
           aria-label="Find files">Find</button>}
     </div>
     <div className="explorer-search-controls">
-      <label><input type="checkbox" checked={subfolders}
-        onChange={event => setSubfolders(event.target.checked)} /> Search subfolders</label>
+      <label><input type="checkbox" checked={state.virtualSearchOptions?.subfolders??subfolders}
+        onChange={event => {
+          if(state.virtualSearchScope!==undefined&&state.virtualSearchOptions)
+            session.searchVirtual(state.search,state.virtualSearchScope,false,{...state.virtualSearchOptions,subfolders:event.target.checked});
+          else setSubfolders(event.target.checked);
+        }} /> Search subfolders</label>
       <label>File pattern:
-        <input aria-label="File name pattern" value={namePattern}
-          placeholder="*.txt" onChange={event => setNamePattern(event.target.value)} />
+        <input aria-label="File name pattern" value={state.virtualSearchOptions?.namePattern??namePattern}
+          placeholder="*.txt" onChange={event => {
+            if(state.virtualSearchScope!==undefined&&state.virtualSearchOptions)
+              session.searchVirtual(state.search,state.virtualSearchScope,false,{...state.virtualSearchOptions,namePattern:event.target.value});
+            else setNamePattern(event.target.value);
+          }} />
       </label>
       {!isBin && <>
         {classicSearchStyle === "dialog" && <button type="button" aria-label="Search dialog"
