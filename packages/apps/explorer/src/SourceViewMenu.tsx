@@ -50,8 +50,10 @@ export function SourceViewMenu({ value, onChange }: SourceViewMenuProps) {
     if (open) { setOpen(false); return; }
     const rect = trigger.current?.getBoundingClientRect();
     if (rect) {
+      const vista=root.current?.closest(".is-source-vista");
+      const rtl=Boolean(vista && trigger.current && getComputedStyle(trigger.current).direction==="rtl");
       setPosition({
-        left: Math.max(4, Math.min(rect.right - 220, window.innerWidth - 224)),
+        left: Math.max(4, Math.min(rtl?rect.left:rect.right - 220, window.innerWidth - 224)),
         top: Math.max(4, Math.min(rect.bottom + 2, window.innerHeight - 238))
       });
     }

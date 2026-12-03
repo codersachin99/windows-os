@@ -882,3 +882,24 @@ are bounded adapter choices pending shared base-menu metric audit.
 Extended unit mapping and browser image-decode coverage. Tests not yet
 executed on this new head. No duplicate CI request; group with next
 View selection geometry slice. Main, frozen source and releases unchanged.
+
+
+## Vista View slider source correction
+
+Frozen computer.js renders ordinary MenuItemButton commands in
+winui-menu.is-view, not radio inputs. The prior proposed 22px radio
+indicator was incorrect for this popup. Keep aria-checked as the
+React accessibility adapter but remove persistent full-row selected
+paint outside hover/focus. Frozen computer.css gives 28px leading
+lane, 26px rows, 192px slider width, LTR rotate(90deg) scaleY(-1),
+RTL rotate(-90deg) scaleY(-1), and logical end popup alignment.
+Frozen theme-winvista-scss.js and vue-app.css supply the 11x19
+thumb, 2px track, 10px/1px padding, exact normal/hover/active SVG
+thumbs and directional track shadows. Restore the original ascending
+top-to-bottom range, preserve the native input and source choice model.
+Center-origin grid placement is an adapter, not an exact source
+absolute-origin screenshot claim. Extend desktop/mobile browser
+coverage with pointer endpoint and RTL tests. Request combined
+focused CI including original Organize icons and this View slice.
+No merge, release or full screenshot acceptance. Next inspect CI,
+then original toolbar layout/adapter command audit.

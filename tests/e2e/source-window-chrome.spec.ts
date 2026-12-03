@@ -1153,7 +1153,25 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await expect(options).toHaveCSS("background-color","rgb(241, 241, 241)");
     await expect(options).toHaveCSS("border-top-color","rgb(151, 151, 151)");
     await expect(options.getByRole("menuitemradio")).toHaveCount(8);
-    await expect(options.getByRole("slider")).toHaveAttribute("max","7");
+    const slider=options.getByRole("slider");
+    await expect(slider).toHaveAttribute("max","7");
+    await expect(slider).toHaveCSS("width","192px");
+    await expect(slider).toHaveCSS("height","22px");
+    await expect(options.getByRole("menuitemradio").first()).toHaveCSS("height","26px");
+    // The original rotated horizontal range increases from top to bottom.
+    const box=(await slider.boundingBox())!;
+    await page.mouse.click(box.x+box.width/2,box.y+2);
+    await expect(slider).toHaveValue("0");
+    await expect(options.getByRole("menuitemradio",{name:"Extra large icons",exact:true})).toHaveAttribute("aria-checked","true");
+    await page.mouse.click(box.x+box.width/2,box.y+box.height-2);
+    await expect(slider).toHaveValue("7");
+    await expect(options.getByRole("menuitemradio",{name:"Content",exact:true})).toHaveAttribute("aria-checked","true");
+    await options.evaluate(el=>el.setAttribute("dir","rtl"));
+    const rtlBox=(await slider.boundingBox())!;
+    await page.mouse.click(rtlBox.x+rtlBox.width/2,rtlBox.y+2);
+    await expect(slider).toHaveValue("0");
+    await page.mouse.click(rtlBox.x+rtlBox.width/2,rtlBox.y+rtlBox.height-2);
+    await expect(slider).toHaveValue("7");
     await options.getByRole("menuitemradio",{name:"Details",exact:true}).click();
     if(app==="computer")await expect(win.locator(".explorer-list").first()).toHaveClass(/has-details/);
     else{
