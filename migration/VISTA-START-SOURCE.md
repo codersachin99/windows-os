@@ -751,3 +751,26 @@ Request focused CI for Search Again and history combined. Previous
 green 31a65d9 had 862 unit/226 browser passes; latest changes unverified.
 Main and releases unchanged. Next inspect CI and repair failures,
 then remaining Vista shell/theme parity.
+
+
+## Vista direct-launch search history
+
+f4d4edf run 47056478721 job 144080990693 succeeded: 865 unit
+tests in 177 files, 228 focused Chromium tests passed, 4 skipped,
+zero failures. TypeScript and production build passed; Search Again
+and Back/Forward verified on desktop and mobile.
+Direct shell:search launch now seeds a single virtual history entry
+(no fabricated preceding folder), with nullable scope, text,
+filename pattern and recursion options (429dbe9). Vista consumes
+those fields on entry/reentry, supports empty-text classic Find
+queries, clears to the effective mounted scope, and prevents initial
+launch options from leaking into later ordinary folder searches
+(91f43a2, 4b47924). Classic Find keeps static Search Results crumb
+and hides Search Again; explicit Clear search is an adapter affordance
+for name-only searches. Unit test 26a2e94 and actual Find launch
+browser regression 4d31171 check restoration and clearing. Legacy
+win7-find: compatibility route and other themes remain unchanged.
+History remains session-local. Request focused CI; new changes
+not yet verified. Full screenshot acceptance remains pending.
+Next inspect CI, then remaining Vista shell and theme differences.
+Main, frozen reference and releases unchanged.
