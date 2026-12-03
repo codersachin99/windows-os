@@ -64,6 +64,25 @@ describe("source-following Explorer navigation contract", () => {
     expect(explorer.snapshot()).toMatchObject({search:"alpha",virtualSearchScope:"/Documents"});
     explorer.close();
   });
+  it("starts a direct classic search without a phantom preceding folder and restores its options",async()=>{
+    const fs=new VirtualFileStore();
+    await fs.mkdir("/Docs");
+    const explorer=new ExplorerSession(fs,"/Docs",undefined,{
+      text:"",scope:"/Docs",namePattern:"*.txt",subfolders:false
+    });
+    expect(explorer.snapshot()).toMatchObject({search:"",virtualSearchScope:"/Docs",
+      virtualSearchOptions:{namePattern:"*.txt",subfolders:false},canGoBack:false});
+    await explorer.open("/");
+    expect(explorer.snapshot().virtualSearchOptions).toBeUndefined();
+    await explorer.back();
+    expect(explorer.snapshot()).toMatchObject({virtualSearchScope:"/Docs",
+      virtualSearchOptions:{namePattern:"*.txt",subfolders:false}});
+    await explorer.clearVirtualSearch("/");
+    expect(explorer.snapshot().path).toBe("/Docs");
+    expect(explorer.snapshot().virtualSearchScope).toBeUndefined();
+    expect(explorer.snapshot().virtualSearchOptions).toBeUndefined();
+    explorer.close();
+  });
   it("rejects virtual scopes outside the hoisted Bin",async()=>{
     const fs=new VirtualFileStore();
     await fs.mkdir("/Bin");
