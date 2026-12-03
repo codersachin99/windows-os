@@ -47,8 +47,10 @@ export function SourceOrganizeMenu({ items, onCommand, artwork }: SourceOrganize
     if (open) { setOpen(false); return; }
     const rect = trigger.current?.getBoundingClientRect();
     if (rect) {
+      const vista=root.current?.closest(".is-source-vista");
+      const rtl=Boolean(vista && trigger.current && getComputedStyle(trigger.current).direction==="rtl");
       setPosition({
-        left: Math.max(4, Math.min(rect.left, window.innerWidth - 235)),
+        left: Math.max(4, Math.min(rtl?rect.right - 223:rect.left, window.innerWidth - 235)),
         top: Math.max(4, Math.min(rect.bottom + 2, window.innerHeight - 360))
       });
     }

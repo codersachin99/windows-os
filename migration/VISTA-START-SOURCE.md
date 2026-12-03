@@ -903,3 +903,24 @@ coverage with pointer endpoint and RTL tests. Request combined
 focused CI including original Organize icons and this View slice.
 No merge, release or full screenshot acceptance. Next inspect CI,
 then original toolbar layout/adapter command audit.
+
+
+## Vista Organize shared menu metrics
+
+Frozen src/styles/system/vue-app.css defaults --menu-offset:28px,
+--menu-padding:2px; shared icons are 16x16 and positioned at
+calc(offset/2 - 8px), i.e. 6px. Vista theme-winvista-scss.js adds
+4px to label offset (32px), positions gutter at offset+padding
+(30px), and separator leading margin at offset+2px (30px).
+Disabled shared menu items use grayscale(100%); Vista overrides
+opacity to 1 and allows disabled hover. Replace earlier provisional
+27/34/4px offsets and half-opacity icons with the source metrics.
+Anchor the fixed-position Organize popup to the trigger's logical
+start in RTL while preserving viewport safety. Existing 223px popup
+width and fixed placement remain adapters, not exact source geometry.
+Extended existing browser metric checks. Prior d7efba4 run 47090625082
+passed TypeScript, unit tests, inventory, artwork and production build;
+browser step still in progress at inspection. This new slice is not
+included in that run. No duplicate CI marker. Next inspect prior
+browser run, then combined verification and remaining command layout.
+Main, frozen source and releases unchanged.

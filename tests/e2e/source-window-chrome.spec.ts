@@ -1126,7 +1126,8 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await expect(close).toHaveCSS("color","rgb(27, 57, 86)");
     await expect(menu).toHaveCSS("background-color","rgb(241, 241, 241)");
     await expect(menu).toHaveCSS("border-top-color","rgb(151, 151, 151)");
-    await expect(close).toHaveCSS("padding-left","34px");
+    await expect(menu).toHaveCSS("padding-top","2px");
+    await expect(close).toHaveCSS("padding-left","32px");
     await expect(close).toHaveCSS("border-radius","3px");
     await expect(undo).toBeDisabled();
     await expect(undo).toHaveCSS("color","rgb(109, 109, 109)");
@@ -1136,6 +1137,8 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
       const icon=menu.getByRole("menuitem",{name:label,exact:true}).locator("img");
       await expect(icon).toHaveAttribute("src","/assets/images/"+file);
       await expect(icon).toHaveCSS("width","16px");
+      await expect(icon).toHaveCSS("left","6px");
+      await expect(icon).toHaveCSS("filter","grayscale(1)");
       await expect.poll(()=>icon.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
     }
     await expect(undo.locator("img")).toHaveCount(0);
@@ -1144,8 +1147,9 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await expect(close).toBeFocused();
     await expect(close).toHaveCSS("border-top-color","rgb(170, 221, 250)");
     await menu.evaluate(el=>el.setAttribute("dir","rtl"));
-    await expect(close).toHaveCSS("padding-right","34px");
-    await expect.poll(()=>menu.evaluate(el=>getComputedStyle(el,"::before").right)).toBe("27px");
+    await expect(close).toHaveCSS("padding-right","32px");
+    await expect(icons.first()).toHaveCSS("right","6px");
+    await expect.poll(()=>menu.evaluate(el=>getComputedStyle(el,"::before").right)).toBe("30px");
     await page.keyboard.press("Escape");
     await expect(menu).toHaveCount(0);
     await view.click();
