@@ -1869,3 +1869,44 @@ test("Vista Search again broadens the same query to Guest and mounted Computer s
   await expect(panel).toBeVisible();
   await expect(win.getByRole("status").filter({hasText:"0 found"})).toBeVisible();
 });
+
+
+test("Vista directly launched classic Find restores its query through folder history",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const original=page.locator('[data-test-window="computer"]').first();
+  await original.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await original.locator('input[aria-label="Upload files"]').setInputFiles({
+    name:"VistaDirectFind.txt",mimeType:"text/plain",buffer:Buffer.from("direct find")
+  });
+  await expect(original.locator('[data-test-explorer-item="VistaDirectFind.txt"]')).toBeVisible();
+  await original.getByRole("button",{name:"Advanced Find"}).click();
+  const find=page.locator('[data-test-window="find"]');
+  await find.getByRole("textbox",{name:"Named"}).fill("VistaDirectFind.txt");
+  await find.getByRole("button",{name:"Find Now"}).click();
+  await expect(page.locator('[data-test-window="computer"]')).toHaveCount(2);
+  const results=page.locator('[data-test-window="computer"]').last();
+  const row=results.locator('[data-test-explorer-item="VistaDirectFind.txt"]');
+  const crumbs=results.getByRole("navigation",{name:"Folder path"});
+  const back=results.getByRole("button",{name:"Back",exact:true});
+  const forward=results.getByRole("button",{name:"Forward",exact:true});
+  await expect(row).toBeVisible();
+  await expect(crumbs).toContainText("Search Results");
+  await expect(back).toBeDisabled();
+  await expect(results.locator(".computer__search-again")).toHaveCount(0);
+  await results.locator(".explorer-navigation").getByRole("button",{name:"Downloads",exact:true}).click();
+  await expect(crumbs.getByRole("button",{name:"Downloads",exact:true})).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await back.click();
+  await expect(row).toBeVisible();
+  await expect(crumbs).toContainText("Search Results");
+  await forward.click();
+  await expect(crumbs.getByRole("button",{name:"Downloads",exact:true})).toBeVisible();
+  await back.click();
+  await expect(row).toBeVisible();
+  await results.getByRole("button",{name:"Clear search",exact:true}).click();
+  await expect(results.getByRole("button",{name:"Clear search",exact:true})).toHaveCount(0);
+  await expect(crumbs.locator(".explorer-address__source-static")).toHaveCount(0);
+});
