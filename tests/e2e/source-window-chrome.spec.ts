@@ -1119,11 +1119,21 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await expect(options.getByRole("menuitemradio")).toHaveCount(8);
     await expect(options.getByRole("slider")).toHaveAttribute("max","7");
     await options.getByRole("menuitemradio",{name:"Details",exact:true}).click();
-    await expect(win.locator(".explorer-list").first()).toHaveClass(/has-details/);
+    if(app==="computer")await expect(win.locator(".explorer-list").first()).toHaveClass(/has-details/);
+    else{
+      await expect(win.locator("[data-test-computer-empty]")).toHaveText("This folder is empty");
+      await expect(win.locator(".explorer-list")).toHaveCount(0);
+      await expect(win.locator("[data-test-listview-columnheader]")).toHaveCount(0);
+    }
     await view.click();
     await expect(options.getByRole("menuitemradio",{name:"Details",exact:true})).toHaveAttribute("aria-checked","true");
     await options.getByRole("menuitemradio",{name:"Tiles",exact:true}).click();
-    await expect(win.locator(".explorer-list").first()).toHaveClass(/has-tiles/);
+    if(app==="computer")await expect(win.locator(".explorer-list").first()).toHaveClass(/has-tiles/);
+    else{
+      await expect(win.locator("[data-test-computer-empty]")).toHaveText("This folder is empty");
+      await expect(win.locator(".explorer-list")).toHaveCount(0);
+      await expect(win.locator("[data-test-listview-columnheader]")).toHaveCount(0);
+    }
     await win.locator('[data-source-window-control="close"]').click();
     await expect(win).toHaveCount(0);
   }
@@ -1750,6 +1760,12 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   const recycled=(name:string)=>bin.locator('[data-test-explorer-item="'+name+'"]');
   await expect(recycled(nameA)).toBeVisible();
   await expect(recycled(nameB)).toBeVisible();
+  await bin.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+  await bin.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  await expect(bin.locator("[data-test-listview-columnheader] button")).toHaveText(["Name","Date modified","Type","Size"]);
+  await expect(recycled(nameA).locator(".listview__item-extra")).toHaveCount(3);
+  await expect(recycled(nameA).locator(".listview__item-extra").nth(1)).toHaveText("TXT File");
+  await expect(recycled(nameA)).toHaveAttribute("aria-label",nameA);
   await recycled(nameA).click();
   await recycled(nameB).click({modifiers:["Control"]});
   await expect(bin.locator(".explorer-item.is-selected")).toHaveCount(2);
@@ -1770,6 +1786,11 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Delete",exact:true}).click();
   await confirmation.getByRole("button",{name:"Yes",exact:true}).click();
   await expect(recycled(nameA)).toHaveCount(0);
+  const empty=bin.locator("[data-test-computer-empty]");
+  await expect(empty).toHaveText("This folder is empty");
+  await expect(empty).toHaveCSS("opacity","0.6");
+  await expect(empty).toHaveCSS("padding-top","12px");
+  await expect(bin.locator("[data-test-listview-columnheader]")).toHaveCount(0);
   await expect(bin.locator(".explorer-command").getByRole("button",{name:"Empty Recycle Bin",exact:true})).toBeDisabled();
   await bin.locator('[data-source-window-control="close"]').click();
   await row(nameA).dblclick();
