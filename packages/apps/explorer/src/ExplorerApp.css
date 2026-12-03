@@ -875,3 +875,6 @@
 /* Frozen computer.css computer__pane-band. */
 .explorer-content[data-source-band-enabled]{position:relative;}
 .explorer-content .computer__pane-band{position:absolute;pointer-events:none;z-index:2;box-sizing:border-box;border:1px solid #39f;background:rgba(51,153,255,.2);}
+
+/* Frozen Computer pane empty/loading branch: opacity-60 p-3 text-center. */
+.explorer-vista-pane-message{opacity:.6;padding:12px;text-align:center;}
