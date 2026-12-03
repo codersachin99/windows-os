@@ -226,6 +226,8 @@ export function ExplorerApp({
     Readonly<Record<string, readonly SourceSearchHighlight[]>>
   >({});
   const [searchBusy, setSearchBusy] = useState(false);
+  const [searchAgainScope,setSearchAgainScope]=useState<string|null|undefined>(undefined);
+  const searchAgainScopeRef=useRef<string|null|undefined>(undefined);
   const [searchTruncated, setSearchTruncated] = useState(false);
   // Original Computer owns the child SearchDialog and inline SearchCompanion.
   const [showSearchDialog, setShowSearchDialog] = useState(false);
@@ -260,6 +262,8 @@ export function ExplorerApp({
     setFoldersScanned(0);
     setSearchFraction(0);
     searchActive.current = false;
+    searchAgainScopeRef.current=undefined;
+    setSearchAgainScope(undefined);
   }, [state.path, state.search, subfolders, namePattern]);
   useEffect(() => {
     // StrictMode runs a setup/cleanup/setup cycle in development; reconnect
@@ -585,8 +589,9 @@ export function ExplorerApp({
     setSearchFraction(0);
     // Blank original in= means actual mounted disk roots; do not search the
     // /EXTERNAL/computer container (which may hold non-disk virtual entries).
-    const allMountedDisks = query?.scope === ""
-      || (!query && initialSourceSearch?.scope === null);
+    const broaderScope=!query?searchAgainScopeRef.current:undefined;
+    const allMountedDisks = broaderScope===null || (broaderScope===undefined&&
+      (query?.scope === "" || (!query && initialSourceSearch?.scope === null)));
     void searchFiles(searchIndex, {
       ...(query ? sourceFindSearchRequest({
           ...query, scope: query.scope || state.path
@@ -599,6 +604,7 @@ export function ExplorerApp({
         : { scope: state.path, namePattern: namePattern.trim() || null, subfolders }),
       text: query ? state.search : initialSourceSearch
         ? state.search || initialSourceSearch.text : state.search,
+      ...(broaderScope!==undefined?{scope:broaderScope??state.path,subfolders:true,sourceRanked:true}:{}),
       rootScopes: allMountedDisks ? sourceMountedSearchRoots(volume) : undefined,
       maxResults: 500,
       skipPaths: isBin || !trashPath ? [] : [trashPath]
@@ -626,6 +632,14 @@ export function ExplorerApp({
     });
   };
   rerunActiveSearch.current = () => runSearch();
+  const searchAgain=(scope:string|null)=>{
+    session.clearSelection();
+    searchAgainScopeRef.current=scope;
+    setSearchAgainScope(scope);
+    runSearch();
+  };
+  const searchDisplayPath=searchAgainScope===null?volume?.pathConfig.root??"/":
+    searchAgainScope??state.path;
   // Source Computer.search(e) calls delayedSearch.type(e) from
   // window-addressbar-search(instant). Only run a nonempty query; clearing
   // the field returns to real folder breadcrumbs and the original listing.
@@ -1190,7 +1204,7 @@ export function ExplorerApp({
           <SourceAddressProgress fraction={searchBusy ? searchFraction : null} />
           {sourceAddressBar && <>
             <SourceWin7Breadcrumbs
-              items={sourceExplorerAddressBreadcrumbs(state.path, volume?.pathConfig,
+              items={sourceExplorerAddressBreadcrumbs(showSourceSearchLocation?searchDisplayPath:state.path, volume?.pathConfig,
                 trashPath, showSourceSearchLocation, classicSourceSearch)}
               icon={showSourceSearchLocation ? legacyArt.search :
                 isBin ? legacyArt.recycleBin : legacyArt.computer}
@@ -1359,6 +1373,20 @@ export function ExplorerApp({
             </div>
           : renderFileList(visible)}
 
+        {theme==="winvista"&&!isBin&&!classicSourceSearch&&found!==null&&!searchBusy&&volume&&
+          <div className="computer__search-again" data-test-search-again="">
+            <div className="explorer-search-again-heading">Search again in:</div>
+            <div className="explorer-search-again-links">
+              {sourceGuest&&<button type="button" data-test-search-again="user"
+                onClick={()=>searchAgain(SOURCE_GUEST_PROFILE)}>
+                <img src={sourceThemeSpecialFolderArt(theme,"Documents")??legacyArt.folder} alt=""/>
+                {volume.pathConfig.user?.name??"Guest"}
+              </button>}
+              <button type="button" data-test-search-again="computer" onClick={()=>searchAgain(null)}>
+                <img src={sourceShellAsset(theme,"computer")??legacyArt.computer} alt=""/>Computer
+              </button>
+            </div>
+          </div>}
         {band.rect&&<div aria-hidden="true" className="computer__pane-band" data-test-explorer-band=""
           style={{left:band.rect.left,top:band.rect.top,width:band.rect.right-band.rect.left,height:band.rect.bottom-band.rect.top}}/>}
         {state.busy && !(isBin&&theme==="winvista") && <p className="explorer-empty">Loading...</p>}
