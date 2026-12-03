@@ -1112,6 +1112,8 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await expect(toolbar).toHaveCSS("border-bottom-color","rgb(2, 40, 65)");
     const organize=toolbar.getByRole("button",{name:"Organize",exact:true});
     const view=toolbar.getByRole("button",{name:"View",exact:true});
+    await expect(toolbar.getByRole("button",{name:"Refresh",exact:true})).toHaveCount(0);
+    await expect(win.getByRole("button",{name:"Reload current folder",exact:true})).toBeEnabled();
     await expect(organize).toHaveCSS("color","rgb(255, 255, 255)");
     await expect(view).toHaveCSS("color","rgb(255, 255, 255)");
     for(const caret of [organize.locator(".explorer-organize__caret"),view.locator(".explorer-view__arrow")]){
@@ -1706,7 +1708,7 @@ test("Vista Sort by cascade orders real files and retains sort radio state",asyn
   await openSort();
   await submenu.locator('[data-test-explorer-sort-direction="desc"]').click();
   expect(await order()).toEqual(["VistaSort-c.txt","VistaSort-b.txt","VistaSort-a.txt"]);
-  await win.locator(".explorer-command").getByRole("button",{name:"Refresh",exact:true}).click();
+  await win.getByRole("button",{name:"Reload current folder",exact:true}).click();
   await expect(entries).toHaveCount(3);
   expect(await order()).toEqual(["VistaSort-c.txt","VistaSort-b.txt","VistaSort-a.txt"]);
 });

@@ -1021,3 +1021,22 @@ This new slice is not in that run. No duplicate CI trigger. Remaining
 source-specific window-menubar height/command grouping and screenshot
 acceptance open; shared menubar metrics are not full pixel parity.
 Main and frozen reference unchanged.
+
+
+## Vista toolbar duplicate Refresh removal
+
+CI 47134234116 on 8ad1488 (job 144351856761) completed success:
+873 unit tests in 178 files, 232 focused browser passes, 4 skipped,
+zero failures. Shared popup placement and four Organize separators
+verified desktop/mobile. Dropdown geometry commit 3f50e5d is not
+included in that run. Frozen computer.js toolbar() has no Refresh
+command; window-addressbar already exposes its refresh action.
+The React address-bar Reload current folder and background Refresh
+context command both invoke refreshFolder, so remove only the
+redundant Vista toolbar button. Other themes unchanged. Preserve
+upload, clipboard, trash and all existing file operations. Update
+Vista refresh regression to use the source address button; assert
+absence of the duplicate and enabled address refresh for Computer
+and Bin. Combined focused CI for dropdown geometry and Refresh.
+Other non-source toolbar controls need further action/surface audit;
+no full screenshot parity claimed. Main and frozen source unchanged.

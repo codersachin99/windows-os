@@ -1321,7 +1321,10 @@ export function ExplorerApp({
         <button disabled={!state.selected.length || !trashPath || protectedSelection} onClick={requestDelete}
           title={trashPath ? "Move selected items to the Recycle Bin" : "Source trashPath not mounted"}>Delete</button>
       </>}
-      <button onClick={refreshFolder}>Refresh</button>
+      {/* Frozen Vista Computer.toolbar() has no Refresh command. Its
+          address-bar refresh and background context action use the same
+          refreshFolder handler; keep both, without a duplicate menubar button. */}
+      {theme!=="winvista"&&<button onClick={refreshFolder}>Refresh</button>}
       {(sourceAddressBar || theme === "win10" || theme === "win8" || theme === "win81")
         ? <SourceViewMenu value={state.viewMode} onChange={view => session.setViewMode(view)} />
         : <label>View:
