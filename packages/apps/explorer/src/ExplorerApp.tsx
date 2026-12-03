@@ -226,8 +226,7 @@ export function ExplorerApp({
     Readonly<Record<string, readonly SourceSearchHighlight[]>>
   >({});
   const [searchBusy, setSearchBusy] = useState(false);
-  const [searchAgainScope,setSearchAgainScope]=useState<string|null|undefined>(undefined);
-  const searchAgainScopeRef=useRef<string|null|undefined>(undefined);
+  const virtualSearchHistory=theme==="winvista"&&!initialFind&&!initialSourceSearch;
   const [searchTruncated, setSearchTruncated] = useState(false);
   // Original Computer owns the child SearchDialog and inline SearchCompanion.
   const [showSearchDialog, setShowSearchDialog] = useState(false);
@@ -262,9 +261,7 @@ export function ExplorerApp({
     setFoldersScanned(0);
     setSearchFraction(0);
     searchActive.current = false;
-    searchAgainScopeRef.current=undefined;
-    setSearchAgainScope(undefined);
-  }, [state.path, state.search, subfolders, namePattern]);
+  }, [state.path, state.search,state.virtualSearchScope, subfolders, namePattern]);
   useEffect(() => {
     // StrictMode runs a setup/cleanup/setup cycle in development; reconnect
     // after the simulated cleanup rather than leaving Search unsubscribed.
@@ -418,7 +415,7 @@ export function ExplorerApp({
   const binRestoreAvailable=sourceBinCanRestore(binSelection.map(path=>visible.find(item=>item.uri===path)??{}));
   // Vista uses the mounted Computer container as its virtual overview;
   // neither that container nor shell:search is a source write destination.
-  const vistaOverview=theme==="winvista"&&!isBin&&
+  const vistaOverview=theme==="winvista"&&!isBin&&state.virtualSearchScope===undefined&&
     state.path===(volume?.pathConfig.root??"/");
   const vistaVirtualSearch=theme==="winvista"&&!isBin&&
     (showSourceSearchLocation||Boolean(state.search.trim()));
@@ -589,7 +586,7 @@ export function ExplorerApp({
     setSearchFraction(0);
     // Blank original in= means actual mounted disk roots; do not search the
     // /EXTERNAL/computer container (which may hold non-disk virtual entries).
-    const broaderScope=!query?searchAgainScopeRef.current:undefined;
+    const broaderScope=!query?state.virtualSearchScope:undefined;
     const allMountedDisks = broaderScope===null || (broaderScope===undefined&&
       (query?.scope === "" || (!query && initialSourceSearch?.scope === null)));
     void searchFiles(searchIndex, {
@@ -633,13 +630,22 @@ export function ExplorerApp({
   };
   rerunActiveSearch.current = () => runSearch();
   const searchAgain=(scope:string|null)=>{
-    session.clearSelection();
-    searchAgainScopeRef.current=scope;
-    setSearchAgainScope(scope);
-    runSearch();
+    if(virtualSearchHistory)session.searchVirtual(state.search,scope,true);
   };
-  const searchDisplayPath=searchAgainScope===null?volume?.pathConfig.root??"/":
-    searchAgainScope??state.path;
+  const searchDisplayPath=state.virtualSearchScope===null?volume?.pathConfig.root??"/":
+    state.virtualSearchScope??state.path;
+  const changeSearchText=(text:string)=>{
+    if(!virtualSearchHistory){session.search(text);return;}
+    if(!text.trim()){
+      if(state.virtualSearchScope!==undefined)
+        void execute(()=>session.clearVirtualSearch(volume?.pathConfig.root??state.path));
+      else session.search(text);
+      return;
+    }
+    const scope=state.virtualSearchScope!==undefined?state.virtualSearchScope:
+      !isBin&&state.path===(volume?.pathConfig.root??"/")?null:state.path;
+    session.searchVirtual(text,scope);
+  };
   // Source Computer.search(e) calls delayedSearch.type(e) from
   // window-addressbar-search(instant). Only run a nonempty query; clearing
   // the field returns to real folder breadcrumbs and the original listing.
@@ -648,7 +654,7 @@ export function ExplorerApp({
     if (!instantSearch || !state.search.trim()) return;
     const handle = window.setTimeout(() => rerunActiveSearch.current(), SOURCE_INSTANT_SEARCH_DELAY_MS);
     return () => window.clearTimeout(handle);
-  }, [instantSearch, state.search, subfolders, namePattern]);
+  }, [instantSearch, state.search,state.path,state.virtualSearchScope, subfolders, namePattern]);
   const searchInComputer = (query: SourceFindQuery) => {
     setShowSearchDialog(false);
     if (query.scope && query.scope !== state.path) {
@@ -968,7 +974,7 @@ export function ExplorerApp({
             alt="" /> DVD RW Drive (Z:)
         </button>}</>;
   const sourceAddressBar=theme==="win7"||theme==="winvista";
-  const vistaDiskRoot=theme==="winvista"&&!isBin&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation;
+  const vistaDiskRoot=theme==="winvista"&&!isBin&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation&&state.virtualSearchScope===undefined;
   const [vistaQuota,setVistaQuota]=useState<{volume:typeof volume;quota:SourceStorageQuota|null}|null>(null);
   const [quotaRevision,setQuotaRevision]=useState(0);
   useEffect(()=>{
@@ -1220,10 +1226,10 @@ export function ExplorerApp({
       </div>
       <input className="explorer-address__search" type="search"
         placeholder={instantSearch
-          ? sourceExplorerSearchPlaceholder(state.path, volume?.pathConfig, trashPath)
+          ? sourceExplorerSearchPlaceholder(showSourceSearchLocation?searchDisplayPath:state.path, volume?.pathConfig, trashPath)
           : "Search"}
         aria-label="Search files" value={state.search}
-        onChange={event => session.search(event.target.value)} />
+        onChange={event => changeSearchText(event.target.value)} />
       {!instantSearch &&
         <button type="button" onClick={() => runSearch()} disabled={searchBusy}
           aria-label="Find files">Find</button>}
@@ -1373,7 +1379,7 @@ export function ExplorerApp({
             </div>
           : renderFileList(visible)}
 
-        {theme==="winvista"&&!isBin&&!classicSourceSearch&&found!==null&&!searchBusy&&volume&&
+        {virtualSearchHistory&&!isBin&&!classicSourceSearch&&found!==null&&!searchBusy&&volume&&
           <div className="computer__search-again" data-test-search-again="">
             <div className="explorer-search-again-heading">Search again in:</div>
             <div className="explorer-search-again-links">
