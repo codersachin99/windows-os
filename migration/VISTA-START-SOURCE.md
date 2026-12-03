@@ -724,3 +724,30 @@ entry; clearing/editing resets to the original folder. Source
 Back/Forward search history and Bin broader search are not included
 (Bin remains hoisted to trash). No duplicate CI marker until next
 slice. Main, frozen reference and releases unchanged.
+
+
+## Vista virtual search navigation history
+
+Frozen computer.js openSearch replaces current shell:search query;
+searchAgain pushes an expanded search entry; empty query returns
+to preceding scope if adjacent, otherwise replaces current entry
+with that scope. Model stores a real backing folder path separately
+from query text and nullable effective scope, never passes shell:search
+URI to VFS (e0fe385). Back/Forward restore query/scope and clear selection;
+normal folder navigation truncates forward history, validation occurs
+before history cursor moves. Vista ordinary Computer/Bin input and
+Search Again now use the model (ef6f135), with debounced recursive
+scope reexecution and stale-result invalidation on history transitions.
+Computer-wide search traverses actual mounted disks; hoisted Bin
+cannot expand outside its root. Clearing broader Computer search
+returns to disk overview rather than original Documents folder.
+Unit tests c3b933c and browser test 6cdb892 cover replaced query,
+Back/Forward, scope breadcrumbs, real results and clear behavior.
+Adapter creates history entries at input change rather than after
+source debounce. Direct-launch shell:search and classic Find remain
+on existing routing; Search Again panel currently limited to ordinary
+Vista sessions, and virtual histories are not persisted on reload.
+Request focused CI for Search Again and history combined. Previous
+green 31a65d9 had 862 unit/226 browser passes; latest changes unverified.
+Main and releases unchanged. Next inspect CI and repair failures,
+then remaining Vista shell/theme parity.
