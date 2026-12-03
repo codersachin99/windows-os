@@ -15,6 +15,8 @@ export interface ExplorerState {
   items: FileEntry[];
   selected: string[];
   search: string;
+  /** undefined=ordinary folder, null=all mounted disks, string=search scope. */
+  virtualSearchScope?:string|null;
   viewMode: ExplorerViewMode;
   busy: boolean;
   error: string | null;
@@ -22,8 +24,10 @@ export interface ExplorerState {
   canGoForward: boolean;
 }
 
+interface ExplorerHistoryEntry {path:string;query?:{text:string;scope:string|null}}
+
 export class ExplorerSession {
-  private paths: string[];
+  private paths: ExplorerHistoryEntry[];
   private readonly rootPath: string | null;
   private position = 0;
   private state: ExplorerState;
@@ -39,7 +43,7 @@ export class ExplorerSession {
     if (this.rootPath && initial !== this.rootPath && !initial.startsWith(this.rootPath + "/")) {
       throw new FileStoreError("EINVAL", "Explorer path is outside its hoisted root");
     }
-    this.paths = [initial];
+    this.paths = [{path:initial}];
     this.state = {
       path: initial, items: [], selected: [], search: "", viewMode: "tiles",
       busy: false, error: null, canGoBack: false, canGoForward: false
@@ -107,6 +111,37 @@ export class ExplorerSession {
   selectAll():void{this.selectPaths(this.visible().map(item=>item.uri));}
   clearSelection():void{this.selectPaths([]);}
   search(query: string): void { this.set({ search: query }); }
+  /** Source openSearch replaces a current virtual query; Search Again pushes
+   * a new history entry. Keep virtual scopes separate from storage paths. */
+  searchVirtual(text:string,scope:string|null,append=false):void{
+    if(!text.trim())return;
+    if(scope!==null)scope=normalizeFileUri(scope);
+    if(this.rootPath&&(scope===null||!(scope===this.rootPath||scope.startsWith(this.rootPath+"/"))))
+      throw new FileStoreError("EINVAL","Search scope is outside the hoisted Explorer root");
+    const current=this.paths[this.position];
+    if(current.query?.text===text&&current.query.scope===scope)return;
+    const entry={path:this.state.path,query:{text,scope}};
+    if(current.query&&!append)this.paths[this.position]=entry;
+    else{
+      this.paths=[...this.paths.slice(0,this.position+1),entry];
+      this.position=this.paths.length-1;
+    }
+    this.selectionAnchor=null;
+    this.set({search:text,virtualSearchScope:scope,selected:[],...this.history()});
+  }
+  async clearVirtualSearch(computerRoot:string):Promise<void>{
+    const current=this.paths[this.position];
+    if(!current.query){this.search("");return;}
+    const target=normalizeFileUri(current.query.scope??computerRoot);
+    const previous=this.paths[this.position-1];
+    if(previous&&!previous.query&&previous.path===target){
+      await this.back();
+    }else{
+      await this.validateFolder(target);
+      this.paths[this.position]={path:target};
+      await this.visit(this.paths[this.position]);
+    }
+  }
   setViewMode(viewMode: ExplorerViewMode): void { this.set({ viewMode }); }
 
   async refresh(): Promise<void> {
@@ -127,32 +162,38 @@ export class ExplorerSession {
     }
   }
 
-  async open(path: string, addHistory = true): Promise<void> {
-    const uri = normalizeFileUri(path);
-    if (this.rootPath && uri !== this.rootPath && !uri.startsWith(this.rootPath + "/")) {
+  private async validateFolder(path:string):Promise<void>{
+    if (this.rootPath && path !== this.rootPath && !path.startsWith(this.rootPath + "/")) {
       throw new FileStoreError("EINVAL", "Path is outside the hoisted Explorer root");
     }
-    const item = await this.filesystem.stat(uri);
-    if (!item) throw new FileStoreError("ENOENT", "Folder not found: " + uri);
-    if (item.type !== "directory") throw new FileStoreError("ENOTDIR", "Not a folder: " + uri);
-    if (addHistory && uri !== this.state.path) {
-      this.paths = [...this.paths.slice(0, this.position + 1), uri];
-      this.position = this.paths.length - 1;
-    }
+    const item = await this.filesystem.stat(path);
+    if (!item) throw new FileStoreError("ENOENT", "Folder not found: " + path);
+    if (item.type !== "directory") throw new FileStoreError("ENOTDIR", "Not a folder: " + path);
+  }
+  private async visit(entry:ExplorerHistoryEntry):Promise<void>{
     this.selectionAnchor=null;
-    this.set({ path: uri, selected: [], search: "", ...this.history() });
+    this.set({path:entry.path,selected:[],search:entry.query?.text??"",
+      virtualSearchScope:entry.query?.scope,...this.history()});
     await this.refresh();
   }
-  async back(): Promise<void> {
-    if (this.position === 0) return;
-    this.position--;
-    await this.open(this.paths[this.position], false);
+  async open(path:string,addHistory=true):Promise<void>{
+    const uri=normalizeFileUri(path);
+    await this.validateFolder(uri);
+    if(addHistory&&(uri!==this.state.path||this.paths[this.position].query)){
+      this.paths=[...this.paths.slice(0,this.position+1),{path:uri}];
+      this.position=this.paths.length-1;
+    }
+    await this.visit({path:uri});
   }
-  async forward(): Promise<void> {
-    if (this.position === this.paths.length - 1) return;
-    this.position++;
-    await this.open(this.paths[this.position], false);
+  private async moveHistory(position:number):Promise<void>{
+    if(position<0||position>=this.paths.length)return;
+    const entry=this.paths[position];
+    await this.validateFolder(entry.path);
+    this.position=position;
+    await this.visit(entry);
   }
+  async back():Promise<void>{await this.moveHistory(this.position-1);}
+  async forward():Promise<void>{await this.moveHistory(this.position+1);}
   async up(): Promise<void> {
     if (this.rootPath && this.state.path === this.rootPath) return;
     await this.open(getParentDirectory(this.state.path));
