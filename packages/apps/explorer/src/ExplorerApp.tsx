@@ -169,9 +169,11 @@ export function ExplorerApp({
     (!startPath||startPath==="/")
       ? sourceFilesystemRuntime.snapshot()?.pathConfig.root??startPath
       : startPath;
+  const virtualSearchHistory=theme==="winvista"&&!initialFind;
   const session = useMemo(() => new ExplorerSession(
-    fileStore, recycleBinPath ?? initialComputerPath ?? "/", recycleBinPath
-  ), [initialComputerPath, recycleBinPath]);
+    fileStore, recycleBinPath ?? initialComputerPath ?? "/", recycleBinPath,
+    virtualSearchHistory&&!isBin&&initialSourceSearch?initialSourceSearch:undefined
+  ), [initialComputerPath, recycleBinPath,virtualSearchHistory,initialSourceSearch,isBin]);
   // Original Computer owns a per-window listing cache; close it on unmount,
   // not on every search, so repeated Find searches reuse the same index.
   const searchIndex = useMemo(() => new SourceSearchIndex(fileStore), []);
@@ -226,7 +228,6 @@ export function ExplorerApp({
     Readonly<Record<string, readonly SourceSearchHighlight[]>>
   >({});
   const [searchBusy, setSearchBusy] = useState(false);
-  const virtualSearchHistory=theme==="winvista"&&!initialFind&&!initialSourceSearch;
   const [searchTruncated, setSearchTruncated] = useState(false);
   // Original Computer owns the child SearchDialog and inline SearchCompanion.
   const [showSearchDialog, setShowSearchDialog] = useState(false);
@@ -261,7 +262,7 @@ export function ExplorerApp({
     setFoldersScanned(0);
     setSearchFraction(0);
     searchActive.current = false;
-  }, [state.path, state.search,state.virtualSearchScope, subfolders, namePattern]);
+  }, [state.path, state.search,state.virtualSearchScope,state.virtualSearchOptions?.namePattern,state.virtualSearchOptions?.subfolders, subfolders, namePattern]);
   useEffect(() => {
     // StrictMode runs a setup/cleanup/setup cycle in development; reconnect
     // after the simulated cleanup rather than leaving Search unsubscribed.
@@ -282,8 +283,9 @@ export function ExplorerApp({
   // Original computer.js 'location' computed: a virtual search path has a
   // single non-clickable result label instead of the real VFS folder trail.
   const showSourceSearchLocation = searchBusy || found !== null;
-  const classicSourceSearch = Boolean(initialFind || (initialSourceSearch &&
-    initialSourceSearch.namePattern !== null));
+  const classicSourceSearch = virtualSearchHistory
+    ?state.virtualSearchOptions?.namePattern!=null
+    :Boolean(initialFind || (initialSourceSearch && initialSourceSearch.namePattern !== null));
   const [vistaSort,setVistaSort]=useState<SourceExplorerSort|null>(null);
   const displayedSort=vistaSort??{key:"name",ascending:true} as const;
   const unsorted=found??session.visible();
@@ -588,20 +590,23 @@ export function ExplorerApp({
     // /EXTERNAL/computer container (which may hold non-disk virtual entries).
     const broaderScope=!query?state.virtualSearchScope:undefined;
     const allMountedDisks = broaderScope===null || (broaderScope===undefined&&
-      (query?.scope === "" || (!query && initialSourceSearch?.scope === null)));
+      (query?.scope === "" || (!query && !virtualSearchHistory&&initialSourceSearch?.scope === null)));
     void searchFiles(searchIndex, {
       ...(query ? sourceFindSearchRequest({
           ...query, scope: query.scope || state.path
         })
-        : initialSourceSearch ? {
+        : initialSourceSearch&&!virtualSearchHistory ? {
             scope: state.path, sourceNamePattern: namePattern,
             subfolders, sourceRanked: true
           }
         : initialFind ? sourceFindSearchRequest({ ...initialFind, scope: state.path, namePattern, subfolders })
         : { scope: state.path, namePattern: namePattern.trim() || null, subfolders }),
-      text: query ? state.search : initialSourceSearch
+      text: query ? state.search : initialSourceSearch&&!virtualSearchHistory
         ? state.search || initialSourceSearch.text : state.search,
-      ...(broaderScope!==undefined?{scope:broaderScope??state.path,subfolders:true,sourceRanked:true}:{}),
+      ...(broaderScope!==undefined?{scope:broaderScope??state.path,
+        subfolders:state.virtualSearchOptions?.subfolders??true,
+        sourceNamePattern:state.virtualSearchOptions?.namePattern??(namePattern.trim()||undefined),
+        sourceRanked:true}:{}),
       rootScopes: allMountedDisks ? sourceMountedSearchRoots(volume) : undefined,
       maxResults: 500,
       skipPaths: isBin || !trashPath ? [] : [trashPath]
@@ -651,10 +656,10 @@ export function ExplorerApp({
   // the field returns to real folder breadcrumbs and the original listing.
   // Both Computer and Bin use source webpack 1902's 300ms default delay.
   useEffect(() => {
-    if (!instantSearch || !state.search.trim()) return;
+    if (!instantSearch || (!state.search.trim()&&state.virtualSearchScope===undefined)) return;
     const handle = window.setTimeout(() => rerunActiveSearch.current(), SOURCE_INSTANT_SEARCH_DELAY_MS);
     return () => window.clearTimeout(handle);
-  }, [instantSearch, state.search,state.path,state.virtualSearchScope, subfolders, namePattern]);
+  }, [instantSearch, state.search,state.path,state.virtualSearchScope,state.virtualSearchOptions?.namePattern,state.virtualSearchOptions?.subfolders, subfolders, namePattern]);
   const searchInComputer = (query: SourceFindQuery) => {
     setShowSearchDialog(false);
     if (query.scope && query.scope !== state.path) {
@@ -673,7 +678,7 @@ export function ExplorerApp({
   }, [pendingSearch, state.path]);
   // Original Find Now opens a new Computer window directly in search results.
   useEffect(() => {
-    if (initialFind || initialSourceSearch) runSearch();
+    if (!virtualSearchHistory&&(initialFind || initialSourceSearch)) runSearch();
   }, [initialFind, initialSourceSearch]);
   useEffect(() => {
     if (!context) return;
@@ -1252,6 +1257,8 @@ export function ExplorerApp({
             onClick={() => onOpenFind(state.path)}>
             {classicSearchStyle === "find" ? "Find..." : "Advanced Find..."}</button>}
       </>}
+      {virtualSearchHistory&&state.virtualSearchScope!==undefined&&classicSourceSearch&&<button type="button"
+        onClick={()=>void execute(()=>session.clearVirtualSearch(volume?.pathConfig.root??state.path))}>Clear search</button>}
       {found !== null && !instantSearch && <button type="button" onClick={() => {
         searchActive.current = false;
         setFound(null); setFoundHighlights({});
