@@ -18,7 +18,7 @@ describe("legacy Computer toolbar Organize menu", () => {
       "Folder and search options","Delete","Rename","Remove properties","Properties","Close"
     ]);
     expect(SOURCE_ORGANIZE_DEFINITIONS.filter(x=>x.dividerAfter).map(x=>x.id))
-      .toEqual(["redo","folder-and-search-options","properties"]);
+      .toEqual(["redo","select-all","folder-and-search-options","properties"]);
   });
   it("disables source selection actions and unsupported commands without selection", () => {
     const items=sourceOrganizeItems(baseline);

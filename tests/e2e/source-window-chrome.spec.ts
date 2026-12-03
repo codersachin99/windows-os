@@ -1129,6 +1129,10 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     expect(organizeBounds.y+organizeBounds.height).toBeLessThanOrEqual(organizeFrame.y+organizeFrame.height);
     const close=menu.getByRole("menuitem",{name:"Close",exact:true});
     const undo=menu.getByRole("menuitem",{name:"Undo",exact:true});
+    await expect(menu.getByRole("separator")).toHaveCount(4);
+    expect(await menu.getByRole("separator").evaluateAll(elements=>
+      elements.map(el=>el.previousElementSibling?.textContent?.trim())
+    )).toEqual(["Redo","Select all","Folder and search options","Properties"]);
     await expect(close).toHaveCSS("color","rgb(27, 57, 86)");
     await expect(menu).toHaveCSS("background-color","rgb(241, 241, 241)");
     await expect(menu).toHaveCSS("border-top-color","rgb(151, 151, 151)");

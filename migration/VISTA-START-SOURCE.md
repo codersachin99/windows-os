@@ -983,3 +983,22 @@ with full Organize frame bounds and actual Close command invocation.
 New head unverified; no duplicate CI marker while 47114324553 runs.
 Small-frame View overflow, popup reposition on live frame changes and
 paired visual acceptance remain open. Main and frozen reference unchanged.
+
+
+## Vista verified glass repair and Organize divider audit
+
+CI 47114324553 on 4523777, job 144281115296, completed success:
+870 unit tests in 177 files; 232 focused browser passes, 4 skipped,
+zero failures. Both Vista Computer/Bin menubar tests passed desktop
+and mobile, including both pointer endpoints and RTL hit targets.
+Shared placement commit 31f44c4 is not included in that run.
+Re-audited frozen computer.js toolbar: Select all explicitly has
+hasDivider:true, in addition to Redo, Folder and search options,
+and Properties. Restore omitted separator in shared Organize menu
+and pin the source comment to 26b9f0ce. Correct existing unit
+expectation and assert all four separators in source order in the
+Computer/Bin browser test. No action availability changes. Combined
+focused CI requested for shared placement and separator correction.
+Next inspect CI, then audit source toolbar command layout without
+removing working upload/clipboard/trash adapters prematurely. Main,
+frozen source and releases unchanged; full screenshot parity pending.

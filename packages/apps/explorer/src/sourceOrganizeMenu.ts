@@ -1,6 +1,6 @@
 /**
  * Source Computer toolbar Organize.items from
- * legacy-win7@4e63290/src/modules/apps/computer.js#toolbar().
+ * legacy-win7@26b9f0ce/src/modules/apps/computer.js#toolbar().
  *
  * Preserve source order, separator placement and explicitly unavailable actions.
  * Original menu predicates only inspect hasItemSelected for Cut/Copy/Paste/
@@ -13,7 +13,7 @@ export const SOURCE_ORGANIZE_DEFINITIONS = [
   { id:"paste", label:"Paste", dividerAfter:false },
   { id:"undo", label:"Undo", dividerAfter:false },
   { id:"redo", label:"Redo", dividerAfter:true },
-  { id:"select-all", label:"Select all", dividerAfter:false },
+  { id:"select-all", label:"Select all", dividerAfter:true },
   { id:"layout", label:"Layout", dividerAfter:false },
   { id:"folder-and-search-options", label:"Folder and search options", dividerAfter:true },
   { id:"delete", label:"Delete", dividerAfter:false },
