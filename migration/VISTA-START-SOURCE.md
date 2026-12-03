@@ -924,3 +924,24 @@ browser step still in progress at inspection. This new slice is not
 included in that run. No duplicate CI marker. Next inspect prior
 browser run, then combined verification and remaining command layout.
 Main, frozen source and releases unchanged.
+
+
+## Vista View rotated slider RTL hit-test repair
+
+CI 47090625082 on d7efba4 (job 144198288975): 870 unit tests
+in 177 files, 230 focused Chromium passes, 4 skipped, 2 failures.
+Both Vista menubar regressions passed LTR slider endpoints, then
+failed at the first RTL upper endpoint (line 1172: slider absent,
+not wrong value). The original ribbon image assertions also passed
+before reaching that point. TypeScript/build/inventory/artwork passed.
+The absolute rotated 192px input in a 28px flex lane used implicit
+static positioning; RTL can resolve its overflowing unrotated box
+against the opposite side. Explicitly center the unrotated input
+with physical left/top offsets prior to the source rotation. Keep
+native direction, artwork, event dispatch, and both RTL/LTR endpoint
+assertions. Add transformed lane containment and actual endpoint
+hit-target checks; no tolerance relaxation. Diagnosis is inferred
+from failure and layout, not confirmed with a captured trace. Request
+combined focused CI including cbe3990 Organize metric corrections.
+No main merge or release. Next verify the run before further toolbar
+layout changes; source-paired visual acceptance remains open.

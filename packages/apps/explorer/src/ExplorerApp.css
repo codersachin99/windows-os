@@ -970,6 +970,10 @@
 }
 .explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]{
   position:absolute;box-sizing:border-box;
+  /* Do not use the flex static position of an oversized absolute range:
+     its unrotated box exceeds the 28px lane and reverses its overflow
+     side in RTL. Place its physical center explicitly before rotation. */
+  left:calc(50% - 96px);top:calc(50% - 11px);
   appearance:none;writing-mode:horizontal-tb;direction:inherit;
   width:192px;height:22px;padding:10px 1px;margin:0;
   background:transparent;border:0;

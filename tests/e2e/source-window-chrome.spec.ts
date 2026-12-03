@@ -1163,6 +1163,21 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await expect(slider).toHaveCSS("height","22px");
     await expect(options.getByRole("menuitemradio").first()).toHaveCSS("height","26px");
     // The original rotated horizontal range increases from top to bottom.
+    const assertSliderHit=async()=>{
+      const bounds=await slider.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        const lane=el.parentElement!.getBoundingClientRect();
+        return {
+          centerOffset:Math.abs((r.left+r.right-lane.left-lane.right)/2),
+          inLane:r.left>=lane.left&&r.right<=lane.right,
+          upperHit:document.elementFromPoint((r.left+r.right)/2,r.top+2)===el,
+          lowerHit:document.elementFromPoint((r.left+r.right)/2,r.bottom-2)===el
+        };
+      });
+      expect(bounds.centerOffset).toBeLessThan(1);
+      expect(bounds).toMatchObject({inLane:true,upperHit:true,lowerHit:true});
+    };
+    await assertSliderHit();
     const box=(await slider.boundingBox())!;
     await page.mouse.click(box.x+box.width/2,box.y+2);
     await expect(slider).toHaveValue("0");
@@ -1171,6 +1186,7 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await expect(slider).toHaveValue("7");
     await expect(options.getByRole("menuitemradio",{name:"Content",exact:true})).toHaveAttribute("aria-checked","true");
     await options.evaluate(el=>el.setAttribute("dir","rtl"));
+    await assertSliderHit();
     const rtlBox=(await slider.boundingBox())!;
     await page.mouse.click(rtlBox.x+rtlBox.width/2,rtlBox.y+2);
     await expect(slider).toHaveValue("0");
