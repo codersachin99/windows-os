@@ -182,7 +182,7 @@ export function ExplorerApp({
   const [renamingUri, setRenamingUri] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [message, setMessage] = useState("");
-  const [confirm, setConfirm] = useState<{operation:"recycle"|"permanent"|"empty";paths:string[];trashPath:string} | null>(null);
+  const [confirm, setConfirm] = useState<{operation:"recycle"|"permanent"|"empty";paths:string[];names:string[];trashPath:string} | null>(null);
   const [context, setContext] = useState<{
     kind:"item"|"background"; x:number;y:number;
     anchorX:number;anchorY:number;viewOpen:boolean;newOpen:boolean;sortOpen:boolean;
@@ -438,11 +438,15 @@ export function ExplorerApp({
   const requestDelete = () => {
     if (!state.selected.length || protectedSelection || !trashPath) return;
     const paths=isBin?binSelection:[...state.selected];
-    if(paths.length)setConfirm({operation:isBin?"permanent":"recycle",paths,trashPath});
+    if(paths.length)setConfirm({operation:isBin?"permanent":"recycle",paths,trashPath,
+      names:paths.map(path=>{
+        const item=visible.find(entry=>entry.uri===path);
+        return item?.originalPath?.split("/").pop()??item?.name??path.split("/").pop()??path;
+      })});
   };
   const requestEmptyBin=()=>{
     if(recycleBinPath&&state.items.length)
-      setConfirm({operation:"empty",paths:[],trashPath:recycleBinPath});
+      setConfirm({operation:"empty",paths:[],names:[],trashPath:recycleBinPath});
   };
   const executeDelete = () => {
     const pending=confirm;
@@ -1589,10 +1593,12 @@ export function ExplorerApp({
     {showSearchDialog && !isBin && <SearchDialog initialScope={state.path}
       onSearch={searchInComputer} onClose={() => setShowSearchDialog(false)} />}
     {confirm && <SourceMessageDialog
-      label="Confirm file operation"
-      data={{type:"confirm",header:"Confirm file operation",
+      label={theme==="winvista"&&confirm.operation==="permanent"?"Confirm Delete":"Confirm file operation"}
+      data={{type:"confirm",header:theme==="winvista"&&confirm.operation==="permanent"?"Confirm Delete":"Confirm file operation",
         message:confirm.operation === "empty" ? "Permanently delete every item in the Recycle Bin?" :
-          confirm.operation === "permanent" ? "Permanently delete the selected items?" :
+          confirm.operation === "permanent" ? (theme==="winvista"
+            ? "Are you sure you want to permanently delete "+confirm.names.join(", ")+" from the computer?"
+            : "Permanently delete the selected items?") :
           "Move the selected items to the Recycle Bin?"}}
       onAnswer={accepted => {
         if(accepted) void executeDelete();
