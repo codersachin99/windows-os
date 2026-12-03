@@ -23,6 +23,57 @@ describe("source-following Explorer navigation contract", () => {
     expect(explorer.snapshot().path).toBe("/");
     explorer.close();
   });
+  it("keeps virtual search history separate from storage paths and replaces edited queries",async()=>{
+    const fs=new VirtualFileStore();
+    await fs.mkdir("/Guest");
+    await fs.mkdir("/Guest/Documents");
+    const explorer=new ExplorerSession(fs,"/Guest/Documents");
+    await explorer.refresh();
+    explorer.searchVirtual("a","/Guest/Documents");
+    explorer.searchVirtual("alpha","/Guest/Documents");
+    explorer.searchVirtual("alpha","/Guest",true);
+    explorer.searchVirtual("alpha",null,true);
+    expect(explorer.snapshot()).toMatchObject({path:"/Guest/Documents",search:"alpha",virtualSearchScope:null,canGoBack:true});
+    await explorer.back();
+    expect(explorer.snapshot()).toMatchObject({search:"alpha",virtualSearchScope:"/Guest",canGoForward:true});
+    await explorer.back();
+    expect(explorer.snapshot()).toMatchObject({search:"alpha",virtualSearchScope:"/Guest/Documents"});
+    await explorer.back();
+    expect(explorer.snapshot()).toMatchObject({path:"/Guest/Documents",search:"",canGoBack:false});
+    expect(explorer.snapshot().virtualSearchScope).toBeUndefined();
+    await explorer.forward();
+    await explorer.forward();
+    await explorer.forward();
+    await explorer.clearVirtualSearch("/");
+    expect(explorer.snapshot()).toMatchObject({path:"/",search:"",canGoBack:true,canGoForward:false});
+    expect(explorer.snapshot().virtualSearchScope).toBeUndefined();
+    await explorer.back();
+    expect(explorer.snapshot().virtualSearchScope).toBe("/Guest");
+    await explorer.open("/Guest/Documents");
+    expect(explorer.snapshot().canGoForward).toBe(false);
+    explorer.close();
+  });
+  it("clearing a local query goes back and retains the query in forward history",async()=>{
+    const fs=new VirtualFileStore();
+    await fs.mkdir("/Documents");
+    const explorer=new ExplorerSession(fs,"/Documents");
+    explorer.searchVirtual("alpha","/Documents");
+    await explorer.clearVirtualSearch("/");
+    expect(explorer.snapshot()).toMatchObject({search:"",canGoBack:false,canGoForward:true});
+    await explorer.forward();
+    expect(explorer.snapshot()).toMatchObject({search:"alpha",virtualSearchScope:"/Documents"});
+    explorer.close();
+  });
+  it("rejects virtual scopes outside the hoisted Bin",async()=>{
+    const fs=new VirtualFileStore();
+    await fs.mkdir("/Bin");
+    const explorer=new ExplorerSession(fs,"/Bin","/Bin");
+    expect(()=>explorer.searchVirtual("alpha",null)).toThrow(/outside/);
+    expect(()=>explorer.searchVirtual("alpha","/")).toThrow(/outside/);
+    explorer.searchVirtual("alpha","/Bin");
+    expect(explorer.snapshot().virtualSearchScope).toBe("/Bin");
+    explorer.close();
+  });
   it("filters actual files and supports source view modes and selection", async () => {
     const fs = new VirtualFileStore();
     await fs.write("a", "/alpha.txt");
