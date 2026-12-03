@@ -981,7 +981,7 @@ export function ExplorerApp({
   const sourceAddressBar=theme==="win7"||theme==="winvista";
   const vistaDiskRoot=theme==="winvista"&&!isBin&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation&&state.virtualSearchScope===undefined;
   const vistaFolderPane=theme==="winvista"&&!vistaDiskRoot;
-  const vistaPaneLoading=state.busy||searchBusy||(state.virtualSearchScope!==undefined&&found===null);
+  const vistaPaneLoading=state.busy||searchBusy||(state.virtualSearchScope!==undefined&&found===null&&!message);
   const vistaPaneMessage=vistaFolderPane&&(vistaPaneLoading||visible.length===0);
   const [vistaQuota,setVistaQuota]=useState<{volume:typeof volume;quota:SourceStorageQuota|null}|null>(null);
   const [quotaRevision,setQuotaRevision]=useState(0);
