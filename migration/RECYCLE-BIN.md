@@ -61,3 +61,32 @@ confirmation retained for other themes and ordinary recycle/empty
 actions. Request one focused CI covering accumulated Bin changes.
 Next inspect results, then audit source status/metadata display and
 remaining theme-specific differences. No merge or release.
+
+
+## Verified Bin batch operations and Vista empty/loading pane
+
+17728b6 run 47032837137 job 144001643309 succeeded:
+177 unit files, 862 tests passed; focused Chromium desktop/mobile
+226 passed, 4 skipped, zero failed. TypeScript and build passed.
+The multi-item restore collision and permanent confirmation test
+passed both projects.
+
+Frozen bin.js 030f delegates to Computer with hoistedPath=trashPath.
+computer.js contentItems uses ordinary date modified, type and size,
+not an invented Date deleted/Original location column set. Its pane
+renders only the centered opacity-60 p-3 loading or empty message
+when busy or empty; Details headers/list are emitted only for actual
+files. Vista Bin now follows these branches, with original English
+locale strings and 12px padding, 60% opacity (e92ab47, 4731cdb).
+Preserve the displayed original filename in accessible labels and
+button tooltip when a VFS collision suffix differs from the visible
+name; storage URI remains the unique operation identity. Retain
+existing adapter status footer for item/selection feedback: frozen
+Computer only renders window-footer when a caller supplies a slot,
+so do not claim that footer is source-exact. Other themes unchanged.
+Browser regression f945034 checks real Details metadata and empty
+pane after deletion; prior empty Bin view test now checks menu mode
+and absent header/list rather than expecting a fabricated empty list.
+Request focused CI for changed behavior. Full visual acceptance still
+pending. Next audit remaining Vista-specific differences and continue
+other theme migrations. Main and releases unchanged.
