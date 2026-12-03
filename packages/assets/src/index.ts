@@ -1018,3 +1018,11 @@ export function sourceNotificationArt(theme:string,type:string):string|undefined
   return "/assets/images/"+notificationArt[family][type];
 }
 
+
+/** Frozen Computer.toolbar Organize icon keys and default icons.registry.json artwork. */
+export const sourceOrganizeArtwork = Object.freeze({
+  cut: "/assets/images/ribbon-cut.66d81b25.webp",
+  copy: "/assets/images/ribbon-copy.61d2c117.webp",
+  paste: "/assets/images/ribbon-paste.8ac99a52.webp",
+  delete: "/assets/images/ribbon-delete.48923dea.webp"
+});

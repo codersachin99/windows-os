@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { sourceOrganizeItems, SOURCE_ORGANIZE_DEFINITIONS } from "./sourceOrganizeMenu";
 import { SourceOrganizeMenu } from "./SourceOrganizeMenu";
+import { sourceOrganizeArtwork } from "@windows-os/assets";
 
 const baseline = {
   selectedPaths: [] as string[],
@@ -88,4 +89,15 @@ describe("legacy Computer toolbar Organize menu", () => {
     expect(html).toContain("Organize");
     expect(html).not.toContain('role="menu"');
   });
+});
+
+it("uses exactly the four source Organize ribbon icon keys",()=>{
+  expect(sourceOrganizeArtwork).toEqual({
+    cut:"/assets/images/ribbon-cut.66d81b25.webp",
+    copy:"/assets/images/ribbon-copy.61d2c117.webp",
+    paste:"/assets/images/ribbon-paste.8ac99a52.webp",
+    delete:"/assets/images/ribbon-delete.48923dea.webp"
+  });
+  expect(Object.keys(sourceOrganizeArtwork).every(key=>
+    SOURCE_ORGANIZE_DEFINITIONS.some(def=>def.id===key))).toBe(true);
 });

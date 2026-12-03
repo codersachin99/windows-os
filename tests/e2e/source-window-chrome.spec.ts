@@ -1130,6 +1130,15 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await expect(close).toHaveCSS("border-radius","3px");
     await expect(undo).toBeDisabled();
     await expect(undo).toHaveCSS("color","rgb(109, 109, 109)");
+    const icons=menu.locator(".explorer-organize__icon");
+    await expect(icons).toHaveCount(4);
+    for(const [label,file] of [["Cut","ribbon-cut.66d81b25.webp"],["Copy","ribbon-copy.61d2c117.webp"],["Paste","ribbon-paste.8ac99a52.webp"],["Delete","ribbon-delete.48923dea.webp"]]){
+      const icon=menu.getByRole("menuitem",{name:label,exact:true}).locator("img");
+      await expect(icon).toHaveAttribute("src","/assets/images/"+file);
+      await expect(icon).toHaveCSS("width","16px");
+      await expect.poll(()=>icon.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
+    }
+    await expect(undo.locator("img")).toHaveCount(0);
     await expect.poll(()=>menu.evaluate(el=>getComputedStyle(el,"::before").width)).toBe("2px");
     await page.keyboard.press("End");
     await expect(close).toBeFocused();

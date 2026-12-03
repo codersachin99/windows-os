@@ -858,3 +858,27 @@ focus and RTL gutter. Tests not yet executed. Request one combined
 focused CI for this and prior footer/Save search changes. Main,
 frozen source and releases unchanged. Next inspect CI and audit
 original toolbar icon/menu layout and command adapters.
+
+
+## Vista original Organize ribbon artwork
+
+Verified b735220 push run 47067545120 job 144118314566: 869 unit
+tests, 177 files; 232 focused browser passes, 4 skipped, zero failures.
+Vista Organize and View tests passed desktop/mobile. Build, TypeScript,
+source inventory and artwork checks passed; full acceptance and visual
+capture skipped.
+Frozen computer.js toolbar specifies ribbon-cut, ribbon-copy,
+ribbon-paste and ribbon-delete only. The default icons.registry.json
+contains the exact WebP paths without Vista-specific overrides.
+Imported all four unchanged from the frozen Git blobs:
+- ribbon-cut.66d81b25.webp: d14328eaeea3ba1434e6a54566b23d6687b20668
+- ribbon-copy.61d2c117.webp: dff3c9531cbea03c68cfa8475b06d9af16e77b3a
+- ribbon-paste.8ac99a52.webp: 2b63c3e8b7d7ef513a906bd42e13efcb25bf3515
+- ribbon-delete.48923dea.webp: 25f0f43024e9331f279f4d09fec5ffa905dbb252
+The created target blobs match all source hashes. Render only those four
+icons, scoped to Vista Computer/Bin; preserve accessible command labels,
+keyboard and safety predicates. The 16px icon box and disabled opacity
+are bounded adapter choices pending shared base-menu metric audit.
+Extended unit mapping and browser image-decode coverage. Tests not yet
+executed on this new head. No duplicate CI request; group with next
+View selection geometry slice. Main, frozen source and releases unchanged.

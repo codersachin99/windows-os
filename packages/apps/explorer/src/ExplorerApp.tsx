@@ -1,5 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
-import {legacyArt,sourceShellAsset,sourceThemeProgramArt,sourceThemeSpecialFolderArt,sourceNavigationArtwork} from "@windows-os/assets";
+import {sourceOrganizeArtwork,legacyArt,sourceShellAsset,sourceThemeProgramArt,sourceThemeSpecialFolderArt,sourceNavigationArtwork} from "@windows-os/assets";
 import {
   searchFiles, SourceSearchIndex, decodeSourceFindPath, decodeSourceSearchPath, sourceFindSearchRequest,
   sourceMountedSearchRoots,
@@ -1291,7 +1291,8 @@ export function ExplorerApp({
       {/* Original bin.js renders Computer at the trash path; both windows
           inherit the same Organize component. Unsafe trash transfer commands
           remain disabled until their source metadata semantics are ported. */}
-      <SourceOrganizeMenu items={organizeItems} onCommand={organizeCommand} />
+      <SourceOrganizeMenu items={organizeItems} onCommand={organizeCommand}
+        artwork={theme==="winvista"?sourceOrganizeArtwork:undefined} />
       {/* Pinned Computer.toolbar(): a non-classic shell:search location adds
           a disabled Save search entry; bin.js inherits Computer.toolbar().
           React represents that virtual location while results are active. */}

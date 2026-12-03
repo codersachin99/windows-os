@@ -943,3 +943,12 @@
 .explorer-stage.is-source-vista .explorer-view__choice-icon{
   margin-right:0;margin-inline-end:6px;
 }
+
+/* Original Organize ribbon artwork, confined to its existing Vista icon lane. */
+.explorer-stage.is-source-vista .explorer-organize__icon{
+  position:absolute;inset-inline-start:4px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;object-fit:contain;pointer-events:none;
+}
+.explorer-stage.is-source-vista .explorer-organize__menu button:disabled .explorer-organize__icon{
+  opacity:.5;
+}

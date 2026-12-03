@@ -3,13 +3,14 @@ import type { SourceOrganizeCommand, SourceOrganizeItem } from "./sourceOrganize
 
 interface SourceOrganizeMenuProps {
   items: readonly SourceOrganizeItem[];
+  artwork?: Partial<Record<SourceOrganizeCommand,string>>;
   onCommand: (command: SourceOrganizeCommand) => void;
 }
 
 /** Original Computer's Organize toolbar menu with keyboard and outside-dismiss.
  * We do not fabricate any action for source-disabled commands.
  */
-export function SourceOrganizeMenu({ items, onCommand }: SourceOrganizeMenuProps) {
+export function SourceOrganizeMenu({ items, onCommand, artwork }: SourceOrganizeMenuProps) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({left:0,top:0});
   const root = useRef<HTMLDivElement>(null);
@@ -81,6 +82,8 @@ export function SourceOrganizeMenu({ items, onCommand }: SourceOrganizeMenuProps
         <div key={item.id} className="explorer-organize__item">
           <button type="button" role="menuitem" disabled={!item.enabled}
             onClick={() => { setOpen(false); onCommand(item.id); }}>
+            {artwork?.[item.id] && <img className="explorer-organize__icon"
+              src={artwork[item.id]} alt="" aria-hidden="true" />}
             {item.label}
           </button>
           {item.dividerAfter && <div className="explorer-organize__separator"
