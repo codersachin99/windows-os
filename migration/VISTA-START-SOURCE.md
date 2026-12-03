@@ -945,3 +945,25 @@ from failure and layout, not confirmed with a captured trace. Request
 combined focused CI including cbe3990 Organize metric corrections.
 No main merge or release. Next verify the run before further toolbar
 layout changes; source-paired visual acceptance remains open.
+
+
+## Vista glass-window View popup coordinate repair
+
+CI 47091899694 on e6907ec (job 144202733292): 870 unit passes
+in 177 files, 230 focused Chromium passes, 4 skipped, 2 failures.
+Both RTL slider endpoint hit tests still failed despite centered
+lane containment; LTR endpoints passed. Organize geometry assertions
+passed before the failure. Reproduced the exact failure in a local
+minimal Chromium/Playwright fixture: fixed menu inside overflow:hidden
+frame with backdrop-filter:blur(4px), viewport-derived offsets applied
+as frame-relative offsets. LTR lane is hit-testable while mirrored RTL
+lane is clipped. Reducing offset to fit the frame makes both hit-testable.
+Vista WindowChrome actually enables this backdrop filter by default.
+Measure rendered popup/anchor and clipping frame in useLayoutEffect;
+convert viewport coordinates to the actual fixed containing block,
+including scale, and clamp whole popup to frame/viewport intersection.
+Preserve other themes' existing placement. Add complete popup bounds
+assertions plus actual hit target diagnostics; retain all pointer and
+RTL tests. Minimal fixture reproduction is verified locally; full app
+repair requires exact-head focused CI. No release or main merge.
+Next verify then audit Organize placement for same containing-block issue.

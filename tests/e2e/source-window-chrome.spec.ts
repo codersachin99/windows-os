@@ -1157,6 +1157,14 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await expect(options).toHaveCSS("background-color","rgb(241, 241, 241)");
     await expect(options).toHaveCSS("border-top-color","rgb(151, 151, 151)");
     await expect(options.getByRole("menuitemradio")).toHaveCount(8);
+    // Glass-backed windows establish a fixed containing block. The entire
+    // menu must remain within its clipping frame, not merely the LTR lane.
+    const popupBounds=(await options.boundingBox())!;
+    const frameBounds=(await win.boundingBox())!;
+    expect(popupBounds.x).toBeGreaterThanOrEqual(frameBounds.x);
+    expect(popupBounds.y).toBeGreaterThanOrEqual(frameBounds.y);
+    expect(popupBounds.x+popupBounds.width).toBeLessThanOrEqual(frameBounds.x+frameBounds.width);
+    expect(popupBounds.y+popupBounds.height).toBeLessThanOrEqual(frameBounds.y+frameBounds.height);
     const slider=options.getByRole("slider");
     await expect(slider).toHaveAttribute("max","7");
     await expect(slider).toHaveCSS("width","192px");
@@ -1171,7 +1179,9 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
           centerOffset:Math.abs((r.left+r.right-lane.left-lane.right)/2),
           inLane:r.left>=lane.left&&r.right<=lane.right,
           upperHit:document.elementFromPoint((r.left+r.right)/2,r.top+2)===el,
-          lowerHit:document.elementFromPoint((r.left+r.right)/2,r.bottom-2)===el
+          lowerHit:document.elementFromPoint((r.left+r.right)/2,r.bottom-2)===el,
+          upperTarget:document.elementFromPoint((r.left+r.right)/2,r.top+2)?.outerHTML.slice(0,180),
+          lowerTarget:document.elementFromPoint((r.left+r.right)/2,r.bottom-2)?.outerHTML.slice(0,180)
         };
       });
       expect(bounds.centerOffset).toBeLessThan(1);

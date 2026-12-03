@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import { legacyArt } from "@windows-os/assets";
 import type { ExplorerViewMode } from "./model";
 import { SOURCE_VIEW_MODES, sourceViewModeAt, sourceViewModeIndex } from "./sourceViewModes";
@@ -20,6 +20,31 @@ export function SourceViewMenu({ value, onChange }: SourceViewMenuProps) {
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+
+  // Vista glass creates a containing block for fixed descendants. Convert
+  // viewport anchor coordinates into the popup's actual coordinate space
+  // and keep its entire hit area inside the clipping window frame.
+  useLayoutEffect(() => {
+    const popup=menu.current, anchor=trigger.current;
+    if (!open || !popup || !anchor || !root.current?.closest(".is-source-vista")) return;
+    const frame=root.current.closest(".windows-window");
+    const bounds=frame?.getBoundingClientRect();
+    const box=popup.getBoundingClientRect();
+    const rect=anchor.getBoundingClientRect();
+    const sx=box.width/(popup.offsetWidth||1)||1;
+    const sy=box.height/(popup.offsetHeight||1)||1;
+    const minX=Math.max(0,bounds?.left??0)+4;
+    const minY=Math.max(0,bounds?.top??0)+4;
+    const maxX=Math.min(window.innerWidth,bounds?.right??window.innerWidth)-4-box.width;
+    const maxY=Math.min(window.innerHeight,bounds?.bottom??window.innerHeight)-4-box.height;
+    const rtl=getComputedStyle(anchor).direction==="rtl";
+    const x=Math.max(minX,Math.min(rtl?rect.left:rect.right-box.width,maxX));
+    const y=Math.max(minY,Math.min(rect.bottom+2,maxY));
+    setPosition({
+      left:(parseFloat(popup.style.left)||0)+(x-box.left)/sx,
+      top:(parseFloat(popup.style.top)||0)+(y-box.top)/sy
+    });
+  }, [open]);
 
   useEffect(() => {
     if (!open) return;
@@ -50,12 +75,15 @@ export function SourceViewMenu({ value, onChange }: SourceViewMenuProps) {
     if (open) { setOpen(false); return; }
     const rect = trigger.current?.getBoundingClientRect();
     if (rect) {
-      const vista=root.current?.closest(".is-source-vista");
-      const rtl=Boolean(vista && trigger.current && getComputedStyle(trigger.current).direction==="rtl");
-      setPosition({
-        left: Math.max(4, Math.min(rtl?rect.left:rect.right - 220, window.innerWidth - 224)),
-        top: Math.max(4, Math.min(rect.bottom + 2, window.innerHeight - 238))
-      });
+      if(root.current?.closest(".is-source-vista")) {
+        // Measure the real fixed containing block after mounting the popup.
+        setPosition({left:0,top:0});
+      } else {
+        setPosition({
+          left: Math.max(4, Math.min(rect.right - 220, window.innerWidth - 224)),
+          top: Math.max(4, Math.min(rect.bottom + 2, window.innerHeight - 238))
+        });
+      }
     }
     setOpen(true);
   };
