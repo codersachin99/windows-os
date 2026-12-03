@@ -1762,8 +1762,8 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
 
   await recycled(nameA).click({button:"right"});
   await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Delete",exact:true}).click();
-  const confirmation=bin.getByRole("alertdialog",{name:"Confirm file operation"});
-  await expect(confirmation).toContainText("Permanently delete");
+  const confirmation=bin.getByRole("alertdialog",{name:"Confirm Delete"});
+  await expect(confirmation).toContainText("Are you sure you want to permanently delete VistaBin-a.txt from the computer?");
   await confirmation.getByRole("button",{name:"No",exact:true}).click();
   await expect(recycled(nameA)).toBeVisible();
   await recycled(nameA).click({button:"right"});
