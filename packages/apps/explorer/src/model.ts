@@ -17,6 +17,7 @@ export interface ExplorerState {
   search: string;
   /** undefined=ordinary folder, null=all mounted disks, string=search scope. */
   virtualSearchScope?:string|null;
+  virtualSearchOptions?:{namePattern:string|null;subfolders:boolean};
   viewMode: ExplorerViewMode;
   busy: boolean;
   error: string | null;
@@ -24,7 +25,8 @@ export interface ExplorerState {
   canGoForward: boolean;
 }
 
-interface ExplorerHistoryEntry {path:string;query?:{text:string;scope:string|null}}
+export interface ExplorerVirtualQuery {text:string;scope:string|null;namePattern?:string|null;subfolders?:boolean}
+interface ExplorerHistoryEntry {path:string;query?:ExplorerVirtualQuery}
 
 export class ExplorerSession {
   private paths: ExplorerHistoryEntry[];
@@ -37,15 +39,17 @@ export class ExplorerSession {
   private revision = 0;
   private selectionAnchor:string|null=null;
 
-  constructor(private readonly filesystem: VirtualFileStore, path = "/", rootPath?: string) {
+  constructor(private readonly filesystem: VirtualFileStore, path = "/", rootPath?: string, initialQuery?:ExplorerVirtualQuery) {
     const initial = normalizeFileUri(path);
     this.rootPath = rootPath ? normalizeFileUri(rootPath) : null;
     if (this.rootPath && initial !== this.rootPath && !initial.startsWith(this.rootPath + "/")) {
       throw new FileStoreError("EINVAL", "Explorer path is outside its hoisted root");
     }
-    this.paths = [{path:initial}];
+    const query=initialQuery?this.validateSearchQuery(initialQuery):undefined;
+    this.paths = [{path:initial,query}];
     this.state = {
-      path: initial, items: [], selected: [], search: "", viewMode: "tiles",
+      path: initial, items: [], selected: [], search: query?.text??"",
+      ...this.virtualState(query), viewMode: "tiles",
       busy: false, error: null, canGoBack: false, canGoForward: false
     };
 
@@ -113,21 +117,29 @@ export class ExplorerSession {
   search(query: string): void { this.set({ search: query }); }
   /** Source openSearch replaces a current virtual query; Search Again pushes
    * a new history entry. Keep virtual scopes separate from storage paths. */
-  searchVirtual(text:string,scope:string|null,append=false):void{
-    if(!text.trim())return;
-    if(scope!==null)scope=normalizeFileUri(scope);
+  private validateSearchQuery(query:ExplorerVirtualQuery):ExplorerVirtualQuery{
+    const scope=query.scope===null?null:normalizeFileUri(query.scope);
     if(this.rootPath&&(scope===null||!(scope===this.rootPath||scope.startsWith(this.rootPath+"/"))))
       throw new FileStoreError("EINVAL","Search scope is outside the hoisted Explorer root");
+    return {...query,scope};
+  }
+  private virtualState(query?:ExplorerVirtualQuery):Pick<ExplorerState,"virtualSearchScope"|"virtualSearchOptions">{
+    return {virtualSearchScope:query?.scope,virtualSearchOptions:query?.subfolders!==undefined
+      ?{namePattern:query.namePattern??null,subfolders:query.subfolders}:undefined};
+  }
+  searchVirtual(text:string,scope:string|null,append=false,options?:{namePattern:string|null;subfolders:boolean}):void{
+    if(!text.trim()&&(options?.namePattern===null||options?.namePattern===undefined))return;
+    const query=this.validateSearchQuery({text,scope,...options});
     const current=this.paths[this.position];
-    if(current.query?.text===text&&current.query.scope===scope)return;
-    const entry={path:this.state.path,query:{text,scope}};
+    if(current.query&&JSON.stringify(current.query)===JSON.stringify(query))return;
+    const entry={path:this.state.path,query};
     if(current.query&&!append)this.paths[this.position]=entry;
     else{
       this.paths=[...this.paths.slice(0,this.position+1),entry];
       this.position=this.paths.length-1;
     }
     this.selectionAnchor=null;
-    this.set({search:text,virtualSearchScope:scope,selected:[],...this.history()});
+    this.set({search:text,...this.virtualState(query),selected:[],...this.history()});
   }
   async clearVirtualSearch(computerRoot:string):Promise<void>{
     const current=this.paths[this.position];
@@ -173,7 +185,7 @@ export class ExplorerSession {
   private async visit(entry:ExplorerHistoryEntry):Promise<void>{
     this.selectionAnchor=null;
     this.set({path:entry.path,selected:[],search:entry.query?.text??"",
-      virtualSearchScope:entry.query?.scope,...this.history()});
+      ...this.virtualState(entry.query),...this.history()});
     await this.refresh();
   }
   async open(path:string,addHistory=true):Promise<void>{
