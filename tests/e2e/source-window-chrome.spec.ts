@@ -1910,3 +1910,43 @@ test("Vista directly launched classic Find restores its query through folder his
   await expect(results.getByRole("button",{name:"Clear search",exact:true})).toHaveCount(0);
   await expect(crumbs.locator(".explorer-address__source-static")).toHaveCount(0);
 });
+
+
+test("Vista ordinary folders use the original empty pane and restore Details headers when populated",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const toolbar=win.locator(".explorer-command");
+  await toolbar.getByRole("button",{name:"New folder",exact:true}).click();
+  const dialog=win.getByRole("dialog",{name:"New folder"});
+  await dialog.getByRole("textbox",{name:"New folder name"}).fill("VistaEmptyPane");
+  await dialog.getByRole("button",{name:"OK",exact:true}).click();
+  const folder=win.locator('[data-test-explorer-item="VistaEmptyPane"]');
+  await expect(folder).toBeVisible();
+  await folder.dblclick();
+  const empty=win.locator("[data-test-computer-empty]");
+  await expect(empty).toHaveText("This folder is empty");
+  await expect(empty).toHaveCSS("opacity","0.6");
+  await expect(empty).toHaveCSS("padding-top","12px");
+  await toolbar.getByRole("button",{name:"View",exact:true}).click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  await expect(win.locator("[data-test-listview-columnheader]")).toHaveCount(0);
+  await expect(win.locator(".explorer-list")).toHaveCount(0);
+  await win.locator('input[aria-label="Upload files"]').setInputFiles({
+    name:"VistaPane.txt",mimeType:"text/plain",buffer:Buffer.from("content")
+  });
+  await expect(win.locator('[data-test-explorer-item="VistaPane.txt"]')).toBeVisible();
+  await expect(empty).toHaveCount(0);
+  await expect(win.locator("[data-test-listview-columnheader] button")).toHaveText(["Name","Date modified","Type","Size"]);
+  const search=win.getByRole("searchbox",{name:"Search files"});
+  await search.fill("VistaNoMatch123456");
+  await expect(empty).toHaveText("No items match your search.");
+  await expect(win.locator("[data-test-listview-columnheader]")).toHaveCount(0);
+  await expect(win.locator(".computer__search-again")).toBeVisible();
+  await search.fill("");
+  await expect(win.locator('[data-test-explorer-item="VistaPane.txt"]')).toBeVisible();
+  await expect(win.locator("[data-test-listview-columnheader]")).toBeVisible();
+});
