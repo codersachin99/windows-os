@@ -794,3 +794,25 @@ build passed, browser stage in progress at first inspection. No
 duplicate CI request; next inspect direct-launch run and group
 these pane changes with subsequent source repair. Main, frozen
 reference and releases unchanged; full visual acceptance pending.
+
+
+## Vista pane failure lifecycle and verification checkpoint
+
+Verified a363767 push run 47063224233, job 144103630321:
+866 unit tests in 177 files; 230 focused Chromium browser tests passed,
+4 skipped, zero failures. Direct-launch classic Find passed desktop
+and mobile. TypeScript, migration inventory, original artwork, Contacts
+fidelity and production build passed. Full acceptance and visual capture
+were skipped. This run predates the shared empty/loading pane changes.
+
+Audit of the new pane found that dismissing a search error cleared the
+only failure sentinel and could reintroduce indefinite loading. A failed
+virtual search could also expose the backing folder listing as results.
+Track search failure separately from dismissible operation notifications,
+reset on search invalidation/retry, retain a distinct failed pane, and
+never substitute backing folder entries for unresolved Vista virtual
+results. The error text is an adapter affordance, not a source-verified
+localized string. Added pure lifecycle regression tests. The prior live
+empty-folder browser regression remains in the focused suite; failure
+injection is not browser-verified. Request one focused CI on this combined
+checkpoint. Main, frozen source and releases remain unchanged.

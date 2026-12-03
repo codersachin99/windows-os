@@ -25,3 +25,15 @@ export function sourceExplorerSearchStyle(theme: string): SourceExplorerSearchSt
   if (theme === "win31") return "dialog";
   return null;
 }
+
+/** Keep the asynchronous result lifecycle independent of dismissible notifications.
+ * Failed virtual searches must not masquerade as pending or zero-result searches. */
+export function sourceVistaPaneState(input: {
+  folderBusy: boolean; searchBusy: boolean; virtualSearch: boolean;
+  hasResults: boolean; searchFailed: boolean; visibleCount: number;
+}): "loading" | "failed" | "empty" | "items" {
+  if (input.folderBusy || input.searchBusy) return "loading";
+  if (input.virtualSearch && input.searchFailed) return "failed";
+  if (input.virtualSearch && !input.hasResults) return "loading";
+  return input.visibleCount === 0 ? "empty" : "items";
+}

@@ -21,7 +21,7 @@ import {useSourceExplorerBand} from "./useSourceExplorerBand";
 import {sourceExplorerShowCheckboxes} from "./sourceExplorerSelection";
 import { SearchDialog } from "@windows-os/apps/search-dialog";
 import { SearchCompanion } from "@windows-os/apps/search-companion";
-import { SOURCE_INSTANT_SEARCH_DELAY_MS, sourceExplorerSearchStyle, sourceWin7InstantSearch } from "./searchStyle";
+import { SOURCE_INSTANT_SEARCH_DELAY_MS, sourceExplorerSearchStyle, sourceWin7InstantSearch, sourceVistaPaneState } from "./searchStyle";
 import { SourceAddressProgress } from "./SourceAddressProgress";
 import { SourceWin7Navigation, showExplorerUpControl } from "./SourceWin7Navigation";
 import { SourceWin7Breadcrumbs } from "./SourceWin7Breadcrumbs";
@@ -228,6 +228,7 @@ export function ExplorerApp({
     Readonly<Record<string, readonly SourceSearchHighlight[]>>
   >({});
   const [searchBusy, setSearchBusy] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
   const [searchTruncated, setSearchTruncated] = useState(false);
   // Original Computer owns the child SearchDialog and inline SearchCompanion.
   const [showSearchDialog, setShowSearchDialog] = useState(false);
@@ -259,6 +260,7 @@ export function ExplorerApp({
     setFound(null);
     setFoundHighlights({});
     setSearchBusy(false);
+    setSearchFailed(false);
     setFoldersScanned(0);
     setSearchFraction(0);
     searchActive.current = false;
@@ -288,7 +290,8 @@ export function ExplorerApp({
     :Boolean(initialFind || (initialSourceSearch && initialSourceSearch.namePattern !== null));
   const [vistaSort,setVistaSort]=useState<SourceExplorerSort|null>(null);
   const displayedSort=vistaSort??{key:"name",ascending:true} as const;
-  const unsorted=found??session.visible();
+  // Virtual results must not fall back to the backing folder while pending or failed.
+  const unsorted=found??(theme==="winvista"&&state.virtualSearchScope!==undefined?[]:session.visible());
   const visible=theme==="winvista"&&vistaSort&&found===null
     ?sourceSortExplorerEntries(unsorted,vistaSort):unsorted;
   // Stable data signature: icon-map renders do not cause filesystem read loops.
@@ -581,6 +584,7 @@ export function ExplorerApp({
     const controller = new AbortController();
     currentSearch.current = controller;
     setSearchBusy(true);
+    setSearchFailed(false);
     setFound(null);
     setFoundHighlights({});
     setMessage("");
@@ -625,7 +629,9 @@ export function ExplorerApp({
       setSearchTruncated(result.truncated);
     }).catch(cause => {
       if (currentSearch.current !== controller) return;
-      if (cause instanceof Error && cause.name !== "AbortError") setMessage(cause.message);
+      if (cause instanceof Error && cause.name === "AbortError") return;
+      setSearchFailed(true);
+      setMessage(cause instanceof Error ? cause.message : "Search could not be completed.");
     }).finally(() => {
       if (currentSearch.current === controller) {
         currentSearch.current = null;
@@ -981,8 +987,11 @@ export function ExplorerApp({
   const sourceAddressBar=theme==="win7"||theme==="winvista";
   const vistaDiskRoot=theme==="winvista"&&!isBin&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation&&state.virtualSearchScope===undefined;
   const vistaFolderPane=theme==="winvista"&&!vistaDiskRoot;
-  const vistaPaneLoading=state.busy||searchBusy||(state.virtualSearchScope!==undefined&&found===null&&!message);
-  const vistaPaneMessage=vistaFolderPane&&(vistaPaneLoading||visible.length===0);
+  const vistaPane=sourceVistaPaneState({folderBusy:state.busy,searchBusy,
+    virtualSearch:state.virtualSearchScope!==undefined,hasResults:found!==null,
+    searchFailed,visibleCount:visible.length});
+  const vistaPaneLoading=vistaPane==="loading";
+  const vistaPaneMessage=vistaFolderPane&&vistaPane!=="items";
   const [vistaQuota,setVistaQuota]=useState<{volume:typeof volume;quota:SourceStorageQuota|null}|null>(null);
   const [quotaRevision,setQuotaRevision]=useState(0);
   useEffect(()=>{
@@ -1392,8 +1401,10 @@ export function ExplorerApp({
           ? <div className="explorer-vista-pane-message"
               role="status"
               data-test-computer-loading={vistaPaneLoading?"":undefined}
-              data-test-computer-empty={!vistaPaneLoading?"":undefined}>
+              data-test-computer-empty={vistaPane==="empty"?"":undefined}
+              data-test-computer-search-failed={vistaPane==="failed"?"":undefined}>
               {vistaPaneLoading?(showSourceSearchLocation?"Searching...":"Please wait"):
+                vistaPane==="failed"?"Search could not be completed.":
                 showSourceSearchLocation?"No items match your search.":"This folder is empty"}
             </div>
           : renderFileList(visible)}
