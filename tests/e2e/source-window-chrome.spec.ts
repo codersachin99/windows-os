@@ -1048,6 +1048,9 @@ test("Vista instant search uses real Guest results and clears virtual location",
   const search=win.getByRole("searchbox",{name:"Search files"});
   const crumbs=win.getByRole("navigation",{name:"Folder path"});
   await expect(search).toHaveAttribute("placeholder","Search Documents");
+  await expect(win.locator(".explorer-status")).toHaveCount(0);
+  const saveSearch=win.getByRole("button",{name:"Save search",exact:true});
+  await expect(saveSearch).toHaveCount(0);
   await expect(win.getByRole("button",{name:"Find files",exact:true})).toHaveCount(0);
   await win.locator('input[aria-label="Upload files"]').setInputFiles([
     {name:"vista-instant-alpha.txt",mimeType:"text/plain",buffer:Buffer.from("alpha")},
@@ -1058,13 +1061,16 @@ test("Vista instant search uses real Guest results and clears virtual location",
   await expect(alpha).toBeVisible();
   await expect(beta).toBeVisible();
   await search.fill("vista-instant-alpha");
+  await expect(saveSearch).toBeDisabled();
   await expect(crumbs.getByText("Search Results in Documents",{exact:true})).toBeVisible();
   await expect(win.getByRole("status").filter({hasText:/^1 found/})).toBeVisible();
   await expect(alpha).toBeVisible();
   await expect(beta).toHaveCount(0);
   await expect(win.getByRole("button",{name:"Save search",exact:true})).toBeDisabled();
   await search.fill("vista-instant-beta");
+  await expect(saveSearch).toBeDisabled();
   await search.fill("");
+  await expect(saveSearch).toHaveCount(0);
   await expect(crumbs.getByRole("button",{name:"Documents",exact:true})).toBeVisible();
   await expect(alpha).toBeVisible();
   await expect(beta).toBeVisible();
@@ -1079,11 +1085,16 @@ test("Vista instant search uses real Guest results and clears virtual location",
   const binSearch=bin.getByRole("searchbox",{name:"Search files"});
   const binCrumbs=bin.getByRole("navigation",{name:"Folder path"});
   await expect(binSearch).toHaveAttribute("placeholder","Search Recycle Bin");
+  await expect(bin.locator(".explorer-status")).toHaveCount(0);
+  const binSaveSearch=bin.getByRole("button",{name:"Save search",exact:true});
+  await expect(binSaveSearch).toHaveCount(0);
   await expect(bin.getByRole("button",{name:"Find files",exact:true})).toHaveCount(0);
   await binSearch.fill("vista-nonexistent-search-fixture");
+  await expect(binSaveSearch).toBeDisabled();
   await expect(binCrumbs.getByText("Search Results in Recycle Bin",{exact:true})).toBeVisible();
   await expect(bin.getByRole("status").filter({hasText:/^0 found/})).toBeVisible();
   await binSearch.fill("");
+  await expect(binSaveSearch).toHaveCount(0);
   await expect(binCrumbs.getByRole("button",{name:"Recycle Bin",exact:true})).toBeVisible();
 });
 

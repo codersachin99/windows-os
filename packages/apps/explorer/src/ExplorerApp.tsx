@@ -1295,7 +1295,7 @@ export function ExplorerApp({
       {/* Pinned Computer.toolbar(): a non-classic shell:search location adds
           a disabled Save search entry; bin.js inherits Computer.toolbar().
           React represents that virtual location while results are active. */}
-      {sourceAddressBar && (searchBusy || found !== null) &&
+      {sourceAddressBar && (theme==="winvista"?showSourceSearchLocation:searchBusy || found !== null) &&
         <button type="button" disabled title="Original Save search is not implemented">
           Save search
         </button>}
@@ -1428,10 +1428,12 @@ export function ExplorerApp({
         {state.busy && !vistaFolderPane && <p className="explorer-empty">Loading...</p>}
       </section>
     </div>
-    <footer className="explorer-status">{visible.length+(vistaDiskRoot&&sourceGuest?1:0)} {visible.length+(vistaDiskRoot&&sourceGuest?1:0) === 1 ? "item" : "items"}
+    {/* Frozen Computer renders WindowFooter only when a caller supplies the
+        footer slot. Ordinary Computer and hoisted Bin do not supply one. */}
+    {theme!=="winvista"&&<footer className="explorer-status">{visible.length+(vistaDiskRoot&&sourceGuest?1:0)} {visible.length+(vistaDiskRoot&&sourceGuest?1:0) === 1 ? "item" : "items"}
       {state.selected.length > 0 && " — " + state.selected.length + " selected"}
       {clipboardState.paths.length > 0 && " — " + clipboardState.operation + " " + clipboardState.paths.length}
-    </footer>
+    </footer>}
     {(state.error || message) && <div role="alert" className="explorer-error">
       {state.error || message}
       <button aria-label="Dismiss Explorer message" onClick={() => setMessage("")}>×</button>

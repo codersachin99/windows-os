@@ -816,3 +816,26 @@ localized string. Added pure lifecycle regression tests. The prior live
 empty-folder browser regression remains in the focused suite; failure
 injection is not browser-verified. Request one focused CI on this combined
 checkpoint. Main, frozen source and releases remain unchanged.
+
+
+## Vista Computer/Bin footer and virtual Save search command
+
+Verified c71cff7 push run 47064719619 (job 144108669983):
+869 unit tests, 177 files; 232 focused Chromium browser passes,
+4 skipped, zero failures. Shared empty pane and restored Details
+headers passed desktop/mobile. TypeScript, production build, source
+inventory and artwork passed. Full acceptance and visual capture skipped.
+
+Frozen computer.js render uses e.$slots.footer ? window-footer : empty;
+ordinary Computer supplies no slot, and frozen bin.js hoists Computer
+without a footer slot. Remove the extra migration status footer only
+for Vista, preserving other theme behavior. Original toolbar Save search
+is disabled and conditional on isSearch and nonclassic theme, not on
+result completion. Use the virtual location predicate for Vista, including
+pending/failed queries and Find-launched search locations; retain disabled
+semantics and existing adapter Find controls. Extended existing instant
+search browser regression for Computer and Bin, command visibility and
+clear, plus absent footer. Not executed on this new head. No duplicate CI
+request yet; group with next toolbar audit. Remaining migration-era
+search controls and command layout are not source-identical. Main,
+frozen reference and releases unchanged.
