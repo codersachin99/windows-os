@@ -839,3 +839,22 @@ clear, plus absent footer. Not executed on this new head. No duplicate CI
 request yet; group with next toolbar audit. Remaining migration-era
 search controls and command layout are not source-identical. Main,
 frozen reference and releases unchanged.
+
+
+## Vista toolbar popup paint
+
+Frozen theme-winvista-scss.js winui-menu uses #f1f1f1, #979797,
+inset 2px #f5f5f5, directional shadow, 2px gutter, 3px radius,
+#aaddfa hover/focus gradient, #6d6d6d disabled text, muted disabled
+hover and embossed separators. Port these to Organize and bounded
+shared paint to View. View retains the real eight modes and slider;
+its whole-row selection paint is an adapter, not the source 22px
+radio/label overlay. Organize gutter offset follows existing Vista
+Start context adaptation (27px); exact base dimensions and ribbon
+icons remain to audit. Preserve all clipboard/trash safety guards,
+keyboard behavior, actions, and other theme styles. Extended existing
+Computer/Bin browser test for popup paint, disabled state, keyboard
+focus and RTL gutter. Tests not yet executed. Request one combined
+focused CI for this and prior footer/Save search changes. Main,
+frozen source and releases unchanged. Next inspect CI and audit
+original toolbar icon/menu layout and command adapters.
