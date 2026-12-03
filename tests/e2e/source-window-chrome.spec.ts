@@ -1720,3 +1720,58 @@ test("Vista source touch selection keeps disabled checkboxes hidden and overview
   await expect(win.locator("[data-test-item-checkbox]")).toHaveCount(0);
   await expect(win.locator("[data-test-explorer-band]")).toHaveCount(0);
 });
+
+
+test("Vista Bin batch restore continues after a collision and permanent deletion confirms",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const computer=page.locator('[data-test-window="computer"]');
+  await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const upload=computer.locator('input[aria-label="Upload files"]');
+  const file=(name:string,body:string)=>({name,mimeType:"text/plain",buffer:Buffer.from(body)});
+  const nameA="VistaBin-a.txt",nameB="VistaBin-b.txt";
+  await upload.setInputFiles([file(nameA,"original a"),file(nameB,"original b")]);
+  const row=(name:string)=>computer.locator('[data-test-explorer-item="'+name+'"]');
+  await expect(row(nameA)).toBeVisible();
+  await expect(row(nameB)).toBeVisible();
+  await row(nameA).click();
+  await row(nameB).click({modifiers:["Control"]});
+  await computer.locator(".explorer-command").getByRole("button",{name:"Delete",exact:true}).click();
+  await computer.getByRole("alertdialog",{name:"Confirm file operation"}).getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(row(nameA)).toHaveCount(0);
+  await expect(row(nameB)).toHaveCount(0);
+  await upload.setInputFiles(file(nameA,"replacement a"));
+  await expect(row(nameA)).toBeVisible();
+
+  await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+  const bin=page.locator('[data-test-window="bin"]');
+  const recycled=(name:string)=>bin.locator('[data-test-explorer-item="'+name+'"]');
+  await expect(recycled(nameA)).toBeVisible();
+  await expect(recycled(nameB)).toBeVisible();
+  await recycled(nameA).click();
+  await recycled(nameB).click({modifiers:["Control"]});
+  await expect(bin.locator(".explorer-item.is-selected")).toHaveCount(2);
+  await bin.locator(".explorer-command").getByRole("button",{name:"Restore",exact:true}).click();
+  await expect(recycled(nameB)).toHaveCount(0);
+  await expect(recycled(nameA)).toBeVisible();
+  await expect(bin.locator(".explorer-error")).toBeVisible();
+  await expect(row(nameB)).toHaveCount(1);
+  await expect(row(nameA)).toHaveCount(1);
+
+  await recycled(nameA).click({button:"right"});
+  await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Delete",exact:true}).click();
+  const confirmation=bin.getByRole("alertdialog",{name:"Confirm file operation"});
+  await expect(confirmation).toContainText("Permanently delete");
+  await confirmation.getByRole("button",{name:"No",exact:true}).click();
+  await expect(recycled(nameA)).toBeVisible();
+  await recycled(nameA).click({button:"right"});
+  await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Delete",exact:true}).click();
+  await confirmation.getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(recycled(nameA)).toHaveCount(0);
+  await expect(bin.locator(".explorer-command").getByRole("button",{name:"Empty Recycle Bin",exact:true})).toBeDisabled();
+  await bin.locator('[data-source-window-control="close"]').click();
+  await row(nameA).dblclick();
+  await expect(page.locator('[data-test-window="notepad"] .cm-content')).toContainText("replacement a");
+});
