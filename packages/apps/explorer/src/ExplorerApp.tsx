@@ -980,6 +980,9 @@ export function ExplorerApp({
         </button>}</>;
   const sourceAddressBar=theme==="win7"||theme==="winvista";
   const vistaDiskRoot=theme==="winvista"&&!isBin&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation&&state.virtualSearchScope===undefined;
+  const vistaFolderPane=theme==="winvista"&&!vistaDiskRoot;
+  const vistaPaneLoading=state.busy||searchBusy||(state.virtualSearchScope!==undefined&&found===null);
+  const vistaPaneMessage=vistaFolderPane&&(vistaPaneLoading||visible.length===0);
   const [vistaQuota,setVistaQuota]=useState<{volume:typeof volume;quota:SourceStorageQuota|null}|null>(null);
   const [quotaRevision,setQuotaRevision]=useState(0);
   useEffect(()=>{
@@ -1363,7 +1366,7 @@ export function ExplorerApp({
           }
         }}>
         {state.viewMode === "details" &&
-          (!(isBin&&theme==="winvista")||(!state.busy&&!searchBusy&&visible.length>0))&& <SourceListViewHeader
+          !vistaPaneMessage&& <SourceListViewHeader
           className="explorer-columns" useSourceWidths={sourceDetails}
           columns={vistaDiskRoot?[
             {key:"name",label:"Name",width:detailsSourceWidth},
@@ -1385,11 +1388,12 @@ export function ExplorerApp({
             {renderFileList(vistaOtherDisks,sourceGuest,false)}
           </VistaDiskGroup>
           {vistaOtherEntries.length>0&&renderFileList(vistaOtherEntries,false,false)}
-        </> : isBin&&theme==="winvista"&&(state.busy||searchBusy||!visible.length)
+        </> : vistaPaneMessage
           ? <div className="explorer-vista-pane-message"
-              data-test-computer-loading={state.busy||searchBusy?"":undefined}
-              data-test-computer-empty={!state.busy&&!searchBusy?"":undefined}>
-              {state.busy||searchBusy?(showSourceSearchLocation?"Searching...":"Please wait"):
+              role="status"
+              data-test-computer-loading={vistaPaneLoading?"":undefined}
+              data-test-computer-empty={!vistaPaneLoading?"":undefined}>
+              {vistaPaneLoading?(showSourceSearchLocation?"Searching...":"Please wait"):
                 showSourceSearchLocation?"No items match your search.":"This folder is empty"}
             </div>
           : renderFileList(visible)}
@@ -1410,7 +1414,7 @@ export function ExplorerApp({
           </div>}
         {band.rect&&<div aria-hidden="true" className="computer__pane-band" data-test-explorer-band=""
           style={{left:band.rect.left,top:band.rect.top,width:band.rect.right-band.rect.left,height:band.rect.bottom-band.rect.top}}/>}
-        {state.busy && !(isBin&&theme==="winvista") && <p className="explorer-empty">Loading...</p>}
+        {state.busy && !vistaFolderPane && <p className="explorer-empty">Loading...</p>}
       </section>
     </div>
     <footer className="explorer-status">{visible.length+(vistaDiskRoot&&sourceGuest?1:0)} {visible.length+(vistaDiskRoot&&sourceGuest?1:0) === 1 ? "item" : "items"}
