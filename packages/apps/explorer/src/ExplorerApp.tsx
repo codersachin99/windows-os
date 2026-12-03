@@ -1003,7 +1003,8 @@ export function ExplorerApp({
             const disk=vistaDiskRoot?sourceVistaMountedDisk(item,vistaDiskConfig):null;
             const icon=disk?{sourceType:disk.iconType,src:disk.src,exactSourceArtwork:true}:
               sourceComputerIconArtwork(item,shortcutIcons[item.uri],theme);
-            const displayName=disk?.label??item.name;
+            const displayName=disk?.label??(isBin&&theme==="winvista"&&item.originalPath
+              ?item.originalPath.split("/").pop()??item.name:item.name);
             const diskInfo=disk?<>
               <span className="listview__item-label" title={item.uri}
                 style={state.viewMode==="details"?{width:sourceComputerDetailsLabelWidth(false)}:undefined}>{displayName}</span>
@@ -1044,6 +1045,7 @@ export function ExplorerApp({
               sourceShortcutCustomIconURL(shortcutIcons[item.uri]??"")?"custom":"fallback"}
             data-windows-os-drop-directory={item.type === "directory"&&canWriteDropDirectory(item.uri) ? item.uri : undefined}
             aria-label={displayName}
+            title={isBin&&theme==="winvista"?displayName:undefined}
             onClick={event => {
               if(theme==="winvista")session.pick(item.uri,{
                 toggle:!vistaOverview&&(event.ctrlKey||event.metaKey),
@@ -1325,7 +1327,8 @@ export function ExplorerApp({
             showContext(event, "background");
           }
         }}>
-        {state.viewMode === "details" && <SourceListViewHeader
+        {state.viewMode === "details" &&
+          (!(isBin&&theme==="winvista")||(!state.busy&&!searchBusy&&visible.length>0))&& <SourceListViewHeader
           className="explorer-columns" useSourceWidths={sourceDetails}
           columns={vistaDiskRoot?[
             {key:"name",label:"Name",width:detailsSourceWidth},
@@ -1347,11 +1350,18 @@ export function ExplorerApp({
             {renderFileList(vistaOtherDisks,sourceGuest,false)}
           </VistaDiskGroup>
           {vistaOtherEntries.length>0&&renderFileList(vistaOtherEntries,false,false)}
-        </> : renderFileList(visible)}
+        </> : isBin&&theme==="winvista"&&(state.busy||searchBusy||!visible.length)
+          ? <div className="explorer-vista-pane-message"
+              data-test-computer-loading={state.busy||searchBusy?"":undefined}
+              data-test-computer-empty={!state.busy&&!searchBusy?"":undefined}>
+              {state.busy||searchBusy?(showSourceSearchLocation?"Searching...":"Please wait"):
+                showSourceSearchLocation?"No items match your search.":"This folder is empty"}
+            </div>
+          : renderFileList(visible)}
 
         {band.rect&&<div aria-hidden="true" className="computer__pane-band" data-test-explorer-band=""
           style={{left:band.rect.left,top:band.rect.top,width:band.rect.right-band.rect.left,height:band.rect.bottom-band.rect.top}}/>}
-        {state.busy && <p className="explorer-empty">Loading...</p>}
+        {state.busy && !(isBin&&theme==="winvista") && <p className="explorer-empty">Loading...</p>}
       </section>
     </div>
     <footer className="explorer-status">{visible.length+(vistaDiskRoot&&sourceGuest?1:0)} {visible.length+(vistaDiskRoot&&sourceGuest?1:0) === 1 ? "item" : "items"}
