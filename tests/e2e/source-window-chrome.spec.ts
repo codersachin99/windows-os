@@ -1114,6 +1114,17 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     const view=toolbar.getByRole("button",{name:"View",exact:true});
     await expect(organize).toHaveCSS("color","rgb(255, 255, 255)");
     await expect(view).toHaveCSS("color","rgb(255, 255, 255)");
+    for(const caret of [organize.locator(".explorer-organize__caret"),view.locator(".explorer-view__arrow")]){
+      await expect(caret).toHaveCSS("border-top-width","4px");
+      await expect(caret).toHaveCSS("border-top-color","rgb(255, 255, 255)");
+      await expect(caret).toHaveCSS("border-bottom-color","rgba(0, 0, 0, 0)");
+      await expect(caret).toHaveCSS("margin-left","5px");
+      await expect(caret).toHaveCSS("font-size","0px");
+      await caret.evaluate(el=>el.setAttribute("dir","rtl"));
+      await expect(caret).toHaveCSS("margin-right","5px");
+      await caret.evaluate(el=>el.removeAttribute("dir"));
+    }
+    await expect(view.locator(".explorer-view__icon")).toHaveCSS("margin-right","4px");
     if(info.project.name!=="chromium-mobile"){
       await organize.hover();
       await expect(organize).toHaveCSS("box-shadow",/rgba\(255, 255, 255, 0.333\).*inset|inset.*rgba\(255, 255, 255, 0.333\)/);

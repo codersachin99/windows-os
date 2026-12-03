@@ -1002,3 +1002,22 @@ focused CI requested for shared placement and separator correction.
 Next inspect CI, then audit source toolbar command layout without
 removing working upload/clipboard/trash adapters prematurely. Main,
 frozen source and releases unchanged; full screenshot parity pending.
+
+
+## Vista toolbar dropdown trigger metrics
+
+Frozen src/styles/system/vue-app.css shared is-toolbar dropdown
+indicator uses border:4px solid transparent, border-top-color:
+currentColor, translateY(30%), logical leading margin 5px; toolbar
+buttons use 4px/8px padding and 16px icon with 4px logical trailing
+margin. Apply these measured shared trigger rules to Vista Computer
+and Bin Organize/View, replacing font-dependent caret glyph paint.
+Keep existing accessibility, handlers, placement, toolbar height,
+minimum trigger dimensions and migration file-operation controls.
+Added browser checks for border geometry and RTL logical spacing.
+CI 47134234116 on 8ad1488 was in progress at inspection: TypeScript,
+unit tests, inventory, artwork and build passed, browser pending.
+This new slice is not in that run. No duplicate CI trigger. Remaining
+source-specific window-menubar height/command grouping and screenshot
+acceptance open; shared menubar metrics are not full pixel parity.
+Main and frozen reference unchanged.
