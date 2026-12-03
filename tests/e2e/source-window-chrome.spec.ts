@@ -1121,6 +1121,12 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await organize.click();
     const menu=toolbar.getByRole("menu",{name:"Organize",exact:true});
     await expect(menu).toBeVisible();
+    const organizeBounds=(await menu.boundingBox())!;
+    const organizeFrame=(await win.boundingBox())!;
+    expect(organizeBounds.x).toBeGreaterThanOrEqual(organizeFrame.x);
+    expect(organizeBounds.y).toBeGreaterThanOrEqual(organizeFrame.y);
+    expect(organizeBounds.x+organizeBounds.width).toBeLessThanOrEqual(organizeFrame.x+organizeFrame.width);
+    expect(organizeBounds.y+organizeBounds.height).toBeLessThanOrEqual(organizeFrame.y+organizeFrame.height);
     const close=menu.getByRole("menuitem",{name:"Close",exact:true});
     const undo=menu.getByRole("menuitem",{name:"Undo",exact:true});
     await expect(close).toHaveCSS("color","rgb(27, 57, 86)");
@@ -1218,7 +1224,9 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
       await expect(win.locator(".explorer-list")).toHaveCount(0);
       await expect(win.locator("[data-test-listview-columnheader]")).toHaveCount(0);
     }
-    await win.locator('[data-source-window-control="close"]').click();
+    await organize.click();
+    await expect(menu).toBeVisible();
+    await close.click();
     await expect(win).toHaveCount(0);
   }
 });

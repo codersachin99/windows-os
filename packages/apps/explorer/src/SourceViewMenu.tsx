@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { legacyArt } from "@windows-os/assets";
 import type { ExplorerViewMode } from "./model";
 import { SOURCE_VIEW_MODES, sourceViewModeAt, sourceViewModeIndex } from "./sourceViewModes";
+import { measureVistaToolbarPosition } from "./sourceVistaToolbarPosition";
 
 interface SourceViewMenuProps {
   value: ExplorerViewMode;
@@ -27,23 +28,7 @@ export function SourceViewMenu({ value, onChange }: SourceViewMenuProps) {
   useLayoutEffect(() => {
     const popup=menu.current, anchor=trigger.current;
     if (!open || !popup || !anchor || !root.current?.closest(".is-source-vista")) return;
-    const frame=root.current.closest(".windows-window");
-    const bounds=frame?.getBoundingClientRect();
-    const box=popup.getBoundingClientRect();
-    const rect=anchor.getBoundingClientRect();
-    const sx=box.width/(popup.offsetWidth||1)||1;
-    const sy=box.height/(popup.offsetHeight||1)||1;
-    const minX=Math.max(0,bounds?.left??0)+4;
-    const minY=Math.max(0,bounds?.top??0)+4;
-    const maxX=Math.min(window.innerWidth,bounds?.right??window.innerWidth)-4-box.width;
-    const maxY=Math.min(window.innerHeight,bounds?.bottom??window.innerHeight)-4-box.height;
-    const rtl=getComputedStyle(anchor).direction==="rtl";
-    const x=Math.max(minX,Math.min(rtl?rect.left:rect.right-box.width,maxX));
-    const y=Math.max(minY,Math.min(rect.bottom+2,maxY));
-    setPosition({
-      left:(parseFloat(popup.style.left)||0)+(x-box.left)/sx,
-      top:(parseFloat(popup.style.top)||0)+(y-box.top)/sy
-    });
+    setPosition(measureVistaToolbarPosition(popup,anchor,root.current.closest(".windows-window"),"end"));
   }, [open]);
 
   useEffect(() => {

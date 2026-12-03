@@ -967,3 +967,19 @@ assertions plus actual hit target diagnostics; retain all pointer and
 RTL tests. Minimal fixture reproduction is verified locally; full app
 repair requires exact-head focused CI. No release or main merge.
 Next verify then audit Organize placement for same containing-block issue.
+
+
+## Shared Vista toolbar popup placement
+
+Run 47114324553 on 4523777 was still running at inspection; TypeScript
+passed, unit step in progress. Organize had the same fixed-coordinate
+assumption as View under Vista glass. Extract the existing View
+measurement into a shared helper with logical start/end alignment,
+frame/viewport clamping and scale conversion. Apply to Organize only
+in Vista; limit its height to the visible frame with existing vertical
+scrolling. View preserves the previous positioning algorithm. Add pure
+coordinate regression tests and extend Computer/Bin browser coverage
+with full Organize frame bounds and actual Close command invocation.
+New head unverified; no duplicate CI marker while 47114324553 runs.
+Small-frame View overflow, popup reposition on live frame changes and
+paired visual acceptance remain open. Main and frozen reference unchanged.

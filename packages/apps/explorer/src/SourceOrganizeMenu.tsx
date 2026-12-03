@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { measureVistaToolbarPosition } from "./sourceVistaToolbarPosition";
 import type { SourceOrganizeCommand, SourceOrganizeItem } from "./sourceOrganizeMenu";
 
 interface SourceOrganizeMenuProps {
@@ -16,6 +17,12 @@ export function SourceOrganizeMenu({ items, onCommand, artwork }: SourceOrganize
   const root = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const popup=menu.current,anchor=trigger.current;
+    if(!open||!popup||!anchor||!root.current?.closest(".is-source-vista"))return;
+    setPosition(measureVistaToolbarPosition(popup,anchor,root.current.closest(".windows-window"),"start",true));
+  },[open]);
 
   useEffect(() => {
     if (!open) return;
@@ -47,10 +54,9 @@ export function SourceOrganizeMenu({ items, onCommand, artwork }: SourceOrganize
     if (open) { setOpen(false); return; }
     const rect = trigger.current?.getBoundingClientRect();
     if (rect) {
-      const vista=root.current?.closest(".is-source-vista");
-      const rtl=Boolean(vista && trigger.current && getComputedStyle(trigger.current).direction==="rtl");
-      setPosition({
-        left: Math.max(4, Math.min(rtl?rect.right - 223:rect.left, window.innerWidth - 235)),
+      if(root.current?.closest(".is-source-vista"))setPosition({left:0,top:0});
+      else setPosition({
+        left: Math.max(4, Math.min(rect.left, window.innerWidth - 235)),
         top: Math.max(4, Math.min(rect.bottom + 2, window.innerHeight - 360))
       });
     }
