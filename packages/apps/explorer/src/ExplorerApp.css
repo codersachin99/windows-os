@@ -878,3 +878,14 @@
 
 /* Frozen Computer pane empty/loading branch: opacity-60 p-3 text-center. */
 .explorer-vista-pane-message{opacity:.6;padding:12px;text-align:center;}
+
+/* Frozen Computer SearchAgain and Vista winui-link paint. */
+.explorer-stage.is-source-vista .computer__search-again{padding:16px 4px;}
+.explorer-stage.is-source-vista .explorer-search-again-heading{opacity:.7;margin-bottom:12px;}
+.explorer-stage.is-source-vista .explorer-search-again-links{display:flex;flex-wrap:wrap;gap:16px;}
+.explorer-stage.is-source-vista .explorer-search-again-links button{
+  display:inline-flex;align-items:center;gap:4px;padding:2px 0;
+  background:none;border:0;color:#06c;cursor:pointer;text-align:start;font:inherit;
+}
+.explorer-stage.is-source-vista .explorer-search-again-links button:hover{color:#39f;text-decoration:underline;}
+.explorer-stage.is-source-vista .explorer-search-again-links img{width:24px;height:24px;object-fit:contain;}
