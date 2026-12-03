@@ -774,3 +774,23 @@ History remains session-local. Request focused CI; new changes
 not yet verified. Full screenshot acceptance remains pending.
 Next inspect CI, then remaining Vista shell and theme differences.
 Main, frozen reference and releases unchanged.
+
+
+## Vista shared Computer empty/loading pane
+
+Frozen Computer content pane renders only the localized centered
+opacity-60 p-3 message during loading or when no entries exist;
+Details header/list appear only when populated. Extend the previously
+verified Vista Bin branch to ordinary Computer folders and virtual
+search results (f3370fc), retaining the distinct mounted disk
+overview. During the debounce before virtual results arrive, show
+Searching... rather than a false no-match message. Error-aware
+loading guard 87fbbe0; browser regression d35c7cd creates an empty
+folder, switches Details, uploads real bytes, searches for no matches,
+and clears search to restore populated Details. Search Again stays
+available after successful zero-result search. New changes unverified;
+earlier a363767 run 47063224233 TypeScript, unit tests and production
+build passed, browser stage in progress at first inspection. No
+duplicate CI request; next inspect direct-launch run and group
+these pane changes with subsequent source repair. Main, frozen
+reference and releases unchanged; full visual acceptance pending.
