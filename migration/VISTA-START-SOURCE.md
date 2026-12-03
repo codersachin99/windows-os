@@ -699,3 +699,28 @@ green checkpoint remains 6ea1db5. Request one focused CI on current
 head including sorting, range selection, band and touch changes.
 No claim of current acceptance until verified. Next: inspect CI
 failures, then audit Recycle Bin functionality. No main merge or release.
+
+
+## Vista Search Again scope panel
+
+31a65d9 run 47039681607 job 144024571092 passed 862 unit tests
+(177 files), 226 focused browser tests, 4 skipped, zero failures.
+TypeScript and production build passed; Bin metadata/empty-state
+regressions verified. Frozen computer.js SearchAgain renders
+Search again in: with profile and Computer links after ordinary
+(nonclassic) search results, including no matches. searchAgain()
+retains the query and recursively expands scope to getUserPath or
+all mounted disk roots. Port for Vista Computer (6327787), maintain
+effective scope for index invalidation and results breadcrumb,
+exclude trash and avoid fabricated profile for noncanonical mounts.
+Frozen theme link colors #06c/#39f, hover underline, 4px icon gap,
+16px vertical/link spacing and 12px heading spacing (f46317f);
+24px icon sizing and horizontal padding are adapter choices pending
+visual comparison. Browser test a9b3b17 creates actual matching
+files in Documents and Downloads and checks broader results,
+breadcrumbs, clearing and zero-match panel. New tests not yet run.
+Scope expansion is an adapter state, not a shell:search history
+entry; clearing/editing resets to the original folder. Source
+Back/Forward search history and Bin broader search are not included
+(Bin remains hoisted to trash). No duplicate CI marker until next
+slice. Main, frozen reference and releases unchanged.
