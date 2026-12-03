@@ -41,3 +41,23 @@ on this new head. Earlier 60a6983 run 46889582506 passed TypeScript,
 unit tests and Vite build, browser stage still in progress at inspection.
 No duplicate CI request. Next inspect that run, add live multi-item
 Bin regression and verify combined changes. No merge or release.
+
+
+## Verified Vista baseline and live Bin recovery test
+
+60a6983 run 46889582506 job 143489706807 succeeded: 176 unit test
+files, 858 tests passed; focused Chromium desktop/mobile 224 passed,
+4 skipped, no failures. TypeScript and Vite build passed. This confirms
+the earlier write-boundary, sort, range, mouse band and touch-tap
+regressions, not the later Bin batch commits. Full visual acceptance
+and touch drag-box/RTL autoscroll remain unverified.
+Added real Vista two-file recycle, restore conflict, independent
+successful restore, cancel/confirm permanent deletion, and retained
+replacement bytes through Notepad (d38bcf5). Frozen en-US.json
+confirm-delete and confirm-delete-msg are now used verbatim for Vista
+permanent-delete dialogs, with captured display filenames as plain
+text, not executable markup (c3be6ea, 6f04d5e). Existing generic
+confirmation retained for other themes and ordinary recycle/empty
+actions. Request one focused CI covering accumulated Bin changes.
+Next inspect results, then audit source status/metadata display and
+remaining theme-specific differences. No merge or release.
