@@ -18,6 +18,7 @@ export default defineConfig({
       "@windows-os/ui/checkbox": app("./packages/ui/src/sourceItemCheckbox.tsx"),
       "@windows-os/ui/rename": app("./packages/ui/src/sourceListItemRename.tsx"),
       "@windows-os/ui/listitem": app("./packages/ui/src/sourceListViewItem.tsx"),
+      "@windows-os/ui/scrollbar-host": app("./packages/ui/src/SourceScrollbarHost.tsx"),
       "@windows-os/ui/listview": app("./packages/ui/src/sourceListView.tsx"),
       "@windows-os/ui/navigation": app("./packages/ui/src/SourceWin7HistoryNav.tsx"),
       "@windows-os/ui/menu-position": app("./packages/ui/src/sourceDesktopMenuPosition.ts"),

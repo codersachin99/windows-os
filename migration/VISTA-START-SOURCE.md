@@ -1357,3 +1357,21 @@ yet: Explorer continues using native bars until observer and overflow
 wrapper are ready. Wheel forwarding and scrollbar context menu remain
 open. Combined verification pending; no extra CI triggered yet.
 Main/frozen reference unchanged.
+
+
+## Vista custom file-pane scrollbar integration checkpoint
+
+Integrate controlled SourceScrollbar via shared SourceScrollbarHost in
+Computer/Bin file pane only. Retain original content DOM/ref and native
+scroll state; hide native bars when ResizeObserver/MutationObserver are
+available, reserve separate adjacent grid cells for each overflowing
+axis and corner, update from scroll/resize/child mutation/direction,
+forward wheel deltas from custom bars. Physical RTL coordinates map to
+native negative scrollLeft. Other themes use display:contents wrapper;
+navigation pane retains native paint. Update existing band regression
+from pseudo-element checks to actual horizontal scrollbar metrics,
+artwork, 20px arrow step and Home/End, then retain touch/RTL selection
+checks. Trigger combined focused CI for model, component and host.
+Remaining: actual vertical/thumb/hold/track/touch tests, exact source
+scrollbar context menu, cross-axis resize edge cases and paired visual
+acceptance. Main/frozen source unchanged.

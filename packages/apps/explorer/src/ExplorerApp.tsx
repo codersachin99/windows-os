@@ -19,6 +19,7 @@ import { fileClipboard, fileDragSession, fileStore, sourceFilesystemRuntime,
 import { ExplorerSession, type ExplorerViewMode } from "./model";
 import {useSourceExplorerBand} from "./useSourceExplorerBand";
 import {useSourceExplorerLongPress} from "./useSourceExplorerLongPress";
+import {SourceScrollbarHost} from "@windows-os/ui/scrollbar-host";
 import {sourceExplorerShowCheckboxes} from "./sourceExplorerSelection";
 import { SearchDialog } from "@windows-os/apps/search-dialog";
 import { SearchCompanion } from "@windows-os/apps/search-companion";
@@ -193,6 +194,7 @@ export function ExplorerApp({
   }|null>(null);
   const contextRef=useRef<HTMLDivElement>(null);
   const contentRef=useRef<HTMLElement>(null);
+  const contentId=useId();
   // Both Computer and Bin use real listview item buttons and the
   // focusable folder background as their context-menu anchors.
   const contextReturnFocus=useRef<HTMLElement|null>(null);
@@ -1411,7 +1413,8 @@ export function ExplorerApp({
           {navigationDvd}
         </>}
       </aside>}
-      <section className={"explorer-content" +
+      <SourceScrollbarHost enabled={theme==="winvista"} pane={contentRef} controlsId={contentId}>
+      <section id={contentId} className={"explorer-content" +
           (dropTarget === state.path ? " is-drop-target" : "")}
         data-windows-os-drop-directory={canWriteCurrentFolder ? state.path : undefined}
         aria-label="Folder contents"
@@ -1488,6 +1491,7 @@ export function ExplorerApp({
           style={{left:band.rect.left,top:band.rect.top,width:band.rect.right-band.rect.left,height:band.rect.bottom-band.rect.top}}/>}
         {state.busy && !vistaFolderPane && <p className="explorer-empty">Loading...</p>}
       </section>
+      </SourceScrollbarHost>
     </div>
     {/* Frozen Computer renders WindowFooter only when a caller supplies the
         footer slot. Ordinary Computer and hoisted Bin do not supply one. */}

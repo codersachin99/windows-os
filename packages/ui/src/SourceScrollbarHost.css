@@ -1,0 +1,15 @@
+.source-scrollbar-host{display:contents;}
+.source-scrollbar-host.is-custom{
+  display:grid;flex:1;min-width:0;min-height:0;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:minmax(0,1fr) auto;
+  background:#fff;overflow:hidden;
+}
+.source-scrollbar-host.is-custom>:first-child{
+  grid-column:1;grid-row:1;min-width:0;min-height:0;
+  overflow:auto;scrollbar-width:none;
+}
+.source-scrollbar-host.is-custom>:first-child::-webkit-scrollbar{display:none;}
+.source-scrollbar-host.is-custom>[data-test-scrollbar="vertical"]{grid-column:2;grid-row:1;}
+.source-scrollbar-host.is-custom>[data-test-scrollbar="horizontal"]{grid-column:1;grid-row:2;}
+.source-scrollbar-host.is-custom>.source-scrollbar-corner{grid-column:2;grid-row:2;background:#f0f0f0;}

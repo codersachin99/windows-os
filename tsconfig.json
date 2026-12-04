@@ -52,6 +52,9 @@
       "@windows-os/ui/listitem": [
         "packages/ui/src/sourceListViewItem.tsx"
       ],
+      "@windows-os/ui/scrollbar-host": [
+        "packages/ui/src/SourceScrollbarHost.tsx"
+      ],
       "@windows-os/ui/listview": [
         "packages/ui/src/sourceListView.tsx"
       ],
