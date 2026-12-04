@@ -578,7 +578,7 @@ export function ExplorerApp({
   };
   const handleKeys = (event: import("react").KeyboardEvent<HTMLDivElement>) => {
     const focused = event.target as HTMLElement;
-    if (focused.closest("input,textarea,select,[contenteditable=true],[role=menu]")) return;
+    if (focused.closest("input,textarea,select,[contenteditable=true],[role=menu],.explorer-vista-search-options")) return;
     if (event.key === "F2" && !isBin && state.selected.length === 1) {
       event.preventDefault();
       requestRename();
@@ -1313,7 +1313,13 @@ export function ExplorerApp({
             {classicSearchStyle === "find" ? "Find..." : "Advanced Find..."}</button>}
       </>}
       {virtualSearchHistory&&state.virtualSearchScope!==undefined&&classicSourceSearch&&<button type="button"
-        onClick={()=>void execute(()=>session.clearVirtualSearch(volume?.pathConfig.root??state.path))}>Clear search</button>}
+        onClick={()=>{
+          if(theme==="winvista"){
+            setVistaSearchOptionsOpen(false);
+            vistaSearchOptionsTrigger.current?.focus();
+          }
+          void execute(()=>session.clearVirtualSearch(volume?.pathConfig.root??state.path));
+        }}>Clear search</button>}
       {found !== null && !instantSearch && <button type="button" onClick={() => {
         searchActive.current = false;
         setFound(null); setFoundHighlights({});

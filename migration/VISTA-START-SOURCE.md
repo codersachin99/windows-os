@@ -1167,3 +1167,22 @@ running browser regression step at inspection; earlier checks passed.
 New commit awaits combined CI, not duplicate-triggered. Visual pairing,
 exact touch interactions and source-native replacement for adapter
 remain open. Main and frozen source unchanged.
+
+
+## Vista search disclosure interaction checkpoint
+
+CI 47270324769 on 0a583f8 (job 144831087883) completed success:
+873 unit tests in 178 files, 232 focused browser passes, four skipped,
+zero failures. Both Vista upload/paste safety and Bin batch restore/
+empty confirmation regressions passed desktop/mobile. Natural menubar
+spacing (7fa13bb), search slot metrics (f47b56f), and compact options
+panel (ba2a5c6) were not in that run. Close the Vista options panel and
+return focus to its trigger when clearing a classic search. Exclude
+options-panel events from Explorer file-operation keyboard shortcuts.
+Extend narrow RTL address regression with panel containment, actual
+filter persistence across outside dismissal, and Escape focus return;
+assert clear-search focus restoration in direct Find regression.
+Request combined focused CI on this checkpoint. Search options remains
+an intentional non-original adapter; touch-only long-press interaction
+and source-paired screenshot parity are not yet established. Main and
+frozen source unchanged.

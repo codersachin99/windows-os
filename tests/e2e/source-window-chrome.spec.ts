@@ -1047,6 +1047,26 @@ test("Vista original history sprites and breadcrumb addressbar navigate real Gue
   expect(narrowSearch.x).toBeGreaterThanOrEqual(narrowAddress.x-1);
   expect(narrowSearch.x+narrowSearch.width).toBeLessThanOrEqual(narrowAddress.x+narrowAddress.width+1);
   await expect(crumbs).toHaveCSS("overflow-x","auto");
+  const options=address.getByRole("button",{name:"Search options",exact:true});
+  const panel=win.locator(".explorer-vista-search-options");
+  await options.click();
+  await expect(panel).toBeVisible();
+  const panelBox=(await panel.boundingBox())!;
+  const windowBox=(await win.boundingBox())!;
+  expect(panelBox.x).toBeGreaterThanOrEqual(windowBox.x-1);
+  expect(panelBox.y).toBeGreaterThanOrEqual(windowBox.y-1);
+  expect(panelBox.x+panelBox.width).toBeLessThanOrEqual(windowBox.x+windowBox.width+1);
+  expect(panelBox.y+panelBox.height).toBeLessThanOrEqual(windowBox.y+windowBox.height+1);
+  const pattern=panel.getByRole("textbox",{name:"File name pattern"});
+  await pattern.fill("*.txt");
+  await search.click();
+  await expect(panel).toBeHidden();
+  await options.click();
+  await expect(pattern).toHaveValue("*.txt");
+  await pattern.fill("");
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(options).toBeFocused();
 });
 
 
@@ -2130,6 +2150,8 @@ test("Vista directly launched classic Find restores its query through folder his
   await expect(row).toBeVisible();
   await results.getByRole("button",{name:"Search options",exact:true}).click();
   await results.getByRole("button",{name:"Clear search",exact:true}).click();
+  await expect(results.locator(".explorer-vista-search-options")).toBeHidden();
+  await expect(results.getByRole("button",{name:"Search options",exact:true})).toBeFocused();
   await expect(results.getByRole("button",{name:"Clear search",exact:true})).toHaveCount(0);
   await expect(crumbs.locator(".explorer-address__source-static")).toHaveCount(0);
 });
