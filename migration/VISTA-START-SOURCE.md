@@ -1191,3 +1191,23 @@ frozen source unchanged.
 ## Source ListView held context gesture
 
 Frozen shared~bin~bsod~camera~computer~cpanel~games~installer-screen~notepad~paint~player~recorder~shortcut~49e2ebd6.js module 0616 resets held on pointerdown, sets held in handleOpenMenu, and suppresses the next handleClick. React's shared SourceListViewItem previously did not preserve that guard; a trailing compatibility click after a touch context gesture could affect selection or enter the double-tap path. Add held ref, reset on fresh pointerdown, clear pending double-tap on context menu, consume trailing click before consumer activation. Preserve supplied handlers and regular 400ms activation. Add focused Vista event-sequence regression proving context stays open, folder does not open, and a fresh double click works after Escape. This is synthetic event ordering, not physical touch validation or custom long-press recognition. CI 47272562214 on 804b80e at inspection passed TypeScript, unit, inventory, artwork and build; browser step still running. New shared change awaits next focused CI; no duplicate trigger. Main/frozen source unchanged.
+
+
+## Vista band selection touch input checkpoint
+
+CI 47272562214 on 804b80e (job 144838434865) completed success:
+873 unit tests in 178 files, 232 focused Chromium passes, four skipped,
+zero failures. Toolbar natural spacing, address search sizing, narrow
+RTL search disclosure, focus restoration and classic Find verified.
+Frozen computer.js bandAllowsTouch() returns true; computer.css
+.computer__pane-content applies touch-action:none. React band-enabled
+Vista pane lacked this rule, allowing native panning to cancel pointer
+selection. Restore touch-action:none only on the migrated band-enabled
+surface (overview scrolling remains deliberately unchanged). Extend
+existing band regression with computed source rule and actual Chromium
+CDP touchStart/Move/End selection on the mobile project, checking both
+selected rows and rectangle cleanup. This is browser-emulated touch,
+not physical hardware. Combined focused CI includes 07057f9 shared
+held-context guard and this slice. Touch scrollbar interactions and
+paired screenshots remain pending; no full visual acceptance claimed.
+Main and frozen reference unchanged.

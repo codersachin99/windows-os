@@ -873,7 +873,11 @@
 .explorer-sort-separator{height:0;border-top:1px solid rgba(0,0,0,.2);margin:2px 4px;flex:none;}
 
 /* Frozen computer.css computer__pane-band. */
-.explorer-content[data-source-band-enabled]{position:relative;}
+/* Frozen computer.css .computer__pane-content suppresses native touch
+   panning so source band gestures receive the full pointer sequence.
+   Limit this to the migrated band surface; overview scrolling remains
+   available until its source touch/scrollbar interactions are ported. */
+.explorer-content[data-source-band-enabled]{position:relative;touch-action:none;}
 .explorer-content .computer__pane-band{position:absolute;pointer-events:none;z-index:2;box-sizing:border-box;border:1px solid #39f;background:rgba(51,153,255,.2);}
 
 /* Frozen Computer pane empty/loading branch: opacity-60 p-3 text-center. */

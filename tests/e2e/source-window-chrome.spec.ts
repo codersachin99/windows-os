@@ -1860,7 +1860,7 @@ test("Vista range selection follows displayed sorted order and resets on backgro
 });
 
 
-test("Vista source rubber band selects files from a blank pane and preserves additive base",async({page})=>{
+test("Vista source rubber band selects files from a blank pane and preserves additive base",async({page},info)=>{
   await page.setViewportSize({width:1280,height:900});
   await page.goto("/?theme=winvista");
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
@@ -1876,6 +1876,7 @@ test("Vista source rubber band selects files from a blank pane and preserves add
   await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
   await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
   const content=win.locator(".explorer-content");
+  await expect(content).toHaveCSS("touch-action","none");
   const box=(await content.boundingBox())!;
   const first=(await rows.first().boundingBox())!;
   const last=(await rows.last().boundingBox())!;
@@ -1904,6 +1905,26 @@ test("Vista source rubber band selects files from a blank pane and preserves add
   await page.keyboard.up("Control");
   await expect(rows.first()).toHaveClass(/is-selected/);
   await expect(rows.last()).toHaveClass(/is-selected/);
+  if(info.project.name==="chromium-mobile"){
+    await page.mouse.click(x,y);
+    await expect(win.locator(".explorer-item.is-selected")).toHaveCount(0);
+    const client=await page.context().newCDPSession(page);
+    try{
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x-12,y:y-12}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:endX,y:Math.min(first.y,last.y)+5}]});
+      await expect(band).toBeVisible();
+      await expect(rows.first()).toHaveClass(/is-selected/);
+      await expect(rows.last()).toHaveClass(/is-selected/);
+      await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      await expect(band).toHaveCount(0);
+      await expect(rows.first()).toHaveClass(/is-selected/);
+      await expect(rows.last()).toHaveClass(/is-selected/);
+    }finally{
+      await client.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]}).catch(()=>{});
+      await client.detach();
+    }
+  }
   await win.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).click();
   await expect(content).not.toHaveAttribute("data-source-band-enabled","");
 });
