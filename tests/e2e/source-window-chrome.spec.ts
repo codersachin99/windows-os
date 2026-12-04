@@ -1877,6 +1877,18 @@ test("Vista source rubber band selects files from a blank pane and preserves add
   await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
   const content=win.locator(".explorer-content");
   await expect(content).toHaveCSS("touch-action","none");
+  const scrollbar=await content.evaluate(el=>{
+    const bar=getComputedStyle(el,"::-webkit-scrollbar");
+    const thumb=getComputedStyle(el,"::-webkit-scrollbar-thumb");
+    return {width:bar.width,height:bar.height,border:thumb.borderTopColor,
+      radius:thumb.borderTopLeftRadius,artwork:thumb.backgroundImage,
+      coarse:matchMedia("(pointer:coarse)").matches&&!document.documentElement.classList.contains("has-touchpad")};
+  });
+  expect(scrollbar.width).toBe(scrollbar.coarse?"22px":"18px");
+  expect(scrollbar.height).toBe(scrollbar.width);
+  expect(scrollbar.border).toBe("rgb(142, 143, 143)");
+  expect(scrollbar.radius).toBe("2px");
+  expect(scrollbar.artwork).toContain("data:image/webp;base64,");
   const box=(await content.boundingBox())!;
   const first=(await rows.first().boundingBox())!;
   const last=(await rows.last().boundingBox())!;

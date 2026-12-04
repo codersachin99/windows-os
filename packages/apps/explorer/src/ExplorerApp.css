@@ -1102,3 +1102,49 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
   position:absolute;width:1px;height:1px;overflow:hidden;
   clip-path:inset(50%);white-space:nowrap;pointer-events:none;
 }
+
+
+/* Native Chromium scrollbar adapter for pinned Vista scrollbar paint.
+   Original scrollbar-container is a separate control; preserve native scroll
+   semantics until its track/button repeat and drag implementation is ported. */
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation){
+  --vista-scrollbar-cross:to right;
+  --vista-scrollbar-track:linear-gradient(to right,#e5e5e5,#f0f0f0 20%);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation):dir(rtl){
+  --vista-scrollbar-cross:to left;
+  --vista-scrollbar-track:linear-gradient(to left,#e5e5e5,#f0f0f0 20%);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar{width:18px;height:18px;}
+@media(pointer:coarse){
+  :root:not(.has-touchpad) .windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar{width:22px;height:22px;}
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-track{
+  background:var(--vista-scrollbar-track);border:1px solid #fff;
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-track:horizontal{
+  background:linear-gradient(#e5e5e5,#f0f0f0 20%);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-thumb{
+  border:1px solid #8e8f8f;border-radius:2px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);
+  background:url("data:image/webp;base64,UklGRlwAAABXRUJQVlA4TE8AAAAvCEACADWwiW2rkS/kJA3UOEACDhgEsG3qdig35zpLiAr+nwACSVvov/734DDcWW3x0XtvFHQZiSZD1NkKXSYyOQA8GYX+RmWLAIjJuSEIAA==") no-repeat center,linear-gradient(var(--vista-scrollbar-cross),#f2f2f2 50%,#ebebeb 50%,#cfcfcf);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-thumb:hover{
+  border-color:#3c7fb1;
+  background:url("data:image/webp;base64,UklGRpgAAABXRUJQVlA4TIsAAAAvCEACAL+gqJEkZQ9e5F/cSWBmsMGgkSRFx3f+ZbGKZ2aeZxRJkqLZJ4N/QWuGme/mP7Td7/0DAJ+2jWNNnyS8932+eZjCfFZ9gCM2xJBRPx9g08nv1sLS3uL/HzowUmpKGAYGjSQpOmZG/2bvQcFNRP97QBnAAUiyR5tYWZBeYrpeib+pwbir7QEJAA==") no-repeat center,linear-gradient(var(--vista-scrollbar-cross),#eaf6fd 50%,#bee6fd 50%,#a7d9f5);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-thumb:active{
+  border-color:#6d91ab;
+  background:url("data:image/webp;base64,UklGRngAAABXRUJQVlA4TGwAAAAvCEACAG+goI0kxb/Cs8D3zKBDbSMpDq7/vqgBEbqM/K2aSJIU/9ZOxaWXMT3Of7Cu/3/NjtIDBYVwsQI7O+uCAe8f45u1W9wECmLbsN6QQIXXRRWyaKGP/dXaBhH97wFA6ptV0hkugNkfpAI=") no-repeat center,linear-gradient(var(--vista-scrollbar-cross),#e5f4fc,#c4e5f6 30% 50%,#98d1ef 50%,#68b3db);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-thumb:horizontal{
+  background:url("data:image/webp;base64,UklGRmYAAABXRUJQVlA4TFoAAAAvCQACAFUwqm1bSa8fB8nAmAZEoMFfBOBNcZu5E0AjXDp8mQACSVvo/v734NEn9Uuw7CC3R7eM/CCevnAKgAh1SkuIOLWZlhChZvMKgSJmG42XAjWMVnnrGhM=") no-repeat center,linear-gradient(#f2f2f2 45%,#ebebeb 45%,#cfcfcf);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-thumb:horizontal:hover{
+  background:url("data:image/webp;base64,UklGRooAAABXRUJQVlA4TH4AAAAvCQACAIegIJJVZejfgGBkgO/uUkNxJEnJITETIKm4vtxREABAkf6f6E1HbLv5D+azNdnM190fOKLRATBQzPbfF8USqhWnUXdiB3f/QYlBRkFB20ZO737v8sfbPwwR/RcSJJq4guh3RAu4Q9SB3UQV3E1UGTaLKJHdRcbMTxk=") no-repeat center,linear-gradient(#eaf6fd 45%,#bee6fd 45%,#a7d9f5);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-thumb:horizontal:active{
+  background:url("data:image/webp;base64,UklGRowAAABXRUJQVlA4TH8AAAAvCQACAIegqJEkxb/M/fLuMZ8NNZEkKSbOv5+zcNFnzMyvqJEkxb/BtbAvhmOY/0BcM21ZTAlQC9PdVzbDf5/z8u7HzKSmyjbjlljk/QsKUChoI0l5ZvKvd/80/N5H9F9IkGjiipE+CzTI3UDVcBZQov0FpBTrGRQtXwB5Ol5SAA==") no-repeat center,linear-gradient(#e5f4fc,#c4e5f6 30% 50%,#98d1ef 50%,#68b3db);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-corner{background:#f0f0f0;}

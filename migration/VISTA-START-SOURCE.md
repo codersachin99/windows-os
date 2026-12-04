@@ -1231,3 +1231,20 @@ coordinate correction, not a claim of verified exact source RTL paint.
 New head awaits combined CI; no redundant run yet. Physical hardware,
 source scrollbar skin/behavior, and screenshot pairing remain open.
 Main/frozen source unchanged.
+
+
+## Vista native scrollbar paint checkpoint
+
+Frozen vue-app.css defines scrollbar thickness 18px, 22px for coarse
+pointer without has-touchpad; theme-winvista-scss.js supplies the track,
+thumb normal/hover/active gradients, borders and inline WebP grips.
+Scope a Chromium native scrollbar paint adapter to Vista Explorer
+content/navigation; copy all six source grip payloads byte-for-byte,
+mirror vertical gradients in RTL and use horizontal variants. Keep
+native scrolling, including existing keyboard, wheel and band logic.
+This is not the original scrollbar-container component: arrow buttons,
+track-repeat, custom touch dragging, transition layers, native overlay
+behavior and precise border/margin geometry remain outstanding. Add
+computed scrollbar dimensions, border, radius and grip assertions to
+existing Vista band regression. Combined CI includes 299ca53 RTL band
+coordinates and this paint adapter; main/frozen source unchanged.
