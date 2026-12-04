@@ -1081,3 +1081,24 @@ Assert absent duplicate buttons. Update two existing generic Organize
 browser tests from three to four separators (source Select all divider).
 Combined focused CI for b3725c3 Cut/Copy and this slice. Full acceptance
 and source-paired visual parity remain pending. Main/frozen source unchanged.
+
+
+## Vista source Upload/Paste interaction surfaces
+
+CI 47264100307 on 0bbd4d4 (job 144810405864) completed success:
+873 unit tests in 178 files, 232 focused Chromium passes, 4 skipped,
+zero failures. Cut/Copy/Rename/Delete migrations and Vista safety,
+rename, batch restore/permanent confirmation verified desktop/mobile.
+Frozen computer.js toolbar() has no direct Upload/Paste commands;
+original pasteToActive hotkey uses activePath and clipboard. Source
+config showUploadFiles is enabled, as is the pinned SDK feature flag.
+Remove Vista direct Upload/Paste controls, preserve shared hidden file
+input, background Upload Files/Paste, keyboard, drag/drop, and Organize
+selection requirements. Keep fallback Upload button if config flag is
+false. No changes to existing write protections or other themes.
+Extend Vista safety test to open native file chooser from background
+menu, paste into an unselected destination, check overview context
+restrictions and search suppression, and assert duplicate controls absent.
+New head unverified; batch next slice with focused CI. Remaining Vista
+Bin Restore/Empty adapters and exact toolbar geometry/visual acceptance
+open. Main/frozen source unchanged.

@@ -1115,7 +1115,7 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await expect(toolbar.getByRole("button",{name:"Refresh",exact:true})).toHaveCount(0);
     await expect(toolbar.getByRole("button",{name:"Cut",exact:true})).toHaveCount(0);
     await expect(toolbar.getByRole("button",{name:"Copy",exact:true})).toHaveCount(0);
-    for(const label of ["Rename","Delete","Delete permanently"]){
+    for(const label of ["Rename","Delete","Delete permanently","Upload","Paste"]){
       await expect(toolbar.getByRole("button",{name:label,exact:true})).toHaveCount(0);
     }
     await expect(win.getByRole("button",{name:"Reload current folder",exact:true})).toBeEnabled();
@@ -1644,13 +1644,27 @@ test("Vista Computer overview and search results are not writable folders",async
   const disk=win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]');
   await expect(disk).toBeVisible();
   await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
-  await expect(toolbar.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+  await expect(toolbar.getByRole("button",{name:"Upload",exact:true})).toHaveCount(0);
+  await expect(toolbar.getByRole("button",{name:"Paste",exact:true})).toHaveCount(0);
+  const menu=win.locator('[data-test-explorer-context="background"]');
+  const background=async()=>{
+    const bounds=(await content.boundingBox())!;
+    await content.click({button:"right",position:{x:Math.max(10,bounds.width-12),y:Math.max(10,bounds.height-12)}});
+  };
+  await background();
+  await expect(menu.getByRole("menuitem",{name:"Upload Files",exact:true})).toBeDisabled();
+  await expect(menu.getByRole("menuitem",{name:"Paste",exact:true})).toBeDisabled();
+  await page.keyboard.press("Escape");
   await expect(upload).toBeDisabled();
   await expect(content).not.toHaveAttribute("data-windows-os-drop-directory",/.+/);
   await expect(disk).toHaveAttribute("data-windows-os-drop-directory","/EXTERNAL/computer/drive0");
   await nav.getByRole("button",{name:"Documents",exact:true}).click();
   await expect(upload).toBeEnabled();
-  await upload.setInputFiles({name:"vista-write-target.txt",mimeType:"text/plain",buffer:Buffer.from("safe")});
+  await background();
+  const chooserPromise=page.waitForEvent("filechooser");
+  await menu.getByRole("menuitem",{name:"Upload Files",exact:true}).click();
+  const chooser=await chooserPromise;
+  await chooser.setFiles({name:"vista-write-target.txt",mimeType:"text/plain",buffer:Buffer.from("safe")});
   const file=win.locator('[data-test-explorer-item="vista-write-target.txt"]');
   await expect(file).toBeVisible();
   await file.click();
@@ -1660,19 +1674,25 @@ test("Vista Computer overview and search results are not writable folders",async
   await expect(organizeMenu.getByRole("menuitem",{name:"Cut",exact:true})).toBeEnabled();
   await organizeMenu.getByRole("menuitem",{name:"Cut",exact:true}).click();
   await expect(organizeMenu).toHaveCount(0);
-  await expect(toolbar.getByRole("button",{name:"Paste",exact:true})).toBeEnabled();
   await expect(file).toBeVisible(); // Cut prepares the clipboard, not a deletion.
   await organize.click();
+  await expect(organizeMenu.getByRole("menuitem",{name:"Paste",exact:true})).toBeEnabled();
   await organizeMenu.getByRole("menuitem",{name:"Copy",exact:true}).click();
   await expect(organizeMenu).toHaveCount(0);
-  await expect(toolbar.getByRole("button",{name:"Paste",exact:true})).toBeEnabled();
+  await toolbar.getByRole("button",{name:"New folder",exact:true}).click();
+  const create=win.getByRole("dialog",{name:"New folder"});
+  await create.getByRole("textbox",{name:"New folder name"}).fill("VistaPasteTarget");
+  await create.getByRole("button",{name:"OK",exact:true}).click();
+  await win.locator('[data-test-explorer-item="VistaPasteTarget"]').dblclick();
+  await background();
+  await expect(menu.getByRole("menuitem",{name:"Paste",exact:true})).toBeEnabled();
+  await menu.getByRole("menuitem",{name:"Paste",exact:true}).click();
+  await expect(file).toBeVisible();
   await nav.getByRole("button",{name:"Computer",exact:true}).click();
-  await expect(toolbar.getByRole("button",{name:"Paste",exact:true})).toBeDisabled();
   await content.focus();
   await page.keyboard.press("Control+v");
   await expect(file).toHaveCount(0);
-  await content.click({button:"right",position:{x:Math.max(10,(await content.boundingBox())!.width-12),y:Math.max(10,(await content.boundingBox())!.height-12)}});
-  const menu=win.locator('[data-test-explorer-context="background"]');
+  await background();
   await expect(menu.getByRole("menuitem",{name:"Paste",exact:true})).toBeDisabled();
   await expect(menu.getByRole("menuitem",{name:"New ▸",exact:true})).toHaveCount(0);
   await page.keyboard.press("Escape");
@@ -1682,10 +1702,11 @@ test("Vista Computer overview and search results are not writable folders",async
   await expect(win.getByRole("navigation",{name:"Folder path"})).toContainText("Search Results");
   await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
   await expect(upload).toBeDisabled();
-  await expect(toolbar.getByRole("button",{name:"Paste",exact:true})).toBeDisabled();
-  await content.click({button:"right",position:{x:Math.max(10,(await content.boundingBox())!.width-12),y:Math.max(10,(await content.boundingBox())!.height-12)}});
+  await content.focus();
+  await page.keyboard.press("Control+v");
+  await background();
   await expect(menu).toHaveCount(0);
-  await expect(file).toBeVisible();
+  await expect(file.first()).toBeVisible();
   await search.fill("");
   await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toBeVisible();
   await expect(upload).toBeEnabled();

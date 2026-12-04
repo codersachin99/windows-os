@@ -1308,7 +1308,11 @@ export function ExplorerApp({
         {/* Vista's Computer overview and virtual search are not writable
             destinations. Preserve existing behavior for unaudited themes. */}
         {canWriteCurrentFolder&&<button onClick={() => { setName(""); setPrompt("folder"); }}>New folder</button>}
-        <button type="button" disabled={!canWriteCurrentFolder} onClick={() => fileInput.current?.click()}>Upload</button>
+        {/* Vista uses the source-configured background Upload Files action.
+            Keep the shared input and write gate, including a fallback if
+            the feature flag is disabled. */}
+        {(theme!=="winvista"||!SOURCE_FINAL_DESKTOP_MENU_FLAGS.showUploadFiles)&&
+          <button type="button" disabled={!canWriteCurrentFolder} onClick={() => fileInput.current?.click()}>Upload</button>}
         <input ref={fileInput} aria-label="Upload files" type="file" multiple hidden disabled={!canWriteCurrentFolder}
           onChange={event => {
             upload(event.currentTarget.files);
@@ -1321,7 +1325,9 @@ export function ExplorerApp({
           <button disabled={!state.selected.length || protectedSelection} onClick={() => copySelection("cut")}>Cut</button>
           <button disabled={!state.selected.length || protectedSelection} onClick={() => copySelection("copy")}>Copy</button>
         </>}
-        <button disabled={!canWriteCurrentFolder||!clipboardState.paths.length} onClick={pasteSelection}>Paste</button>
+        {/* The background context action and Ctrl+V support empty
+            destinations without changing the source Organize selection gate. */}
+        {theme!=="winvista"&&<button disabled={!canWriteCurrentFolder||!clipboardState.paths.length} onClick={pasteSelection}>Paste</button>}
         {theme!=="winvista"&&<button disabled={!state.selected.length || !trashPath || protectedSelection} onClick={requestDelete}
           title={trashPath ? "Move selected items to the Recycle Bin" : "Source trashPath not mounted"}>Delete</button>}
       </>}
