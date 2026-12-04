@@ -1008,6 +1008,12 @@ test("Vista original history sprites and breadcrumb addressbar navigate real Gue
   await expect(forward).toHaveCSS("transform","matrix(-1, 0, 0, 1, 0, 0)");
   await expect(location).toHaveCSS("height","25px");
   await expect(search).toHaveCSS("height","25px");
+  await expect(search).toHaveCSS("max-width","200px");
+  await expect(search).toHaveCSS("flex-basis","200px");
+  expect(await search.evaluate(el=>getComputedStyle(el,"::placeholder").fontStyle)).toBe("italic");
+  const wideSearch=(await search.boundingBox())!;
+  expect(wideSearch.width).toBeGreaterThan(0);
+  expect(wideSearch.width).toBeLessThanOrEqual(200);
   await expect(refresh).toHaveCSS("border-left-color","rgb(85, 93, 99)");
   await expect(crumbs.getByRole("button",{name:"Computer",exact:true})).toBeVisible();
   const nav=win.locator(".explorer-navigation");
@@ -1034,6 +1040,12 @@ test("Vista original history sprites and breadcrumb addressbar navigate real Gue
   await page.setViewportSize({width:390,height:844});
   await expect(address).toBeVisible();
   await expect(search).toBeVisible();
+  await expect(search).toHaveCSS("flex-basis","80px");
+  const narrowSearch=(await search.boundingBox())!;
+  const narrowAddress=(await address.boundingBox())!;
+  expect(narrowSearch.width).toBeGreaterThan(0);
+  expect(narrowSearch.x).toBeGreaterThanOrEqual(narrowAddress.x-1);
+  expect(narrowSearch.x+narrowSearch.width).toBeLessThanOrEqual(narrowAddress.x+narrowAddress.width+1);
   await expect(crumbs).toHaveCSS("overflow-x","auto");
 });
 
