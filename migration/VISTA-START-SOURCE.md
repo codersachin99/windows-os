@@ -1279,3 +1279,22 @@ confirmed CSSOM color serialization; it did not reproduce the CI
 hover state. No application behavior changed in this repair. Trigger
 one focused CI checkpoint; full scrollbar and RTL geometry remain
 unverified. Main/frozen source unchanged.
+
+
+## Vista source touch context gesture
+
+Located frozen plugin-longpress.js module 74d3 and app.js module 210b:
+600ms primary touch hold, movement cancellation beyond 10px per axis,
+longpress event at threshold, contextmenu on release (or native-blocked
+pointer loss), 500ms trailing compatibility click suppression. Add a
+pane-scoped adapter for Vista only, preserving mouse menus and editable
+fields, cleaning up listeners/timers on path/theme/unmount. Limit native
+menu interception to tracked pane gestures, and exclude scrollbar starts.
+Extend mobile CDP touch selection test to hold a file and blank background,
+verify menus and selection, dismiss, then verify a fresh tap. Existing
+context menu handlers remain the authority for protected folders/search.
+CI 47288013302 on 0fb700f at inspection passed TypeScript, unit, source
+inventory/artwork and build; browser step in progress. This commit is
+not in that run; no redundant CI. Original scrollbar custom controls,
+physical touch hardware and paired visual acceptance remain outstanding.
+Main/frozen source unchanged.

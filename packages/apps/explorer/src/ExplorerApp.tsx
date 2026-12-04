@@ -18,6 +18,7 @@ import { fileClipboard, fileDragSession, fileStore, sourceFilesystemRuntime,
   SOURCE_FINAL_DESKTOP_MENU_FLAGS } from "@windows-os/sdk";
 import { ExplorerSession, type ExplorerViewMode } from "./model";
 import {useSourceExplorerBand} from "./useSourceExplorerBand";
+import {useSourceExplorerLongPress} from "./useSourceExplorerLongPress";
 import {sourceExplorerShowCheckboxes} from "./sourceExplorerSelection";
 import { SearchDialog } from "@windows-os/apps/search-dialog";
 import { SearchCompanion } from "@windows-os/apps/search-companion";
@@ -454,6 +455,7 @@ export function ExplorerApp({
   const canWriteCurrentFolder=!isBin&&!vistaOverview&&!vistaVirtualSearch;
   const bandEnabled=theme==="winvista"&&!vistaOverview;
   const band=useSourceExplorerBand(bandEnabled,state.path,state.selected,paths=>session.selectPaths(paths));
+  useSourceExplorerLongPress(contentRef,theme==="winvista",state.path);
   const canWriteDropDirectory=(directory:string)=>!isBin&&
     !(theme==="winvista"&&(vistaVirtualSearch||
       directory===(volume?.pathConfig.root??"/")));

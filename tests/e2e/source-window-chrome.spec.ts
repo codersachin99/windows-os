@@ -2020,6 +2020,36 @@ test("Vista source touch selection keeps disabled checkboxes hidden and overview
   await expect(a).not.toHaveClass(/is-selected/);
   await expect(win.locator("[data-test-item-checkbox]")).toHaveCount(0);
   await expect(win.locator("[data-test-explorer-band]")).toHaveCount(0);
+  if(info.project.name==="chromium-mobile"){
+    const client=await page.context().newCDPSession(page);
+    const hold=async(x:number,y:number)=>{
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await page.waitForTimeout(650);
+      await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    };
+    try{
+      const item=(await a.boundingBox())!;
+      await hold(item.x+item.width/2,item.y+item.height/2);
+      const itemMenu=win.getByRole("menu",{name:"File actions",exact:true});
+      await expect(itemMenu).toBeVisible();
+      await expect(a).toHaveClass(/is-selected/);
+      await expect(b).not.toHaveClass(/is-selected/);
+      await page.keyboard.press("Escape");
+      await expect(itemMenu).toHaveCount(0);
+      const box=(await win.locator(".explorer-content").boundingBox())!;
+      await hold(box.x+box.width-40,box.y+box.height-40);
+      const bg=win.locator('[data-test-explorer-context="background"]');
+      await expect(bg).toBeVisible();
+      await expect(a).not.toHaveClass(/is-selected/);
+      await page.keyboard.press("Escape");
+      await expect(bg).toHaveCount(0);
+      await b.tap();
+      await expect(b).toHaveClass(/is-selected/);
+    }finally{
+      await client.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]}).catch(()=>{});
+      await client.detach();
+    }
+  }
 });
 
 
