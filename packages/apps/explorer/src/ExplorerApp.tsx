@@ -582,7 +582,7 @@ export function ExplorerApp({
   };
   const handleKeys = (event: import("react").KeyboardEvent<HTMLDivElement>) => {
     const focused = event.target as HTMLElement;
-    if (focused.closest("input,textarea,select,[contenteditable=true],[role=menu],.explorer-vista-search-options")) return;
+    if (focused.closest("input,textarea,select,[contenteditable=true],[role=menu],.explorer-vista-search-options,.source-vista-scrollbar")) return;
     if (event.key === "F2" && !isBin && state.selected.length === 1) {
       event.preventDefault();
       requestRename();

@@ -1393,3 +1393,20 @@ unit, inventory, artwork and build, browser running. New menu awaits
 combined verification; no duplicate CI. Vertical interaction coverage,
 menu exact visual acceptance and navigation host still pending.
 Main/frozen reference unchanged.
+
+
+## Vista vertical scrollbar interaction checkpoint
+
+CI 47303791983 on d047533 (job 144941596384) passed: 881 unit tests
+in 180 files, 234 focused Chromium passes, four skipped, zero failures.
+Both model/component unit suites and custom horizontal scrollbar,
+RTL and touch band integration passed. Add dedicated real-folder
+vertical regression: 48 uploaded files, 20px arrow, repeated hold
+and release, proportional pointer drag, centered track click near
+end, vertical context order and edge commands, wheel forwarding,
+CDP touch thumb drag, search-driven overflow removal/restoration.
+Guard Explorer file keyboard shortcuts while scrollbar controls hold
+focus, so Delete/F2 cannot act on an unrelated selected file.
+Combined CI includes 02c5ab6 context menu and this slice. New assertions
+await verification; navigation host, physical touch hardware and
+paired screenshot acceptance remain pending. Main/frozen source unchanged.

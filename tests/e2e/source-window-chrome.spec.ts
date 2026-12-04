@@ -2355,3 +2355,110 @@ test("Vista item context gesture consumes trailing click before a fresh double t
   await row.dblclick();
   await expect(win.getByRole("navigation",{name:"Folder path"})).toContainText("VistaHeldFolder");
 });
+
+
+test("Vista vertical source scrollbar follows real file overflow and gesture commands",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const content=win.locator(".explorer-content");
+  const vertical=win.locator('[data-test-scrollbar="vertical"]');
+  await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles(
+    Array.from({length:48},(_,i)=>({
+      name:"VistaScroll-"+String(i).padStart(2,"0")+".txt",
+      mimeType:"text/plain",buffer:Buffer.from("scroll probe")
+    }))
+  );
+  const rows=win.locator('[data-test-explorer-item^="VistaScroll-"]');
+  await expect(rows).toHaveCount(48);
+  await expect(vertical).toBeVisible();
+  const thumb=vertical.getByRole("scrollbar",{name:"Vertical scroll"});
+  const down=vertical.getByRole("button",{name:"Scroll down",exact:true});
+  const read=()=>content.evaluate(el=>({top:el.scrollTop,range:el.scrollHeight-el.clientHeight,client:el.clientHeight}));
+  const reset=async()=>{
+    await thumb.focus();
+    await page.keyboard.press("Home");
+    await expect.poll(async()=>(await read()).top).toBe(0);
+  };
+  await reset();
+  await expect.poll(async()=>(await read()).range).toBeGreaterThan(100);
+  await down.click();
+  await expect.poll(async()=>(await read()).top).toBe(20);
+  const arrow=(await down.boundingBox())!;
+  await page.mouse.move(arrow.x+arrow.width/2,arrow.y+arrow.height/2);
+  await page.mouse.down();
+  await expect.poll(async()=>(await read()).top).toBeGreaterThanOrEqual(80);
+  await page.mouse.up();
+  const released=(await read()).top;
+  await page.waitForTimeout(250);
+  expect((await read()).top).toBe(released);
+  await reset();
+  const track=vertical.locator(".source-scrollbar-track");
+  const trackBox=(await track.boundingBox())!;
+  const thumbBox=(await thumb.boundingBox())!;
+  const travel=trackBox.height-thumbBox.height;
+  expect(travel).toBeGreaterThan(0);
+  const x=thumbBox.x+thumbBox.width/2,y=thumbBox.y+thumbBox.height/2;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x,y+travel/2,{steps:8});
+  await expect(thumb).toHaveClass(/active/);
+  await page.mouse.up();
+  await expect(thumb).not.toHaveClass(/active/);
+  await expect.poll(async()=>{
+    const m=await read();
+    return Math.abs(m.top/m.range-0.5);
+  }).toBeLessThan(0.04);
+  await reset();
+  await page.mouse.click(trackBox.x+trackBox.width/2,trackBox.y+trackBox.height-2);
+  await expect.poll(async()=>{const m=await read();return m.range-m.top;}).toBeLessThanOrEqual(2);
+  await reset();
+  await thumb.click({button:"right"});
+  const menu=page.getByRole("menu",{name:"Scrollbar actions"});
+  await expect(menu.getByRole("menuitem")).toHaveText(["Scroll here","Top","Bottom","Page up","Page down","Scroll up","Scroll down"]);
+  await expect(menu.getByRole("separator")).toHaveCount(3);
+  await menu.getByRole("menuitem",{name:"Bottom",exact:true}).click();
+  await expect.poll(async()=>{const m=await read();return m.range-m.top;}).toBe(0);
+  await thumb.click({button:"right"});
+  await menu.getByRole("menuitem",{name:"Top",exact:true}).click();
+  await expect.poll(async()=>(await read()).top).toBe(0);
+  await vertical.hover();
+  await page.mouse.wheel(0,80);
+  await expect.poll(async()=>(await read()).top).toBeGreaterThan(0);
+  if(info.project.name==="chromium-mobile"){
+    await reset();
+    const box=(await thumb.boundingBox())!;
+    const client=await page.context().newCDPSession(page);
+    const tx=box.x+box.width/2,ty=box.y+box.height/2;
+    try{
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:tx,y:ty}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:tx,y:ty+travel/2}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      await expect.poll(async()=>{
+        const m=await read();
+        return Math.abs(m.top/m.range-0.5);
+      }).toBeLessThan(0.08);
+      await expect(thumb).not.toHaveClass(/active/);
+    }finally{
+      await client.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]}).catch(()=>{});
+      await client.detach();
+    }
+  }
+  await reset();
+  await rows.first().click();
+  await thumb.focus();
+  await page.keyboard.press("Delete");
+  await expect(win.getByRole("alertdialog")).toHaveCount(0);
+  await expect(rows).toHaveCount(48);
+  await win.getByRole("searchbox",{name:"Search files"}).fill("VistaScroll-no-match");
+  await expect(win.locator("[data-test-computer-empty]")).toHaveText("No items match your search.");
+  await expect(vertical).toHaveCount(0);
+  await win.getByRole("searchbox",{name:"Search files"}).fill("");
+  await expect(rows).toHaveCount(48);
+  await expect(vertical).toBeVisible();
+});
