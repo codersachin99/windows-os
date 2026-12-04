@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from "react";
-import {SOURCE_BAND_THRESHOLD,sourceBandPoint,sourceBandRect,sourceBandHits,sourceBandEdgeScroll,type BandPoint,type BandRect} from "./sourceExplorerBand";
+import {SOURCE_BAND_THRESHOLD,sourceBandPoint,sourceBandRect,sourceBandHits,sourceBandEdgeScroll,sourceBandHorizontalMetrics,type BandPoint,type BandRect} from "./sourceExplorerBand";
 
 interface Gesture{
   pointerId:number;start:BandPoint;client:BandPoint;limit:BandPoint;
@@ -18,12 +18,17 @@ export function useSourceExplorerBand(enabled:boolean,path:string,selected:reado
     const area=event.currentTarget,target=event.target;
     if(!(target instanceof Element)||target.closest(".explorer-item,button,input,select,textarea,[role=menu]"))return;
     const bounds=area.getBoundingClientRect();
-    if(event.clientX>=bounds.left+area.clientLeft+area.clientWidth||
+    if(event.clientX<bounds.left+area.clientLeft||
+      event.clientX>=bounds.left+area.clientLeft+area.clientWidth||
+      event.clientY<bounds.top+area.clientTop||
       event.clientY>=bounds.top+area.clientTop+area.clientHeight)return;
     const limit={x:area.scrollWidth,y:area.scrollHeight};
+    const rtl=getComputedStyle(area).direction==="rtl";
+    const horizontal=()=>sourceBandHorizontalMetrics(area.scrollLeft,area.clientWidth,limit.x,rtl);
     const toPoint=(x:number,y:number)=>{
       const b=area.getBoundingClientRect();
-      return sourceBandPoint({x,y},{x:b.left,y:b.top},{x:area.scrollLeft,y:area.scrollTop},limit);
+      return sourceBandPoint({x,y},{x:b.left+area.clientLeft,y:b.top+area.clientTop},
+        {x:horizontal().scrollX,y:area.scrollTop},limit);
     };
     const g:Gesture={pointerId:event.pointerId,start:toPoint(event.clientX,event.clientY),
       client:{x:event.clientX,y:event.clientY},limit,
@@ -39,7 +44,8 @@ export function useSourceExplorerBand(enabled:boolean,path:string,selected:reado
           const r=el.getBoundingClientRect();
           return {uri:el.dataset.key!,rect:sourceBandRect(toPoint(r.left,r.top),toPoint(r.right,r.bottom))};
         });
-      setRect(band);
+      const {overlayOffsetX}=horizontal();
+      setRect({...band,left:band.left+overlayOffsetX,right:band.right+overlayOffsetX});
       select(sourceBandHits(g.base,band,items));
     };
     const move=(e:PointerEvent)=>{

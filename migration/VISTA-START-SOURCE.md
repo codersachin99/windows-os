@@ -1211,3 +1211,23 @@ not physical hardware. Combined focused CI includes 07057f9 shared
 held-context guard and this slice. Touch scrollbar interactions and
 paired screenshots remain pending; no full visual acceptance claimed.
 Main and frozen reference unchanged.
+
+
+## Vista RTL horizontal band coordinates
+
+CI 47273630837 on e45d005 (job 144841990740) completed success:
+873 unit tests in 178 files, 234 focused browser passes, four skipped,
+zero failures. Held context gesture and CDP touch selection passed.
+Audit of the port's 03f3 band coordinate adapter found RTL negative
+scrollLeft was added directly to a zero-clamped physical coordinate.
+Reproduced Chromium RTL overflow in a local 200px/500px fixture:
+scrollLeft 0/-120/-300, absolute left origin moves 0/+120/+300px.
+Normalize scroll to physical content extent and translate band paint
+back to the absolute left origin; account for client border/scrollbar
+inset when converting coordinates and reject scrollbar pointer starts.
+Add unit cases and extend existing Vista Details browser regression
+for real negative RTL scroll and physical band edges. This is a React
+coordinate correction, not a claim of verified exact source RTL paint.
+New head awaits combined CI; no redundant run yet. Physical hardware,
+source scrollbar skin/behavior, and screenshot pairing remain open.
+Main/frozen source unchanged.

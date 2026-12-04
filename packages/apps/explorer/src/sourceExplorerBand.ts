@@ -19,3 +19,12 @@ export function sourceBandEdgeScroll(point:BandPoint,rect:BandRect):BandPoint{
   return {x:point.x<rect.left+SOURCE_BAND_EDGE?-SOURCE_BAND_SCROLL:point.x>rect.right-SOURCE_BAND_EDGE?SOURCE_BAND_SCROLL:0,
     y:point.y<rect.top+SOURCE_BAND_EDGE?-SOURCE_BAND_SCROLL:point.y>rect.bottom-SOURCE_BAND_EDGE?SOURCE_BAND_SCROLL:0};
 }
+
+/** Chromium/Firefox RTL overflow has a negative scrollLeft and an
+ * absolute left origin at the unscrolled viewport's physical left.
+ * Normalize hit-testing to the physical content extent, then translate
+ * the drawn rectangle back into that positioning origin. */
+export function sourceBandHorizontalMetrics(scrollLeft:number,clientWidth:number,scrollWidth:number,rtl:boolean){
+  const overflow=rtl?Math.max(0,scrollWidth-clientWidth):0;
+  return {scrollX:scrollLeft+overflow,overlayOffsetX:-overflow};
+}

@@ -1,9 +1,16 @@
 import {describe,it,expect} from "vitest";
-import {sourceBandPoint,sourceBandRect,sourceBandHits,sourceBandEdgeScroll} from "./sourceExplorerBand";
+import {sourceBandPoint,sourceBandRect,sourceBandHits,sourceBandEdgeScroll,sourceBandHorizontalMetrics} from "./sourceExplorerBand";
 describe("source 03f3 Explorer band",()=>{
   it("clamps scrolled content points and normalizes reverse drags",()=>{
     expect(sourceBandPoint({x:160,y:240},{x:100,y:100},{x:20,y:60},{x:70,y:180})).toEqual({x:70,y:180});
     expect(sourceBandRect({x:30,y:40},{x:10,y:5})).toEqual({left:10,top:5,right:30,bottom:40});
+  });
+  it("normalizes negative RTL scroll and converts back to the overlay origin",()=>{
+    expect(sourceBandHorizontalMetrics(0,200,500,true)).toEqual({scrollX:300,overlayOffsetX:-300});
+    expect(sourceBandHorizontalMetrics(-120,200,500,true)).toEqual({scrollX:180,overlayOffsetX:-300});
+    expect(sourceBandHorizontalMetrics(-300,200,500,true)).toEqual({scrollX:0,overlayOffsetX:-300});
+    expect(sourceBandHorizontalMetrics(120,200,500,false)).toEqual({scrollX:120,overlayOffsetX:0});
+    expect(sourceBandHorizontalMetrics(0,200,200,true)).toEqual({scrollX:0,overlayOffsetX:0});
   });
   it("uses strict intersection and preserves the additive base",()=>{
     const rect={left:10,top:10,right:40,bottom:40};

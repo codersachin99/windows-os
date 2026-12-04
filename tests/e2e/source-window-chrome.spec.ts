@@ -1925,6 +1925,31 @@ test("Vista source rubber band selects files from a blank pane and preserves add
       await client.detach();
     }
   }
+  // Source Details is wider than the pane. Exercise real negative RTL
+  // scrollLeft and check physical rectangle placement, not just selection.
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  const scroll=await content.evaluate(el=>{
+    el.scrollLeft=-Math.min(60,(el.scrollWidth-el.clientWidth)/2);
+    return {left:el.scrollLeft,width:el.clientWidth,offset:el.clientLeft};
+  });
+  expect(scroll.left).toBeLessThan(0);
+  const rtlBox=(await content.boundingBox())!;
+  const rtlFirst=(await rows.first().boundingBox())!;
+  const rtlStart={x:rtlBox.x+scroll.offset+scroll.width*0.75,y:rtlBox.y+rtlBox.height-35};
+  const rtlEnd={x:rtlBox.x+scroll.offset+scroll.width*0.25,y:rtlFirst.y+5};
+  await page.mouse.click(rtlStart.x,rtlStart.y);
+  await page.mouse.move(rtlStart.x,rtlStart.y);
+  await page.mouse.down();
+  await page.mouse.move(rtlEnd.x,rtlEnd.y,{steps:8});
+  await expect(band).toBeVisible();
+  await expect(rows.first()).toHaveClass(/is-selected/);
+  await expect(rows.last()).toHaveClass(/is-selected/);
+  const rtlBand=(await band.boundingBox())!;
+  expect(Math.abs(rtlBand.x-rtlEnd.x)).toBeLessThanOrEqual(2);
+  expect(Math.abs(rtlBand.x+rtlBand.width-rtlStart.x)).toBeLessThanOrEqual(2);
+  await page.mouse.up();
+  await expect(band).toHaveCount(0);
+  await page.locator("html").evaluate(el=>el.removeAttribute("dir"));
   await win.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).click();
   await expect(content).not.toHaveAttribute("data-source-band-enabled","");
 });
