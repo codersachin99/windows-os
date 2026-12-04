@@ -2195,3 +2195,39 @@ test("Vista ordinary folders use the original empty pane and restore Details hea
   await expect(win.locator('[data-test-explorer-item="VistaPane.txt"]')).toBeVisible();
   await expect(win.locator("[data-test-listview-columnheader]")).toBeVisible();
 });
+
+
+test("Vista item context gesture consumes trailing click before a fresh double tap",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.getByRole("button",{name:"New folder",exact:true}).click();
+  const create=win.getByRole("dialog",{name:"New folder"});
+  await create.getByRole("textbox",{name:"New folder name"}).fill("VistaHeldFolder");
+  await create.getByRole("button",{name:"OK",exact:true}).click();
+  const row=win.locator('[data-test-explorer-item="VistaHeldFolder"]');
+  await expect(row).toBeVisible();
+  await row.click();
+  // Reproduce the browser event ordering of a context-menu hold followed
+  // by a compatibility click. This is deterministic event-level coverage,
+  // not a claim that a physical touch device generated the gesture.
+  await row.evaluate(node=>{
+    const r=node.getBoundingClientRect();
+    const init={bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2};
+    node.dispatchEvent(new PointerEvent("pointerdown",{...init,pointerType:"touch",pointerId:1,isPrimary:true,button:0}));
+    node.dispatchEvent(new MouseEvent("contextmenu",{...init,button:2}));
+  });
+  const menu=win.getByRole("menu",{name:"File actions",exact:true});
+  await expect(menu).toBeVisible();
+  await row.evaluate(node=>(node as HTMLButtonElement).click());
+  await expect(menu).toBeVisible();
+  await expect(row).toBeVisible();
+  await expect(win.getByRole("navigation",{name:"Folder path"})).not.toContainText("VistaHeldFolder");
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await row.dblclick();
+  await expect(win.getByRole("navigation",{name:"Folder path"})).toContainText("VistaHeldFolder");
+});

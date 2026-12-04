@@ -26,10 +26,13 @@ export interface SourceListViewItemProps
 }
 export function SourceListViewItem({
   itemKey,itemType,itemLabel,active=false,className="",title,
-  children,onClick,onDoubleClick,onBlur,toggle,onClickOutside,popupSelector,...buttonProps
+  children,onClick,onDoubleClick,onBlur,onPointerDown,onContextMenu,toggle,onClickOutside,popupSelector,...buttonProps
 }:SourceListViewItemProps){
   const itemRef=useRef<HTMLButtonElement>(null);
   const previousClick=useRef<number|null>(null);
+  // Frozen 0616 marks the context-menu gesture as held and consumes
+  // its trailing click. A new pointerdown starts a fresh gesture.
+  const held=useRef(false);
   const timeout=useRef<ReturnType<typeof setTimeout>|null>(null);
   const resetDoubleTap=()=>{
     previousClick.current=null;
@@ -59,6 +62,13 @@ export function SourceListViewItem({
     return()=>document.removeEventListener("pointerdown",handle);
   },[onClickOutside,popupSelector]);
   const activate=(event:ReactMouseEvent<HTMLButtonElement>)=>{
+    if(held.current){
+      held.current=false;
+      event.preventDefault();
+      event.stopPropagation();
+      resetDoubleTap();
+      return;
+    }
     onClick?.(event);
     if(event.defaultPrevented)return;
     const twice=sourceListItemIsDoubleTap(previousClick.current,event.timeStamp);
@@ -80,6 +90,17 @@ export function SourceListViewItem({
     }
   };
   return <button {...buttonProps} type="button" ref={itemRef}
+    onPointerDown={event=>{
+      held.current=false;
+      onPointerDown?.(event);
+    }}
+    onContextMenu={event=>{
+      if(onContextMenu){
+        held.current=true;
+        resetDoubleTap();
+        onContextMenu(event);
+      }
+    }}
     onBlur={event=>{
       onBlur?.(event);
       // A modal/menu or another control between clicks is not a double-tap.

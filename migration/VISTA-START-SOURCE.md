@@ -1186,3 +1186,8 @@ Request combined focused CI on this checkpoint. Search options remains
 an intentional non-original adapter; touch-only long-press interaction
 and source-paired screenshot parity are not yet established. Main and
 frozen source unchanged.
+
+
+## Source ListView held context gesture
+
+Frozen shared~bin~bsod~camera~computer~cpanel~games~installer-screen~notepad~paint~player~recorder~shortcut~49e2ebd6.js module 0616 resets held on pointerdown, sets held in handleOpenMenu, and suppresses the next handleClick. React's shared SourceListViewItem previously did not preserve that guard; a trailing compatibility click after a touch context gesture could affect selection or enter the double-tap path. Add held ref, reset on fresh pointerdown, clear pending double-tap on context menu, consume trailing click before consumer activation. Preserve supplied handlers and regular 400ms activation. Add focused Vista event-sequence regression proving context stays open, folder does not open, and a fresh double click works after Escape. This is synthetic event ordering, not physical touch validation or custom long-press recognition. CI 47272562214 on 804b80e at inspection passed TypeScript, unit, inventory, artwork and build; browser step still running. New shared change awaits next focused CI; no duplicate trigger. Main/frozen source unchanged.
