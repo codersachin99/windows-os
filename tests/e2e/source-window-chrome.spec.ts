@@ -1115,7 +1115,7 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await expect(toolbar.getByRole("button",{name:"Refresh",exact:true})).toHaveCount(0);
     await expect(toolbar.getByRole("button",{name:"Cut",exact:true})).toHaveCount(0);
     await expect(toolbar.getByRole("button",{name:"Copy",exact:true})).toHaveCount(0);
-    for(const label of ["Rename","Delete","Delete permanently","Upload","Paste"]){
+    for(const label of ["Rename","Delete","Delete permanently","Upload","Paste","Restore","Empty Recycle Bin"]){
       await expect(toolbar.getByRole("button",{name:label,exact:true})).toHaveCount(0);
     }
     await expect(win.getByRole("button",{name:"Reload current folder",exact:true})).toBeEnabled();
@@ -1893,18 +1893,21 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   const upload=computer.locator('input[aria-label="Upload files"]');
   const file=(name:string,body:string)=>({name,mimeType:"text/plain",buffer:Buffer.from(body)});
-  const nameA="VistaBin-a.txt",nameB="VistaBin-b.txt";
-  await upload.setInputFiles([file(nameA,"original a"),file(nameB,"original b")]);
+  const nameA="VistaBin-a.txt",nameB="VistaBin-b.txt",nameC="VistaBin-empty-probe.txt";
+  await upload.setInputFiles([file(nameA,"original a"),file(nameB,"original b"),file(nameC,"empty probe")]);
   const row=(name:string)=>computer.locator('[data-test-explorer-item="'+name+'"]');
   await expect(row(nameA)).toBeVisible();
   await expect(row(nameB)).toBeVisible();
   await row(nameA).click();
   await row(nameB).click({modifiers:["Control"]});
+  await row(nameC).click({modifiers:["Control"]});
+  await expect(computer.locator(".explorer-item.is-selected")).toHaveCount(3);
   await computer.getByRole("button",{name:"Organize",exact:true}).click();
   await computer.getByRole("menu",{name:"Organize",exact:true}).getByRole("menuitem",{name:"Delete",exact:true}).click();
   await computer.getByRole("alertdialog",{name:"Confirm file operation"}).getByRole("button",{name:"Yes",exact:true}).click();
   await expect(row(nameA)).toHaveCount(0);
   await expect(row(nameB)).toHaveCount(0);
+  await expect(row(nameC)).toHaveCount(0);
   await upload.setInputFiles(file(nameA,"replacement a"));
   await expect(row(nameA)).toBeVisible();
 
@@ -1913,6 +1916,7 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   const recycled=(name:string)=>bin.locator('[data-test-explorer-item="'+name+'"]');
   await expect(recycled(nameA)).toBeVisible();
   await expect(recycled(nameB)).toBeVisible();
+  await expect(recycled(nameC)).toBeVisible();
   await bin.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
   await bin.getByRole("menuitemradio",{name:"Details",exact:true}).click();
   await expect(bin.locator("[data-test-listview-columnheader] button")).toHaveText(["Name","Date modified","Type","Size"]);
@@ -1922,7 +1926,9 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await recycled(nameA).click();
   await recycled(nameB).click({modifiers:["Control"]});
   await expect(bin.locator(".explorer-item.is-selected")).toHaveCount(2);
-  await bin.locator(".explorer-command").getByRole("button",{name:"Restore",exact:true}).click();
+  await recycled(nameA).click({button:"right"});
+  await expect(bin.locator(".explorer-item.is-selected")).toHaveCount(2);
+  await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Restore",exact:true}).click();
   await expect(recycled(nameB)).toHaveCount(0);
   await expect(recycled(nameA)).toBeVisible();
   await expect(bin.locator(".explorer-error")).toBeVisible();
@@ -1940,12 +1946,32 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await bin.getByRole("menu",{name:"Organize",exact:true}).getByRole("menuitem",{name:"Delete",exact:true}).click();
   await confirmation.getByRole("button",{name:"Yes",exact:true}).click();
   await expect(recycled(nameA)).toHaveCount(0);
+  await expect(recycled(nameC)).toBeVisible();
+  const content=bin.locator(".explorer-content");
+  const background=async()=>{
+    const bounds=(await content.boundingBox())!;
+    await content.click({button:"right",position:{x:Math.max(10,bounds.width-12),y:Math.max(10,bounds.height-12)}});
+  };
+  const emptyAction=bin.locator('[data-test-explorer-context="background"]').getByRole("menuitem",{name:"Empty Recycle Bin",exact:true});
+  await background();
+  await expect(emptyAction).toBeEnabled();
+  await emptyAction.click();
+  const emptyConfirm=bin.getByRole("alertdialog",{name:"Confirm file operation"});
+  await expect(emptyConfirm).toContainText("Permanently delete every item in the Recycle Bin?");
+  await emptyConfirm.getByRole("button",{name:"No",exact:true}).click();
+  await expect(recycled(nameC)).toBeVisible();
+  await background();
+  await emptyAction.click();
+  await emptyConfirm.getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(recycled(nameC)).toHaveCount(0);
   const empty=bin.locator("[data-test-computer-empty]");
   await expect(empty).toHaveText("This folder is empty");
   await expect(empty).toHaveCSS("opacity","0.6");
   await expect(empty).toHaveCSS("padding-top","12px");
   await expect(bin.locator("[data-test-listview-columnheader]")).toHaveCount(0);
-  await expect(bin.locator(".explorer-command").getByRole("button",{name:"Empty Recycle Bin",exact:true})).toBeDisabled();
+  await background();
+  await expect(emptyAction).toBeDisabled();
+  await page.keyboard.press("Escape");
   await bin.locator('[data-source-window-control="close"]').click();
   await row(nameA).dblclick();
   await expect(page.locator('[data-test-window="notepad"] .cm-content')).toContainText("replacement a");

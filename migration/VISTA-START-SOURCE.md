@@ -1102,3 +1102,24 @@ restrictions and search suppression, and assert duplicate controls absent.
 New head unverified; batch next slice with focused CI. Remaining Vista
 Bin Restore/Empty adapters and exact toolbar geometry/visual acceptance
 open. Main/frozen source unchanged.
+
+
+## Vista Bin source Restore/Empty context surfaces
+
+Frozen bin.js at 26b9f0ce is a Computer wrapper with hoistedPath:
+trashPath; no dedicated Restore or Empty toolbar commands. Existing
+sourceBinItemMenu exposes Restore/Delete/disabled Properties, and
+background menu provides Empty Recycle Bin. Remove Vista direct
+Restore/Empty buttons; retain the same metadata safety, batch
+restore collision handling, delete confirmation, and disabled-empty
+gates. Other themes unchanged. The Vista Bin toolbar now consists
+of Organize, conditional disabled Save search and View; no New
+folder in the trash because the port intentionally disallows writes.
+Extend Vista regression with a third trash item, batch restore via
+item context (preserving selection), permanent delete via Organize,
+Empty context cancellation and confirmation, and disabled Empty
+context after clearing the bin. Assert direct duplicate absence.
+Run combined focused CI for 843c5c2 Upload/Paste and this slice.
+Remaining source geometry, narrow/mobile touch context reachability,
+search controls, exact screenshot acceptance still pending; do not
+claim full Vista parity. Main/frozen reference unchanged.

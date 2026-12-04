@@ -1300,9 +1300,9 @@ export function ExplorerApp({
         <button type="button" disabled title="Original Save search is not implemented">
           Save search
         </button>}
-      {isBin ? <>
+      {isBin ? theme!=="winvista"&&<>
         <button disabled={!binRestoreAvailable} onClick={restoreSelection}>Restore</button>
-        {theme!=="winvista"&&<button disabled={!binSelection.length} onClick={requestDelete}>Delete permanently</button>}
+        <button disabled={!binSelection.length} onClick={requestDelete}>Delete permanently</button>
         <button disabled={!state.items.length} onClick={requestEmptyBin}>Empty Recycle Bin</button>
       </> : <>
         {/* Vista's Computer overview and virtual search are not writable
