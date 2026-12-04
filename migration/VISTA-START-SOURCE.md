@@ -1040,3 +1040,25 @@ absence of the duplicate and enabled address refresh for Computer
 and Bin. Combined focused CI for dropdown geometry and Refresh.
 Other non-source toolbar controls need further action/surface audit;
 no full screenshot parity claimed. Main and frozen source unchanged.
+
+
+## Vista toolbar duplicate Cut/Copy removal
+
+CI 47160785779 on e9e94c4 (job 144447321588) completed success:
+873 unit tests in 178 files, 232 focused browser passes, 4 skipped,
+zero failures. Both Vista Computer/Bin menubar tests passed, including
+source dropdown trigger geometry and address refresh correction.
+Frozen computer.js toolbar() exposes Cut and Copy inside Organize
+only. The React Organize and direct toolbar actions call the same
+copySelection handlers with selected/nonprotected path gates. Remove
+only the redundant direct Cut/Copy buttons in Vista; retain context
+and keyboard actions. Paste remains available directly: the source
+Organize Paste requires selection, while the safe clipboard adapter
+must support pasting into an unselected writable destination. Other
+themes unchanged. Extend existing Vista overview/search safety test
+to invoke both Cut and Copy through Organize, check the clipboard
+Paste availability and source-file persistence, then continue its
+existing destination guards. Assert no duplicate Cut/Copy in toolbar.
+New head not yet CI-verified; batch with next focused toolbar slice.
+Next audit Rename/Delete/Upload alternate access and Bin operations.
+No main merge, release or full visual acceptance. Frozen source unchanged.

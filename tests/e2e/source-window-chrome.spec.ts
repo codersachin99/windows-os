@@ -1113,6 +1113,8 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     const organize=toolbar.getByRole("button",{name:"Organize",exact:true});
     const view=toolbar.getByRole("button",{name:"View",exact:true});
     await expect(toolbar.getByRole("button",{name:"Refresh",exact:true})).toHaveCount(0);
+    await expect(toolbar.getByRole("button",{name:"Cut",exact:true})).toHaveCount(0);
+    await expect(toolbar.getByRole("button",{name:"Copy",exact:true})).toHaveCount(0);
     await expect(win.getByRole("button",{name:"Reload current folder",exact:true})).toBeEnabled();
     await expect(organize).toHaveCSS("color","rgb(255, 255, 255)");
     await expect(view).toHaveCSS("color","rgb(255, 255, 255)");
@@ -1643,7 +1645,18 @@ test("Vista Computer overview and search results are not writable folders",async
   const file=win.locator('[data-test-explorer-item="vista-write-target.txt"]');
   await expect(file).toBeVisible();
   await file.click();
-  await toolbar.getByRole("button",{name:"Copy",exact:true}).click();
+  const organize=toolbar.getByRole("button",{name:"Organize",exact:true});
+  const organizeMenu=toolbar.getByRole("menu",{name:"Organize",exact:true});
+  await organize.click();
+  await expect(organizeMenu.getByRole("menuitem",{name:"Cut",exact:true})).toBeEnabled();
+  await organizeMenu.getByRole("menuitem",{name:"Cut",exact:true}).click();
+  await expect(organizeMenu).toHaveCount(0);
+  await expect(toolbar.getByRole("button",{name:"Paste",exact:true})).toBeEnabled();
+  await expect(file).toBeVisible(); // Cut prepares the clipboard, not a deletion.
+  await organize.click();
+  await organizeMenu.getByRole("menuitem",{name:"Copy",exact:true}).click();
+  await expect(organizeMenu).toHaveCount(0);
+  await expect(toolbar.getByRole("button",{name:"Paste",exact:true})).toBeEnabled();
   await nav.getByRole("button",{name:"Computer",exact:true}).click();
   await expect(toolbar.getByRole("button",{name:"Paste",exact:true})).toBeDisabled();
   await content.focus();

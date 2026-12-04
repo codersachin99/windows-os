@@ -1315,8 +1315,13 @@ export function ExplorerApp({
             event.currentTarget.value = "";
           }} />
         <button onClick={requestRename} disabled={state.selected.length !== 1 || protectedSelection}>Rename</button>
-        <button disabled={!state.selected.length || protectedSelection} onClick={() => copySelection("cut")}>Cut</button>
-        <button disabled={!state.selected.length || protectedSelection} onClick={() => copySelection("copy")}>Copy</button>
+        {/* Vista's source toolbar exposes Cut/Copy inside Organize, with
+            the same selection gates and handlers. Keep the existing direct
+            buttons for other themes pending their own toolbar audits. */}
+        {theme!=="winvista"&&<>
+          <button disabled={!state.selected.length || protectedSelection} onClick={() => copySelection("cut")}>Cut</button>
+          <button disabled={!state.selected.length || protectedSelection} onClick={() => copySelection("copy")}>Copy</button>
+        </>}
         <button disabled={!canWriteCurrentFolder||!clipboardState.paths.length} onClick={pasteSelection}>Paste</button>
         <button disabled={!state.selected.length || !trashPath || protectedSelection} onClick={requestDelete}
           title={trashPath ? "Move selected items to the Recycle Bin" : "Source trashPath not mounted"}>Delete</button>
