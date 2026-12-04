@@ -2497,6 +2497,22 @@ test("Vista navigation source scrollbar is independent of folder contents and co
   await thumb.focus();
   await page.keyboard.press("Home");
   await expect.poll(()=>nav.evaluate(el=>el.scrollTop)).toBe(0);
+  // The outer divider and scrollbar swap physical sides under RTL while
+  // commands still act on the same navigation pane.
+  const barOnLeft=()=>host.evaluate(el=>{
+    const bar=el.querySelector('[data-test-scrollbar="vertical"]')!;
+    const pane=el.querySelector(".explorer-navigation")!;
+    return bar.getBoundingClientRect().left<pane.getBoundingClientRect().left;
+  });
+  await expect.poll(barOnLeft).toBe(false);
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect.poll(barOnLeft).toBe(true);
+  await expect(host).toHaveCSS("border-left-width","1px");
+  await vertical.getByRole("button",{name:"Scroll down",exact:true}).click();
+  await expect.poll(()=>nav.evaluate(el=>el.scrollTop)).toBe(20);
+  expect(await content.evaluate(el=>el.scrollTop)).toBe(before);
+  await page.locator("html").evaluate(el=>el.removeAttribute("dir"));
+  await expect.poll(barOnLeft).toBe(false);
   await host.evaluate(el=>{el.style.removeProperty("height");el.style.removeProperty("align-self");});
   await page.setViewportSize({width:390,height:844});
   await expect(host).not.toHaveClass(/is-custom/);

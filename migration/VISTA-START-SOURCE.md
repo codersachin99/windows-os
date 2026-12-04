@@ -1422,3 +1422,16 @@ scrollbar regressions to their own host; add independent navigation overflow,
 arrow/wide transition and location selection coverage. Constrained test height
 is a deterministic browser fixture, not a source layout change. Paired
 reference screenshots and physical touch validation remain pending.
+
+
+## Vista scrollbar verification checkpoint
+
+CI 47306885149 on 8cbcf634 (job 144952066395) passed all enabled
+gates: 881 unit tests in 180 files, source inventory/artwork/Contacts,
+TypeScript and production build, 236 targeted Chromium passes and four
+skipped. The real 48-file vertical scrollbar regression passed on both
+desktop and mobile projects. Navigation host 037b761 is newer than that
+run; extend its regression with physical RTL scrollbar/divider placement,
+independent navigation offset, and LTR restoration. Request one combined
+targeted CI run for the new host and existing content/window regressions.
+Full-suite and paired visual acceptance remain open.
