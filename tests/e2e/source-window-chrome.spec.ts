@@ -1880,13 +1880,33 @@ test("Vista source rubber band selects files from a blank pane and preserves add
   const scrollbar=await content.evaluate(el=>{
     const bar=getComputedStyle(el,"::-webkit-scrollbar");
     const thumb=getComputedStyle(el,"::-webkit-scrollbar-thumb");
+    // Native pseudo-element computed styles can reflect hover depending
+    // on the browser's current scrollbar interaction state. Verify each
+    // exact source declaration separately from that transient paint.
+    const prefix='.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-thumb';
+    const colors:Record<string,string>={};
+    for(const sheet of Array.from(document.styleSheets)){
+      let rules:CSSRuleList;
+      try{rules=sheet.cssRules;}catch{continue;}
+      for(const rule of Array.from(rules)){
+        if(!(rule instanceof CSSStyleRule))continue;
+        const selector=rule.selectorText.replace(/\s+/g,"");
+        for(const state of ["",":hover",":active"]){
+          if(selector===(prefix+state).replace(/\s+/g,""))
+            colors[state||"normal"]=rule.style.borderTopColor;
+        }
+      }
+    }
     return {width:bar.width,height:bar.height,border:thumb.borderTopColor,
-      radius:thumb.borderTopLeftRadius,artwork:thumb.backgroundImage,
+      radius:thumb.borderTopLeftRadius,artwork:thumb.backgroundImage,colors,
       coarse:matchMedia("(pointer:coarse)").matches&&!document.documentElement.classList.contains("has-touchpad")};
   });
   expect(scrollbar.width).toBe(scrollbar.coarse?"22px":"18px");
   expect(scrollbar.height).toBe(scrollbar.width);
-  expect(scrollbar.border).toBe("rgb(142, 143, 143)");
+  expect(scrollbar.colors).toEqual({
+    normal:"rgb(142, 143, 143)",":hover":"rgb(60, 127, 177)",":active":"rgb(109, 145, 171)"
+  });
+  expect([scrollbar.colors.normal,scrollbar.colors[":hover"]]).toContain(scrollbar.border);
   expect(scrollbar.radius).toBe("2px");
   expect(scrollbar.artwork).toContain("data:image/webp;base64,");
   const box=(await content.boundingBox())!;

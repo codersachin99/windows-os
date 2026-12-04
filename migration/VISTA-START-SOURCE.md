@@ -1261,3 +1261,21 @@ unchanged. Five isolated JavaScript Object.is cases passed locally;
 full unit/browser and scrollbar paint verification still pending.
 Trigger one focused CI checkpoint after the repair. Browser tests
 were not reached in the failed run. Main/frozen source unchanged.
+
+
+## Scrollbar paint assertion repair
+
+CI 47286083321 on 735d43e (job 144882970575) passed the repaired
+unit suite and reached browser regressions: 232 passed, 4 skipped,
+2 failed in Vista band regression desktop/mobile. Both stopped at
+thumb border color: expected normal #8e8f8f, received hover #3c7fb1.
+Neither reached new RTL geometry assertions. Chromium's native thumb
+computed style is not a reliable normal-only state contract. Inspect
+the exact normal/hover/active stylesheet declarations through CSSOM,
+assert all three source colors, and require computed color to be the
+normal or hover palette entry. Keep dimension, radius, artwork and
+actual gesture geometry checks. A small local Chromium fixture
+confirmed CSSOM color serialization; it did not reproduce the CI
+hover state. No application behavior changed in this repair. Trigger
+one focused CI checkpoint; full scrollbar and RTL geometry remain
+unverified. Main/frozen source unchanged.
