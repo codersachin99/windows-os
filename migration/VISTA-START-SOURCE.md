@@ -1315,3 +1315,26 @@ rectangle cleanup and a fresh successful tap. Combined focused CI
 covers cc4edce and this repair; physical hardware, custom source
 scrollbar controls and source-paired screenshots remain open.
 Main/frozen reference unchanged.
+
+
+## Original custom scrollbar model extraction
+
+Located actual frozen scrollbar-container and scrollbar implementation
+in src/modules/chunks/shared~bin~bsod~camera~chess~cmd~computer~cpanel~games~mahjong~mouse~notepad~paint~personalize~playe~2fca6577.js module 6fba.
+Source updateScrollbar uses client/scroll extent ratio with 10% floor;
+handleThumbDrag converts pointer delta across available track travel to
+scroll range; handleTrackClick centers the thumb, clamps, and highlights
+track for 200ms. Arrow press scrolls 20px immediately and repeats every
+100ms; context menu also exposes edge/page commands; wrapper observes
+resize, child/class mutation and scroll, hides native bar and reserves
+space for intersecting axes. Add pure sourceScrollbarModel with constants,
+geometry, centered track, drag, arrow/page/edge operations and unit cases.
+Normalize horizontal RTL to physical coordinates as an explicit adapter
+rather than porting the source's negative thumb percentage literally.
+Guard zero range/travel. No visible controls switched in this commit;
+next integrate accessible React DOM bars, pointer capture and observer
+lifecycle with source artwork. Native arrow CSS was not adopted because
+local headless Chromium overlay fixture did not render actionable arrows.
+CI 47289432312 on 708cd6f passed TypeScript, unit, inventory, artwork
+and build at inspection; browser step running. New model awaits next
+combined CI. Main/frozen source unchanged.
