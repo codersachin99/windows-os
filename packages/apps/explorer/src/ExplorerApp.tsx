@@ -195,6 +195,17 @@ export function ExplorerApp({
   const contextRef=useRef<HTMLDivElement>(null);
   const contentRef=useRef<HTMLElement>(null);
   const contentId=useId();
+  const navigationRef=useRef<HTMLElement>(null);
+  const navigationId=useId();
+  // Match the existing responsive navigation breakpoint. The compact strip
+  // retains native horizontal scrolling instead of consuming its 48px height.
+  const [wideNavigation,setWideNavigation]=useState(()=>typeof window!=="undefined"&&window.matchMedia("(min-width:581px)").matches);
+  useEffect(()=>{
+    const query=window.matchMedia("(min-width:581px)");
+    const update=()=>setWideNavigation(query.matches);
+    update();query.addEventListener("change",update);
+    return ()=>query.removeEventListener("change",update);
+  },[]);
   // Both Computer and Bin use real listview item buttons and the
   // focusable folder background as their context-menu anchors.
   const contextReturnFocus=useRef<HTMLElement|null>(null);
@@ -1397,7 +1408,8 @@ export function ExplorerApp({
       {!isBin && showCompanion ? <SearchCompanion key={state.path}
         initialScope={state.path} initialNamePattern={namePattern}
         onSearch={searchInComputer} onClose={() => setShowCompanion(false)} /> :
-      <aside className="explorer-navigation">
+      <SourceScrollbarHost enabled={theme==="winvista"&&wideNavigation} pane={navigationRef} controlsId={navigationId}>
+      <aside id={navigationId} ref={navigationRef} className="explorer-navigation">
         {theme==="winvista" && !isBin ? <>
           <VistaNavigationGroup name="Quick access" header={<span className="explorer-vista-group-label"><img src={navigationArtwork("favorite")??legacyArt.favorite} alt=""/>Quick access</span>}>
             {navigationQuick}
@@ -1412,7 +1424,8 @@ export function ExplorerApp({
           {navigationQuick}
           {navigationDvd}
         </>}
-      </aside>}
+      </aside>
+      </SourceScrollbarHost>}
       <SourceScrollbarHost enabled={theme==="winvista"} pane={contentRef} controlsId={contentId}>
       <section id={contentId} className={"explorer-content" +
           (dropTarget === state.path ? " is-drop-target" : "")}

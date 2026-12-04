@@ -883,7 +883,8 @@ test("Vista Computer navigation uses original treeview paint and real location s
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const nav=page.locator('[data-test-window="computer"] .explorer-navigation');
   await expect(nav).toBeVisible();
-  await expect(nav).toHaveCSS("width","200px");
+  const navigationHost=nav.locator("..");
+  await expect(navigationHost).toHaveCSS("width","200px");
   await expect(nav).toHaveCSS("background-color","rgb(255, 255, 255)");
   await expect(nav).toHaveCSS("overflow-y","auto");
   const computer=nav.getByRole("button",{name:"Computer",exact:true});
@@ -903,7 +904,7 @@ test("Vista Computer navigation uses original treeview paint and real location s
   await expect(computer).not.toHaveAttribute("aria-current","location");
   await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
   await expect(nav).toHaveCSS("padding-right","8px");
-  await expect(nav).toHaveCSS("border-left-width","1px");
+  await expect(navigationHost).toHaveCSS("border-left-width","1px");
   await page.setViewportSize({width:390,height:844});
   await expect(nav).toHaveCSS("overflow-x","auto");
   await expect(nav).toHaveCSS("min-width","0px");
@@ -1877,7 +1878,7 @@ test("Vista source rubber band selects files from a blank pane and preserves add
   await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
   const content=win.locator(".explorer-content");
   await expect(content).toHaveCSS("touch-action","none");
-  const horizontal=win.locator('[data-test-scrollbar="horizontal"]');
+  const horizontal=content.locator("..").locator('[data-test-scrollbar="horizontal"]');
   await expect(horizontal).toBeVisible();
   const coarse=await page.evaluate(()=>matchMedia("(pointer:coarse)").matches&&!document.documentElement.classList.contains("has-touchpad"));
   await expect(horizontal).toHaveCSS("height",coarse?"22px":"18px");
@@ -2365,7 +2366,7 @@ test("Vista vertical source scrollbar follows real file overflow and gesture com
   const win=page.locator('[data-test-window="computer"]');
   await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   const content=win.locator(".explorer-content");
-  const vertical=win.locator('[data-test-scrollbar="vertical"]');
+  const vertical=content.locator("..").locator('[data-test-scrollbar="vertical"]');
   await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
   await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
   await win.locator('input[aria-label="Upload files"]').setInputFiles(
@@ -2461,4 +2462,48 @@ test("Vista vertical source scrollbar follows real file overflow and gesture com
   await win.getByRole("searchbox",{name:"Search files"}).fill("");
   await expect(rows).toHaveCount(48);
   await expect(vertical).toBeVisible();
+});
+
+
+test("Vista navigation source scrollbar is independent of folder contents and compact layout",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const nav=win.locator(".explorer-navigation");
+  const host=nav.locator("..");
+  const content=win.locator(".explorer-content");
+  const vertical=host.locator('[data-test-scrollbar="vertical"]');
+  await expect(host).toHaveClass(/is-custom/);
+  await expect(host).toHaveCSS("width","200px");
+  // Constrain only the actual navigation host to reliably exercise overflow
+  // even on viewports where every real location normally fits.
+  await host.evaluate(el=>{el.style.height="110px";el.style.alignSelf="flex-start";});
+  await expect(vertical).toBeVisible();
+  await expect(nav).toHaveCSS("scrollbar-width","none");
+  const thumb=vertical.getByRole("scrollbar",{name:"Vertical scroll"});
+  await expect(thumb).toHaveAttribute("aria-controls",(await nav.getAttribute("id"))!);
+  const before=await content.evaluate(el=>el.scrollTop);
+  await thumb.focus();
+  await page.keyboard.press("Home");
+  await expect.poll(()=>nav.evaluate(el=>el.scrollTop)).toBe(0);
+  await vertical.getByRole("button",{name:"Scroll down",exact:true}).click();
+  await expect.poll(()=>nav.evaluate(el=>el.scrollTop)).toBe(20);
+  await thumb.click({button:"right"});
+  await page.getByRole("menu",{name:"Scrollbar actions"}).getByRole("menuitem",{name:"Bottom",exact:true}).click();
+  await expect.poll(()=>nav.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop)).toBe(0);
+  expect(await content.evaluate(el=>el.scrollTop)).toBe(before);
+  await thumb.focus();
+  await page.keyboard.press("Home");
+  await expect.poll(()=>nav.evaluate(el=>el.scrollTop)).toBe(0);
+  await host.evaluate(el=>{el.style.removeProperty("height");el.style.removeProperty("align-self");});
+  await page.setViewportSize({width:390,height:844});
+  await expect(host).not.toHaveClass(/is-custom/);
+  await expect(vertical).toHaveCount(0);
+  await expect(nav).toHaveCSS("overflow-x","auto");
+  await page.setViewportSize({width:1280,height:900});
+  await expect(host).toHaveClass(/is-custom/);
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  await expect(nav.getByRole("button",{name:"Documents",exact:true})).toHaveAttribute("aria-current","location");
 });

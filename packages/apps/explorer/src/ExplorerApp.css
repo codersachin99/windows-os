@@ -1151,3 +1151,16 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
 
 /* Custom scrollbar host reserves layout cells; retain native fallback paint. */
 .windows-desktop[data-theme="winvista"] .source-scrollbar-host.is-custom>.explorer-content::-webkit-scrollbar{display:none;}
+
+
+/* Vista desktop navigation reserves its original 200px including the
+   shared scrollbar and outer divider; the compact strip stays native. */
+@media(min-width:581px){
+  .windows-desktop[data-theme="winvista"] .source-scrollbar-host.is-custom:has(>.explorer-navigation){
+    flex:0 0 200px;min-width:200px;box-sizing:border-box;
+    border-inline-end:1px solid rgba(0,0,0,.1);
+  }
+  .windows-desktop[data-theme="winvista"] .source-scrollbar-host.is-custom>.explorer-navigation{
+    flex:none;min-width:0;border:0;
+  }
+}

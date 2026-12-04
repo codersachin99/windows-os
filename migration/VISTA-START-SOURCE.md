@@ -1410,3 +1410,15 @@ focus, so Delete/F2 cannot act on an unrelated selected file.
 Combined CI includes 02c5ab6 context menu and this slice. New assertions
 await verification; navigation host, physical touch hardware and
 paired screenshot acceptance remain pending. Main/frozen source unchanged.
+
+
+## Vista navigation scrollbar host
+
+Reuse the shared source scrollbar for the desktop navigation pane, with its
+own scroll reference and aria-controls target. Reserve the existing 200px
+including the outer divider, mirror the grid in RTL and preserve native
+horizontal scrolling in the compact <=580px adapter. Scope content-pane
+scrollbar regressions to their own host; add independent navigation overflow,
+arrow/wide transition and location selection coverage. Constrained test height
+is a deterministic browser fixture, not a source layout change. Paired
+reference screenshots and physical touch validation remain pending.
