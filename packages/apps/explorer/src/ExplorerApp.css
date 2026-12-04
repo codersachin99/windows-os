@@ -1044,3 +1044,21 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
 .explorer-stage.is-source-vista .explorer-view__icon{
   margin-inline-end:4px;
 }
+
+/* Frozen window-menubar renders winui-menubar.is-toolbar directly, with
+   no outer gap/padding or artificial minimum height. The shared child
+   buttons carry 4px/8px padding; keep the React focusable border and
+   font inheritance while letting that content determine toolbar height. */
+.windows-desktop[data-theme="winvista"] .explorer-stage.is-source-vista .explorer-command{
+  gap:0;padding:0;min-height:0;flex:0 0 auto;
+  align-items:stretch;
+  border-bottom-width:0;
+}
+.explorer-stage.is-source-vista .explorer-command>:is(.explorer-organize,.explorer-view){
+  display:flex;align-items:stretch;
+}
+.explorer-stage.is-source-vista .explorer-command>:is(.explorer-organize,.explorer-view)>button,
+.explorer-stage.is-source-vista .explorer-command>button{
+  min-width:0;min-height:0;padding:4px 8px;
+  display:flex;align-items:center;white-space:nowrap;
+}

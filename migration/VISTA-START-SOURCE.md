@@ -1123,3 +1123,8 @@ Run combined focused CI for 843c5c2 Upload/Paste and this slice.
 Remaining source geometry, narrow/mobile touch context reachability,
 search controls, exact screenshot acceptance still pending; do not
 claim full Vista parity. Main/frozen reference unchanged.
+
+
+## Vista source menubar container spacing
+
+Frozen shared~bin~bsod~camera~computer~cpanel~games~ie~notepad~paint~player~recorder~snipping~themestudio~wordpad.js module 3cb5 renders window-menubar as winui-menubar with is-toolbar and no extra spacing wrapper. Frozen vue-app.css uses display:flex and child button 4px/8px padding, and Vista theme window__menubar has a 1px border with border-bottom:0. Remove the migration 8px/3px gaps, 3px/8px outer padding, 34px minimum height and 49px View minimum width in Vista only. Stretch triggers to the row and preserve logical end alignment. Use natural content-driven height, retaining the existing React button borders and font inheritance; not a measured screenshot height. Add computed CSS and actual LTR edge/row alignment checks to Computer/Bin regression. CI 47270324769 on 0a583f8 was in progress at inspection (TypeScript passed, unit step running). This commit is not in that run; no duplicate CI. Remaining narrow touch behavior, search controls and paired visual acceptance are open. Main/frozen source unchanged.
