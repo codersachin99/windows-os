@@ -230,6 +230,33 @@ export function ExplorerApp({
   const [searchBusy, setSearchBusy] = useState(false);
   const [searchFailed, setSearchFailed] = useState(false);
   const [searchTruncated, setSearchTruncated] = useState(false);
+  // The frozen Vista address bar is followed immediately by the menubar.
+  // Preserve additional port-only filters behind an explicit disclosure.
+  const [vistaSearchOptionsOpen,setVistaSearchOptionsOpen]=useState(false);
+  const vistaSearchOptionsId=useId();
+  const vistaSearchOptionsTrigger=useRef<HTMLButtonElement>(null);
+  const vistaSearchOptionsPanel=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    if(theme!=="winvista"||!vistaSearchOptionsOpen)return;
+    const dismiss=(event:PointerEvent)=>{
+      if(event.target instanceof Node&&
+        !vistaSearchOptionsTrigger.current?.contains(event.target)&&
+        !vistaSearchOptionsPanel.current?.contains(event.target))
+        setVistaSearchOptionsOpen(false);
+    };
+    const escape=(event:globalThis.KeyboardEvent)=>{
+      if(event.key==="Escape"){
+        setVistaSearchOptionsOpen(false);
+        vistaSearchOptionsTrigger.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown",dismiss);
+    document.addEventListener("keydown",escape);
+    return ()=>{
+      document.removeEventListener("pointerdown",dismiss);
+      document.removeEventListener("keydown",escape);
+    };
+  },[theme,vistaSearchOptionsOpen]);
   // Original Computer owns the child SearchDialog and inline SearchCompanion.
   const [showSearchDialog, setShowSearchDialog] = useState(false);
   const [showCompanion, setShowCompanion] = useState(startWithCompanion);
@@ -1250,8 +1277,16 @@ export function ExplorerApp({
       {!instantSearch &&
         <button type="button" onClick={() => runSearch()} disabled={searchBusy}
           aria-label="Find files">Find</button>}
+      {theme==="winvista"&&<button type="button" ref={vistaSearchOptionsTrigger}
+        className="explorer-vista-search-options-trigger" aria-label="Search options"
+        title="Search options" aria-expanded={vistaSearchOptionsOpen}
+        aria-controls={vistaSearchOptionsId}
+        onClick={()=>setVistaSearchOptionsOpen(value=>!value)}>⋯</button>}
     </div>
-    <div className="explorer-search-controls">
+    <div className={"explorer-search-controls"+(theme==="winvista"?" explorer-vista-search-options":"")}
+      id={theme==="winvista"?vistaSearchOptionsId:undefined}
+      ref={vistaSearchOptionsPanel}
+      hidden={theme==="winvista"&&!vistaSearchOptionsOpen}>
       <label><input type="checkbox" checked={state.virtualSearchOptions?.subfolders??subfolders}
         onChange={event => {
           if(state.virtualSearchScope!==undefined&&state.virtualSearchOptions)
@@ -1274,7 +1309,7 @@ export function ExplorerApp({
           Search Companion</button>}
         {onOpenFind && (classicSearchStyle === "find" || classicSearchStyle === null) &&
           <button type="button" aria-label="Advanced Find"
-            onClick={() => onOpenFind(state.path)}>
+            onClick={() => {setVistaSearchOptionsOpen(false);onOpenFind(state.path);}}>
             {classicSearchStyle === "find" ? "Find..." : "Advanced Find..."}</button>}
       </>}
       {virtualSearchHistory&&state.virtualSearchScope!==undefined&&classicSourceSearch&&<button type="button"
@@ -1287,6 +1322,10 @@ export function ExplorerApp({
       {searchBusy && <span role="status">Searching {foldersScanned} folders...</span>}
       {/* Original Computer renders progress in window-addressbar, not here. */}
     </div>
+    {theme==="winvista"&&!vistaSearchOptionsOpen&&<div className="explorer-vista-search-status">
+      {found !== null && <span role="status">{found.length} found{searchTruncated ? " (first 500)" : ""}</span>}
+      {searchBusy && <span role="status">Searching {foldersScanned} folders...</span>}
+    </div>}
     <div className="explorer-command">
       {/* Original bin.js renders Computer at the trash path; both windows
           inherit the same Organize component. Unsafe trash transfer commands

@@ -1060,6 +1060,20 @@ test("Vista instant search uses real Guest results and clears virtual location",
   const search=win.getByRole("searchbox",{name:"Search files"});
   const crumbs=win.getByRole("navigation",{name:"Folder path"});
   await expect(search).toHaveAttribute("placeholder","Search Documents");
+  const options=win.getByRole("button",{name:"Search options",exact:true});
+  const panel=win.locator(".explorer-vista-search-options");
+  await expect(options).toHaveAttribute("aria-expanded","false");
+  await expect(panel).toBeHidden();
+  const addressBox=(await win.locator(".explorer-address").boundingBox())!;
+  const toolbarBox=(await win.locator(".explorer-command").boundingBox())!;
+  expect(Math.abs(toolbarBox.y-addressBox.y-addressBox.height)).toBeLessThan(1);
+  await options.click();
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("textbox",{name:"File name pattern"})).toBeVisible();
+  await expect(panel.getByRole("checkbox",{name:"Search subfolders"})).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(options).toBeFocused();
   await expect(win.locator(".explorer-status")).toHaveCount(0);
   const saveSearch=win.getByRole("button",{name:"Save search",exact:true});
   await expect(saveSearch).toHaveCount(0);
@@ -2089,6 +2103,7 @@ test("Vista directly launched classic Find restores its query through folder his
     name:"VistaDirectFind.txt",mimeType:"text/plain",buffer:Buffer.from("direct find")
   });
   await expect(original.locator('[data-test-explorer-item="VistaDirectFind.txt"]')).toBeVisible();
+  await original.getByRole("button",{name:"Search options",exact:true}).click();
   await original.getByRole("button",{name:"Advanced Find"}).click();
   const find=page.locator('[data-test-window="find"]');
   await find.getByRole("textbox",{name:"Named"}).fill("VistaDirectFind.txt");
@@ -2113,6 +2128,7 @@ test("Vista directly launched classic Find restores its query through folder his
   await expect(crumbs.getByRole("button",{name:"Downloads",exact:true})).toBeVisible();
   await back.click();
   await expect(row).toBeVisible();
+  await results.getByRole("button",{name:"Search options",exact:true}).click();
   await results.getByRole("button",{name:"Clear search",exact:true}).click();
   await expect(results.getByRole("button",{name:"Clear search",exact:true})).toHaveCount(0);
   await expect(crumbs.locator(".explorer-address__source-static")).toHaveCount(0);

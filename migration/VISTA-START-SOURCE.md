@@ -1147,3 +1147,23 @@ search interactions use it. CI 47270324769 on 0a583f8 at inspection:
 TypeScript, unit, source inventory, artwork, build succeeded; browser
 running. New natural menubar spacing and search metrics await combined
 verification. No duplicate CI run. Main/frozen reference unchanged.
+
+
+## Vista compact advanced search disclosure
+
+Frozen computer.js renders window-addressbar immediately followed by
+window-menubar; the permanent React search-controls row is not source.
+Move the existing filters, advanced Find, classic clear and status into
+a collapsed, accessible local popup, opened by a compact Search options
+button adjacent to the search field. This button and popup are explicit
+port-only adapters, not claimed as original Vista UI. Other themes retain
+the original adapter row. Preserve existing search logic, input state,
+result announcements when closed, progress and Search again. Dismiss on
+outside pointer or Escape, return focus on Escape. Update Vista browser
+coverage for contiguous address/toolbar, opening/closing the panel and
+classic Find/clear. Existing status assertions remain usable (closed
+status is visually clipped but accessible). CI 47270324769 was still
+running browser regression step at inspection; earlier checks passed.
+New commit awaits combined CI, not duplicate-triggered. Visual pairing,
+exact touch interactions and source-native replacement for adapter
+remain open. Main and frozen source unchanged.
