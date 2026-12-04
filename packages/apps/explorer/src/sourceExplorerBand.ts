@@ -26,5 +26,5 @@ export function sourceBandEdgeScroll(point:BandPoint,rect:BandRect):BandPoint{
  * the drawn rectangle back into that positioning origin. */
 export function sourceBandHorizontalMetrics(scrollLeft:number,clientWidth:number,scrollWidth:number,rtl:boolean){
   const overflow=rtl?Math.max(0,scrollWidth-clientWidth):0;
-  return {scrollX:scrollLeft+overflow,overlayOffsetX:-overflow};
+  return {scrollX:scrollLeft+overflow,overlayOffsetX:overflow===0?0:-overflow};
 }

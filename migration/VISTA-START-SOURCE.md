@@ -1248,3 +1248,16 @@ behavior and precise border/margin geometry remain outstanding. Add
 computed scrollbar dimensions, border, radius and grip assertions to
 existing Vista band regression. Combined CI includes 299ca53 RTL band
 coordinates and this paint adapter; main/frozen source unchanged.
+
+
+## RTL band zero-offset regression repair
+
+CI 47282183711 on 6b127cf (job 144870188465) passed TypeScript but
+stopped in unit tests: 873 passed, 1 failed. The RTL metrics helper
+returned negative zero when overflow was zero; Vitest deep equality
+correctly distinguished -0 from +0. Normalize the offset to positive
+zero explicitly, leaving nonzero RTL math and all test expectations
+unchanged. Five isolated JavaScript Object.is cases passed locally;
+full unit/browser and scrollbar paint verification still pending.
+Trigger one focused CI checkpoint after the repair. Browser tests
+were not reached in the failed run. Main/frozen source unchanged.
