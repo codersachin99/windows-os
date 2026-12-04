@@ -1338,3 +1338,22 @@ local headless Chromium overlay fixture did not render actionable arrows.
 CI 47289432312 on 708cd6f passed TypeScript, unit, inventory, artwork
 and build at inspection; browser step running. New model awaits next
 combined CI. Main/frozen source unchanged.
+
+
+## SourceScrollbar controlled React control
+
+CI 47289432312 on 708cd6f (job 144893979267) passed: 874 unit
+in 178 files, 234 focused Chromium passes, four skipped, zero failed.
+Both item/background long press, movement cancellation and next tap
+passed in Chromium mobile. Implement reusable SourceScrollbar with
+physical horizontal coordinates, controlled metrics/offset/command
+callbacks, original arrows, immediate 20px command + 100ms repeat,
+centered track click and 200ms flash, pointer-captured thumb drag,
+scale-aware coordinates, pointer cancellation and keyboard/ARIA support.
+Vista skin reuses the frozen up/down arrow SVG and six WebP thumb grips;
+horizontal arrow rotation and physical layout are explicit RTL adapters.
+Add server-rendered component contracts for both axes. No host integration
+yet: Explorer continues using native bars until observer and overflow
+wrapper are ready. Wheel forwarding and scrollbar context menu remain
+open. Combined verification pending; no extra CI triggered yet.
+Main/frozen reference unchanged.
