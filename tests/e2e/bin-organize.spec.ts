@@ -21,7 +21,7 @@ test("source bin.js inherits Computer Organize menu and Close shell lifecycle", 
   await trigger.click();
   const menu=bin.getByRole("menu",{name:"Organize"});
   await expect(menu.getByRole("menuitem")).toHaveText(sourceLabels);
-  await expect(menu.getByRole("separator")).toHaveCount(3);
+  await expect(menu.getByRole("separator")).toHaveCount(4);
   for(const label of sourceLabels.filter(x=>x!=="Close")) {
     await expect(menu.getByRole("menuitem",{name:label,exact:true})).toBeDisabled();
   }

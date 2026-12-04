@@ -16,7 +16,7 @@ test("source Organize menu has original commands, separators, and selection gate
   const expected=["Cut","Copy","Paste","Undo","Redo","Select all","Layout",
     "Folder and search options","Delete","Rename","Remove properties","Properties","Close"];
   await expect(menu.getByRole("menuitem")).toHaveText(expected);
-  await expect(menu.getByRole("separator")).toHaveCount(3);
+  await expect(menu.getByRole("separator")).toHaveCount(4);
   for(const item of ["Cut","Copy","Paste","Undo","Redo","Select all","Layout",
     "Folder and search options","Delete","Rename","Remove properties","Properties"]) {
     await expect(menu.getByRole("menuitem",{name:item,exact:true})).toBeDisabled();

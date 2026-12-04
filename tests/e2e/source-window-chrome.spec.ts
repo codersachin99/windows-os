@@ -1115,6 +1115,9 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     await expect(toolbar.getByRole("button",{name:"Refresh",exact:true})).toHaveCount(0);
     await expect(toolbar.getByRole("button",{name:"Cut",exact:true})).toHaveCount(0);
     await expect(toolbar.getByRole("button",{name:"Copy",exact:true})).toHaveCount(0);
+    for(const label of ["Rename","Delete","Delete permanently"]){
+      await expect(toolbar.getByRole("button",{name:label,exact:true})).toHaveCount(0);
+    }
     await expect(win.getByRole("button",{name:"Reload current folder",exact:true})).toBeEnabled();
     await expect(organize).toHaveCSS("color","rgb(255, 255, 255)");
     await expect(view).toHaveCSS("color","rgb(255, 255, 255)");
@@ -1612,6 +1615,12 @@ test("Vista source inline rename preserves the file extension and supports cance
   await before.click({button:"right"});
   await win.getByRole("menuitem",{name:"Rename",exact:true}).click();
   await expect(rename).toBeFocused();
+  await rename.press("Escape");
+  await expect(before).toBeVisible();
+  await before.click();
+  await win.getByRole("button",{name:"Organize",exact:true}).click();
+  await win.getByRole("menu",{name:"Organize",exact:true}).getByRole("menuitem",{name:"Rename",exact:true}).click();
+  await expect(rename).toBeFocused();
   await rename.fill("VistaAfter");
   await rename.press("Enter");
   await expect(before).toHaveCount(0);
@@ -1870,7 +1879,8 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await expect(row(nameB)).toBeVisible();
   await row(nameA).click();
   await row(nameB).click({modifiers:["Control"]});
-  await computer.locator(".explorer-command").getByRole("button",{name:"Delete",exact:true}).click();
+  await computer.getByRole("button",{name:"Organize",exact:true}).click();
+  await computer.getByRole("menu",{name:"Organize",exact:true}).getByRole("menuitem",{name:"Delete",exact:true}).click();
   await computer.getByRole("alertdialog",{name:"Confirm file operation"}).getByRole("button",{name:"Yes",exact:true}).click();
   await expect(row(nameA)).toHaveCount(0);
   await expect(row(nameB)).toHaveCount(0);
@@ -1904,8 +1914,9 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await expect(confirmation).toContainText("Are you sure you want to permanently delete VistaBin-a.txt from the computer?");
   await confirmation.getByRole("button",{name:"No",exact:true}).click();
   await expect(recycled(nameA)).toBeVisible();
-  await recycled(nameA).click({button:"right"});
-  await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Delete",exact:true}).click();
+  await recycled(nameA).click();
+  await bin.getByRole("button",{name:"Organize",exact:true}).click();
+  await bin.getByRole("menu",{name:"Organize",exact:true}).getByRole("menuitem",{name:"Delete",exact:true}).click();
   await confirmation.getByRole("button",{name:"Yes",exact:true}).click();
   await expect(recycled(nameA)).toHaveCount(0);
   const empty=bin.locator("[data-test-computer-empty]");

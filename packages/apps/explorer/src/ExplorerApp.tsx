@@ -1302,7 +1302,7 @@ export function ExplorerApp({
         </button>}
       {isBin ? <>
         <button disabled={!binRestoreAvailable} onClick={restoreSelection}>Restore</button>
-        <button disabled={!binSelection.length} onClick={requestDelete}>Delete permanently</button>
+        {theme!=="winvista"&&<button disabled={!binSelection.length} onClick={requestDelete}>Delete permanently</button>}
         <button disabled={!state.items.length} onClick={requestEmptyBin}>Empty Recycle Bin</button>
       </> : <>
         {/* Vista's Computer overview and virtual search are not writable
@@ -1314,17 +1314,16 @@ export function ExplorerApp({
             upload(event.currentTarget.files);
             event.currentTarget.value = "";
           }} />
-        <button onClick={requestRename} disabled={state.selected.length !== 1 || protectedSelection}>Rename</button>
-        {/* Vista's source toolbar exposes Cut/Copy inside Organize, with
-            the same selection gates and handlers. Keep the existing direct
-            buttons for other themes pending their own toolbar audits. */}
+        {/* Vista exposes selection commands inside Organize. Keep the
+            duplicate direct buttons for other themes pending their audits. */}
         {theme!=="winvista"&&<>
+          <button onClick={requestRename} disabled={state.selected.length !== 1 || protectedSelection}>Rename</button>
           <button disabled={!state.selected.length || protectedSelection} onClick={() => copySelection("cut")}>Cut</button>
           <button disabled={!state.selected.length || protectedSelection} onClick={() => copySelection("copy")}>Copy</button>
         </>}
         <button disabled={!canWriteCurrentFolder||!clipboardState.paths.length} onClick={pasteSelection}>Paste</button>
-        <button disabled={!state.selected.length || !trashPath || protectedSelection} onClick={requestDelete}
-          title={trashPath ? "Move selected items to the Recycle Bin" : "Source trashPath not mounted"}>Delete</button>
+        {theme!=="winvista"&&<button disabled={!state.selected.length || !trashPath || protectedSelection} onClick={requestDelete}
+          title={trashPath ? "Move selected items to the Recycle Bin" : "Source trashPath not mounted"}>Delete</button>}
       </>}
       {/* Frozen Vista Computer.toolbar() has no Refresh command. Its
           address-bar refresh and background context action use the same

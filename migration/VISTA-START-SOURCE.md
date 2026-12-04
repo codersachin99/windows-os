@@ -1062,3 +1062,22 @@ existing destination guards. Assert no duplicate Cut/Copy in toolbar.
 New head not yet CI-verified; batch with next focused toolbar slice.
 Next audit Rename/Delete/Upload alternate access and Bin operations.
 No main merge, release or full visual acceptance. Frozen source unchanged.
+
+
+## Vista toolbar duplicate Rename/Delete removal
+
+Frozen Computer.toolbar() exposes Rename and Delete in Organize;
+bin.js inherits that menu. Existing React handlers requestRename and
+requestDelete are shared by direct toolbar and Organize commands.
+Remove only redundant direct Rename/Delete (Computer) and Delete
+permanently (Bin) buttons in Vista. Preserve F2, item context actions,
+inline extension-preserving rename, protected-root and single-selection
+checks, safe trash-path selection and confirmation before mutation.
+Retain Restore, Empty Recycle Bin, Upload and Paste adapter controls.
+Extend Vista regression to invoke Organize Rename and verify bytes,
+retain context/F2 cancellation, use Organize Delete for Computer batch
+recycle and Bin permanent confirm while preserving context cancellation.
+Assert absent duplicate buttons. Update two existing generic Organize
+browser tests from three to four separators (source Select all divider).
+Combined focused CI for b3725c3 Cut/Copy and this slice. Full acceptance
+and source-paired visual parity remain pending. Main/frozen source unchanged.
