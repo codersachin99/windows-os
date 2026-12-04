@@ -73,8 +73,9 @@ export function useSourceExplorerLongPress(
     const nativeMenu=(event:MouseEvent)=>{
       const pointerType=(event as PointerEvent).pointerType||lastPointerType;
       if(!event.isTrusted||pointerType!=="touch"||!inPane(event.target)||editable(event.target))return;
-      // Only intercept an active pane gesture or its trailing native menu.
-      if(!gesture&&event.timeStamp>suppressUntil)return;
+      // Frozen 74d3 blocks trusted touch context menus even after a
+      // movement cancellation. Otherwise a late native menu can bypass
+      // the 10px tolerance. Scope that rule to this pane only.
       event.preventDefault();
       event.stopImmediatePropagation();
       if(gesture)gesture.nativeBlocked=true;

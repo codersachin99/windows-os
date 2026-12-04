@@ -1298,3 +1298,20 @@ inventory/artwork and build; browser step in progress. This commit is
 not in that run; no redundant CI. Original scrollbar custom controls,
 physical touch hardware and paired visual acceptance remain outstanding.
 Main/frozen source unchanged.
+
+
+## Vista touch context cancellation checkpoint
+
+CI 47288013302 on 0fb700f (job 144889304394) passed: 874 unit tests
+in 178 files, 234 focused Chromium passes, four skipped, zero failures.
+Both Vista RTL band geometry and source scrollbar palette regressions
+passed on desktop/mobile. Frozen plugin-longpress.js 74d3 blocks trusted
+touch contextmenu even when a gesture has been cleared; the initial
+pane adapter allowed a native context menu after movement cancellation.
+Remove the active-gesture requirement for the native blocker, retaining
+Vista pane scoping and editable exclusions. Extend mobile CDP regression
+with >10px movement cancellation, pointer cancellation before hold,
+rectangle cleanup and a fresh successful tap. Combined focused CI
+covers cc4edce and this repair; physical hardware, custom source
+scrollbar controls and source-paired screenshots remain open.
+Main/frozen reference unchanged.

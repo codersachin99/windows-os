@@ -2043,6 +2043,22 @@ test("Vista source touch selection keeps disabled checkboxes hidden and overview
       await expect(a).not.toHaveClass(/is-selected/);
       await page.keyboard.press("Escape");
       await expect(bg).toHaveCount(0);
+      const x=box.x+box.width-40,y=box.y+box.height-40;
+      // More than the original 10px tolerance cancels a hold even if
+      // the finger remains down for longer than the 600ms threshold.
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x-24,y}]});
+      await page.waitForTimeout(650);
+      await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      await expect(bg).toHaveCount(0);
+      await expect(itemMenu).toHaveCount(0);
+      await expect(win.locator("[data-test-explorer-band]")).toHaveCount(0);
+      // A cancelled short gesture must not leave its timer armed.
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]});
+      await page.waitForTimeout(650);
+      await expect(bg).toHaveCount(0);
+      await expect(itemMenu).toHaveCount(0);
       await b.tap();
       await expect(b).toHaveClass(/is-selected/);
     }finally{
