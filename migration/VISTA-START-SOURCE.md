@@ -1375,3 +1375,21 @@ checks. Trigger combined focused CI for model, component and host.
 Remaining: actual vertical/thumb/hold/track/touch tests, exact source
 scrollbar context menu, cross-axis resize edge cases and paired visual
 acceptance. Main/frozen source unchanged.
+
+
+## Source scrollbar context menu
+
+Frozen main.js scrollbar__menu items: Scroll here, separator, Top/Left
+edge, Bottom/Right edge, separator, Page up/left, Page down/right,
+separator, Scroll up/left, Scroll down/right. Port all seven commands
+through the controlled model, preserving centered Scroll here. Body
+portal avoids clipped host/frame; use existing desktop menu edge flip
+and clamp, keyboard arrows, Escape, outside dismissal, focus return.
+Menu paint uses Vista base-menu palette with local width/row sizing
+as an adapter, not measured source parity. Extend existing horizontal
+browser test with command order, three separators, edge commands and
+Escape focus. CI 47303791983 on d047533 at inspection passed TypeScript,
+unit, inventory, artwork and build, browser running. New menu awaits
+combined verification; no duplicate CI. Vertical interaction coverage,
+menu exact visual acceptance and navigation host still pending.
+Main/frozen reference unchanged.

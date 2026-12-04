@@ -1,4 +1,7 @@
-import {useEffect,useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent} from "react";
+import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties,type PointerEvent as ReactPointerEvent} from "react";
+import {createPortal} from "react-dom";
+import {sourceDesktopMenuPosition} from "./sourceDesktopMenuPosition";
+import {sourceMenuArrowFocus} from "./sourceMenuKeyboard";
 import {
   sourceScrollbarDragOffset,sourceScrollbarTrackOffset,
   SOURCE_SCROLLBAR_REPEAT_MS,SOURCE_SCROLLBAR_TRACK_FLASH_MS,
@@ -27,6 +30,39 @@ interface Drag{
 export function SourceScrollbar({orientation,metrics,controlsId,onOffset,onCommand}:SourceScrollbarProps){
   const horizontal=orientation==="horizontal";
   const track=useRef<HTMLDivElement>(null);
+  const menuRef=useRef<HTMLDivElement>(null);
+  const returnFocus=useRef<HTMLElement|null>(null);
+  const [menu,setMenu]=useState<{x:number;y:number;point:number;rtl:boolean;font:string}|null>(null);
+  const [menuPosition,setMenuPosition]=useState({x:0,y:0});
+  const dismiss=(restore=false)=>{
+    setMenu(null);
+    if(restore)returnFocus.current?.focus({preventScroll:true});
+  };
+  useLayoutEffect(()=>{
+    if(!menu||!menuRef.current)return;
+    const box=menuRef.current.getBoundingClientRect();
+    setMenuPosition(sourceDesktopMenuPosition(menu,{width:box.width,height:box.height},
+      {width:window.innerWidth,height:window.innerHeight}));
+    menuRef.current.querySelector<HTMLButtonElement>("button")?.focus({preventScroll:true});
+  },[menu]);
+  useEffect(()=>{
+    if(!menu)return;
+    const outside=(event:PointerEvent)=>{
+      if(event.target instanceof Node&&!menuRef.current?.contains(event.target))dismiss();
+    };
+    const escape=(event:KeyboardEvent)=>{
+      if(event.key==="Escape"){event.preventDefault();event.stopPropagation();dismiss(true);}
+    };
+    const resize=()=>dismiss();
+    window.addEventListener("pointerdown",outside,true);
+    window.addEventListener("keydown",escape,true);
+    window.addEventListener("resize",resize);
+    return ()=>{
+      window.removeEventListener("pointerdown",outside,true);
+      window.removeEventListener("keydown",escape,true);
+      window.removeEventListener("resize",resize);
+    };
+  },[menu]);
   const drag=useRef<Drag|null>(null);
   const repeat=useRef<ReturnType<typeof setInterval>|null>(null);
   const flash=useRef<ReturnType<typeof setTimeout>|null>(null);
@@ -104,8 +140,28 @@ export function SourceScrollbar({orientation,metrics,controlsId,onOffset,onComma
       onPointerUp={stopRepeat} onPointerCancel={stopRepeat} onLostPointerCapture={stopRepeat}
       onPointerLeave={stopRepeat} onClick={event=>{if(event.detail===0)command.current(direction);}}/>
   );
+  const menuItems:{label:string;action:SourceScrollbarCommand|"here";divider?:boolean}[]=[
+    {label:"Scroll here",action:"here",divider:true},
+    {label:horizontal?"Left edge":"Top",action:"start"},
+    {label:horizontal?"Right edge":"Bottom",action:"end",divider:true},
+    {label:horizontal?"Page left":"Page up",action:"pageBackward"},
+    {label:horizontal?"Page right":"Page down",action:"pageForward",divider:true},
+    {label:horizontal?"Scroll left":"Scroll up",action:"backward"},
+    {label:horizontal?"Scroll right":"Scroll down",action:"forward"}
+  ];
   return <div className={"source-vista-scrollbar scrollbar"+(horizontal?" is-horizontal":"")}
-    data-test-scrollbar={orientation} onContextMenu={event=>{event.preventDefault();event.stopPropagation();}}>
+    data-test-scrollbar={orientation} onContextMenu={event=>{
+      event.preventDefault();event.stopPropagation();
+      const bounds=track.current?.getBoundingClientRect();
+      if(!bounds||!metrics.range)return;
+      stopRepeat();
+      returnFocus.current=event.target instanceof HTMLElement?event.target:null;
+      setMenuPosition({x:event.clientX,y:event.clientY});
+      setMenu({x:event.clientX,y:event.clientY,
+        point:((horizontal?event.clientX:event.clientY)-(horizontal?bounds.left:bounds.top))/scale(),
+        rtl:getComputedStyle(event.currentTarget.closest(".source-scrollbar-host")??event.currentTarget).direction==="rtl",
+        font:getComputedStyle(event.currentTarget).font});
+    }}>
     {arrow("backward",horizontal?"is-left":"is-up")}
     <div className="source-scrollbar-track" ref={track} onPointerDown={trackPress}>
       {trackFlash&&<div aria-hidden="true" className={"source-scrollbar-flash is-"+trackFlash}
@@ -126,5 +182,26 @@ export function SourceScrollbar({orientation,metrics,controlsId,onOffset,onComma
         }}/>
     </div>
     {arrow("forward",horizontal?"is-right":"is-down")}
+    {menu&&createPortal(<div ref={menuRef} role="menu" aria-label="Scrollbar actions"
+      className="source-scrollbar-menu" dir={menu.rtl?"rtl":"ltr"}
+      style={{left:menuPosition.x,top:menuPosition.y,font:menu.font}}
+      onContextMenu={event=>{event.preventDefault();event.stopPropagation();}}
+      onPointerDown={event=>event.stopPropagation()}
+      onKeyDown={event=>{
+        if(sourceMenuArrowFocus(menuRef.current,event.target,event.key)){
+          event.preventDefault();event.stopPropagation();
+        }
+        if(event.key==="Tab")dismiss();
+      }}>
+      {menuItems.map(item=><div className="source-scrollbar-menu-row" key={item.action}>
+        <button role="menuitem" type="button" onClick={event=>{
+          event.stopPropagation();
+          if(item.action==="here")onOffset(sourceScrollbarTrackOffset(menu.point,length(),metrics));
+          else command.current(item.action);
+          dismiss(true);
+        }}>{item.label}</button>
+        {item.divider&&<div role="separator"/>}
+      </div>)}
+    </div>,document.body)}
   </div>;
 }
