@@ -1786,3 +1786,24 @@ awaits focused CI. Original separate window association lifecycle,
 member app launch/search and nested ZIPs remain unmigrated.
 Full browser acceptance and paired visuals remain open.
 Main and frozen reference unchanged.
+
+
+## Verified ZIP browsing and inherited ZIP artwork
+
+CI 47547210342 on 2e4598c (job 145758423471) passed TypeScript,
+180 unit test files and 248 targeted Chromium browser tests,
+four skipped, zero failures. The new ZIP Open, history, nested
+breadcrumb, binary download and read-only workflow passed both
+desktop and mobile. Frozen 4cca.p classifies ZIP as zip; the
+icons.registry.json default supplies zip.f4f09d10.webp and
+zip-s.60809c6d.webp, with no Vista override. Import exact original
+blobs f17c88e8b95b9efbe9d7c0ed0fa5f1a2a3d57346 and
+72845a36ed5b33ce92c24e54967ca692f56213f3, respectively. Map them
+through the shared default icon registry, preserving explicit
+ChromeOS, Ubuntu/Kubuntu, Aero Noir, Oxygen and Onebit ZIP overrides.
+Unit tests cover inherited and explicit full ZIP artwork; extend
+Vista browsing regression to check actual original loaded image.
+Small ZIP artwork is available in registry but no new small-icon
+rendering path is introduced in this slice. Request focused CI.
+Member app associations, source separate-window lifecycle and paired
+visual acceptance remain outstanding. Main/frozen unchanged.
