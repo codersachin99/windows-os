@@ -1799,6 +1799,20 @@ test("Vista Sort by cascade orders real files and retains sort radio state",asyn
     await expect(submenu.getByRole("menuitemradio")).toHaveCount(6);
   };
   const order=async()=>entries.evaluateAll(rows=>rows.map(row=>row.getAttribute("data-test-explorer-item")));
+  await content.click({button:"right",position:{x:Math.max(10,(await content.boundingBox())!.width-12),y:Math.max(10,(await content.boundingBox())!.height-12)}});
+  await win.locator("[data-test-explorer-context-new]").click();
+  const newMenu=win.getByRole("menu",{name:"New",exact:true});
+  await expect(newMenu).toBeVisible();
+  for(const [kind,path] of [["folder","folder-s.4debcf84.webp"],["richtext","wordpad.580596f1.webp"],["text","text-s.3a41b2f4.webp"]]){
+    const img=newMenu.locator('[data-test-explorer-context-new-kind="'+kind+'"] img');
+    await expect(img).toHaveAttribute("src","/assets/images/"+path);
+    await expect(img).toHaveCSS("width","16px");
+    await expect(img).toHaveCSS("height","16px");
+    await expect(img).toHaveCSS("left","6px");
+    await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.keyboard.press("Escape");
+  await expect(newMenu).toHaveCount(0);
   await openSort();
   const root=win.getByRole("menu",{name:"Folder actions",exact:true});
   await expect(root.locator(":scope > .explorer-context-separator").first()).toHaveCSS("height","1px");
@@ -2191,6 +2205,10 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   const emptyAction=bin.locator('[data-test-explorer-context="background"]').getByRole("menuitem",{name:"Empty Recycle Bin",exact:true});
   await background();
   await expect(emptyAction).toBeEnabled();
+  const emptyIcon=emptyAction.locator("img");
+  await expect(emptyIcon).toHaveAttribute("src","/assets/images/bin.7193a1d7.webp");
+  await expect(emptyIcon).toHaveCSS("width","16px");
+  await expect.poll(()=>emptyIcon.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await emptyAction.click();
   const emptyConfirm=bin.getByRole("alertdialog",{name:"Confirm file operation"});
   await expect(emptyConfirm).toContainText("Permanently delete every item in the Recycle Bin?");
