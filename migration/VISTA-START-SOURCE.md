@@ -1556,3 +1556,22 @@ command order are unchanged. CI 47535131944 not yet confirmed successful at insp
 new indicator commits need combined verification. Source input/label
 markup is adapted to React buttons, and screenshot acceptance remains
 open. Main/frozen reference unchanged.
+
+
+## Vista context theme cascade repair
+
+CI 47535131944 on c0748e6 (job 145720742958) passed TypeScript
+and unit tests but had 238 targeted browser passes, four skipped,
+four failures. Sort by root padding stayed 4px instead of 2px and
+file action color stayed #1b3956 instead of black, on both projects.
+The later-imported sourceExplorerContextTheme.css grouped Vista with
+Win7/Aero/Basic 1 and overrode the dedicated Vista rules in
+ExplorerApp.css. Remove Vista only from the shared selectors,
+including RTL gutter and row offsets; keep all other themes intact.
+Preserve explicit gutter/row z-index and top inset in the dedicated
+skin. Keep the protected-folder New absence assertion on its stable
+command selector rather than obsolete arrow text. Do not relax any
+failed computed-style checks. Request combined CI including the new
+radio and disclosure indicators; command grouping is deferred until
+the repair passes. No paired screenshot acceptance. Main and frozen
+reference unchanged.
