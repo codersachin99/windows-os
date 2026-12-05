@@ -1763,3 +1763,26 @@ ZIP file Open is still deliberately not wired in this slice; integration
 and end-to-end read-only acceptance are next, pending combined CI.
 Member file opening/search remain unsupported until safe adapters exist.
 Main/frozen reference unchanged.
+
+
+## Explorer ZIP Open integration
+
+CI 47546185013 on 24ffde0 (job 145755218258) passed TypeScript,
+180 unit test files, 246 targeted Chromium browser tests, four
+skipped and zero failures. ZIP-only predicate, provider, session
+tests and inactive UI guards cleared the combined gates.
+Connect ordinary ZIP file Open to session.openArchive after the
+Bin and active archive member guards, using the existing Explorer
+window as the local association adapter. Reuse existing source
+breadcrumb path construction and Back/Forward controls; do not add
+an Up button to Vista. Clear stale rows when crossing the archive
+namespace boundary so virtual items cannot become writable rows
+during asynchronous ordinary-folder loading. Add real Vista browser
+coverage for context Open, nested folder, breadcrumb and history
+navigation, exact binary download, read-only item and Organize
+menus, disabled search/upload/drop, keyboard mutation attempts,
+leaving the archive and double-click re-entry. The new integration
+awaits focused CI. Original separate window association lifecycle,
+member app launch/search and nested ZIPs remain unmigrated.
+Full browser acceptance and paired visuals remain open.
+Main and frozen reference unchanged.
