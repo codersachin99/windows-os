@@ -2428,6 +2428,7 @@ test("Vista item context gesture consumes trailing click before a fresh double t
   await expect(menu.getByRole("menuitem",{name:"Open",exact:true})).toHaveCSS("font-weight","700");
   await expect(menu.getByRole("menuitem",{name:"Send to",exact:true})).toHaveCount(1);
   await expect(menu.locator(":scope > .explorer-context-separator")).toHaveCount(4);
+  await expect(menu.locator(':scope > button[role="menuitem"]')).toHaveText(["Open","Send to","Cut","Copy","Delete","Rename","Properties"]);
   await row.evaluate(node=>(node as HTMLButtonElement).click());
   await expect(menu).toBeVisible();
   await expect(row).toBeVisible();
