@@ -1900,6 +1900,17 @@ test("Vista source rubber band selects files from a blank pane and preserves add
   await expect(scrollMenu).toBeVisible();
   await expect(scrollMenu.getByRole("menuitem")).toHaveText(["Scroll here","Left edge","Right edge","Page left","Page right","Scroll left","Scroll right"]);
   await expect(scrollMenu.getByRole("separator")).toHaveCount(3);
+  await expect(scrollMenu).toHaveCSS("width","180px");
+  await expect(scrollMenu.getByRole("menuitem").first()).toHaveCSS("padding-top","4px");
+  await expect(scrollMenu.getByRole("separator").first()).toHaveCSS("height","1px");
+  await expect(scrollMenu.getByRole("separator").first()).toHaveCSS("margin-top","4px");
+  const gutter=await scrollMenu.evaluate(el=>{
+    const style=getComputedStyle(el,"::before");
+    return {width:style.width,offset:style.insetInlineStart,shadow:style.boxShadow};
+  });
+  expect(gutter.width).toBe("2px");
+  expect(gutter.offset).toBe("30px");
+  expect(gutter.shadow).not.toBe("none");
   await scrollMenu.getByRole("menuitem",{name:"Right edge"}).click();
   await expect(scrollMenu).toHaveCount(0);
   await expect.poll(()=>content.evaluate(el=>el.scrollWidth-el.clientWidth-el.scrollLeft)).toBe(0);
