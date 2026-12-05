@@ -1853,3 +1853,23 @@ unchanged image URL across view modes. Request combined CI for the
 Desktop correction and prior five-icon browser regression. No
 new rendering implementation in this slice; paired visuals remain
 outstanding. Main/frozen reference unchanged.
+
+
+## Verified inherited artwork and list highlight paint
+
+CI 47552827294 on 2414437 (job 145776171235) passed TypeScript,
+180 unit test files and 250 targeted Chromium browser tests,
+four skipped, zero failures. The five original inherited icons
+and all eight source view image sizes passed desktop/mobile.
+Compare frozen theme-winvista-scss.js ListView paint: the existing
+3px radius, hover #b8d6fc, active/focus #7da2ce, gradients,
+white inset border and Content row divider match. Preserve them.
+Frozen shared ListviewItem 49e2ebd6.css specifies
+.listview__item-highlight background #fff38c, not the existing
+approximation #ffe38c. Correct the shared Explorer highlight;
+retain semantic mark rather than converting to an unannotated span.
+Extend real Vista instant-search and list-paint regressions for
+highlight text/color, inset shadow, focused versus selected rows,
+and Content divider size/position/last-row omission. Request focused
+CI. Paired visual acceptance and other theme audits remain open.
+Main/frozen unchanged.
