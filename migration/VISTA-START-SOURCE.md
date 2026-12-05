@@ -1538,3 +1538,21 @@ Add assertions to existing Sort by, held item gesture and Bin
 empty-action regressions. Request combined focused CI; exact screenshot
 pairing and original radio/arrow artwork remain open. Main/frozen
 reference unchanged.
+
+
+## Vista context menu indicators
+
+Frozen vue-app.css defines a 6px menu radio and 4px border submenu
+triangle. Frozen theme-winvista-scss.js adds the 22px checked overlay,
+#b3d3f9 outline, radial #d5d4ea/#333583 dot with #1a1490 border,
+and logical offset (22px - 6px)/2. Apply these to the actual React
+menuitemradio buttons via aria-checked pseudo-elements; remove Vista
+text checkmarks and full-width spaces. Replace View, Sort by and New
+text arrows with the shared CSS triangle, also adding it to Send to.
+Keep the existing keyboard and cascade placement adapters and other
+theme labels. Browser assertions cover checked/unchecked appearance,
+clean label, and LTR/RTL arrow mirroring. Existing menu widths and
+command order are unchanged. CI 47535131944 not yet confirmed successful at inspection;
+new indicator commits need combined verification. Source input/label
+markup is adapted to React buttons, and screenshot acceptance remains
+open. Main/frozen reference unchanged.
