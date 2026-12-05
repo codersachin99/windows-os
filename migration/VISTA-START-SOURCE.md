@@ -1435,3 +1435,19 @@ run; extend its regression with physical RTL scrollbar/divider placement,
 independent navigation offset, and LTR restoration. Request one combined
 targeted CI run for the new host and existing content/window regressions.
 Full-suite and paired visual acceptance remain open.
+
+
+## Vista scrollbar popup base-menu geometry
+
+Compare frozen vue-app.css and theme-winvista-scss.js: base menu
+minimum width 180px, offset 28px, padding 2px, row line-height 1.25rem
+and block padding 4px; Vista gutter 2px at logical offset 30px,
+separator height 1px and block margin 4px. Replace local 164px/24px
+adapter with these source values, mirror gutter shadow in RTL and
+retain bounded fixed portal. Width is a bounded 180px adapter rather
+than an unrestricted intrinsic minimum. Add horizontal menu computed
+geometry assertions. 22fe076 had no visible push, dispatch or PR run
+at inspection; request combined CI on 3e8830b. Source scrollbar-specific
+main.js rule was not independently located in this pass; paired visual
+acceptance and new navigation verification remain open. Main and frozen
+reference unchanged.
