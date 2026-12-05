@@ -1206,3 +1206,24 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
   flex-shrink:0;height:1px;margin:4px 0;margin-inline-start:calc(var(--menu-offset) + 2px);
   background:none;box-shadow:inset 0 1px rgba(0,0,0,.1490196078),0 1px #fff;
 }
+
+
+/* Frozen Vista checked menu radio and shared submenu triangle.
+   The React button carries aria-checked instead of an input/label pair. */
+.windows-desktop[data-theme="winvista"] .explorer-context-menu__submenu>button[role="menuitemradio"][aria-checked="true"]::before{
+  content:"";position:absolute;pointer-events:none;width:22px;height:22px;top:0;
+  inset-inline-start:0;border-radius:inherit;
+  background:linear-gradient(rgba(255,255,255,.6),rgba(230,236,245,.8) 90%,rgba(255,255,255,.8));
+  box-shadow:0 0 0 1px #b3d3f9;
+}
+.windows-desktop[data-theme="winvista"] .explorer-context-menu__submenu>button[role="menuitemradio"][aria-checked="true"]::after{
+  content:"";position:absolute;pointer-events:none;width:6px;height:6px;box-sizing:border-box;
+  top:calc(50% - 3px);inset-inline-start:8px;border-radius:50%;
+  background:radial-gradient(circle at 75% 25%,#d5d4ea,#333583);
+  border:1px solid #1a1490;
+}
+.windows-desktop[data-theme="winvista"] .explorer-context-menu>button[aria-haspopup="menu"]::after{
+  content:"";position:absolute;pointer-events:none;top:50%;inset-inline-end:2px;
+  width:0;height:0;transform:translateY(-50%);border:4px solid transparent;
+  border-inline-start-color:currentColor;
+}
