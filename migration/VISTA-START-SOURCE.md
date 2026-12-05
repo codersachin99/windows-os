@@ -1615,3 +1615,21 @@ Empty Recycle Bin commands, with decorative empty alt text, original
 opacity are a local visual adapter. Browser assertions verify loaded
 images and slot geometry. New artwork changes await focused CI;
 paired visual and full acceptance remain open. Main/frozen unchanged.
+
+
+## Vista context intrinsic dimensions and artwork verification
+
+CI 47537584834 on cffdaa3 (job 145728369411) passed 180 unit
+test files and 242 targeted Chromium browser tests, four skipped,
+zero failures. New and Empty Recycle Bin artwork assertions passed
+desktop/mobile. Frozen vue-app.css .winui-menu uses a 180px minimum
+and nowrap command labels. Replace the fixed 205px Vista root and
+submenu widths with intrinsic max-content sizing, 180px minimum
+and viewport-bound width. Keep existing measured side-flipping and
+stacking adapters. New and Sort by assertions cover minimum width,
+actual short-label submenu width and original New command inventory.
+No changes to file operation availability: mapped directories still
+need a host permission adapter, protected/virtual locations stay
+read-only, and unavailable source services remain disabled. Request
+focused CI for sizing; full inventory audit, narrow viewport cascade
+acceptance and paired screenshots remain open. Main/frozen unchanged.
