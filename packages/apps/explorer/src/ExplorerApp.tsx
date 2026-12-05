@@ -1650,7 +1650,7 @@ export function ExplorerApp({
           }}
           onClick={()=>setContext(current=>current?{
             ...current,viewOpen:true,newOpen:false,sortOpen:false
-          }:current)}>View ▸</button>
+          }:current)}>{theme==="winvista"?"View":"View ▸"}</button>
         {theme==="winvista"&&<button role="menuitem" aria-expanded={context.sortOpen}
           aria-haspopup="menu" data-test-explorer-context-sort=""
           onPointerMove={()=>setContext(current=>current&&!current.sortOpen&&
@@ -1664,7 +1664,7 @@ export function ExplorerApp({
                 ?.querySelector<HTMLButtonElement>('[role="menuitemradio"]')?.focus({preventScroll:true}));
             }
           }}
-          onClick={()=>setContext(current=>current?{...current,sortOpen:true,viewOpen:false,newOpen:false}:current)}>Sort by ▸</button>}
+          onClick={()=>setContext(current=>current?{...current,sortOpen:true,viewOpen:false,newOpen:false}:current)}>Sort by</button>}
         <button role="menuitem" onClick={()=>contextAction(
           refreshFolder
         )}>Refresh</button>
@@ -1705,7 +1705,7 @@ export function ExplorerApp({
             }}
             onClick={()=>setContext(current=>current?{
               ...current,newOpen:true,viewOpen:false,sortOpen:false
-            }:current)}>New ▸</button>
+            }:current)}>{theme==="winvista"?"New":"New ▸"}</button>
         </>}
         <button role="menuitem" disabled title="Source Explorer Properties not migrated">
           Properties</button>
@@ -1719,18 +1719,18 @@ export function ExplorerApp({
                 aria-checked={state.viewMode===mode.value}
                 data-test-explorer-context-mode={mode.value}
                 onClick={()=>contextAction(()=>session.setViewMode(mode.value))}>
-                {theme==="onebit"?<span className="source-onebit-menu-indicator" aria-hidden="true"/>:state.viewMode===mode.value?"✓ ":"　"}{mode.label}
+                {theme==="onebit"?<span className="source-onebit-menu-indicator" aria-hidden="true"/>:theme==="winvista"?null:state.viewMode===mode.value?"✓ ":"　"}{mode.label}
               </button>):context.sortOpen?<>
               {SOURCE_EXPLORER_SORT_OPTIONS.map(option=><button key={option.key} role="menuitemradio"
                 aria-checked={displayedSort.key===option.key} data-test-explorer-sort-key={option.key}
                 onClick={()=>contextAction(()=>setVistaSort(current=>sourceExplorerSortBy(current??{key:"name",ascending:true},option.key)))}>
-                {displayedSort.key===option.key?"✓ ":"　"}{option.label}
+                {option.label}
               </button>)}
               <div role="separator" className="explorer-sort-separator"/>
               {[true,false].map(ascending=><button key={String(ascending)} role="menuitemradio"
                 aria-checked={displayedSort.ascending===ascending} data-test-explorer-sort-direction={ascending?"asc":"desc"}
                 onClick={()=>contextAction(()=>setVistaSort(current=>({key:current?.key??"name",ascending})))}>
-                {displayedSort.ascending===ascending?"✓ ":"　"}{ascending?"Ascending":"Descending"}
+                {ascending?"Ascending":"Descending"}
               </button>)}
             </>:([
                 ["folder","Folder"],["richtext","Rich Text Document"],
