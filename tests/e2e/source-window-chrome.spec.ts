@@ -2534,3 +2534,49 @@ test("Vista navigation source scrollbar is independent of folder contents and co
   await nav.getByRole("button",{name:"Documents",exact:true}).click();
   await expect(nav.getByRole("button",{name:"Documents",exact:true})).toHaveAttribute("aria-current","location");
 });
+
+
+test("Vista source scrollbar host releases mutually sustained cross-axis overflow",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const content=win.locator(".explorer-content");
+  const host=content.locator("..");
+  const horizontal=host.locator('[data-test-scrollbar="horizontal"]');
+  const vertical=host.locator('[data-test-scrollbar="vertical"]');
+  const corner=host.locator(".source-scrollbar-corner");
+  // Isolate grid sizing from the file-view's own wrapping and minimum sizes.
+  // This controlled overflow fixture uses the real mounted Explorer host.
+  await content.evaluate(el=>{
+    for(const child of Array.from(el.children))if(child instanceof HTMLElement)child.style.display="none";
+    el.style.position="relative";
+  });
+  await expect(horizontal).toHaveCount(0);
+  await expect(vertical).toHaveCount(0);
+  const base=await content.evaluate(el=>({width:el.clientWidth,height:el.clientHeight}));
+  expect(base.width).toBeGreaterThan(100);
+  expect(base.height).toBeGreaterThan(100);
+  await content.evaluate((el,size)=>{
+    const probe=document.createElement("div");
+    probe.dataset.testScrollbarOverflowProbe="";
+    Object.assign(probe.style,{position:"absolute",left:"0",top:"0",width:(size.width+100)+"px",height:(size.height-2)+"px"});
+    el.append(probe);
+  },base);
+  await expect(horizontal).toBeVisible();
+  await expect(vertical).toBeVisible();
+  await expect(corner).toBeVisible();
+  await expect.poll(()=>content.evaluate(el=>el.clientWidth)).toBeLessThan(base.width);
+  await expect.poll(()=>content.evaluate(el=>el.clientHeight)).toBeLessThan(base.height);
+  // The horizontal bar induced the vertical bar; without a full-pane probe
+  // both ranges can remain positive after the fixture fits the original pane.
+  await content.locator("[data-test-scrollbar-overflow-probe]").evaluate((el,width)=>{
+    (el as HTMLElement).style.width=width+"px";
+  },base.width-2);
+  await expect(horizontal).toHaveCount(0);
+  await expect(vertical).toHaveCount(0);
+  await expect(corner).toHaveCount(0);
+  await expect.poll(()=>content.evaluate(el=>({width:el.clientWidth,height:el.clientHeight}))).toEqual(base);
+});
