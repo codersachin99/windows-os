@@ -204,7 +204,10 @@ export class ExplorerSession {
   private async visit(entry:ExplorerHistoryEntry,prepared?:SourceGuestZipDirectory):Promise<void>{
     this.selectionAnchor=null;
     this.archive=null;
+    // Never expose stale physical or virtual rows while crossing a ZIP boundary.
+    const archiveTransition=Boolean(entry.archiveRoot||this.state.archiveRoot);
     this.set({path:entry.path,archiveRoot:entry.archiveRoot,selected:[],search:entry.query?.text??"",
+      ...(archiveTransition?{items:[],busy:true}:{}),
       ...this.virtualState(entry.query),...this.history()});
     await this.refreshLocation(prepared);
   }
