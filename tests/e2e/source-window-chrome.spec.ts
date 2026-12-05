@@ -2969,3 +2969,32 @@ test("Vista opens ZIP as a read-only Explorer namespace with history and binary 
   await archive.dblclick();
   await expect(folder).toBeVisible();
 });
+
+
+test("Vista inherited file-type artwork loads for real Guest files",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const fixtures=[
+    ["VistaArt.txt","text","text.76e36c46.webp"],
+    ["VistaArt.mp3","media","media.c979578f.webp"],
+    ["VistaArt.wpl","wpl","wpl.63bb928d.webp"],
+    ["VistaArt.rtf","richtext","richtext.b7aec3b8.webp"],
+    ["VistaArt.exe","executable","executable.3634b9ec.webp"]
+  ] as const;
+  await win.locator('input[aria-label="Upload files"]').setInputFiles(fixtures.map(([name])=>({
+    name,mimeType:"application/octet-stream",buffer:Buffer.from("artwork fixture only")
+  })));
+  for(const [name,type,asset] of fixtures){
+    const item=win.locator('[data-test-explorer-item="'+name+'"]');
+    await expect(item).toBeVisible();
+    await expect(item).toHaveAttribute("data-source-icon-type",type);
+    await expect(item).toHaveAttribute("data-source-icon-artwork","original");
+    const image=item.locator(".listview__item-iconbox img");
+    await expect(image).toHaveAttribute("src","/assets/images/"+asset);
+    await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+});
