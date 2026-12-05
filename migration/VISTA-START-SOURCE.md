@@ -1451,3 +1451,21 @@ at inspection; request combined CI on 3e8830b. Source scrollbar-specific
 main.js rule was not independently located in this pass; paired visual
 acceptance and new navigation verification remain open. Main and frozen
 reference unchanged.
+
+
+## Vista cross-axis overflow release checkpoint
+
+The React auto-track grid can retain both scrollbars when content fits
+the unreserved pane but not the two reduced tracks. Add a synchronous,
+bounded full-pane measurement when both current ranges fit within the
+opposite reserved bar thickness. Restore native offsets and grid tracks
+before React commits visibility. This is a React grid stability adapter,
+not a claim of transcribed original wrapper behavior. Add a browser
+fixture to the real Explorer host proving one axis induces the other,
+the corner is present, and shrinking content releases both bars and
+restores the original pane dimensions. The fixture isolates actual grid
+behavior from file-view minimum widths; physical resize and general
+responsive reflow still require coverage. CI 47533478496 was running
+with TypeScript, unit, source inventory/artwork/Contacts and build
+passed; the new commits require a subsequent focused run.
+Main and frozen reference unchanged.
