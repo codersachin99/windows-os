@@ -80,7 +80,7 @@ describe("pinned desktop source 4cca filename and 0f35 shortcut display icons",(
     const files=await listSourceDesktopFiles(fs,"/Desktop");
     const byName=new Map(files.map(file=>[file.label,file]));
     expect(byName.get("readme.txt")).toMatchObject({
-      iconType:"text",icon:legacyArt.file,artwork:"fallback"
+      iconType:"text",icon:"/assets/images/text.76e36c46.webp",artwork:"original"
     });
     expect(byName.get("photo.png")).toMatchObject({
       iconType:"photo",icon:legacyArt.photo,artwork:"original"
