@@ -1756,7 +1756,7 @@ test("Vista Computer overview and search results are not writable folders",async
   await expect(file).toHaveCount(0);
   await background();
   await expect(menu.getByRole("menuitem",{name:"Paste",exact:true})).toBeDisabled();
-  await expect(menu.getByRole("menuitem",{name:"New ▸",exact:true})).toHaveCount(0);
+  await expect(menu.locator("[data-test-explorer-context-new]")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await nav.getByRole("button",{name:"Documents",exact:true}).click();
   const search=win.getByRole("searchbox",{name:"Search files"});
