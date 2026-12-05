@@ -1608,6 +1608,14 @@ test("Vista Explorer preserves selection and location across all eight source vi
     await expect(item).toHaveClass(/is-selected/);
     await expect(item.locator(".listview__item-iconbox")).toHaveCSS("width",mode.icon+"px");
     await expect(item.locator(".listview__item-iconbox")).toHaveCSS("height",mode.icon+"px");
+    // Frozen 0616 ListviewItem supplies the same file icon to BaseIcon
+    // independently of the view's CSS icon-box dimensions.
+    await expect(item).toHaveAttribute("data-source-icon-artwork","original");
+    const image=item.locator(".listview__item-iconbox img");
+    await expect(image).toHaveAttribute("src","/assets/images/text.76e36c46.webp");
+    await expect(image).toHaveCSS("width",mode.icon+"px");
+    await expect(image).toHaveCSS("height",mode.icon+"px");
+    await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
     if(mode.width!==undefined)await expect(item).toHaveCSS("width",mode.width+"px");
     if(mode.min!==undefined)await expect(item).toHaveCSS("min-width",mode.min+"px");
     if(mode.clamp)await expect(item.locator(".listview__item-label")).toHaveCSS("-webkit-line-clamp","4");
