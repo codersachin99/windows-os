@@ -2621,3 +2621,88 @@ test("Vista source scrollbar host releases mutually sustained cross-axis overflo
   await expect(corner).toBeVisible();
   await expect.poll(()=>content.evaluate(el=>({left:el.scrollLeft,top:el.scrollTop}))).toEqual({left:0,top:0});
 });
+
+
+test("Vista RTL scrollbar axes follow actual window edge resizing",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const content=win.locator(".explorer-content");
+  const host=content.locator("..");
+  const horizontal=host.locator('[data-test-scrollbar="horizontal"]');
+  const vertical=host.locator('[data-test-scrollbar="vertical"]');
+  const corner=host.locator(".source-scrollbar-corner");
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect(content).toHaveCSS("direction","rtl");
+  await content.evaluate(el=>{
+    for(const child of Array.from(el.children))if(child instanceof HTMLElement)child.style.display="none";
+    el.style.position="relative";
+  });
+  await expect(horizontal).toHaveCount(0);
+  await expect(vertical).toHaveCount(0);
+  const paneSize=()=>content.evaluate(el=>({width:el.clientWidth,height:el.clientHeight}));
+  const base=await paneSize();
+  const original=(await win.boundingBox())!;
+  await content.evaluate((el,size)=>{
+    const fixture=document.createElement("div");
+    // Logical start is the physical right edge in RTL, so overflow
+    // extends into the browser's negative scrollLeft coordinate range.
+    Object.assign(fixture.style,{position:"absolute",insetInlineStart:"0",top:"0",
+      width:(size.width+20)+"px",height:(size.height+20)+"px"});
+    el.append(fixture);
+  },base);
+  await expect(horizontal).toBeVisible();
+  await expect(vertical).toBeVisible();
+  await expect(corner).toBeVisible();
+  const geometry=()=>host.evaluate(el=>{
+    const pane=el.querySelector(".explorer-content")!.getBoundingClientRect();
+    const v=el.querySelector('[data-test-scrollbar="vertical"]')!.getBoundingClientRect();
+    const h=el.querySelector('[data-test-scrollbar="horizontal"]')!.getBoundingClientRect();
+    const c=el.querySelector(".source-scrollbar-corner")!.getBoundingClientRect();
+    return {left:v.right<=pane.left+1,below:h.top>=pane.bottom-1,
+      cornerLeft:Math.abs(c.left-v.left)<=1,cornerBelow:Math.abs(c.top-h.top)<=1};
+  });
+  await expect.poll(geometry).toEqual({left:true,below:true,cornerLeft:true,cornerBelow:true});
+  const thumb=horizontal.getByRole("scrollbar");
+  await thumb.focus();
+  await page.keyboard.press("Home");
+  await expect.poll(()=>content.evaluate(el=>el.scrollLeft+el.scrollWidth-el.clientWidth)).toBe(0);
+  await expect(thumb).toHaveAttribute("aria-valuenow","0");
+  await thumb.click({button:"right"});
+  const menu=page.getByRole("menu",{name:"Scrollbar actions"});
+  await expect(menu).toHaveAttribute("dir","rtl");
+  const gutter=await menu.evaluate(el=>getComputedStyle(el,"::before").right);
+  expect(gutter).toBe("30px");
+  await menu.getByRole("menuitem",{name:"Right edge",exact:true}).click();
+  await expect.poll(()=>content.evaluate(el=>el.scrollLeft)).toBe(0);
+  await expect(thumb).toBeFocused();
+
+  const resize=async(dx:number,dy:number)=>{
+    const handle=(await win.locator('[data-test-window-resize="se"]').boundingBox())!;
+    const x=handle.x+handle.width/2,y=handle.y+handle.height/2;
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x+dx,y+dy,{steps:8});
+    await page.mouse.up();
+  };
+  await resize(60,60);
+  await expect.poll(async()=>(await win.boundingBox())!.width).toBeGreaterThan(original.width+20);
+  await expect.poll(async()=>(await win.boundingBox())!.height).toBeGreaterThan(original.height+20);
+  await expect(horizontal).toHaveCount(0);
+  await expect(vertical).toHaveCount(0);
+  await expect(corner).toHaveCount(0);
+  await expect.poll(()=>content.evaluate(el=>({left:el.scrollLeft,top:el.scrollTop}))).toEqual({left:0,top:0});
+  await resize(-60,-60);
+  await expect.poll(async()=>(await win.boundingBox())!.width).toBe(original.width);
+  await expect.poll(async()=>(await win.boundingBox())!.height).toBe(original.height);
+  await expect(horizontal).toBeVisible();
+  await expect(vertical).toBeVisible();
+  await expect(corner).toBeVisible();
+  await expect.poll(geometry).toEqual({left:true,below:true,cornerLeft:true,cornerBelow:true});
+  await thumb.focus();
+  await page.keyboard.press("End");
+  await expect.poll(()=>content.evaluate(el=>el.scrollLeft)).toBe(0);
+});
