@@ -2776,3 +2776,60 @@ test("Vista RTL scrollbar axes follow actual window edge resizing",async({page})
   await page.keyboard.press("End");
   await expect.poll(()=>content.evaluate(el=>el.scrollLeft)).toBe(0);
 });
+
+
+test("Vista narrow Explorer cascades preserve command inventory and stacked traversal",async({page})=>{
+  await page.setViewportSize({width:320,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  expect(await page.evaluate(()=>window.innerWidth)).toBe(320);
+  for(const app of ["computer","bin"] as const){
+    await page.locator('[data-test-desktop-icon="'+app+'"]').dblclick();
+    const win=page.locator('[data-test-window="'+app+'"]');
+    const content=win.locator(".explorer-content");
+    const root=win.locator('[data-test-explorer-context="background"]');
+    const child=root.locator("[data-test-explorer-background-submenu]");
+    const background=async()=>{
+      const bounds=(await content.boundingBox())!;
+      await content.click({button:"right",position:{x:Math.max(10,bounds.width-12),y:Math.max(10,bounds.height-12)}});
+      await expect(root).toBeVisible();
+    };
+    const inventory=()=>root.locator(':scope > button[role="menuitem"]');
+    const common=["View","Sort by","Refresh",app==="bin"?"Empty Recycle Bin":"Paste","Upload Files","Map Directory"];
+    await background();
+    await expect(inventory()).toHaveText([...common,"Properties"]);
+    await expect(root.getByRole("menuitem",{name:"Map Directory",exact:true})).toBeDisabled();
+    await expect(root.getByRole("menuitem",{name:"Properties",exact:true})).toBeDisabled();
+    await expect(root.getByRole("menuitem",{name:"Upload Files",exact:true})).toBeDisabled();
+    if(app==="computer"){
+      await page.keyboard.press("Escape");
+      await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+      await background();
+      await expect(inventory()).toHaveText([...common,"New","Properties"]);
+      await expect(root.getByRole("menuitem",{name:"Upload Files",exact:true})).toBeEnabled();
+    }
+    for(const [id,name] of (app==="computer"?[["sort","Sort by"],["view","View"],["new","New"]]:[["sort","Sort by"],["view","View"]])){
+      const trigger=root.locator("[data-test-explorer-context-"+id+"]");
+      const before=(await root.boundingBox())!;
+      await trigger.click();
+      await expect(child).toHaveAttribute("aria-label",name);
+      await expect(child).toHaveAttribute("data-cascade","stacked");
+      const bounds=await child.boundingBox();
+      expect(bounds).not.toBeNull();
+      expect(bounds!.x).toBeGreaterThanOrEqual(-1);
+      expect(bounds!.y).toBeGreaterThanOrEqual(-1);
+      expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(321);
+      expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(901);
+      expect(Math.abs((await root.boundingBox())!.height-before.height)).toBeLessThan(2);
+      await root.getByRole("menuitem",{name:"Refresh",exact:true}).hover();
+      await expect(child).toHaveAttribute("aria-label",name);
+      await child.getByRole(id==="new"?"menuitem":"menuitemradio").first().focus();
+      await page.keyboard.press("ArrowLeft");
+      await expect(child).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+    }
+    await page.keyboard.press("Escape");
+    await expect(root).toHaveCount(0);
+    await win.getByRole("button",{name:/^Close /}).click();
+  }
+});
