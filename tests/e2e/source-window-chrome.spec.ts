@@ -2861,7 +2861,7 @@ test("Vista archive commands round-trip binary Guest bytes and guard virtual des
   await send.getByRole("menuitem",{name:"Compressed (zipped) folder",exact:true}).click();
   await expect(archive).toBeVisible();
   await unsupported.click({button:"right"});
-  await expect(menu.getByRole("menuitem",{name:"Extract here",exact:true})).toBeDisabled();
+  await expect(menu.getByRole("menuitem",{name:"Extract here",exact:true})).toHaveCount(0);
   await page.keyboard.press("Escape");
   const search=win.getByRole("searchbox",{name:"Search files"});
   await search.fill("VistaArchive.zip");
