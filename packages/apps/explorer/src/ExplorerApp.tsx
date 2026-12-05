@@ -1,4 +1,4 @@
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
 import {sourceOrganizeArtwork,legacyArt,sourceShellAsset,sourceThemeProgramArt,sourceThemeSpecialFolderArt,sourceNavigationArtwork} from "@windows-os/assets";
 import {
   searchFiles, SourceSearchIndex, decodeSourceFindPath, decodeSourceSearchPath, sourceFindSearchRequest,
@@ -1557,8 +1557,8 @@ export function ExplorerApp({
         }
       }}>
       {context.kind === "item" && context.uri && (isBin ? <>
-        {sourceBinItemMenu(binRestoreAvailable).map(action=>
-          <button key={action.id} role="menuitem"
+        {sourceBinItemMenu(binRestoreAvailable).map(action=><Fragment key={action.id}>
+          <button role="menuitem"
             data-test-bin-context-action={action.id}
             disabled={action.disabled}
             title={action.id==="properties"?"Original Properties is disabled":undefined}
@@ -1567,9 +1567,11 @@ export function ExplorerApp({
                 restore:restoreSelection,delete:requestDelete
               };
               if(action.id!=="properties")handlers[action.id]();
-            })}>{action.label}</button>)}
+            })}>{action.label}</button>
+          {theme==="winvista"&&action.id!=="properties"&&<div role="separator" className="explorer-context-separator"/>}
+        </Fragment>)}
       </> : <>
-        {contextItemMenu.map(action=><button key={action.id}
+        {contextItemMenu.map(action=><Fragment key={action.id}><button
           role="menuitem" type="button"
           aria-haspopup={action.id==="send-to"?"menu":undefined}
           aria-expanded={action.id==="send-to"?context.sendToOpen:undefined}
@@ -1611,7 +1613,9 @@ export function ExplorerApp({
                 viewOpen:false,newOpen:false,sortOpen:false
               }:current);
             }else contextAction(()=>runSourceItemAction(action.id));
-          }}>{action.label}</button>)}
+          }}>{theme==="winvista"&&action.id==="send-to"?"Send to":action.label}</button>
+          {theme==="winvista"&&(["open","extract-here","send-to","copy","rename"] as const).some(id=>id===action.id)&&<div role="separator" className="explorer-context-separator"/>}
+        </Fragment>)}
         {context.sendToOpen&&<div ref={sendToRef} role="menu"
           aria-label="Send to" className="explorer-context-menu__submenu"
           data-test-explorer-sendto-submenu=""
@@ -1667,7 +1671,8 @@ export function ExplorerApp({
           onClick={()=>setContext(current=>current?{...current,sortOpen:true,viewOpen:false,newOpen:false}:current)}>Sort by</button>}
         <button role="menuitem" onClick={()=>contextAction(
           refreshFolder
-        )}>Refresh</button>
+         )}>Refresh</button>
+        {theme==="winvista"&&<div role="separator" className="explorer-context-separator"/>}
         {isBin&&<button role="menuitem" disabled={!state.items.length}
           onClick={()=>contextAction(requestEmptyBin)}>
           Empty Recycle Bin</button>}
@@ -1686,6 +1691,7 @@ export function ExplorerApp({
           <button role="menuitem" data-test-explorer-context-map-directory=""
             disabled title="Mapped directory host-permission adapter is not yet migrated">
             Map Directory</button>}
+        {theme==="winvista"&&SOURCE_FINAL_DESKTOP_MENU_FLAGS.showMapDirectory&&<div role="separator" className="explorer-context-separator"/>}
         {canWriteCurrentFolder&&<>
           <button role="menuitem" aria-expanded={context.newOpen}
             aria-haspopup="menu" data-test-explorer-context-new=""
@@ -1706,6 +1712,7 @@ export function ExplorerApp({
             onClick={()=>setContext(current=>current?{
               ...current,newOpen:true,viewOpen:false,sortOpen:false
             }:current)}>{theme==="winvista"?"New":"New ▸"}</button>
+          {theme==="winvista"&&<div role="separator" className="explorer-context-separator"/>}
         </>}
         <button role="menuitem" disabled title="Source Explorer Properties not migrated">
           Properties</button>
@@ -1736,11 +1743,13 @@ export function ExplorerApp({
                 ["folder","Folder"],["richtext","Rich Text Document"],
                 ["text","Text Document"]
               ] as const).map(([kind,label])=>
-                <button key={kind} role="menuitem"
+                <Fragment key={kind}><button role="menuitem"
                   data-test-explorer-context-new-kind={kind}
                   onClick={()=>contextAction(()=>createSourceExplorerItem(kind))}>
                   {label}
-                </button>)}
+                </button>
+                {theme==="winvista"&&kind==="folder"&&<div role="separator" className="explorer-context-separator"/>}
+                </Fragment>)}
           </div>}
       </>}
     </div>}
