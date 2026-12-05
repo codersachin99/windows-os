@@ -7,7 +7,7 @@ import type {FileEntry} from "@windows-os/filesystem";
  *
  * Keep source ordering and hidden predicates without tying them to React.
  * ZIP extraction and compression require actual mounted Guest backing
- * services; unsupported source archive formats remain visibly disabled.
+ * services; frozen 0e9a.c recognizes only ZIP for Extract here.
  */
 export type SourceExplorerItemAction=
   "open"|"extract-here"|"send-to"|"download"|
@@ -68,8 +68,9 @@ export function sourceExplorerItemMenu(
   const protectedSelection=input.selected.some(entry=>input.protectedRoots?.includes(entry.uri));
   const inArchive=Boolean(input.inArchive);
   const first=input.selected[0];
-  const isArchiveFile=Boolean(first&&first.type==="file"&&
-    /\.(zip|rar|7z|tar|gz)$/i.test(first.name));
+  // Frozen 0e9a.c -> j(t, /^zip$/), used by ExplorerItemMenu G.items().
+  // Other archive extensions are ordinary files, not extraction candidates.
+  const isArchiveFile=Boolean(first&&first.type==="file"&&/\.zip$/i.test(first.name));
   const downloadable=sourceExplorerDownloadableItems(
     input.selected,input.isAndroidFile
   ).length>0;
@@ -79,7 +80,7 @@ export function sourceExplorerItemMenu(
   };
   if(!multiple)add("open","Open");
   if(!multiple&&!inArchive&&isArchiveFile)
-    add("extract-here","Extract here",!(input.canExtractGuestZip&&/\.zip$/i.test(first?.name??"")));
+    add("extract-here","Extract here",!input.canExtractGuestZip);
   if(!inArchive)add("send-to","Send to ▸");
   if(downloadable)add("download","Download");
   add("cut","Cut",inArchive||protectedSelection);
