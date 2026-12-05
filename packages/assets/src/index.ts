@@ -958,6 +958,9 @@ export const legacyCpanelTileArtwork:Readonly<Record<string,string>>=Object.free
 const sourceLegacyIconMap:Readonly<Record<string,string>>={
   folder:legacyArt.folder,file:legacyArt.file,photo:legacyArt.photo,
   zip:"/assets/images/zip.f4f09d10.webp","zip-s":"/assets/images/zip-s.60809c6d.webp",
+  text:"/assets/images/text.76e36c46.webp",media:"/assets/images/media.c979578f.webp",
+  richtext:"/assets/images/richtext.b7aec3b8.webp",wpl:"/assets/images/wpl.63bb928d.webp",
+  executable:"/assets/images/executable.3634b9ec.webp",
   notepad:legacyArt.notepad,calc:legacyArt.calculator,chrome:legacyArt.chrome,
   ie:legacyArt.ie,paint:legacyArt.paint,camera:legacyArt.camera,
   player:legacyArt.player,recorder:legacyArt.recorder,
