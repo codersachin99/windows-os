@@ -79,7 +79,7 @@ test("Extract here refuses to overwrite existing Guest items atomically",async({
   expect(await readFile(await file.path())).toEqual(Buffer.from("original"));
 });
 
-test("source archive item keeps unsupported RAR Extract here disabled",async({page})=>{
+test("source archive item hides ZIP-only Extract here for RAR",async({page})=>{
   const win=await documents(page);
   await win.locator('input[type="file"][aria-label="Upload files"]')
     .setInputFiles({name:"Unsupported.rar",mimeType:"application/octet-stream",
@@ -88,5 +88,5 @@ test("source archive item keeps unsupported RAR Extract here disabled",async({pa
     .click({button:"right"});
   const menu=win.locator('[data-test-explorer-context="item"]');
   await expect(menu.locator('[data-test-explorer-item-action="extract-here"]'))
-    .toBeDisabled();
+    .toHaveCount(0);
 });
