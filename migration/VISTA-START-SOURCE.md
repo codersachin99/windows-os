@@ -1503,3 +1503,16 @@ derived from the live pane; manual drag uses a 60px delta in a
 CI 47533478496 still running at inspection; no duplicate request.
 New RTL, resize and cross-axis implementation remain unverified.
 Main and frozen reference unchanged.
+
+
+## Vista navigation and popup verification
+
+CI 47533478496 on 3e8830b (job 145715653818) completed successfully.
+180 unit test files passed, 238 targeted Chromium browser passes and
+four skipped, zero failures. Navigation, horizontal menu geometry,
+vertical gestures and rubber band tests passed in both projects.
+TypeScript, inventory, artwork, Contacts and build gates passed.
+Request one combined focused CI on the current branch for the new
+cross-axis host changes, maximize/restore and RTL manual resize tests.
+The complete browser suite and paired visual capture were skipped in
+the previous run and remain open. Main and frozen reference unchanged.
