@@ -1828,3 +1828,28 @@ image loading; fixtures are inert bytes, not executable/media content.
 Request focused CI. Other theme-specific override completeness,
 small icon variants, application association parity and paired visual
 acceptance remain separate tasks. Main/frozen unchanged.
+
+
+## Inherited artwork regression repair and source view audit
+
+CI 47551758135 on 0cb23ed (job 145772825408) passed TypeScript
+but failed desktopFiles.test.ts:82, where the pre-import test still
+expected generic fallback artwork for readme.txt. 179 of 180 unit
+files and 887 of 888 tests passed; browser steps were not reached.
+Update the stale Desktop expectation to the byte-identical default
+text artwork already used by the shared registry.
+Audit frozen src/styles/apps/computer.css and shell/listview-{list,
+details,tiles,content}.css plus 0616 ListviewItem in
+shared~bin~bsod~camera~computer~cpanel~games~installer-screen~notepad~
+paint~player~recorder~shortcut~49e2ebd6.js. The source ListviewItem
+passes item.icon to BaseIcon without a view-specific small-icon key;
+the CSS icon boxes are 196/128/88/16/16/16/48/48 pixels for extra
+large/large/medium/small/list/details/tiles/content, respectively.
+Current Vista layout already matches those sizes. Do not invent a
+small-icon substitution solely because a zip-s or text-s registry
+key exists. Extend the existing eight-view browser regression to
+assert inherited original text artwork, loaded image dimensions and
+unchanged image URL across view modes. Request combined CI for the
+Desktop correction and prior five-icon browser regression. No
+new rendering implementation in this slice; paired visuals remain
+outstanding. Main/frozen reference unchanged.
