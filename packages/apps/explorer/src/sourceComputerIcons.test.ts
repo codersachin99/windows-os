@@ -22,9 +22,15 @@ describe("source 4cca icons with only verified pinned artwork",()=>{
     expect(icon("music.mp3")).toEqual({
       sourceType:"media",src:legacyArt.file,exactSourceArtwork:false
     });
-    expect(icon("archive.zip")).toEqual({
-      sourceType:"zip",src:legacyArt.file,exactSourceArtwork:false
-    });
+  });
+  it("uses inherited original ZIP artwork rather than the generic file fallback",()=>{
+    for(const theme of ["win7","winvista"] as const){
+      expect(sourceComputerIconArtwork({name:"archive.ZIP",type:"file"},null,theme)).toEqual({
+        sourceType:"zip",src:"/assets/images/zip.f4f09d10.webp",exactSourceArtwork:true
+      });
+    }
+    expect(sourceComputerIconArtwork({name:"archive.zip",type:"file"},null,"onebit").src)
+      .toBe("/assets/images/zip-onebit.75fd7aa6.svg");
   });
 });
 
