@@ -922,7 +922,7 @@ export function ExplorerApp({
       .map(uri=>visible.find(entry=>entry.uri===uri))
       .filter((entry):entry is FileEntry=>Boolean(entry))
     :[];
-  const canExtractGuestZip=Boolean(!isBin&&contextSelection.length===1&&
+  const canExtractGuestZip=Boolean(canWriteCurrentFolder&&contextSelection.length===1&&
     contextSelection[0].type==="file"&&!contextSelection[0].originalPath&&
     sourceCanExtractGuestZip(state.path,contextSelection[0].uri));
   const contextItemMenu=sourceExplorerItemMenu({
