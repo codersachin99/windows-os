@@ -1800,6 +1800,20 @@ test("Vista Sort by cascade orders real files and retains sort radio state",asyn
   };
   const order=async()=>entries.evaluateAll(rows=>rows.map(row=>row.getAttribute("data-test-explorer-item")));
   await openSort();
+  const root=win.getByRole("menu",{name:"Folder actions",exact:true});
+  for(const popup of [root,submenu]){
+    await expect(popup).toHaveCSS("background-color","rgb(241, 241, 241)");
+    await expect(popup).toHaveCSS("border-top-color","rgb(151, 151, 151)");
+    await expect(popup).toHaveCSS("padding-top","2px");
+    const gutter=await popup.evaluate(el=>{
+      const style=getComputedStyle(el,"::before");
+      return {width:style.width,offset:style.insetInlineStart};
+    });
+    expect(gutter).toEqual({width:"2px",offset:"30px"});
+  }
+  await expect(root.locator('[data-test-explorer-context-sort]')).toHaveCSS("padding-left","32px");
+  await expect(submenu.getByRole("separator")).toHaveCSS("height","1px");
+  await expect(submenu.getByRole("separator")).toHaveCSS("margin-top","4px");
   await expect(submenu.locator('[data-test-explorer-sort-key="name"]')).toHaveAttribute("aria-checked","true");
   await submenu.locator('[data-test-explorer-sort-key="size"]').click();
   expect(await order()).toEqual(["VistaSort-b.txt","VistaSort-c.txt","VistaSort-a.txt"]);
@@ -2358,6 +2372,8 @@ test("Vista item context gesture consumes trailing click before a fresh double t
   });
   const menu=win.getByRole("menu",{name:"File actions",exact:true});
   await expect(menu).toBeVisible();
+  await expect(menu).toHaveCSS("background-color","rgb(241, 241, 241)");
+  await expect(menu.getByRole("menuitem").first()).toHaveCSS("color","rgb(0, 0, 0)");
   await row.evaluate(node=>(node as HTMLButtonElement).click());
   await expect(menu).toBeVisible();
   await expect(row).toBeVisible();
