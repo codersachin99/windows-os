@@ -1,0 +1,41 @@
+import {describe,it,expect} from "vitest";
+import {VirtualFileStore} from "@windows-os/filesystem";
+import {sourceBinSelectedPaths,sourceBinCanRestore,sourceEachInBin} from "./sourceBinOperations";
+
+describe("source Recycle Bin operations",()=>{
+  it("only admits direct Bin entries, not roots or unrelated paths",()=>{
+    expect(sourceBinSelectedPaths(["/bin","/bin/a","/bin/a","/bin/a/nested","/docs/b","/bin/b"],"/bin"))
+      .toEqual(["/bin/a","/bin/b"]);
+  });
+  it("requires restore metadata for every selected entry",()=>{
+    expect(sourceBinCanRestore([])).toBe(false);
+    expect(sourceBinCanRestore([{originalPath:"/docs/a"},{}])).toBe(false);
+    expect(sourceBinCanRestore([{originalPath:"/docs/a"},{originalPath:"/docs/b"}])).toBe(true);
+  });
+  it("continues restoring after a conflict without overwriting existing bytes",async()=>{
+    const fs=new VirtualFileStore();
+    await fs.mkdir("/bin");
+    await fs.mkdir("/docs");
+    await fs.write("original a","/docs/a.txt");
+    await fs.write("original b","/docs/b.txt");
+    const a=await fs.trash("/docs/a.txt","/bin");
+    const b=await fs.trash("/docs/b.txt","/bin");
+    await fs.write("replacement a","/docs/a.txt");
+    await expect(sourceEachInBin([a.uri,b.uri],path=>fs.restore(path,"/bin")))
+      .rejects.toMatchObject({code:"EEXIST"});
+    expect(await fs.stat(a.uri)).not.toBeNull();
+    expect(await fs.stat(b.uri)).toBeNull();
+    expect(await fs.stat("/docs/a.txt")).not.toBeNull();
+    expect(await fs.stat("/docs/b.txt")).not.toBeNull();
+    expect(new TextDecoder().decode(await fs.readBytes("/docs/a.txt"))).toBe("replacement a");
+    expect(new TextDecoder().decode(await fs.readBytes("/docs/b.txt"))).toBe("original b");
+  });
+  it("tries later items after a failure and reports the first failure",async()=>{
+    const attempted:string[]=[];
+    await expect(sourceEachInBin(["a","b","c"],async path=>{
+      attempted.push(path);
+      if(path!=="c")throw new Error(path);
+    })).rejects.toThrow("a");
+    expect(attempted).toEqual(["a","b","c"]);
+  });
+});

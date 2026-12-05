@@ -1,0 +1,2893 @@
+import {readFile} from "node:fs/promises";
+import {expect,test,type Page} from "@playwright/test";
+
+/** Original WindowMain and WindowControl source:
+ * legacy-win7@4e63290d/src/modules/themes/theme-{win7,winxp,win11}-scss.js.
+ * Verify actual rendered frame/control metrics and active shell lifecycle,
+ * not CSS text alone. */
+async function guestWindow(page:Page,theme:"win7"|"winxp"|"win11"|"basic-1"|"basic-2"|"basic-3"|"basic-4"){
+  await page.goto("/?theme="+theme);
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await expect(win).toBeVisible();
+  await expect(win).toHaveAttribute("data-source-window-active","true");
+  return win;
+}
+const chrome=[
+  {theme:"win7",radius:"7px",border:"rgb(0, 0, 0)",height:20,close:48,taskbar:40},
+  {theme:"winxp",radius:"8px",border:"rgb(0, 85, 230)",height:24,close:24,taskbar:36},
+  {theme:"win11",radius:"8px",border:"rgba(0, 0, 0, 0.2)",height:30,close:44,taskbar:48}
+] as const;
+for(const rule of chrome){
+  test(rule.theme+" source window frame/caption controls follow pinned geometry",async({page})=>{
+    const win=await guestWindow(page,rule.theme);
+    await expect(win).toHaveCSS("border-top-left-radius",rule.radius);
+    await expect(win).toHaveCSS("border-top-color",rule.border);
+    const controls=win.locator(".windows-window__buttons button");
+    await expect(controls).toHaveCount(3);
+    const measure=await controls.evaluateAll(buttons=>buttons.map(button=>({
+      width:button.getBoundingClientRect().width,
+      height:button.getBoundingClientRect().height
+    })));
+    expect(measure.map(c=>c.height)).toEqual([
+      rule.height,rule.height,rule.height
+    ]);
+    expect(measure[2].width).toBe(rule.close);
+    if(rule.theme==="winxp"){
+      await expect(win.locator(".windows-window__title")).toHaveCSS("font-weight","700");
+      await expect(win).toHaveCSS("background-image",/linear-gradient/);
+      await expect(controls.last()).toHaveCSS("background-color","rgb(230, 106, 77)");
+    }
+    if(rule.theme==="win7"){
+      await expect(win).toHaveCSS("background-image",/linear-gradient/);
+      await expect(win).toHaveCSS("padding-top","6px");
+      await expect(controls.last()).toHaveCSS("background-color","rgb(213, 79, 54)");
+    }
+    if(rule.theme==="win11"){
+      await expect(win).toHaveCSS("background-color","rgb(240, 240, 240)");
+      await expect(win).toHaveCSS("padding-top","0px");
+      const close=win.getByRole("button",{name:"Close Computer"});
+      await close.hover();
+      await expect(close).toHaveCSS("background-color","rgb(196, 43, 28)");
+    }
+    await win.getByRole("button",{name:"Maximize Computer"}).click();
+    await expect(win).toHaveClass(/is-maximized/);
+    await expect(win).toHaveCSS("border-top-left-radius","0px");
+    const edges=await win.boundingBox();
+    const viewport=page.viewportSize()!;
+    expect(edges).not.toBeNull();
+    expect(Math.abs(viewport.height-edges!.y-edges!.height-rule.taskbar))
+      .toBeLessThanOrEqual(2);
+    await win.getByRole("button",{name:"Maximize Computer"}).click();
+    await expect(win).not.toHaveClass(/is-maximized/);
+    await win.getByRole("button",{name:"Close Computer"}).click();
+    await expect(win).toHaveCount(0);
+  });
+}
+test("source focused window chrome follows actual nonminimized z-order",async({page})=>{
+  const computer=await guestWindow(page,"win7");
+  await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+  const bin=page.locator('[data-test-window="bin"]');
+  await expect(bin).toBeVisible();
+  await expect(bin).toHaveAttribute("data-source-window-active","true");
+  await expect(computer).toHaveAttribute("data-source-window-active","false");
+  await page.getByRole("button",{name:"Switch to Computer"}).click();
+  await expect(computer).toHaveAttribute("data-source-window-active","true");
+  await expect(bin).toHaveAttribute("data-source-window-active","false");
+  await page.getByRole("button",{name:"Minimize Computer"}).click();
+  await expect(bin).toHaveAttribute("data-source-window-active","true");
+  await page.getByRole("button",{name:"Switch to Computer"}).click();
+  await expect(computer).toHaveAttribute("data-source-window-active","true");
+});
+
+test("source eight-direction window resizing preserves opposite edges and restore bounds",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const handles=win.locator("[data-test-window-resize]");
+  await expect(handles).toHaveCount(8);
+  const original=(await win.boundingBox())!;
+  async function resize(edge:string,dx:number,dy:number){
+    const handle=win.locator('[data-test-window-resize="'+edge+'"]');
+    const box=(await handle.boundingBox())!;
+    await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+    await page.mouse.down();
+    await page.mouse.move(box.x+box.width/2+dx,box.y+box.height/2+dy,{steps:5});
+    await page.mouse.up();
+  }
+  await resize("se",40,30);
+  const expanded=(await win.boundingBox())!;
+  expect(Math.abs(expanded.width-original.width-40)).toBeLessThanOrEqual(2);
+  expect(Math.abs(expanded.height-original.height-30)).toBeLessThanOrEqual(2);
+  expect(expanded.x).toBe(original.x);
+  expect(expanded.y).toBe(original.y);
+  await resize("nw",20,15);
+  const reduced=(await win.boundingBox())!;
+  expect(Math.abs(reduced.x-expanded.x-20)).toBeLessThanOrEqual(2);
+  expect(Math.abs(reduced.y-expanded.y-15)).toBeLessThanOrEqual(2);
+  expect(Math.abs(reduced.x+reduced.width-expanded.x-expanded.width)).toBeLessThanOrEqual(2);
+  expect(Math.abs(reduced.y+reduced.height-expanded.y-expanded.height)).toBeLessThanOrEqual(2);
+  await win.getByRole("button",{name:"Maximize Computer"}).click();
+  await expect(handles).toHaveCount(0);
+  await win.getByRole("button",{name:"Maximize Computer"}).click();
+  await expect(handles).toHaveCount(8);
+  expect(await win.boundingBox()).toEqual(reduced);
+});
+
+test("source titlebar drag snaps left and right, restores and maximizes",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const original=(await win.boundingBox())!;
+  const preview=page.locator("[data-test-window-snap-preview]");
+  async function dragTo(x:number,y:number,mode:string|null){
+    const title=win.locator(".windows-window__title");
+    const box=(await title.boundingBox())!;
+    await page.mouse.move(box.x+Math.min(80,box.width/2),box.y+box.height/2);
+    await page.mouse.down();
+    await page.mouse.move(x,y,{steps:8});
+    if(mode)await expect(preview).toHaveAttribute("data-test-window-snap-preview",mode);
+    else await expect(preview).toHaveCount(0);
+    await page.mouse.up();
+    await expect(preview).toHaveCount(0);
+  }
+  await dragTo(3,300,"left");
+  await expect(win).toHaveAttribute("data-source-window-snapped","left");
+  expect(await win.boundingBox()).toEqual({x:0,y:0,width:640,height:860});
+  await dragTo(700,300,null);
+  await expect(win).not.toHaveAttribute("data-source-window-snapped",/./);
+  const restored=(await win.boundingBox())!;
+  expect(restored.width).toBe(original.width);
+  expect(restored.height).toBe(original.height);
+  await dragTo(1277,300,"right");
+  await expect(win).toHaveAttribute("data-source-window-snapped","right");
+  expect(await win.boundingBox()).toEqual({x:640,y:0,width:640,height:860});
+  await dragTo(700,3,"maximize");
+  await expect(win).toHaveClass(/is-maximized/);
+  await dragTo(700,300,null);
+  await expect(win).not.toHaveClass(/is-maximized/);
+  const final=(await win.boundingBox())!;
+  expect(final.width).toBe(original.width);
+  expect(final.height).toBe(original.height);
+});
+test("source top resize handle double click toggles vertical stretch",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const original=(await win.boundingBox())!;
+  const handle=win.locator('[data-test-window-resize="n"]');
+  await handle.dblclick();
+  await expect(win).toHaveAttribute("data-source-window-snapped","vertical");
+  expect(await win.boundingBox()).toEqual({x:original.x,y:0,width:original.width,height:860});
+  await handle.dblclick();
+  await expect(win).not.toHaveAttribute("data-source-window-snapped",/./);
+  expect(await win.boundingBox()).toEqual(original);
+});
+
+test("source Alt arrow window commands cycle sides, restore, maximize and minimize",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const original=(await win.boundingBox())!;
+  await page.keyboard.press("Alt+ArrowLeft");
+  await expect(win).toHaveAttribute("data-source-window-snapped","left");
+  expect(await win.boundingBox()).toEqual({x:0,y:0,width:640,height:860});
+  await page.keyboard.press("Alt+ArrowLeft");
+  await expect(win).toHaveAttribute("data-source-window-snapped","right");
+  await page.keyboard.press("Alt+ArrowLeft");
+  await expect(win).not.toHaveAttribute("data-source-window-snapped",/./);
+  expect(await win.boundingBox()).toEqual(original);
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect(win).toHaveClass(/is-maximized/);
+  await page.keyboard.press("Alt+ArrowUp");
+  await expect(win).toHaveClass(/is-maximized/);
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(win).not.toHaveClass(/is-maximized/);
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(win).toHaveCount(0);
+  await page.getByRole("button",{name:"Switch to Computer"}).click();
+  await expect(win).toBeVisible();
+  await page.keyboard.press("Alt+4");
+  await expect(win).toHaveCount(0);
+});
+test("source middle resize handle drag previews and commits vertical snap",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const original=(await win.boundingBox())!;
+  const handle=win.locator('[data-test-window-resize="n"]');
+  const box=(await handle.boundingBox())!;
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  await page.mouse.down();
+  await page.mouse.move(box.x+box.width/2,3,{steps:5});
+  await expect(page.locator('[data-test-window-snap-preview="vertical"]')).toBeVisible();
+  await page.mouse.up();
+  await expect(win).toHaveAttribute("data-source-window-snapped","vertical");
+  expect(await win.boundingBox()).toEqual({x:original.x,y:0,width:original.width,height:860});
+  await expect(page.locator("[data-test-window-snap-preview]")).toHaveCount(0);
+  await handle.dblclick();
+  expect(await win.boundingBox()).toEqual(original);
+});
+
+test("source Explorer shared placement survives reopening and Guest reload",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const handle=win.locator('[data-test-window-resize="se"]');
+  const box=(await handle.boundingBox())!;
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  await page.mouse.down();
+  await page.mouse.move(box.x+box.width/2+35,box.y+box.height/2+25,{steps:5});
+  await page.mouse.up();
+  const resized=(await win.boundingBox())!;
+  await expect.poll(()=>page.evaluate(()=>{
+    const data=JSON.parse(localStorage.getItem("windows-os:guest:window-placements:v1")??"{}");
+    return data.explorer;
+  })).toEqual({x:resized.x,y:resized.y,width:resized.width,height:resized.height,maximized:false});
+  await win.getByRole("button",{name:"Close Computer"}).click();
+  await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+  const bin=page.locator('[data-test-window="bin"]');
+  await expect(bin).toBeVisible();
+  expect(await bin.boundingBox()).toEqual(resized);
+  await page.reload();
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  await expect(win).toBeVisible();
+  expect(await win.boundingBox()).toEqual(resized);
+});
+
+/** Reopening saved Guest windows must respect each real source shell's
+ * work-area edges, including top bars and side/bottom docks. */
+for(const {theme,avatar,minimumX,minimumY,bottom} of [
+  {theme:"ubuntu",avatar:"ubuntu",minimumX:64,minimumY:32,bottom:0},
+  {theme:"macos",avatar:"macos",minimumX:0,minimumY:28,bottom:74},
+  {theme:"win11",avatar:"win7",minimumX:0,minimumY:0,bottom:48},
+  {theme:"win10",avatar:"win7",minimumX:0,minimumY:0,bottom:48},
+  {theme:"winvista",avatar:"win7",minimumX:0,minimumY:0,bottom:32},
+  {theme:"onebit",avatar:"onebit",minimumX:0,minimumY:0,bottom:48},
+  {theme:"chromeos",avatar:"win7",minimumX:0,minimumY:0,bottom:48},
+  {theme:"win95",avatar:"win7",minimumX:0,minimumY:0,bottom:36},
+  {theme:"basic-2",avatar:"win7",minimumX:0,minimumY:0,bottom:52},
+  {theme:"basic-3",avatar:"win7",minimumX:0,minimumY:0,bottom:52},
+  {theme:"basic-4",avatar:"win7",minimumX:0,minimumY:0,bottom:52}
+]){
+  test(theme+" saved Guest window respects source work-area edges",async({page})=>{
+    await page.setViewportSize({width:1000,height:750});
+    await page.addInitScript(()=>{
+      localStorage.setItem("windows-os:guest:window-placements:v1",
+        JSON.stringify({explorer:{x:0,y:0,width:960,height:800,maximized:false}}));
+    });
+    await page.goto("/?theme="+theme);
+    await page.locator(avatar==="win7"?'[data-test-avatar="win7"]':
+      '[data-test-source-logon-avatar="'+avatar+'"]').click({timeout:12000});
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const win=page.locator('[data-test-window="computer"]');
+    await expect(win).toBeVisible();
+    const bounds=(await win.boundingBox())!;
+    expect(bounds.x).toBeGreaterThanOrEqual(minimumX-1);
+    expect(bounds.y).toBeGreaterThanOrEqual(minimumY-1);
+    expect(bounds.x+bounds.width).toBeLessThanOrEqual(1001);
+    expect(bounds.y+bounds.height).toBeLessThanOrEqual(750-bottom+1);
+  });
+}
+
+/** Vista and Win7 use identical source preview paint; XP keeps the outline. */
+for(const theme of ["winvista","win7","winxp"] as const){
+  test(theme+" source snap preview paint follows theme family",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const win=page.locator('[data-test-window="computer"]');
+    await expect(win).toBeVisible();
+    const title=(await win.locator(".windows-window__title").boundingBox())!;
+    await page.mouse.move(title.x+Math.min(80,title.width/2),title.y+title.height/2);
+    await page.mouse.down();
+    await page.mouse.move(3,300,{steps:8});
+    const preview=page.locator('[data-test-window-snap-preview="left"]');
+    await expect(preview).toBeVisible();
+    if(theme==="winxp"){
+      await expect(preview).toHaveCSS("border-top-color","rgb(255, 255, 255)");
+      await expect(preview).toHaveCSS("background-image","none");
+    }else{
+      await expect(preview).toHaveCSS("border-top-left-radius","6px");
+      await expect(preview).toHaveCSS("background-image",/linear-gradient/);
+    }
+    await page.mouse.up();
+    await expect(preview).toHaveCount(0);
+    await expect(win).toHaveAttribute("data-source-window-snapped","left");
+  });
+}
+
+test("source maximized frame tracks viewport changes and restores normal geometry",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const original=(await win.boundingBox())!;
+  await win.getByRole("button",{name:"Maximize Computer"}).click();
+  await expect(win).toHaveClass(/is-maximized/);
+  for(const size of [{width:1001,height:751},{width:1440,height:960},{width:1280,height:900}]){
+    await page.setViewportSize(size);
+    await expect.poll(()=>win.boundingBox()).toEqual({x:0,y:0,width:size.width,height:size.height-40});
+  }
+  await win.getByRole("button",{name:"Maximize Computer"}).click();
+  await expect(win).not.toHaveClass(/is-maximized/);
+  expect(await win.boundingBox()).toEqual(original);
+});
+
+test("source active half-screen preview follows resized work area",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const title=(await win.locator(".windows-window__title").boundingBox())!;
+  await page.mouse.move(title.x+Math.min(80,title.width/2),title.y+title.height/2);
+  await page.mouse.down();
+  await page.mouse.move(3,300,{steps:8});
+  const preview=page.locator('[data-test-window-snap-preview="left"]');
+  await expect(preview).toBeVisible();
+  await expect.poll(()=>preview.boundingBox()).toEqual({x:0,y:0,width:640,height:860});
+  await page.setViewportSize({width:1000,height:750});
+  await expect.poll(()=>preview.boundingBox()).toEqual({x:0,y:0,width:500,height:710});
+  await page.mouse.up();
+  await expect(preview).toHaveCount(0);
+  await expect.poll(()=>win.boundingBox()).toEqual({x:0,y:0,width:500,height:710});
+});
+
+/** Injected transform is a test fixture, not a personalization option. */
+test("shell-relative pointer drag and resize preserve local geometry at 75 percent scale",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  await page.locator(".windows-desktop").evaluate(node=>{
+    node.style.transformOrigin="top left";
+    node.style.transform="translate(20px, 30px) scale(0.75)";
+  });
+  const original=(await win.boundingBox())!;
+  const title=(await win.locator(".windows-window__title").boundingBox())!;
+  const x=title.x+Math.min(60,title.width/2),y=title.y+title.height/2;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x+30,y+24,{steps:5});
+  await page.mouse.up();
+  const moved=(await win.boundingBox())!;
+  expect(Math.abs(moved.x-original.x-30)).toBeLessThanOrEqual(1);
+  expect(Math.abs(moved.y-original.y-24)).toBeLessThanOrEqual(1);
+  expect(Math.abs(moved.width-original.width)).toBeLessThanOrEqual(1);
+  expect(Math.abs(moved.height-original.height)).toBeLessThanOrEqual(1);
+  const handle=(await win.locator('[data-test-window-resize="se"]').boundingBox())!;
+  const hx=handle.x+handle.width/2,hy=handle.y+handle.height/2;
+  await page.mouse.move(hx,hy);
+  await page.mouse.down();
+  await page.mouse.move(hx+24,hy+18,{steps:5});
+  await page.mouse.up();
+  const resized=(await win.boundingBox())!;
+  expect(Math.abs(resized.width-moved.width-24)).toBeLessThanOrEqual(1);
+  expect(Math.abs(resized.height-moved.height-18)).toBeLessThanOrEqual(1);
+  expect(Math.abs(resized.x-moved.x)).toBeLessThanOrEqual(1);
+  expect(Math.abs(resized.y-moved.y)).toBeLessThanOrEqual(1);
+});
+
+test("source RTL snap commands retain physical left and right sides and mirror preview paint",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect(win).toHaveCSS("direction","rtl");
+  const original=(await win.boundingBox())!;
+  const title=(await win.locator(".windows-window__title").boundingBox())!;
+  await page.mouse.move(title.x+title.width/2,title.y+title.height/2);
+  await page.mouse.down();
+  await page.mouse.move(3,300,{steps:8});
+  const preview=page.locator('[data-test-window-snap-preview="left"]');
+  await expect(preview).toBeVisible();
+  expect(await preview.boundingBox()).toEqual({x:0,y:0,width:640,height:860});
+  const rtlPaint=await preview.evaluate(el=>getComputedStyle(el).backgroundImage);
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","ltr"));
+  await expect(preview).not.toHaveCSS("background-image",rtlPaint);
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await page.mouse.up();
+  await expect(win).toHaveAttribute("data-source-window-snapped","left");
+  expect(await win.boundingBox()).toEqual({x:0,y:0,width:640,height:860});
+  await page.keyboard.press("Alt+ArrowLeft");
+  await expect(win).toHaveAttribute("data-source-window-snapped","right");
+  expect(await win.boundingBox()).toEqual({x:640,y:0,width:640,height:860});
+  await page.keyboard.press("Alt+ArrowLeft");
+  await expect(win).not.toHaveAttribute("data-source-window-snapped",/./);
+  expect(await win.boundingBox()).toEqual(original);
+});
+
+/** Real Chromium touch input, not synthetic DOM pointer events. The frozen
+ * wrapper uses a 48px touch edge margin versus 8px for a mouse. */
+test("source touch titlebar snap uses the wider edge threshold",async({page},info)=>{
+  test.skip(info.project.name!=="chromium-mobile","Requires the touch-enabled Chromium project");
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const title=(await win.locator(".windows-window__title").boundingBox())!;
+  const client=await page.context().newCDPSession(page);
+  const preview=page.locator('[data-test-window-snap-preview]');
+  try{
+    await client.send("Input.dispatchTouchEvent",{type:"touchStart",
+      touchPoints:[{x:title.x+title.width/2,y:title.y+title.height/2}]});
+    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:60,y:300}]});
+    await expect(preview).toHaveCount(0);
+    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:30,y:300}]});
+    await expect(preview).toHaveAttribute("data-test-window-snap-preview","left");
+    await expect.poll(()=>preview.boundingBox()).toEqual({x:0,y:0,width:640,height:860});
+    await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await expect(preview).toHaveCount(0);
+    await expect(win).toHaveAttribute("data-source-window-snapped","left");
+    expect(await win.boundingBox()).toEqual({x:0,y:0,width:640,height:860});
+  }finally{
+    await client.detach();
+  }
+});
+
+test("cancelled touch snap clears the preview and allows a fresh gesture",async({page},info)=>{
+  test.skip(info.project.name!=="chromium-mobile","Requires the touch-enabled Chromium project");
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const client=await page.context().newCDPSession(page);
+  const preview=page.locator('[data-test-window-snap-preview]');
+  async function start(){
+    const title=(await win.locator(".windows-window__title").boundingBox())!;
+    await client.send("Input.dispatchTouchEvent",{type:"touchStart",
+      touchPoints:[{x:title.x+title.width/2,y:title.y+title.height/2}]});
+  }
+  try{
+    await start();
+    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:30,y:300}]});
+    await expect(preview).toHaveAttribute("data-test-window-snap-preview","left");
+    await client.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]});
+    await expect(preview).toHaveCount(0);
+    await expect(win).not.toHaveAttribute("data-source-window-snapped",/./);
+    await start();
+    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:1250,y:300}]});
+    await expect(preview).toHaveAttribute("data-test-window-snap-preview","right");
+    await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await expect(preview).toHaveCount(0);
+    await expect(win).toHaveAttribute("data-source-window-snapped","right");
+    expect(await win.boundingBox()).toEqual({x:640,y:0,width:640,height:860});
+  }finally{
+    await client.detach();
+  }
+});
+
+test("source touch middle resize handle snaps vertically within its edge threshold",async({page},info)=>{
+  test.skip(info.project.name!=="chromium-mobile","Requires the touch-enabled Chromium project");
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const original=(await win.boundingBox())!;
+  const handle=(await win.locator('[data-test-window-resize="n"]').boundingBox())!;
+  const x=handle.x+handle.width/2;
+  const client=await page.context().newCDPSession(page);
+  const preview=page.locator('[data-test-window-snap-preview="vertical"]');
+  try{
+    await client.send("Input.dispatchTouchEvent",{type:"touchStart",
+      touchPoints:[{x,y:handle.y+handle.height/2}]});
+    await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x,y:30}]});
+    await expect(preview).toBeVisible();
+    expect(await preview.boundingBox()).toEqual({x:original.x,y:0,width:original.width,height:860});
+    await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    await expect(preview).toHaveCount(0);
+    await expect(win).toHaveAttribute("data-source-window-snapped","vertical");
+    expect(await win.boundingBox()).toEqual({x:original.x,y:0,width:original.width,height:860});
+  }finally{
+    await client.detach();
+  }
+});
+
+/** Use actual migrated shell work-area reservations, not hardcoded Win7
+ * coordinates for the macOS top/bottom and Ubuntu top/left dock shells. */
+for(const {theme,left,top,bottom} of [
+  {theme:"macos",left:0,top:28,bottom:74},
+  {theme:"ubuntu",left:64,top:32,bottom:0}
+]){
+  test(theme+" snap preview and committed bounds exclude reserved bars and docks",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-source-logon-avatar="'+theme+'"]').click({timeout:12000});
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const win=page.locator('[data-test-window="computer"]');
+    await expect(win).toBeVisible();
+    const preview=page.locator("[data-test-window-snap-preview]");
+    const half=(1280-left)/2,height=900-top-bottom;
+    for(const mode of ["left","right","maximize"] as const){
+      const title=(await win.locator(".windows-window__title").boundingBox())!;
+      await page.mouse.move(title.x+title.width/2,title.y+title.height/2);
+      await page.mouse.down();
+      await page.mouse.move(mode==="left"?left+3:mode==="right"?1277:700,
+        mode==="maximize"?top+3:300,{steps:8});
+      await expect(preview).toHaveAttribute("data-test-window-snap-preview",mode);
+      const bounds={x:mode==="right"?left+half:left,y:top,
+        width:mode==="maximize"?1280-left:half,height};
+      await expect.poll(()=>preview.boundingBox()).toEqual(bounds);
+      await page.mouse.up();
+      await expect(preview).toHaveCount(0);
+      await expect.poll(()=>win.boundingBox()).toEqual(bounds);
+    }
+  });
+}
+test("active drag reevaluates snap thresholds after viewport shrink",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await guestWindow(page,"win7");
+  const title=(await win.locator(".windows-window__title").boundingBox())!;
+  await page.mouse.move(title.x+title.width/2,title.y+title.height/2);
+  await page.mouse.down();
+  await page.mouse.move(900,300,{steps:5});
+  const preview=page.locator("[data-test-window-snap-preview]");
+  await expect(preview).toHaveCount(0);
+  await page.setViewportSize({width:1000,height:750});
+  await page.mouse.move(997,300,{steps:5});
+  await expect(preview).toHaveAttribute("data-test-window-snap-preview","right");
+  await page.mouse.up();
+  await expect.poll(()=>win.boundingBox()).toEqual({x:500,y:0,width:500,height:710});
+});
+
+test("normal macOS window drag honors live top bar and dock reservations",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=macos");
+  await page.locator('[data-test-source-logon-avatar="macos"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await expect(win).toBeVisible();
+  // Deliberate fixture: model a live reservation change without inventing a
+  // dock customization feature or relying on a particular physical screen.
+  await page.locator(".windows-desktop").evaluate(node=>{
+    node.style.setProperty("--source-macos-dock-reserve","120px");
+  });
+  const title=(await win.locator(".windows-window__title").boundingBox())!;
+  await page.mouse.move(title.x+title.width/2,title.y+title.height/2);
+  await page.mouse.down();
+  await page.mouse.move(700,770,{steps:8});
+  await page.mouse.up();
+  await expect(win).not.toHaveAttribute("data-source-window-snapped",/./);
+  const bounds=(await win.boundingBox())!;
+  expect(Math.abs(bounds.y+bounds.height-780)).toBeLessThanOrEqual(1);
+});
+
+/** Basic 1 inherits .win7 preview rules; Basic 2–4 use .win7-classic. */
+for(const theme of ["basic-1","basic-2","basic-3","basic-4"] as const){
+  test(theme+" snap preview inherits the original Win7 family paint",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    const win=await guestWindow(page,theme);
+    const title=(await win.locator(".windows-window__title").boundingBox())!;
+    await page.mouse.move(title.x+title.width/2,title.y+title.height/2);
+    await page.mouse.down();
+    await page.mouse.move(3,300,{steps:8});
+    const preview=page.locator('[data-test-window-snap-preview="left"]');
+    await expect(preview).toBeVisible();
+    if(theme==="basic-1"){
+      await expect(preview).toHaveCSS("border-top-left-radius","6px");
+      await expect(preview).toHaveCSS("background-image",/linear-gradient/);
+      const shell=page.locator(".windows-desktop");
+      await shell.evaluate(el=>el.removeAttribute("data-effect-enable-glass"));
+      await expect(preview).toHaveCSS("backdrop-filter","none");
+      await expect(preview).toHaveCSS("background-image",/linear-gradient/);
+      await shell.evaluate(el=>el.setAttribute("data-effect-enable-glass",""));
+      await expect(preview).toHaveCSS("backdrop-filter","blur(4px)");
+      await expect(preview).toHaveCSS("background-attachment","scroll, scroll, fixed");
+    }else{
+      await expect(preview).toHaveCSS("border-top-left-radius","0px");
+      await expect(preview).toHaveCSS("border-top-color","rgb(255, 255, 255)");
+      await expect(preview).toHaveCSS("background-image","none");
+    }
+    await page.mouse.up();
+    await expect(preview).toHaveCount(0);
+    await expect(win).toHaveAttribute("data-source-window-snapped","left");
+  });
+}
+
+test("Win10 original 48px taskbar shares the maximized and Start workspace boundary",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=win10");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  const taskbar=page.locator('[data-test-taskbar="base"]');
+  await expect(taskbar).toHaveCSS("height","48px");
+  const start=page.locator("[data-test-start-button]");
+  await expect(start).toHaveCSS("width","48px");
+  await start.click();
+  const menu=page.locator("[data-test-start-menu]");
+  await expect(menu).toBeVisible();
+  const mb=(await menu.boundingBox())!;
+  expect(Math.abs(mb.y+mb.height-852)).toBeLessThanOrEqual(1);
+  await start.click();
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.getByRole("button",{name:"Maximize Computer"}).click();
+  await expect.poll(()=>win.boundingBox()).toEqual({x:0,y:0,width:1280,height:852});
+});
+
+for(const theme of ["winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ"]){
+  test(theme+" source 36px taskbar and maximized work area agree",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await expect(page.locator('[data-test-taskbar="base"]')).toHaveCSS("height","36px");
+    const start=page.locator("[data-test-start-button]");
+    await expect(start).toHaveCSS("height","36px");
+    await start.click();
+    const menu=page.locator("[data-test-start-menu]");
+    await expect(menu).toBeVisible();
+    const box=(await menu.boundingBox())!;
+    expect(Math.abs(box.y+box.height-864)).toBeLessThanOrEqual(1);
+    await start.click();
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const win=page.locator('[data-test-window="computer"]');
+    await win.getByRole("button",{name:"Maximize Computer"}).click();
+    await expect(win).toHaveClass(/is-maximized/);
+    await expect.poll(()=>win.boundingBox()).toEqual({x:0,y:0,width:1280,height:864});
+  });
+}
+
+test("Vista original 32px taskbar and Start workspace boundary agree",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  const shell=page.locator(".windows-desktop");
+  const canvas=page.locator("[data-test-magnify-target]");
+  const bar=page.locator('[data-test-taskbar="base"]');
+  await expect(bar).toHaveCSS("height","32px");
+  await expect(shell).toHaveCSS("overflow-y","clip");
+  const start=page.locator("[data-test-start-button]");
+  async function stableOrigin(){
+    await expect.poll(()=>shell.evaluate(el=>({x:el.scrollLeft,y:el.scrollTop}))).toEqual({x:0,y:0});
+    await expect.poll(()=>canvas.boundingBox()).toEqual({x:0,y:0,width:1280,height:900});
+    await expect.poll(()=>bar.boundingBox()).toEqual({x:0,y:868,width:1280,height:32});
+  }
+  await stableOrigin();
+  // The source 46px orb protrudes beyond the 32px lane; the desktop
+  // must not pan even when the browser tries to reveal a focused control.
+  await start.focus();
+  await start.scrollIntoViewIfNeeded();
+  await shell.evaluate(el=>{el.scrollLeft=100;el.scrollTop=100});
+  await stableOrigin();
+  for(let attempt=0;attempt<3;attempt++){
+    await start.click();
+    const menu=page.locator("[data-test-start-menu]");
+    await expect(menu).toBeVisible();
+    await expect.poll(async()=>{
+      const box=(await menu.boundingBox())!;
+      return box.y+box.height;
+    }).toBe(868);
+    await stableOrigin();
+    await start.click();
+    await expect(menu).toHaveCount(0);
+    await stableOrigin();
+  }
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.getByRole("button",{name:"Maximize Computer"}).click();
+  await expect(win).toHaveClass(/is-maximized/);
+  await expect.poll(()=>win.boundingBox()).toEqual({x:0,y:0,width:1280,height:868});
+  await stableOrigin();
+});
+
+test("Onebit original 48px taskbar and maximized work area agree",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=onebit");
+  await page.locator('[data-test-source-logon-avatar="onebit"]').click({timeout:12000});
+  await expect(page.locator(".windows-taskbar")).toHaveCSS("height","48px");
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.getByRole("button",{name:"Maximize Computer"}).click();
+  await expect(win).toHaveClass(/is-maximized/);
+  const bounds=(await win.boundingBox())!;
+  expect(bounds).toMatchObject({x:0,width:1280,height:852});
+  expect(Math.abs(bounds.y)).toBeLessThanOrEqual(1);
+});
+
+test("Onebit taskbar inherits original two-color wrapper and active program paint",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=onebit");
+  await page.locator('[data-test-source-logon-avatar="onebit"]').click({timeout:12000});
+  const taskbar=page.locator(".windows-taskbar");
+  await expect(taskbar).toHaveCSS("background-color","rgb(53, 43, 48)");
+  await expect(taskbar).toHaveCSS("border-top-width","4px");
+  await expect(taskbar).toHaveCSS("border-top-color","rgb(230, 212, 191)");
+  const start=page.locator("[data-test-start-button]");
+  await expect(start).toHaveCSS("background-color","rgb(230, 212, 191)");
+  await expect(start.locator("img")).toHaveCSS("width","24px");
+  await start.click();
+  await expect(start).toHaveClass(/is-active/);
+  await start.click();
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const program=page.locator('[data-test-taskbar-pin="computer"],[data-test-taskbar-running-group="computer"]').first();
+  await expect(program).toHaveClass(/is-active/);
+  await expect(program).toHaveCSS("background-color","rgb(230, 212, 191)");
+  await expect(program.locator("img")).toHaveCSS("width","24px");
+  await page.locator('[data-test-window="computer"]').getByRole("button",{name:"Minimize Computer"}).click();
+  await expect(program).not.toHaveClass(/is-active/);
+  await expect(program).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+});
+
+test("Onebit original window frame inverts on focus and retains caption lifecycle",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=onebit");
+  await page.locator('[data-test-source-logon-avatar="onebit"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await expect(win).toHaveCSS("background-color","rgb(230, 212, 191)");
+  await expect(win).toHaveCSS("border-top-left-radius","0px");
+  await expect(win).toHaveCSS("padding-top","4px");
+  await expect(win).toHaveCSS("box-shadow","rgb(53, 43, 48) 0px 0px 0px 4px, rgb(230, 212, 191) 0px 0px 0px 8px");
+  await expect(win.locator(".windows-window__title")).toHaveCSS("font-weight","600");
+  await expect(win.locator(".windows-window__titlebar>img")).toBeHidden();
+  const buttons=win.locator(".windows-window__buttons");
+  await expect(buttons).toHaveCSS("gap","4px");
+  for(const button of await buttons.locator("button").all()){
+    await expect(button).toHaveCSS("width","28px");
+    await expect(button).toHaveCSS("height","28px");
+  }
+  await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+  const bin=page.locator('[data-test-window="bin"]');
+  await expect(bin).toHaveCSS("background-color","rgb(230, 212, 191)");
+  await expect(win).toHaveCSS("background-color","rgb(53, 43, 48)");
+  await bin.getByRole("button",{name:/Close/}).click();
+  await expect(win).toHaveCSS("background-color","rgb(230, 212, 191)");
+  const original=(await win.boundingBox())!;
+  const maximize=win.getByRole("button",{name:"Maximize Computer"});
+  await maximize.click();
+  await expect(win).toHaveClass(/is-maximized/);
+  await expect(maximize).toHaveAttribute("data-source-window-control","restore");
+  await maximize.click();
+  await expect.poll(()=>win.boundingBox()).toEqual(original);
+});
+
+test("Onebit Explorer inherits dark source regions and inverted navigation selection",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=onebit");
+  await page.locator('[data-test-source-logon-avatar="onebit"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const explorer=win.locator("[data-test-explorer]");
+  await expect(explorer).toBeVisible();
+  for(const selector of [".explorer-address",".explorer-content",".explorer-status"]){
+    await expect(explorer.locator(selector)).toHaveCSS("background-color","rgb(53, 43, 48)");
+    await expect(explorer.locator(selector)).toHaveCSS("color","rgb(230, 212, 191)");
+  }
+  await expect(explorer.locator(".explorer-address")).toHaveCSS("gap","8px");
+  const nav=explorer.locator(".explorer-navigation");
+  await expect(nav).toHaveCSS("border-right-width","2px");
+  const desktop=nav.getByRole("button",{name:"Desktop",exact:true});
+  await desktop.click();
+  await expect(desktop).toHaveAttribute("aria-current","location");
+  await expect(desktop).toHaveCSS("background-color","rgb(230, 212, 191)");
+  await expect(desktop).toHaveCSS("color","rgb(53, 43, 48)");
+});
+
+test("Vista original Start orb uses 60x46 sprite with idle hover and active frames",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  const start=page.locator("[data-test-start-button]");
+  const sprite=start.locator("[data-test-source-start-sprite]");
+  await expect(start).toHaveCSS("width","60px");
+  await expect(start).toHaveCSS("height","46px");
+  await expect(start).toHaveCSS("top","-10px");
+  await expect(page.locator(".windows-taskbar")).toHaveCSS("height","32px");
+  await expect(sprite).toHaveCSS("background-image",/start-button-winvista\.f48c809a\.webp/);
+  await page.mouse.move(350,200);
+  await expect(sprite).toHaveCSS("background-position-y","0px");
+  if(info.project.name!=="chromium-mobile"){
+    await start.hover();
+    await expect(sprite).toHaveCSS("background-position-y","-46px");
+  }
+  await start.click();
+  await expect(sprite).toHaveCSS("background-position-y","-92px");
+  await expect(page.locator("[data-test-start-menu]")).toBeVisible();
+  await start.click();
+  await expect(page.locator("[data-test-start-menu]")).toHaveCount(0);
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect(sprite).toHaveCSS("background-position-x","100%");
+});
+
+test("Vista original taskbar gradient and running program paint follow glass and focus",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  const shell=page.locator(".windows-desktop");
+  const bar=page.locator(".windows-taskbar");
+  const pseudo=()=>bar.evaluate(el=>{
+    const paint=getComputedStyle(el,"::before");
+    return {background:paint.backgroundImage,opacity:paint.opacity,border:paint.borderTopColor};
+  });
+  await expect(bar).toHaveCSS("height","32px");
+  await shell.evaluate(el=>el.removeAttribute("data-effect-enable-glass"));
+  await expect(bar).toHaveCSS("backdrop-filter","none");
+  const opaque=await pseudo();
+  expect(opaque.background).toContain("rgb(139, 140, 140)");
+  expect(opaque.background).toContain("rgb(19, 20, 21)");
+  expect(opaque.border).toBe("rgb(84, 84, 84)");
+  expect(opaque.opacity).toBe("1");
+  await shell.evaluate(el=>el.setAttribute("data-effect-enable-glass",""));
+  await expect(bar).toHaveCSS("backdrop-filter","blur(4px)");
+  expect((await pseudo()).opacity).toBe("0.8");
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const program=page.locator('[data-test-taskbar-pin="computer"],[data-test-taskbar-running-group="computer"]').first();
+  await expect(program).toHaveClass(/is-active/);
+  await expect(program).toHaveCSS("border-top-color","rgba(0, 0, 0, 0.8)");
+  await expect(program.locator("img")).toHaveCSS("width","24px");
+  await expect(program.locator("img")).toHaveCSS("transform","matrix(1, 0, 0, 1, 1, 1)");
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect(program.locator("img")).toHaveCSS("transform","matrix(1, 0, 0, 1, -1, 1)");
+  await page.locator('[data-test-window="computer"]').getByRole("button",{name:"Minimize Computer"}).click();
+  await expect(program).not.toHaveClass(/is-active/);
+  await expect(program).toHaveCSS("border-top-color","rgba(0, 0, 0, 0.4)");
+});
+
+test("Vista source frame follows focus, glass, shadows and maximized border geometry",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const shell=page.locator(".windows-desktop");
+  const close=win.getByRole("button",{name:"Close Computer"});
+  await expect(win).toHaveCSS("padding-top","6px");
+  await expect(win).toHaveCSS("border-top-left-radius","7px");
+  await expect(close).toHaveCSS("width","48px");
+  await expect(close).toHaveCSS("height","20px");
+  await expect(close).toHaveCSS("background-color","rgb(213, 79, 54)");
+  await expect(win.locator(".windows-window__buttons")).toHaveCSS("top","-5px");
+  await shell.evaluate(el=>{
+    el.removeAttribute("data-effect-enable-glass");
+    el.removeAttribute("data-effect-show-window-shadows");
+  });
+  await expect(win).toHaveCSS("backdrop-filter","none");
+  await expect(win).toHaveCSS("box-shadow","none");
+  await shell.evaluate(el=>{
+    el.setAttribute("data-effect-enable-glass","");
+    el.setAttribute("data-effect-show-window-shadows","");
+  });
+  await expect(win).toHaveCSS("backdrop-filter","blur(4px)");
+  await expect(win).toHaveCSS("box-shadow",/2px 2px 15px 1px/);
+  await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+  const bin=page.locator('[data-test-window="bin"]');
+  await expect(bin).toBeVisible();
+  await expect(win).toHaveCSS("border-top-left-radius","6px");
+  await expect(close).toHaveCSS("background-image","none");
+  await bin.locator('[data-source-window-control="close"]').click();
+  await expect(win).toHaveCSS("border-top-left-radius","7px");
+  await win.getByRole("button",{name:"Maximize Computer"}).click();
+  await expect(win).toHaveClass(/is-maximized/);
+  await expect(win).toHaveCSS("padding-top","0px");
+  await expect(win).toHaveCSS("border-top-width","0px");
+  await expect(win.locator(".windows-window__buttons")).toHaveCSS("top","0px");
+  await expect(win.locator(".windows-window__body")).toHaveCSS("border-left-width","0px");
+});
+
+test("Vista original caption hover and pressed overlays preserve SVG and maximize action",async({page},info)=>{
+  test.skip(info.project.name==="chromium-mobile","Mouse hover and held pointer");
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const maximize=win.getByRole("button",{name:"Maximize Computer"});
+  const close=win.getByRole("button",{name:"Close Computer"});
+  const overlay=(button:ReturnType<Page["locator"]>,pseudo:"::before"|"::after")=>button.evaluate((el,p)=>{
+    const c=getComputedStyle(el,p);return {opacity:c.opacity,paint:c.backgroundImage,shadow:c.boxShadow};
+  },pseudo);
+  await page.mouse.move(10,10);
+  expect((await overlay(maximize,"::before")).opacity).toBe("0");
+  await close.hover();
+  await expect.poll(async()=>(await overlay(close,"::before")).opacity).toBe("1");
+  expect((await overlay(close,"::before")).paint).toContain("rgb(212, 40, 9)");
+  await maximize.hover();
+  await expect.poll(async()=>(await overlay(maximize,"::before")).opacity).toBe("1");
+  expect((await overlay(maximize,"::before")).paint).toContain("rgb(26, 108, 161)");
+  await page.mouse.down();
+  await expect.poll(async()=>(await overlay(maximize,"::after")).opacity).toBe("1");
+  expect((await overlay(maximize,"::after")).paint).toContain("rgb(9, 39, 71)");
+  await expect(maximize.locator("svg")).toHaveCSS("z-index","1");
+  await page.mouse.up();
+  await expect(win).toHaveClass(/is-maximized/);
+  await expect(maximize).toHaveAttribute("data-source-window-control","restore");
+});
+
+
+test("Vista Computer navigation uses original treeview paint and real location selection",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const nav=page.locator('[data-test-window="computer"] .explorer-navigation');
+  await expect(nav).toBeVisible();
+  const navigationHost=nav.locator("..");
+  await expect(navigationHost).toHaveCSS("width","200px");
+  await expect(nav).toHaveCSS("background-color","rgb(255, 255, 255)");
+  await expect(nav).toHaveCSS("overflow-y","auto");
+  const computer=nav.getByRole("button",{name:"Computer",exact:true});
+  const desktop=nav.getByRole("button",{name:"Desktop",exact:true});
+  await expect(computer).toHaveAttribute("aria-current","location");
+  await expect(computer).toHaveCSS("border-top-color","rgb(125, 162, 206)");
+  await expect(computer).toHaveCSS("background-image",/rgb\(193, 220, 252\)/);
+  await expect(desktop).toHaveCSS("border-top-left-radius","3px");
+  if(info.project.name!=="chromium-mobile"){
+    await desktop.hover();
+    await expect(desktop).toHaveCSS("border-top-color","rgb(184, 214, 252)");
+    await expect(desktop).toHaveCSS("background-image",/rgb\(242, 247, 254\)/);
+  }
+  await desktop.click();
+  await expect(desktop).toHaveAttribute("aria-current","location");
+  await expect(desktop).toHaveCSS("border-top-color","rgb(125, 162, 206)");
+  await expect(computer).not.toHaveAttribute("aria-current","location");
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect(nav).toHaveCSS("padding-right","8px");
+  await expect(navigationHost).toHaveCSS("border-left-width","1px");
+  await page.setViewportSize({width:390,height:844});
+  await expect(nav).toHaveCSS("overflow-x","auto");
+  await expect(nav).toHaveCSS("min-width","0px");
+  await expect(desktop).toHaveAttribute("aria-current","location");
+});
+
+
+test("Vista Computer treeview disclosures preserve real folder selection",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const nav=page.locator('[data-test-window="computer"] .explorer-navigation');
+  const quick=nav.locator('[data-test-vista-navigation-group="Quick access"]');
+  const computer=nav.locator('[data-test-vista-navigation-group="Computer"]');
+  const quickToggle=quick.getByRole("button",{name:"Toggle Quick access treeview"});
+  const computerToggle=computer.getByRole("button",{name:"Toggle Computer treeview"});
+  await expect(quick.locator(".explorer-vista-group-body button")).toHaveText([
+    "Desktop","Downloads","Documents","Music","Pictures","Videos"
+  ]);
+  const favorite=quick.locator(".explorer-vista-group-label img");
+  await expect(favorite).toHaveAttribute("src","/assets/images/favorites.dd995bcb.webp");
+  await expect.poll(()=>favorite.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  const glyph=quickToggle.locator("svg");
+  await expect(glyph).toHaveAttribute("viewBox","0 0 576 1280");
+  await expect(glyph.locator("path")).toHaveAttribute("transform","translate(576 0) scale(-1 1)");
+  await expect(glyph).toHaveCSS("transform","matrix(0.707107, 0.707107, -0.707107, 0.707107, 0, 0)");
+  const desktop=quick.getByRole("button",{name:"Desktop",exact:true});
+  const home=computer.getByRole("button",{name:"Computer",exact:true});
+  const drive=computer.locator(".explorer-vista-group-body button:not(:disabled)").first();
+  const dvd=computer.getByRole("button",{name:"DVD RW Drive (Z:)",exact:true});
+  await expect(drive).toHaveText("System (C:)");
+  await expect(dvd).toBeDisabled();
+  for(const [button,filename] of [
+    [desktop,"desktop.96562ad8.webp"],
+    [drive,"disk-os.1f1c9bad.webp"],
+    [dvd,"disk-cd.4027c51c.webp"]
+  ] as const){
+    const image=button.locator("img");
+    await expect(image).toHaveAttribute("src","/assets/images/"+filename);
+    await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+  for(const filename of ["disk-data.592813cc.webp","disk-connected.429ce7d2.webp","disk-disconnected.e00e808d.webp"]){
+    const response=await page.request.get("/assets/images/"+filename);
+    expect(response.ok()).toBe(true);
+  }
+  await expect(quickToggle).toHaveAttribute("aria-expanded","true");
+  await expect(computerToggle).toHaveAttribute("aria-expanded","true");
+  await desktop.click();
+  await expect(desktop).toHaveAttribute("aria-current","location");
+  await quickToggle.click();
+  await expect(quickToggle).toHaveAttribute("aria-expanded","false");
+  await expect(glyph).toHaveCSS("transform","none");
+  await expect(quick.locator(".explorer-vista-group-body")).toBeHidden();
+  await expect(quick.locator('button[aria-current="location"]')).toHaveCount(1);
+  await expect(drive).toBeVisible();
+  await computerToggle.click();
+  await expect(computerToggle).toHaveAttribute("aria-expanded","false");
+  await expect(computer.locator(".explorer-vista-group-body")).toBeHidden();
+  await expect(home).toBeVisible();
+  await quickToggle.click();
+  await expect(desktop).toBeVisible();
+  await expect(desktop).toHaveAttribute("aria-current","location");
+  await home.click();
+  await expect(home).toHaveAttribute("aria-current","location");
+  await expect(computerToggle).toHaveAttribute("aria-expanded","false");
+  await computerToggle.click();
+  await expect(drive).toBeVisible();
+  await drive.click();
+  await expect(drive).toHaveAttribute("aria-current","location");
+  await page.setViewportSize({width:390,height:844});
+  await expect(nav).toHaveCSS("overflow-x","auto");
+  await computerToggle.click();
+  await expect(computer.locator(".explorer-vista-group-body")).toBeHidden();
+  await expect(computer.locator('button[aria-current="location"]')).toHaveCount(1);
+  await computerToggle.click();
+  await expect(drive).toHaveAttribute("aria-current","location");
+});
+
+
+test("Vista original history sprites and breadcrumb addressbar navigate real Guest folders",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const address=win.locator(".explorer-address");
+  const history=address.getByRole("navigation",{name:"Folder history"});
+  const back=history.getByRole("button",{name:"Back",exact:true});
+  const forward=history.getByRole("button",{name:"Forward",exact:true});
+  const crumbs=address.getByRole("navigation",{name:"Folder path"});
+  const location=address.locator(".explorer-address__location-wrapper");
+  const search=address.getByRole("searchbox",{name:"Search files"});
+  const refresh=address.getByRole("button",{name:"Reload current folder"});
+  await expect(address.getByRole("button",{name:"Up",exact:true})).toHaveCount(0);
+  await expect(history).toHaveCSS("gap","0px");
+  await expect(back).toHaveCSS("width","27px");
+  await expect(back).toHaveCSS("height","27px");
+  await expect(back).toHaveCSS("background-image",/data:image\/webp;base64,/);
+  await expect(back).toBeDisabled();
+  await expect(back).toHaveCSS("background-position-y","-81px");
+  await expect(forward).toHaveCSS("transform","matrix(-1, 0, 0, 1, 0, 0)");
+  await expect(location).toHaveCSS("height","25px");
+  await expect(search).toHaveCSS("height","25px");
+  await expect(search).toHaveCSS("max-width","200px");
+  await expect(search).toHaveCSS("flex-basis","200px");
+  expect(await search.evaluate(el=>getComputedStyle(el,"::placeholder").fontStyle)).toBe("italic");
+  const wideSearch=(await search.boundingBox())!;
+  expect(wideSearch.width).toBeGreaterThan(0);
+  expect(wideSearch.width).toBeLessThanOrEqual(200);
+  await expect(refresh).toHaveCSS("border-left-color","rgb(85, 93, 99)");
+  await expect(crumbs.getByRole("button",{name:"Computer",exact:true})).toBeVisible();
+  const nav=win.locator(".explorer-navigation");
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  const documents=crumbs.getByRole("button",{name:"Documents",exact:true});
+  await expect(documents).toHaveAttribute("aria-current","location");
+  await expect(documents).toHaveCSS("line-height","22px");
+  await expect(back).toBeEnabled();
+  if(info.project.name!=="chromium-mobile"){
+    await back.hover();
+    await expect(back).toHaveCSS("background-position-y","-27px");
+  }
+  await back.click();
+  await expect(crumbs.getByRole("button",{name:"Computer",exact:true})).toHaveAttribute("aria-current","location");
+  await expect(forward).toBeEnabled();
+  await forward.click();
+  await expect(documents).toHaveAttribute("aria-current","location");
+  await refresh.click();
+  await expect(documents).toHaveAttribute("aria-current","location");
+  await search.focus();
+  await expect(search).toHaveCSS("background-color","rgb(255, 255, 255)");
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect(refresh).toHaveCSS("border-right-color","rgb(85, 93, 99)");
+  await page.setViewportSize({width:390,height:844});
+  await expect(address).toBeVisible();
+  await expect(search).toBeVisible();
+  await expect(search).toHaveCSS("flex-basis","80px");
+  const narrowSearch=(await search.boundingBox())!;
+  const narrowAddress=(await address.boundingBox())!;
+  expect(narrowSearch.width).toBeGreaterThan(0);
+  expect(narrowSearch.x).toBeGreaterThanOrEqual(narrowAddress.x-1);
+  expect(narrowSearch.x+narrowSearch.width).toBeLessThanOrEqual(narrowAddress.x+narrowAddress.width+1);
+  await expect(crumbs).toHaveCSS("overflow-x","auto");
+  const options=address.getByRole("button",{name:"Search options",exact:true});
+  const panel=win.locator(".explorer-vista-search-options");
+  await options.click();
+  await expect(panel).toBeVisible();
+  const panelBox=(await panel.boundingBox())!;
+  const windowBox=(await win.boundingBox())!;
+  expect(panelBox.x).toBeGreaterThanOrEqual(windowBox.x-1);
+  expect(panelBox.y).toBeGreaterThanOrEqual(windowBox.y-1);
+  expect(panelBox.x+panelBox.width).toBeLessThanOrEqual(windowBox.x+windowBox.width+1);
+  expect(panelBox.y+panelBox.height).toBeLessThanOrEqual(windowBox.y+windowBox.height+1);
+  const pattern=panel.getByRole("textbox",{name:"File name pattern"});
+  await pattern.fill("*.txt");
+  await search.click();
+  await expect(panel).toBeHidden();
+  await options.click();
+  await expect(pattern).toHaveValue("*.txt");
+  await pattern.fill("");
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(options).toBeFocused();
+});
+
+
+test("Vista instant search uses real Guest results and clears virtual location",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const search=win.getByRole("searchbox",{name:"Search files"});
+  const crumbs=win.getByRole("navigation",{name:"Folder path"});
+  await expect(search).toHaveAttribute("placeholder","Search Documents");
+  const options=win.getByRole("button",{name:"Search options",exact:true});
+  const panel=win.locator(".explorer-vista-search-options");
+  await expect(options).toHaveAttribute("aria-expanded","false");
+  await expect(panel).toBeHidden();
+  const addressBox=(await win.locator(".explorer-address").boundingBox())!;
+  const toolbarBox=(await win.locator(".explorer-command").boundingBox())!;
+  expect(Math.abs(toolbarBox.y-addressBox.y-addressBox.height)).toBeLessThan(1);
+  await options.click();
+  await expect(panel).toBeVisible();
+  await expect(panel.getByRole("textbox",{name:"File name pattern"})).toBeVisible();
+  await expect(panel.getByRole("checkbox",{name:"Search subfolders"})).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(panel).toBeHidden();
+  await expect(options).toBeFocused();
+  await expect(win.locator(".explorer-status")).toHaveCount(0);
+  const saveSearch=win.getByRole("button",{name:"Save search",exact:true});
+  await expect(saveSearch).toHaveCount(0);
+  await expect(win.getByRole("button",{name:"Find files",exact:true})).toHaveCount(0);
+  await win.locator('input[aria-label="Upload files"]').setInputFiles([
+    {name:"vista-instant-alpha.txt",mimeType:"text/plain",buffer:Buffer.from("alpha")},
+    {name:"vista-instant-beta.txt",mimeType:"text/plain",buffer:Buffer.from("beta")}
+  ]);
+  const alpha=win.locator('[data-test-explorer-item="vista-instant-alpha.txt"]');
+  const beta=win.locator('[data-test-explorer-item="vista-instant-beta.txt"]');
+  await expect(alpha).toBeVisible();
+  await expect(beta).toBeVisible();
+  await search.fill("vista-instant-alpha");
+  await expect(saveSearch).toBeDisabled();
+  await expect(crumbs.getByText("Search Results in Documents",{exact:true})).toBeVisible();
+  await expect(win.getByRole("status").filter({hasText:/^1 found/})).toBeVisible();
+  await expect(alpha).toBeVisible();
+  await expect(beta).toHaveCount(0);
+  await expect(win.getByRole("button",{name:"Save search",exact:true})).toBeDisabled();
+  await search.fill("vista-instant-beta");
+  await expect(saveSearch).toBeDisabled();
+  await search.fill("");
+  await expect(saveSearch).toHaveCount(0);
+  await expect(crumbs.getByRole("button",{name:"Documents",exact:true})).toBeVisible();
+  await expect(alpha).toBeVisible();
+  await expect(beta).toBeVisible();
+  // A cleared query must not be resurrected by a pending debounce or result.
+  await page.waitForTimeout(400);
+  await expect(crumbs.getByRole("button",{name:"Documents",exact:true})).toBeVisible();
+  await expect(alpha).toBeVisible();
+  await expect(beta).toBeVisible();
+  await win.locator('[data-source-window-control="close"]').click();
+  await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+  const bin=page.locator('[data-test-window="bin"]');
+  const binSearch=bin.getByRole("searchbox",{name:"Search files"});
+  const binCrumbs=bin.getByRole("navigation",{name:"Folder path"});
+  await expect(binSearch).toHaveAttribute("placeholder","Search Recycle Bin");
+  await expect(bin.locator(".explorer-status")).toHaveCount(0);
+  const binSaveSearch=bin.getByRole("button",{name:"Save search",exact:true});
+  await expect(binSaveSearch).toHaveCount(0);
+  await expect(bin.getByRole("button",{name:"Find files",exact:true})).toHaveCount(0);
+  await binSearch.fill("vista-nonexistent-search-fixture");
+  await expect(binSaveSearch).toBeDisabled();
+  await expect(binCrumbs.getByText("Search Results in Recycle Bin",{exact:true})).toBeVisible();
+  await expect(bin.getByRole("status").filter({hasText:/^0 found/})).toBeVisible();
+  await binSearch.fill("");
+  await expect(binSaveSearch).toHaveCount(0);
+  await expect(binCrumbs.getByRole("button",{name:"Recycle Bin",exact:true})).toBeVisible();
+});
+
+
+test("Vista Computer and Bin inherit original menubar paint and actionable View",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  for(const app of ["computer","bin"]){
+    await page.locator('[data-test-desktop-icon="'+app+'"]').dblclick();
+    const win=page.locator('[data-test-window="'+app+'"]');
+    const toolbar=win.locator(".explorer-command");
+    await expect(toolbar).toHaveCSS("background-image",/rgb\(127, 166, 191\).*rgb\(57, 118, 156\).*rgb\(4, 73, 117\).*rgb\(74, 145, 170\)/);
+    await expect(toolbar).toHaveCSS("border-top-color","rgb(176, 200, 216)");
+    await expect(toolbar).toHaveCSS("border-bottom-color","rgb(2, 40, 65)");
+    await expect(toolbar).toHaveCSS("border-bottom-width","0px");
+    await expect(toolbar).toHaveCSS("gap","0px");
+    await expect(toolbar).toHaveCSS("padding-left","0px");
+    await expect(toolbar).toHaveCSS("padding-top","0px");
+    await expect(toolbar).toHaveCSS("min-height","0px");
+    await expect(toolbar).toHaveCSS("align-items","stretch");
+    const organize=toolbar.getByRole("button",{name:"Organize",exact:true});
+    const view=toolbar.getByRole("button",{name:"View",exact:true});
+    await expect(organize).toHaveCSS("padding-top","4px");
+    await expect(view).toHaveCSS("padding-left","8px");
+    await expect(view).toHaveCSS("min-width","0px");
+    const barBox=(await toolbar.boundingBox())!;
+    const orgBox=(await organize.boundingBox())!;
+    const viewBox=(await view.boundingBox())!;
+    expect(Math.abs(orgBox.x-barBox.x-1)).toBeLessThan(1);
+    expect(Math.abs(barBox.x+barBox.width-viewBox.x-viewBox.width-1)).toBeLessThan(1);
+    expect(Math.abs(orgBox.height-viewBox.height)).toBeLessThan(1);
+    await expect(toolbar.getByRole("button",{name:"Refresh",exact:true})).toHaveCount(0);
+    await expect(toolbar.getByRole("button",{name:"Cut",exact:true})).toHaveCount(0);
+    await expect(toolbar.getByRole("button",{name:"Copy",exact:true})).toHaveCount(0);
+    for(const label of ["Rename","Delete","Delete permanently","Upload","Paste","Restore","Empty Recycle Bin"]){
+      await expect(toolbar.getByRole("button",{name:label,exact:true})).toHaveCount(0);
+    }
+    await expect(win.getByRole("button",{name:"Reload current folder",exact:true})).toBeEnabled();
+    await expect(organize).toHaveCSS("color","rgb(255, 255, 255)");
+    await expect(view).toHaveCSS("color","rgb(255, 255, 255)");
+    for(const caret of [organize.locator(".explorer-organize__caret"),view.locator(".explorer-view__arrow")]){
+      await expect(caret).toHaveCSS("border-top-width","4px");
+      await expect(caret).toHaveCSS("border-top-color","rgb(255, 255, 255)");
+      await expect(caret).toHaveCSS("border-bottom-color","rgba(0, 0, 0, 0)");
+      await expect(caret).toHaveCSS("margin-left","5px");
+      await expect(caret).toHaveCSS("font-size","0px");
+      await caret.evaluate(el=>el.setAttribute("dir","rtl"));
+      await expect(caret).toHaveCSS("margin-right","5px");
+      await caret.evaluate(el=>el.removeAttribute("dir"));
+    }
+    await expect(view.locator(".explorer-view__icon")).toHaveCSS("margin-right","4px");
+    if(info.project.name!=="chromium-mobile"){
+      await organize.hover();
+      await expect(organize).toHaveCSS("box-shadow",/rgba\(255, 255, 255, 0.333\).*inset|inset.*rgba\(255, 255, 255, 0.333\)/);
+    }
+    await organize.click();
+    const menu=toolbar.getByRole("menu",{name:"Organize",exact:true});
+    await expect(menu).toBeVisible();
+    const organizeBounds=(await menu.boundingBox())!;
+    const organizeFrame=(await win.boundingBox())!;
+    expect(organizeBounds.x).toBeGreaterThanOrEqual(organizeFrame.x);
+    expect(organizeBounds.y).toBeGreaterThanOrEqual(organizeFrame.y);
+    expect(organizeBounds.x+organizeBounds.width).toBeLessThanOrEqual(organizeFrame.x+organizeFrame.width);
+    expect(organizeBounds.y+organizeBounds.height).toBeLessThanOrEqual(organizeFrame.y+organizeFrame.height);
+    const close=menu.getByRole("menuitem",{name:"Close",exact:true});
+    const undo=menu.getByRole("menuitem",{name:"Undo",exact:true});
+    await expect(menu.getByRole("separator")).toHaveCount(4);
+    expect(await menu.getByRole("separator").evaluateAll(elements=>
+      elements.map(el=>el.previousElementSibling?.textContent?.trim())
+    )).toEqual(["Redo","Select all","Folder and search options","Properties"]);
+    await expect(close).toHaveCSS("color","rgb(27, 57, 86)");
+    await expect(menu).toHaveCSS("background-color","rgb(241, 241, 241)");
+    await expect(menu).toHaveCSS("border-top-color","rgb(151, 151, 151)");
+    await expect(menu).toHaveCSS("padding-top","2px");
+    await expect(close).toHaveCSS("padding-left","32px");
+    await expect(close).toHaveCSS("border-radius","3px");
+    await expect(undo).toBeDisabled();
+    await expect(undo).toHaveCSS("color","rgb(109, 109, 109)");
+    const icons=menu.locator(".explorer-organize__icon");
+    await expect(icons).toHaveCount(4);
+    for(const [label,file] of [["Cut","ribbon-cut.66d81b25.webp"],["Copy","ribbon-copy.61d2c117.webp"],["Paste","ribbon-paste.8ac99a52.webp"],["Delete","ribbon-delete.48923dea.webp"]]){
+      const icon=menu.getByRole("menuitem",{name:label,exact:true}).locator("img");
+      await expect(icon).toHaveAttribute("src","/assets/images/"+file);
+      await expect(icon).toHaveCSS("width","16px");
+      await expect(icon).toHaveCSS("left","6px");
+      await expect(icon).toHaveCSS("filter","grayscale(1)");
+      await expect.poll(()=>icon.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBe(true);
+    }
+    await expect(undo.locator("img")).toHaveCount(0);
+    await expect.poll(()=>menu.evaluate(el=>getComputedStyle(el,"::before").width)).toBe("2px");
+    await page.keyboard.press("End");
+    await expect(close).toBeFocused();
+    await expect(close).toHaveCSS("border-top-color","rgb(170, 221, 250)");
+    await menu.evaluate(el=>el.setAttribute("dir","rtl"));
+    await expect(close).toHaveCSS("padding-right","32px");
+    await expect(icons.first()).toHaveCSS("right","6px");
+    await expect.poll(()=>menu.evaluate(el=>getComputedStyle(el,"::before").right)).toBe("30px");
+    await page.keyboard.press("Escape");
+    await expect(menu).toHaveCount(0);
+    await view.click();
+    const options=toolbar.getByRole("menu",{name:"View options"});
+    await expect(options).toHaveCSS("background-color","rgb(241, 241, 241)");
+    await expect(options).toHaveCSS("border-top-color","rgb(151, 151, 151)");
+    await expect(options.getByRole("menuitemradio")).toHaveCount(8);
+    // Glass-backed windows establish a fixed containing block. The entire
+    // menu must remain within its clipping frame, not merely the LTR lane.
+    const popupBounds=(await options.boundingBox())!;
+    const frameBounds=(await win.boundingBox())!;
+    expect(popupBounds.x).toBeGreaterThanOrEqual(frameBounds.x);
+    expect(popupBounds.y).toBeGreaterThanOrEqual(frameBounds.y);
+    expect(popupBounds.x+popupBounds.width).toBeLessThanOrEqual(frameBounds.x+frameBounds.width);
+    expect(popupBounds.y+popupBounds.height).toBeLessThanOrEqual(frameBounds.y+frameBounds.height);
+    const slider=options.getByRole("slider");
+    await expect(slider).toHaveAttribute("max","7");
+    await expect(slider).toHaveCSS("width","192px");
+    await expect(slider).toHaveCSS("height","22px");
+    await expect(options.getByRole("menuitemradio").first()).toHaveCSS("height","26px");
+    // The original rotated horizontal range increases from top to bottom.
+    const assertSliderHit=async()=>{
+      const bounds=await slider.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        const lane=el.parentElement!.getBoundingClientRect();
+        return {
+          centerOffset:Math.abs((r.left+r.right-lane.left-lane.right)/2),
+          inLane:r.left>=lane.left&&r.right<=lane.right,
+          upperHit:document.elementFromPoint((r.left+r.right)/2,r.top+2)===el,
+          lowerHit:document.elementFromPoint((r.left+r.right)/2,r.bottom-2)===el,
+          upperTarget:document.elementFromPoint((r.left+r.right)/2,r.top+2)?.outerHTML.slice(0,180),
+          lowerTarget:document.elementFromPoint((r.left+r.right)/2,r.bottom-2)?.outerHTML.slice(0,180)
+        };
+      });
+      expect(bounds.centerOffset).toBeLessThan(1);
+      expect(bounds).toMatchObject({inLane:true,upperHit:true,lowerHit:true});
+    };
+    await assertSliderHit();
+    const box=(await slider.boundingBox())!;
+    await page.mouse.click(box.x+box.width/2,box.y+2);
+    await expect(slider).toHaveValue("0");
+    await expect(options.getByRole("menuitemradio",{name:"Extra large icons",exact:true})).toHaveAttribute("aria-checked","true");
+    await page.mouse.click(box.x+box.width/2,box.y+box.height-2);
+    await expect(slider).toHaveValue("7");
+    await expect(options.getByRole("menuitemradio",{name:"Content",exact:true})).toHaveAttribute("aria-checked","true");
+    await options.evaluate(el=>el.setAttribute("dir","rtl"));
+    await assertSliderHit();
+    const rtlBox=(await slider.boundingBox())!;
+    await page.mouse.click(rtlBox.x+rtlBox.width/2,rtlBox.y+2);
+    await expect(slider).toHaveValue("0");
+    await page.mouse.click(rtlBox.x+rtlBox.width/2,rtlBox.y+rtlBox.height-2);
+    await expect(slider).toHaveValue("7");
+    await options.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+    if(app==="computer")await expect(win.locator(".explorer-list").first()).toHaveClass(/has-details/);
+    else{
+      await expect(win.locator("[data-test-computer-empty]")).toHaveText("This folder is empty");
+      await expect(win.locator(".explorer-list")).toHaveCount(0);
+      await expect(win.locator("[data-test-listview-columnheader]")).toHaveCount(0);
+    }
+    await view.click();
+    await expect(options.getByRole("menuitemradio",{name:"Details",exact:true})).toHaveAttribute("aria-checked","true");
+    await options.getByRole("menuitemradio",{name:"Tiles",exact:true}).click();
+    if(app==="computer")await expect(win.locator(".explorer-list").first()).toHaveClass(/has-tiles/);
+    else{
+      await expect(win.locator("[data-test-computer-empty]")).toHaveText("This folder is empty");
+      await expect(win.locator(".explorer-list")).toHaveCount(0);
+      await expect(win.locator("[data-test-listview-columnheader]")).toHaveCount(0);
+    }
+    await organize.click();
+    await expect(menu).toBeVisible();
+    await close.click();
+    await expect(win).toHaveCount(0);
+  }
+});
+
+
+test("Vista Computer root displays the real mounted System disk",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>({})});
+  });
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const disk=win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]');
+  await expect(disk).toBeVisible();
+  await expect(disk).toHaveAttribute("aria-label","System (C:)");
+  await expect(disk).toHaveAttribute("data-source-icon-type","disk-os");
+  await expect(disk.locator("img")).toHaveAttribute("src","/assets/images/disk-os.1f1c9bad.webp");
+  await expect(disk.getByRole("meter")).toHaveCount(0);
+  await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  await expect(win.locator(".explorer-columns")).toContainText("Total size");
+  await expect(win.locator(".explorer-columns")).toContainText("Free space");
+  await disk.dblclick();
+  await expect(win.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"System (C:)",exact:true})).toHaveAttribute("aria-current","location");
+  await expect(win.locator('[data-test-explorer-item="Users"]')).toBeVisible();
+  await expect(disk).toHaveCount(0);
+  await win.getByRole("button",{name:"Back",exact:true}).click();
+  await expect(disk).toBeVisible();
+});
+
+test("Vista Computer disk groups collapse independently without mounting optical media",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const internal=win.locator('[data-test-vista-disk-group="Hard Disk Drives"]');
+  const external=win.locator('[data-test-vista-disk-group="Devices with Removable Storage"]');
+  const hdd=internal.getByRole("button",{name:"Hard Disk Drives (1)",exact:true});
+  const removable=external.getByRole("button",{name:"Devices with Removable Storage (1)",exact:true});
+  const disk=internal.locator('[data-test-vista-mounted-disk]');
+  const dvd=external.locator('[data-test-vista-optical-device]');
+  await expect(hdd).toHaveAttribute("aria-expanded","true");
+  await expect(removable).toHaveAttribute("aria-expanded","true");
+  await expect(hdd).toHaveCSS("color","rgb(0, 51, 153)");
+  await expect(dvd).toBeDisabled();
+  await expect(dvd.locator("img")).toHaveAttribute("src","/assets/images/disk-cd.4027c51c.webp");
+  await expect(dvd).not.toHaveAttribute("data-windows-os-drop-directory",/.+/);
+  await expect(dvd.getByRole("meter")).toHaveCount(0);
+  await hdd.click();
+  await expect(disk).toBeHidden();
+  await expect(dvd).toBeVisible();
+  await removable.click();
+  await expect(dvd).toBeHidden();
+  await hdd.click();
+  await expect(disk).toBeVisible();
+  await expect(removable).toHaveAttribute("aria-expanded","false");
+  await disk.dblclick();
+  await expect(win.locator('[data-test-vista-disk-group]')).toHaveCount(0);
+  await expect(win.locator('[data-test-explorer-item="Users"]')).toBeVisible();
+  await win.getByRole("button",{name:"Back",exact:true}).click();
+  await expect(hdd).toHaveAttribute("aria-expanded","true");
+  await expect(removable).toHaveAttribute("aria-expanded","true");
+});
+
+test("Vista Computer shows estimated browser quota and updates on reload",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>({quota:4096,usage:1024})});
+  });
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const disk=win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]');
+  const meter=disk.getByRole("meter");
+  await expect(meter).toHaveAttribute("aria-valuenow","25");
+  await expect(meter).toHaveCSS("height","15px");
+  await expect(meter).toHaveCSS("max-width","90%");
+  await expect(meter).toHaveCSS("background-color","rgb(255, 255, 255)");
+  await expect(meter).toHaveCSS("border-top-color","rgb(142, 143, 143)");
+  await expect(meter).toHaveCSS("border-top-left-radius","3px");
+  const fill=meter.locator(":scope > span");
+  await expect(fill).toHaveCSS("background-color","rgb(6, 158, 180)");
+  await expect(fill).toHaveCSS("background-image",/linear-gradient.*radial-gradient.*radial-gradient.*linear-gradient.*linear-gradient/);
+  const group=win.locator('[data-test-vista-disk-group="Hard Disk Drives"]');
+  await expect(group.locator(".explorer-vista-disk-group-body")).toHaveCSS("padding-top","0px");
+  expect(await group.locator(".explorer-vista-disk-group-heading").evaluate(el=>getComputedStyle(el,"::after").borderTopColor)).toBe("rgba(0, 0, 0, 0.2)");
+
+  await expect(disk).toContainText("3.0 KB free of 4.0 KB");
+  await expect(meter).toHaveAttribute("title",/not physical disk capacity/);
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>({quota:10240,usage:9216})});
+  });
+  await win.getByRole("button",{name:"Reload current folder"}).click();
+  await expect(meter).toHaveAttribute("aria-valuenow","90");
+  await expect(meter).toHaveClass(/is-full/);
+  await expect(fill).toHaveCSS("background-color","rgb(239, 0, 0)");
+  await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+  await win.getByRole("menuitemradio",{name:"Content",exact:true}).click();
+  await expect(disk.locator(".listview__item-info").getByRole("meter")).toBeVisible();
+  await expect(meter).toHaveCSS("height","15px");
+
+  await expect(disk).toContainText("1.0 KB free of 10.0 KB");
+  await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  await expect(disk).toContainText("10.0 KB");
+  await expect(disk).toContainText("1.0 KB");
+  await page.evaluate(()=>{
+    Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>{throw new Error("unavailable")}});
+  });
+  await win.getByRole("button",{name:"Reload current folder"}).click();
+  await expect(disk).not.toContainText("10.0 KB");
+  await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+  await win.getByRole("menuitemradio",{name:"Tiles",exact:true}).click();
+  await expect(meter).toHaveCount(0);
+  await expect(win.locator('[data-test-vista-optical-device]').getByRole("meter")).toHaveCount(0);
+});
+
+
+test("Vista Explorer source list paint follows real selection and keyboard focus",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles([
+    {name:"vista-paint-alpha.txt",mimeType:"text/plain",buffer:Buffer.from("alpha")},
+    {name:"vista-paint-beta.txt",mimeType:"text/plain",buffer:Buffer.from("beta")}
+  ]);
+  const alpha=win.locator('[data-test-explorer-item="vista-paint-alpha.txt"]');
+  const beta=win.locator('[data-test-explorer-item="vista-paint-beta.txt"]');
+  await expect(alpha).toBeVisible();
+  await expect(beta).toBeVisible();
+  await expect(alpha).toHaveCSS("border-top-left-radius","3px");
+  await alpha.click();
+  await expect(alpha).toHaveClass(/is-selected/);
+  await expect(alpha).toHaveCSS("border-top-color","rgb(125, 162, 206)");
+  await expect(alpha).toHaveCSS("background-image",/rgb\(193, 220, 252\).*rgb\(220, 235, 252\)/);
+  if(info.project.name!=="chromium-mobile"){
+    await beta.hover();
+    await expect(beta).toHaveCSS("border-top-color","rgb(184, 214, 252)");
+    await expect(beta).toHaveCSS("background-image",/rgb\(242, 247, 254\).*rgb\(252, 253, 254\)/);
+  }
+  await beta.focus();
+  await expect(beta).toBeFocused();
+  await expect(beta).toHaveCSS("border-top-color","rgb(125, 162, 206)");
+  await beta.click();
+  await expect(beta).toHaveClass(/is-selected/);
+  await expect(alpha).not.toHaveClass(/is-selected/);
+  const view=win.locator(".explorer-command").getByRole("button",{name:"View",exact:true});
+  await view.click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  await expect(win.locator(".explorer-columns")).toHaveCSS("background-image",/rgb\(255, 255, 255\).*rgb\(247, 248, 250\).*rgb\(241, 242, 244\)/);
+  await expect(win.locator(".explorer-columns")).toHaveCSS("border-bottom-color","rgb(213, 213, 213)");
+  await view.click();
+  await win.getByRole("menuitemradio",{name:"Content",exact:true}).click();
+  const first=win.locator(".explorer-list .explorer-item").first();
+  expect(await first.evaluate(el=>getComputedStyle(el,"::after").backgroundColor)).toBe("rgba(0, 0, 0, 0.133)");
+  await expect(first).toHaveCSS("position","relative");
+});
+
+
+test("Vista Details uses source column geometry for mounted disks and ordinary files",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const view=win.locator(".explorer-command").getByRole("button",{name:"View",exact:true});
+  await view.click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  const columns=win.locator(".explorer-columns .listview__header-column");
+  const disk=win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]');
+  const dvd=win.locator('[data-test-vista-optical-device]');
+  await expect(columns).toHaveCount(4);
+  await expect(columns.nth(2)).toContainText("Total size");
+  await expect(columns.nth(3)).toContainText("Free space");
+  for(const column of await columns.all())await expect(column).toHaveCSS("width","220px");
+  for(const row of [disk,dvd]){
+    await expect(row.locator(".listview__item-iconbox")).toHaveCSS("width","16px");
+    await expect(row.locator(".listview__item-iconbox")).toHaveCSS("height","16px");
+    await expect(row.locator(".listview__item-label")).toHaveCSS("width","204px");
+    const extras=row.locator(".listview__item-extra");
+    await expect(extras).toHaveCount(3);
+    for(const extra of await extras.all())await expect(extra).toHaveCSS("width","220px");
+  }
+  await expect(dvd).toBeDisabled();
+  await disk.dblclick();
+  await expect(columns.nth(1)).toContainText("Date modified");
+  await expect(columns.nth(3)).toContainText("Size");
+  const users=win.locator('[data-test-explorer-item="Users"]');
+  await expect(users.locator(".listview__item-iconbox")).toHaveCSS("width","16px");
+  const label=users.locator(".listview__item-label");
+  await expect(label).toHaveCSS("width","204px");
+  await expect(users.locator(".listview__item-extra")).toHaveCount(3);
+  await expect(label).toHaveCSS("border-left-width","1px");
+  await page.locator(".windows-desktop").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect(label).toHaveCSS("border-right-width","1px");
+  await expect(label).toHaveCSS("border-left-width","0px");
+  await page.locator(".windows-desktop").evaluate(el=>el.removeAttribute("dir"));
+  const content=win.locator(".explorer-content");
+  expect(await content.evaluate(el=>el.scrollWidth>=880)).toBe(true);
+  await page.setViewportSize({width:390,height:844});
+  await expect(columns.nth(1)).toBeHidden();
+  await expect(columns.nth(2)).toBeHidden();
+  await expect(columns.nth(3)).toBeVisible();
+  await expect(users).toBeVisible();
+});
+
+
+test("Vista Tiles and Content share original file and drive information geometry",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.addInitScript(()=>{
+    Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>({quota:4096,usage:1024})});
+  });
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const view=win.locator(".explorer-command").getByRole("button",{name:"View",exact:true});
+  const changeView=async(name:string)=>{
+    await view.click();
+    await win.getByRole("menuitemradio",{name,exact:true}).click();
+  };
+  const disk=win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]');
+  const info=disk.locator(".listview__item-info");
+  await changeView("Tiles");
+  await expect(disk).toHaveCSS("display","flex");
+  await expect(disk).toHaveCSS("min-width","256px");
+  await expect(disk).toHaveCSS("gap","8px");
+  await expect(disk.locator(".listview__item-iconbox")).toHaveCSS("width","48px");
+  await expect(info).toHaveCSS("flex-direction","column");
+  await expect(info).toHaveCSS("gap","2px");
+  await expect(info.getByRole("meter")).toBeVisible();
+  await expect(info.locator(".listview__item-extra")).toHaveCount(1);
+  await changeView("Content");
+  await expect(info).toHaveCSS("display","grid");
+  await expect(info).toHaveCSS("gap","6px");
+  await expect(info.locator(".listview__item-extra")).toHaveCount(2);
+  await expect(info.locator(".listview__item-extra").first()).toHaveText("");
+  await expect(info.locator(".listview__item-extra").last()).toHaveText("3.0 KB free of 4.0 KB");
+  const meter=info.getByRole("meter");
+  const positions=await info.evaluate(el=>Array.from(el.children).map(child=>{
+    const r=child.getBoundingClientRect();return {x:r.x,y:r.y};
+  }));
+  expect(positions[2].x).toBe(positions[0].x);
+  expect(positions[3].x).toBe(positions[1].x);
+  expect(positions[2].y).toBeGreaterThan(positions[0].y);
+  await expect(meter).toBeVisible();
+  await disk.dblclick();
+  const users=win.locator('[data-test-explorer-item="Users"]');
+  await expect(users.locator(".listview__item-info")).toHaveCSS("display","grid");
+  await changeView("Tiles");
+  await expect(users.locator(".listview__item-info")).toHaveCSS("flex-direction","column");
+  await expect(users.locator(".listview__item-extra")).toHaveText("File folder");
+  await page.setViewportSize({width:390,height:844});
+  await expect(users).toHaveCSS("min-width","0px");
+});
+
+
+test("Vista Explorer preserves selection and location across all eight source views",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles({
+    name:"vista-eight-view-regression-long-file-name.txt",mimeType:"text/plain",buffer:Buffer.from("eight views")
+  });
+  const item=win.locator('[data-test-explorer-item="vista-eight-view-regression-long-file-name.txt"]');
+  await expect(item).toBeVisible();
+  await item.click();
+  const view=win.locator(".explorer-command").getByRole("button",{name:"View",exact:true});
+  const modes=[
+    {name:"Extra large icons",icon:196,width:212,clamp:true},
+    {name:"Large icons",icon:128,width:144,clamp:true},
+    {name:"Medium icons",icon:88,width:96,clamp:true},
+    {name:"Small icons",icon:16,min:160},
+    {name:"List",icon:16,min:300},
+    {name:"Details",icon:16,min:880},
+    {name:"Tiles",icon:48,min:256},
+    {name:"Content",icon:48}
+  ];
+  for(const [index,mode] of modes.entries()){
+    await view.click();
+    await win.getByRole("menuitemradio",{name:mode.name,exact:true}).click();
+    await expect(item).toBeVisible();
+    await expect(item).toHaveClass(/is-selected/);
+    await expect(item.locator(".listview__item-iconbox")).toHaveCSS("width",mode.icon+"px");
+    await expect(item.locator(".listview__item-iconbox")).toHaveCSS("height",mode.icon+"px");
+    if(mode.width!==undefined)await expect(item).toHaveCSS("width",mode.width+"px");
+    if(mode.min!==undefined)await expect(item).toHaveCSS("min-width",mode.min+"px");
+    if(mode.clamp)await expect(item.locator(".listview__item-label")).toHaveCSS("-webkit-line-clamp","4");
+    await expect(win.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"Documents",exact:true})).toBeVisible();
+    await view.click();
+    await expect(win.getByRole("menuitemradio",{name:mode.name,exact:true})).toHaveAttribute("aria-checked","true");
+    await expect(win.getByRole("slider",{name:"View size"})).toHaveValue(String(index));
+    await page.keyboard.press("Escape");
+  }
+  await view.click();
+  await win.getByRole("menuitemradio",{name:"List",exact:true}).click();
+  await page.setViewportSize({width:390,height:844});
+  await expect(item).toHaveCSS("min-width","0px");
+  await expect(item).toBeVisible();
+});
+
+
+test("Vista mounted System drive cannot be renamed or removed through ordinary file actions",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const disk=win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]');
+  await expect(disk).toBeVisible();
+  await disk.click();
+  await expect(disk).toHaveAttribute("draggable","false");
+  await disk.press("F2");
+  await disk.press("Delete");
+  await expect(disk).toBeVisible();
+  await disk.click({button:"right"});
+  const menu=win.locator('[data-test-explorer-context="item"]');
+  for(const id of ["cut","copy","delete","rename"])
+    await expect(menu.locator('[data-test-explorer-item-action="'+id+'"]')).toBeDisabled();
+  await expect(menu.locator('[data-test-explorer-item-action="open"]')).toBeEnabled();
+  await menu.locator('[data-test-explorer-item-action="open"]').click();
+  await expect(win.locator('[data-test-explorer-item="Users"]')).toBeVisible();
+  await win.getByRole("button",{name:"Back",exact:true}).click();
+  await expect(disk).toBeVisible();
+});
+
+
+test("Vista source inline rename preserves the file extension and supports cancellation",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles({
+    name:"VistaBefore.txt",mimeType:"text/plain",buffer:Buffer.from("Vista inline rename preserves bytes")
+  });
+  const before=win.locator('[data-test-explorer-item="VistaBefore.txt"]');
+  await expect(before).toBeVisible();
+  const view=win.locator(".explorer-command").getByRole("button",{name:"View",exact:true});
+  await view.click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  await before.click();
+  await before.press("F2");
+  const rename=win.locator('[data-test-source-listview-rename]');
+  await expect(rename).toBeFocused();
+  await expect(rename).toHaveValue("VistaBefore");
+  await expect(rename).toHaveAttribute("maxlength","30");
+  await expect(rename).toHaveCSS("width","204px");
+  await rename.fill("VistaCancelled");
+  await rename.press("Escape");
+  await expect(rename).toHaveCount(0);
+  await expect(before).toBeVisible();
+  await before.click({button:"right"});
+  await win.getByRole("menuitem",{name:"Rename",exact:true}).click();
+  await expect(rename).toBeFocused();
+  await rename.press("Escape");
+  await expect(before).toBeVisible();
+  await before.click();
+  await win.getByRole("button",{name:"Organize",exact:true}).click();
+  await win.getByRole("menu",{name:"Organize",exact:true}).getByRole("menuitem",{name:"Rename",exact:true}).click();
+  await expect(rename).toBeFocused();
+  await rename.fill("VistaAfter");
+  await rename.press("Enter");
+  await expect(before).toHaveCount(0);
+  const after=win.locator('[data-test-explorer-item="VistaAfter.txt"]');
+  await expect(after).toBeVisible();
+  await after.dblclick();
+  await expect(page.locator('[data-test-window="notepad"] .cm-content')).toContainText("Vista inline rename preserves bytes");
+});
+
+
+test("Vista Computer overview and search results are not writable folders",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const nav=win.locator(".explorer-navigation");
+  const toolbar=win.locator(".explorer-command");
+  const content=win.locator(".explorer-content");
+  const upload=win.locator('input[aria-label="Upload files"]');
+  const disk=win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]');
+  await expect(disk).toBeVisible();
+  await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
+  await expect(toolbar.getByRole("button",{name:"Upload",exact:true})).toHaveCount(0);
+  await expect(toolbar.getByRole("button",{name:"Paste",exact:true})).toHaveCount(0);
+  const menu=win.locator('[data-test-explorer-context="background"]');
+  const background=async()=>{
+    const bounds=(await content.boundingBox())!;
+    await content.click({button:"right",position:{x:Math.max(10,bounds.width-12),y:Math.max(10,bounds.height-12)}});
+  };
+  await background();
+  await expect(menu.getByRole("menuitem",{name:"Upload Files",exact:true})).toBeDisabled();
+  await expect(menu.getByRole("menuitem",{name:"Paste",exact:true})).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(upload).toBeDisabled();
+  await expect(content).not.toHaveAttribute("data-windows-os-drop-directory",/.+/);
+  await expect(disk).toHaveAttribute("data-windows-os-drop-directory","/EXTERNAL/computer/drive0");
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  await expect(upload).toBeEnabled();
+  await background();
+  const chooserPromise=page.waitForEvent("filechooser");
+  await menu.getByRole("menuitem",{name:"Upload Files",exact:true}).click();
+  const chooser=await chooserPromise;
+  await chooser.setFiles({name:"vista-write-target.txt",mimeType:"text/plain",buffer:Buffer.from("safe")});
+  const file=win.locator('[data-test-explorer-item="vista-write-target.txt"]');
+  await expect(file).toBeVisible();
+  await file.click();
+  const organize=toolbar.getByRole("button",{name:"Organize",exact:true});
+  const organizeMenu=toolbar.getByRole("menu",{name:"Organize",exact:true});
+  await organize.click();
+  await expect(organizeMenu.getByRole("menuitem",{name:"Cut",exact:true})).toBeEnabled();
+  await organizeMenu.getByRole("menuitem",{name:"Cut",exact:true}).click();
+  await expect(organizeMenu).toHaveCount(0);
+  await expect(file).toBeVisible(); // Cut prepares the clipboard, not a deletion.
+  await organize.click();
+  await expect(organizeMenu.getByRole("menuitem",{name:"Paste",exact:true})).toBeEnabled();
+  await organizeMenu.getByRole("menuitem",{name:"Copy",exact:true}).click();
+  await expect(organizeMenu).toHaveCount(0);
+  await toolbar.getByRole("button",{name:"New folder",exact:true}).click();
+  const create=win.getByRole("dialog",{name:"New folder"});
+  await create.getByRole("textbox",{name:"New folder name"}).fill("VistaPasteTarget");
+  await create.getByRole("button",{name:"OK",exact:true}).click();
+  await win.locator('[data-test-explorer-item="VistaPasteTarget"]').dblclick();
+  await background();
+  await expect(menu.getByRole("menuitem",{name:"Paste",exact:true})).toBeEnabled();
+  await menu.getByRole("menuitem",{name:"Paste",exact:true}).click();
+  await expect(file).toBeVisible();
+  await nav.getByRole("button",{name:"Computer",exact:true}).click();
+  await content.focus();
+  await page.keyboard.press("Control+v");
+  await expect(file).toHaveCount(0);
+  await background();
+  await expect(menu.getByRole("menuitem",{name:"Paste",exact:true})).toBeDisabled();
+  await expect(menu.locator("[data-test-explorer-context-new]")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  const search=win.getByRole("searchbox",{name:"Search files"});
+  await search.fill("vista-write-target");
+  await expect(win.getByRole("navigation",{name:"Folder path"})).toContainText("Search Results");
+  await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
+  await expect(upload).toBeDisabled();
+  await content.focus();
+  await page.keyboard.press("Control+v");
+  await background();
+  await expect(menu).toHaveCount(0);
+  await expect(file.first()).toBeVisible();
+  await search.fill("");
+  await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toBeVisible();
+  await expect(upload).toBeEnabled();
+  await expect(content).toHaveAttribute("data-windows-os-drop-directory","/EXTERNAL/computer/drive0/Users/Guest/Documents");
+});
+
+
+test("Vista Sort by cascade orders real files and retains sort radio state",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles([
+    {name:"VistaSort-a.txt",mimeType:"text/plain",buffer:Buffer.from("longest")},
+    {name:"VistaSort-b.txt",mimeType:"text/plain",buffer:Buffer.from("x")},
+    {name:"VistaSort-c.txt",mimeType:"text/plain",buffer:Buffer.from("mid")}
+  ]);
+  const entries=win.locator('[data-test-explorer-item^="VistaSort-"]');
+  await expect(entries).toHaveCount(3);
+  const content=win.locator(".explorer-content");
+  const submenu=win.getByRole("menu",{name:"Sort by",exact:true});
+  const openSort=async()=>{
+    await content.click({button:"right",position:{x:Math.max(10,(await content.boundingBox())!.width-12),y:Math.max(10,(await content.boundingBox())!.height-12)}});
+    await win.locator('[data-test-explorer-context-sort]').click();
+    await expect(submenu).toBeVisible();
+    await expect(submenu.getByRole("menuitemradio")).toHaveCount(6);
+  };
+  const order=async()=>entries.evaluateAll(rows=>rows.map(row=>row.getAttribute("data-test-explorer-item")));
+  await content.click({button:"right",position:{x:Math.max(10,(await content.boundingBox())!.width-12),y:Math.max(10,(await content.boundingBox())!.height-12)}});
+  await win.locator("[data-test-explorer-context-new]").click();
+  const newMenu=win.getByRole("menu",{name:"New",exact:true});
+  await expect(newMenu).toBeVisible();
+  await expect(newMenu).toHaveCSS("min-width","180px");
+  await expect(newMenu.getByRole("menuitem")).toHaveText(["Folder","Rich Text Document","Text Document"]);
+  for(const [kind,path] of [["folder","folder-s.4debcf84.webp"],["richtext","wordpad.580596f1.webp"],["text","text-s.3a41b2f4.webp"]]){
+    const img=newMenu.locator('[data-test-explorer-context-new-kind="'+kind+'"] img');
+    await expect(img).toHaveAttribute("src","/assets/images/"+path);
+    await expect(img).toHaveCSS("width","16px");
+    await expect(img).toHaveCSS("height","16px");
+    await expect(img).toHaveCSS("left","6px");
+    await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.keyboard.press("Escape");
+  await expect(newMenu).toHaveCount(0);
+  await openSort();
+  const root=win.getByRole("menu",{name:"Folder actions",exact:true});
+  await expect(root.locator(":scope > .explorer-context-separator").first()).toHaveCSS("height","1px");
+  await expect(root.locator(":scope > .explorer-context-separator").first()).toHaveCSS("margin-top","4px");
+  for(const popup of [root,submenu]){
+    await expect(popup).toHaveCSS("min-width","180px");
+    await expect(popup).toHaveCSS("background-color","rgb(241, 241, 241)");
+    await expect(popup).toHaveCSS("border-top-color","rgb(151, 151, 151)");
+    await expect(popup).toHaveCSS("padding-top","2px");
+    const gutter=await popup.evaluate(el=>{
+      const style=getComputedStyle(el,"::before");
+      return {width:style.width,offset:style.insetInlineStart};
+    });
+    expect(gutter).toEqual({width:"2px",offset:"30px"});
+  }
+  await expect(root.locator('[data-test-explorer-context-sort]')).toHaveCSS("padding-left","32px");
+  await expect(submenu).toHaveCSS("width","180px");
+  await expect(submenu.getByRole("menuitemradio").first()).toHaveCSS("white-space","nowrap");
+  await expect(submenu.getByRole("separator")).toHaveCSS("height","1px");
+  await expect(submenu.getByRole("separator")).toHaveCSS("margin-top","4px");
+  const selectedRadio=submenu.locator('[data-test-explorer-sort-key="name"]');
+  await expect(selectedRadio).toHaveAttribute("aria-checked","true");
+  await expect(selectedRadio).toHaveText("Name");
+  const radioPaint=await selectedRadio.evaluate(el=>{
+    const badge=getComputedStyle(el,"::before"),dot=getComputedStyle(el,"::after");
+    return {badgeWidth:badge.width,badgeHeight:badge.height,dotWidth:dot.width,
+      dotColor:dot.borderTopColor,dotOffset:dot.insetInlineStart,dotPaint:dot.backgroundImage};
+  });
+  expect(radioPaint).toMatchObject({badgeWidth:"22px",badgeHeight:"22px",dotWidth:"6px",dotColor:"rgb(26, 20, 144)",dotOffset:"8px"});
+  expect(radioPaint.dotPaint).toContain("radial-gradient");
+  expect(await submenu.locator('[data-test-explorer-sort-key="size"]').evaluate(el=>getComputedStyle(el,"::after").content)).toBe("none");
+  const arrowPaint=()=>root.locator('[data-test-explorer-context-sort]').evaluate(el=>{
+    const style=getComputedStyle(el,"::after");
+    return {left:style.borderLeftColor,right:style.borderRightColor,offset:style.insetInlineEnd};
+  });
+  await expect(root.locator('[data-test-explorer-context-sort]')).toHaveText("Sort by");
+  expect(await arrowPaint()).toEqual({left:"rgb(0, 0, 0)",right:"rgba(0, 0, 0, 0)",offset:"2px"});
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect.poll(arrowPaint).toEqual({left:"rgba(0, 0, 0, 0)",right:"rgb(0, 0, 0)",offset:"2px"});
+  await page.locator("html").evaluate(el=>el.removeAttribute("dir"));
+  await expect.poll(arrowPaint).toEqual({left:"rgb(0, 0, 0)",right:"rgba(0, 0, 0, 0)",offset:"2px"});
+  await submenu.locator('[data-test-explorer-sort-key="size"]').click();
+  expect(await order()).toEqual(["VistaSort-b.txt","VistaSort-c.txt","VistaSort-a.txt"]);
+  await openSort();
+  await expect(submenu.locator('[data-test-explorer-sort-key="size"]')).toHaveAttribute("aria-checked","true");
+  await submenu.locator('[data-test-explorer-sort-key="size"]').click();
+  expect(await order()).toEqual(["VistaSort-a.txt","VistaSort-c.txt","VistaSort-b.txt"]);
+  await openSort();
+  await submenu.locator('[data-test-explorer-sort-key="name"]').click();
+  expect(await order()).toEqual(["VistaSort-a.txt","VistaSort-b.txt","VistaSort-c.txt"]);
+  await openSort();
+  await submenu.locator('[data-test-explorer-sort-direction="desc"]').click();
+  expect(await order()).toEqual(["VistaSort-c.txt","VistaSort-b.txt","VistaSort-a.txt"]);
+  await win.getByRole("button",{name:"Reload current folder",exact:true}).click();
+  await expect(entries).toHaveCount(3);
+  expect(await order()).toEqual(["VistaSort-c.txt","VistaSort-b.txt","VistaSort-a.txt"]);
+});
+
+
+test("Vista range selection follows displayed sorted order and resets on background click",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const nav=win.locator(".explorer-navigation");
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles(
+    ["a","b","c","d"].map(name=>({name:"VistaRange-"+name+".txt",mimeType:"text/plain",buffer:Buffer.from(name)}))
+  );
+  const rows=win.locator('[data-test-explorer-item^="VistaRange-"]');
+  await expect(rows).toHaveCount(4);
+  const content=win.locator(".explorer-content");
+  await content.click({button:"right",position:{x:Math.max(10,(await content.boundingBox())!.width-12),y:Math.max(10,(await content.boundingBox())!.height-12)}});
+  await win.locator('[data-test-explorer-context-sort]').click();
+  await win.locator('[data-test-explorer-sort-direction="desc"]').click();
+  const row=(name:string)=>win.locator('[data-test-explorer-item="VistaRange-'+name+'.txt"]');
+  const selected=()=>win.locator('[data-test-explorer-item^="VistaRange-"].is-selected');
+  await row("d").click();
+  await row("b").click({modifiers:["Shift"]});
+  await expect(selected()).toHaveCount(3);
+  await expect(row("c")).toHaveClass(/is-selected/);
+  await row("c").click({modifiers:["Shift"]});
+  await expect(selected()).toHaveCount(2);
+  await row("a").click({modifiers:["Control"]});
+  await expect(selected()).toHaveCount(3);
+  await row("b").click({modifiers:["Control","Shift"]});
+  await expect(selected()).toHaveCount(4);
+  await content.dispatchEvent("click",{ctrlKey:true});
+  await expect(selected()).toHaveCount(4);
+  await content.dispatchEvent("click");
+  await expect(selected()).toHaveCount(0);
+  await row("c").click({modifiers:["Shift"]});
+  await expect(selected()).toHaveCount(1);
+  await nav.getByRole("button",{name:"Computer",exact:true}).click();
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  await row("b").click({modifiers:["Shift"]});
+  await expect(selected()).toHaveCount(1);
+});
+
+
+test("Vista source rubber band selects files from a blank pane and preserves additive base",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles([
+    {name:"VistaBand-a.txt",mimeType:"text/plain",buffer:Buffer.from("a")},
+    {name:"VistaBand-b.txt",mimeType:"text/plain",buffer:Buffer.from("b")}
+  ]);
+  const rows=win.locator('[data-test-explorer-item^="VistaBand-"]');
+  await expect(rows).toHaveCount(2);
+  await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  const content=win.locator(".explorer-content");
+  await expect(content).toHaveCSS("touch-action","none");
+  const horizontal=content.locator("..").locator('[data-test-scrollbar="horizontal"]');
+  await expect(horizontal).toBeVisible();
+  const coarse=await page.evaluate(()=>matchMedia("(pointer:coarse)").matches&&!document.documentElement.classList.contains("has-touchpad"));
+  await expect(horizontal).toHaveCSS("height",coarse?"22px":"18px");
+  await expect(content).toHaveCSS("scrollbar-width","none");
+  const thumb=horizontal.getByRole("scrollbar",{name:"Horizontal scroll"});
+  await page.mouse.move(2,2);
+  await expect(thumb).toHaveCSS("border-top-color","rgb(142, 143, 143)");
+  await expect(thumb).toHaveCSS("border-top-left-radius","2px");
+  expect(await thumb.evaluate(el=>getComputedStyle(el).backgroundImage)).toContain("data:image/webp;base64,");
+  await horizontal.getByRole("button",{name:"Scroll right"}).click();
+  await expect.poll(()=>content.evaluate(el=>el.scrollLeft)).toBe(20);
+  await thumb.focus();
+  await page.keyboard.press("End");
+  await expect.poll(()=>content.evaluate(el=>el.scrollWidth-el.clientWidth-el.scrollLeft)).toBe(0);
+  await page.keyboard.press("Home");
+  await expect.poll(()=>content.evaluate(el=>el.scrollLeft)).toBe(0);
+  await thumb.click({button:"right"});
+  const scrollMenu=page.getByRole("menu",{name:"Scrollbar actions"});
+  await expect(scrollMenu).toBeVisible();
+  await expect(scrollMenu.getByRole("menuitem")).toHaveText(["Scroll here","Left edge","Right edge","Page left","Page right","Scroll left","Scroll right"]);
+  await expect(scrollMenu.getByRole("separator")).toHaveCount(3);
+  await expect(scrollMenu).toHaveCSS("width","180px");
+  await expect(scrollMenu.getByRole("menuitem").first()).toHaveCSS("padding-top","4px");
+  await expect(scrollMenu.getByRole("separator").first()).toHaveCSS("height","1px");
+  await expect(scrollMenu.getByRole("separator").first()).toHaveCSS("margin-top","4px");
+  const gutter=await scrollMenu.evaluate(el=>{
+    const style=getComputedStyle(el,"::before");
+    return {width:style.width,offset:style.insetInlineStart,shadow:style.boxShadow};
+  });
+  expect(gutter.width).toBe("2px");
+  expect(gutter.offset).toBe("30px");
+  expect(gutter.shadow).not.toBe("none");
+  await scrollMenu.getByRole("menuitem",{name:"Right edge"}).click();
+  await expect(scrollMenu).toHaveCount(0);
+  await expect.poll(()=>content.evaluate(el=>el.scrollWidth-el.clientWidth-el.scrollLeft)).toBe(0);
+  await thumb.click({button:"right"});
+  await scrollMenu.getByRole("menuitem",{name:"Left edge"}).click();
+  await expect.poll(()=>content.evaluate(el=>el.scrollLeft)).toBe(0);
+  await thumb.click({button:"right"});
+  await page.keyboard.press("Escape");
+  await expect(scrollMenu).toHaveCount(0);
+  await expect(thumb).toBeFocused();
+  const box=(await content.boundingBox())!;
+  const first=(await rows.first().boundingBox())!;
+  const last=(await rows.last().boundingBox())!;
+  const band=win.locator("[data-test-explorer-band]");
+  const x=box.x+box.width-35;
+  const y=box.y+box.height-35;
+  const endX=box.x+35;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x,y-2);
+  await expect(band).toHaveCount(0);
+  await page.mouse.move(endX,Math.min(first.y,last.y)+5,{steps:8});
+  await expect(band).toBeVisible();
+  await expect(band).toHaveCSS("border-top-color","rgb(51, 153, 255)");
+  await expect(rows.first()).toHaveClass(/is-selected/);
+  await expect(rows.last()).toHaveClass(/is-selected/);
+  await page.mouse.up();
+  await expect(band).toHaveCount(0);
+  await expect(rows.first()).toHaveClass(/is-selected/);
+  await rows.first().click();
+  await page.keyboard.down("Control");
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(endX,last.y+5,{steps:8});
+  await page.mouse.up();
+  await page.keyboard.up("Control");
+  await expect(rows.first()).toHaveClass(/is-selected/);
+  await expect(rows.last()).toHaveClass(/is-selected/);
+  if(info.project.name==="chromium-mobile"){
+    await page.mouse.click(x,y);
+    await expect(win.locator(".explorer-item.is-selected")).toHaveCount(0);
+    const client=await page.context().newCDPSession(page);
+    try{
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x-12,y:y-12}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:endX,y:Math.min(first.y,last.y)+5}]});
+      await expect(band).toBeVisible();
+      await expect(rows.first()).toHaveClass(/is-selected/);
+      await expect(rows.last()).toHaveClass(/is-selected/);
+      await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      await expect(band).toHaveCount(0);
+      await expect(rows.first()).toHaveClass(/is-selected/);
+      await expect(rows.last()).toHaveClass(/is-selected/);
+    }finally{
+      await client.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]}).catch(()=>{});
+      await client.detach();
+    }
+  }
+  // Source Details is wider than the pane. Exercise real negative RTL
+  // scrollLeft and check physical rectangle placement, not just selection.
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  const scroll=await content.evaluate(el=>{
+    el.scrollLeft=-Math.min(60,(el.scrollWidth-el.clientWidth)/2);
+    return {left:el.scrollLeft,width:el.clientWidth,offset:el.clientLeft};
+  });
+  expect(scroll.left).toBeLessThan(0);
+  const rtlBox=(await content.boundingBox())!;
+  const rtlFirst=(await rows.first().boundingBox())!;
+  const rtlStart={x:rtlBox.x+scroll.offset+scroll.width*0.75,y:rtlBox.y+rtlBox.height-35};
+  const rtlEnd={x:rtlBox.x+scroll.offset+scroll.width*0.25,y:rtlFirst.y+5};
+  await page.mouse.click(rtlStart.x,rtlStart.y);
+  await page.mouse.move(rtlStart.x,rtlStart.y);
+  await page.mouse.down();
+  await page.mouse.move(rtlEnd.x,rtlEnd.y,{steps:8});
+  await expect(band).toBeVisible();
+  await expect(rows.first()).toHaveClass(/is-selected/);
+  await expect(rows.last()).toHaveClass(/is-selected/);
+  const rtlBand=(await band.boundingBox())!;
+  expect(Math.abs(rtlBand.x-rtlEnd.x)).toBeLessThanOrEqual(2);
+  expect(Math.abs(rtlBand.x+rtlBand.width-rtlStart.x)).toBeLessThanOrEqual(2);
+  await page.mouse.up();
+  await expect(band).toHaveCount(0);
+  await page.locator("html").evaluate(el=>el.removeAttribute("dir"));
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).click();
+  await expect(content).not.toHaveAttribute("data-source-band-enabled","");
+});
+
+
+test("Vista source touch selection keeps disabled checkboxes hidden and overview single-select",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const disk=win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]');
+  await expect(disk).toBeVisible();
+  await disk.click();
+  await expect(disk).toHaveClass(/is-selected/);
+  await expect(win.locator("[data-test-item-checkbox]")).toHaveCount(0);
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles([
+    {name:"VistaTouch-a.txt",mimeType:"text/plain",buffer:Buffer.from("a")},
+    {name:"VistaTouch-b.txt",mimeType:"text/plain",buffer:Buffer.from("b")}
+  ]);
+  const a=win.locator('[data-test-explorer-item="VistaTouch-a.txt"]');
+  const b=win.locator('[data-test-explorer-item="VistaTouch-b.txt"]');
+  await expect(a).toBeVisible();
+  await expect(b).toBeVisible();
+  if(info.project.name==="chromium-mobile"){
+    await a.tap();
+    await expect(a).toHaveClass(/is-selected/);
+    await b.tap();
+  }else{
+    await a.click();
+    await expect(a).toHaveClass(/is-selected/);
+    await b.click();
+  }
+  await expect(b).toHaveClass(/is-selected/);
+  await expect(a).not.toHaveClass(/is-selected/);
+  await expect(win.locator("[data-test-item-checkbox]")).toHaveCount(0);
+  await expect(win.locator("[data-test-explorer-band]")).toHaveCount(0);
+  if(info.project.name==="chromium-mobile"){
+    const client=await page.context().newCDPSession(page);
+    const hold=async(x:number,y:number)=>{
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await page.waitForTimeout(650);
+      await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+    };
+    try{
+      const item=(await a.boundingBox())!;
+      await hold(item.x+item.width/2,item.y+item.height/2);
+      const itemMenu=win.getByRole("menu",{name:"File actions",exact:true});
+      await expect(itemMenu).toBeVisible();
+      await expect(a).toHaveClass(/is-selected/);
+      await expect(b).not.toHaveClass(/is-selected/);
+      await page.keyboard.press("Escape");
+      await expect(itemMenu).toHaveCount(0);
+      const box=(await win.locator(".explorer-content").boundingBox())!;
+      await hold(box.x+box.width-40,box.y+box.height-40);
+      const bg=win.locator('[data-test-explorer-context="background"]');
+      await expect(bg).toBeVisible();
+      await expect(a).not.toHaveClass(/is-selected/);
+      await page.keyboard.press("Escape");
+      await expect(bg).toHaveCount(0);
+      const x=box.x+box.width-40,y=box.y+box.height-40;
+      // More than the original 10px tolerance cancels a hold even if
+      // the finger remains down for longer than the 600ms threshold.
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x-24,y}]});
+      await page.waitForTimeout(650);
+      await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      await expect(bg).toHaveCount(0);
+      await expect(itemMenu).toHaveCount(0);
+      await expect(win.locator("[data-test-explorer-band]")).toHaveCount(0);
+      // A cancelled short gesture must not leave its timer armed.
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]});
+      await page.waitForTimeout(650);
+      await expect(bg).toHaveCount(0);
+      await expect(itemMenu).toHaveCount(0);
+      await b.tap();
+      await expect(b).toHaveClass(/is-selected/);
+    }finally{
+      await client.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]}).catch(()=>{});
+      await client.detach();
+    }
+  }
+});
+
+
+test("Vista Bin batch restore continues after a collision and permanent deletion confirms",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const computer=page.locator('[data-test-window="computer"]');
+  await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const upload=computer.locator('input[aria-label="Upload files"]');
+  const file=(name:string,body:string)=>({name,mimeType:"text/plain",buffer:Buffer.from(body)});
+  const nameA="VistaBin-a.txt",nameB="VistaBin-b.txt",nameC="VistaBin-empty-probe.txt";
+  await upload.setInputFiles([file(nameA,"original a"),file(nameB,"original b"),file(nameC,"empty probe")]);
+  const row=(name:string)=>computer.locator('[data-test-explorer-item="'+name+'"]');
+  await expect(row(nameA)).toBeVisible();
+  await expect(row(nameB)).toBeVisible();
+  await row(nameA).click();
+  await row(nameB).click({modifiers:["Control"]});
+  await row(nameC).click({modifiers:["Control"]});
+  await expect(computer.locator(".explorer-item.is-selected")).toHaveCount(3);
+  await computer.getByRole("button",{name:"Organize",exact:true}).click();
+  await computer.getByRole("menu",{name:"Organize",exact:true}).getByRole("menuitem",{name:"Delete",exact:true}).click();
+  await computer.getByRole("alertdialog",{name:"Confirm file operation"}).getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(row(nameA)).toHaveCount(0);
+  await expect(row(nameB)).toHaveCount(0);
+  await expect(row(nameC)).toHaveCount(0);
+  await upload.setInputFiles(file(nameA,"replacement a"));
+  await expect(row(nameA)).toBeVisible();
+
+  await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+  const bin=page.locator('[data-test-window="bin"]');
+  const recycled=(name:string)=>bin.locator('[data-test-explorer-item="'+name+'"]');
+  await expect(recycled(nameA)).toBeVisible();
+  await expect(recycled(nameB)).toBeVisible();
+  await expect(recycled(nameC)).toBeVisible();
+  await bin.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+  await bin.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  await expect(bin.locator("[data-test-listview-columnheader] button")).toHaveText(["Name","Date modified","Type","Size"]);
+  await expect(recycled(nameA).locator(".listview__item-extra")).toHaveCount(3);
+  await expect(recycled(nameA).locator(".listview__item-extra").nth(1)).toHaveText("TXT File");
+  await expect(recycled(nameA)).toHaveAttribute("aria-label",nameA);
+  await recycled(nameA).click();
+  await recycled(nameB).click({modifiers:["Control"]});
+  await expect(bin.locator(".explorer-item.is-selected")).toHaveCount(2);
+  await recycled(nameA).click({button:"right"});
+  await expect(bin.locator(".explorer-item.is-selected")).toHaveCount(2);
+  const binMenu=bin.locator('[data-test-explorer-context="item"]');
+  await expect(binMenu.locator(":scope > .explorer-context-separator")).toHaveCount(2);
+  await expect(binMenu.getByRole("menuitem")).toHaveText(["Restore","Delete","Properties"]);
+  await binMenu.getByRole("menuitem",{name:"Restore",exact:true}).click();
+  await expect(recycled(nameB)).toHaveCount(0);
+  await expect(recycled(nameA)).toBeVisible();
+  await expect(bin.locator(".explorer-error")).toBeVisible();
+  await expect(row(nameB)).toHaveCount(1);
+  await expect(row(nameA)).toHaveCount(1);
+
+  await recycled(nameA).click({button:"right"});
+  await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Delete",exact:true}).click();
+  const confirmation=bin.getByRole("alertdialog",{name:"Confirm Delete"});
+  await expect(confirmation).toContainText("Are you sure you want to permanently delete VistaBin-a.txt from the computer?");
+  await confirmation.getByRole("button",{name:"No",exact:true}).click();
+  await expect(recycled(nameA)).toBeVisible();
+  await recycled(nameA).click();
+  await bin.getByRole("button",{name:"Organize",exact:true}).click();
+  await bin.getByRole("menu",{name:"Organize",exact:true}).getByRole("menuitem",{name:"Delete",exact:true}).click();
+  await confirmation.getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(recycled(nameA)).toHaveCount(0);
+  await expect(recycled(nameC)).toBeVisible();
+  const content=bin.locator(".explorer-content");
+  const background=async()=>{
+    const bounds=(await content.boundingBox())!;
+    await content.click({button:"right",position:{x:Math.max(10,bounds.width-12),y:Math.max(10,bounds.height-12)}});
+  };
+  const emptyAction=bin.locator('[data-test-explorer-context="background"]').getByRole("menuitem",{name:"Empty Recycle Bin",exact:true});
+  await background();
+  await expect(emptyAction).toBeEnabled();
+  const emptyIcon=emptyAction.locator("img");
+  await expect(emptyIcon).toHaveAttribute("src","/assets/images/bin.7193a1d7.webp");
+  await expect(emptyIcon).toHaveCSS("width","16px");
+  await expect.poll(()=>emptyIcon.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await emptyAction.click();
+  const emptyConfirm=bin.getByRole("alertdialog",{name:"Confirm file operation"});
+  await expect(emptyConfirm).toContainText("Permanently delete every item in the Recycle Bin?");
+  await emptyConfirm.getByRole("button",{name:"No",exact:true}).click();
+  await expect(recycled(nameC)).toBeVisible();
+  await background();
+  await emptyAction.click();
+  await emptyConfirm.getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(recycled(nameC)).toHaveCount(0);
+  const empty=bin.locator("[data-test-computer-empty]");
+  await expect(empty).toHaveText("This folder is empty");
+  await expect(empty).toHaveCSS("opacity","0.6");
+  await expect(empty).toHaveCSS("padding-top","12px");
+  await expect(bin.locator("[data-test-listview-columnheader]")).toHaveCount(0);
+  await background();
+  await expect(emptyAction).toBeDisabled();
+  await expect(emptyAction).toHaveCSS("color","rgb(109, 109, 109)");
+  await expect(emptyAction).toHaveCSS("opacity","1");
+  await expect(bin.locator('[data-test-explorer-context="background"]')).toHaveCSS("background-color","rgb(241, 241, 241)");
+  await page.keyboard.press("Escape");
+  await bin.locator('[data-source-window-control="close"]').click();
+  await row(nameA).dblclick();
+  await expect(page.locator('[data-test-window="notepad"] .cm-content')).toContainText("replacement a");
+});
+
+
+test("Vista Search again broadens the same query to Guest and mounted Computer scopes",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const nav=win.locator(".explorer-navigation");
+  const upload=win.locator('input[aria-label="Upload files"]');
+  const file=(name:string)=>({name,mimeType:"text/plain",buffer:Buffer.from(name)});
+  await nav.getByRole("button",{name:"Downloads",exact:true}).click();
+  await upload.setInputFiles(file("VistaBroader-remote.txt"));
+  await expect(win.locator('[data-test-explorer-item="VistaBroader-remote.txt"]')).toBeVisible();
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  await upload.setInputFiles(file("VistaBroader-local.txt"));
+  const local=win.locator('[data-test-explorer-item="VistaBroader-local.txt"]');
+  const remote=win.locator('[data-test-explorer-item="VistaBroader-remote.txt"]');
+  await expect(local).toBeVisible();
+  const search=win.getByRole("searchbox",{name:"Search files"});
+  const crumbs=win.getByRole("navigation",{name:"Folder path"});
+  await search.fill("VistaBroader");
+  const panel=win.locator('.computer__search-again');
+  await expect(panel).toBeVisible();
+  await expect(local).toBeVisible();
+  await expect(remote).toHaveCount(0);
+  await expect(panel).toContainText("Search again in:");
+  const user=panel.locator('[data-test-search-again="user"]');
+  await expect(user).toHaveCSS("color","rgb(0, 102, 204)");
+  await user.click();
+  await expect(remote).toBeVisible();
+  await expect(local).toBeVisible();
+  await expect(search).toHaveValue("VistaBroader");
+  await expect(crumbs).toContainText("Search Results in Guest");
+  await panel.locator('[data-test-search-again="computer"]').click();
+  await expect(crumbs).toContainText("Search Results in Computer");
+  await expect(remote).toBeVisible();
+  await expect(local).toBeVisible();
+  const back=win.getByRole("button",{name:"Back",exact:true});
+  const forward=win.getByRole("button",{name:"Forward",exact:true});
+  await back.click();
+  await expect(crumbs).toContainText("Search Results in Guest");
+  await expect(panel).toBeVisible();
+  await expect(remote).toBeVisible();
+  await back.click();
+  await expect(crumbs).toContainText("Search Results in Documents");
+  await expect(panel).toBeVisible();
+  await expect(remote).toHaveCount(0);
+  await expect(local).toBeVisible();
+  await back.click();
+  await expect(search).toHaveValue("");
+  await expect(panel).toHaveCount(0);
+  await expect(crumbs.getByRole("button",{name:"Documents",exact:true})).toBeVisible();
+  await forward.click();
+  await expect(panel).toBeVisible();
+  await expect(search).toHaveValue("VistaBroader");
+  await expect(remote).toHaveCount(0);
+  await forward.click();
+  await expect(crumbs).toContainText("Search Results in Guest");
+  await expect(panel).toBeVisible();
+  await forward.click();
+  await expect(crumbs).toContainText("Search Results in Computer");
+  await expect(panel).toBeVisible();
+  await expect(remote).toBeVisible();
+  await search.fill("");
+  await expect(panel).toHaveCount(0);
+  await expect(search).toHaveValue("");
+  await expect(crumbs.getByRole("button",{name:"Computer",exact:true})).toBeVisible();
+  await expect(win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]')).toBeVisible();
+  await search.fill("VistaDoesNotExist999");
+  await expect(panel).toBeVisible();
+  await expect(win.getByRole("status").filter({hasText:"0 found"})).toBeVisible();
+});
+
+
+test("Vista directly launched classic Find restores its query through folder history",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const original=page.locator('[data-test-window="computer"]').first();
+  await original.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await original.locator('input[aria-label="Upload files"]').setInputFiles({
+    name:"VistaDirectFind.txt",mimeType:"text/plain",buffer:Buffer.from("direct find")
+  });
+  await expect(original.locator('[data-test-explorer-item="VistaDirectFind.txt"]')).toBeVisible();
+  await original.getByRole("button",{name:"Search options",exact:true}).click();
+  await original.getByRole("button",{name:"Advanced Find"}).click();
+  const find=page.locator('[data-test-window="find"]');
+  await find.getByRole("textbox",{name:"Named"}).fill("VistaDirectFind.txt");
+  await find.getByRole("button",{name:"Find Now"}).click();
+  await expect(page.locator('[data-test-window="computer"]')).toHaveCount(2);
+  const results=page.locator('[data-test-window="computer"]').last();
+  const row=results.locator('[data-test-explorer-item="VistaDirectFind.txt"]');
+  const crumbs=results.getByRole("navigation",{name:"Folder path"});
+  const back=results.getByRole("button",{name:"Back",exact:true});
+  const forward=results.getByRole("button",{name:"Forward",exact:true});
+  await expect(row).toBeVisible();
+  await expect(crumbs).toContainText("Search Results");
+  await expect(back).toBeDisabled();
+  await expect(results.locator(".computer__search-again")).toHaveCount(0);
+  await results.locator(".explorer-navigation").getByRole("button",{name:"Downloads",exact:true}).click();
+  await expect(crumbs.getByRole("button",{name:"Downloads",exact:true})).toBeVisible();
+  await expect(row).toHaveCount(0);
+  await back.click();
+  await expect(row).toBeVisible();
+  await expect(crumbs).toContainText("Search Results");
+  await forward.click();
+  await expect(crumbs.getByRole("button",{name:"Downloads",exact:true})).toBeVisible();
+  await back.click();
+  await expect(row).toBeVisible();
+  await results.getByRole("button",{name:"Search options",exact:true}).click();
+  await results.getByRole("button",{name:"Clear search",exact:true}).click();
+  await expect(results.locator(".explorer-vista-search-options")).toBeHidden();
+  await expect(results.getByRole("button",{name:"Search options",exact:true})).toBeFocused();
+  await expect(results.getByRole("button",{name:"Clear search",exact:true})).toHaveCount(0);
+  await expect(crumbs.locator(".explorer-address__source-static")).toHaveCount(0);
+});
+
+
+test("Vista ordinary folders use the original empty pane and restore Details headers when populated",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const toolbar=win.locator(".explorer-command");
+  await toolbar.getByRole("button",{name:"New folder",exact:true}).click();
+  const dialog=win.getByRole("dialog",{name:"New folder"});
+  await dialog.getByRole("textbox",{name:"New folder name"}).fill("VistaEmptyPane");
+  await dialog.getByRole("button",{name:"OK",exact:true}).click();
+  const folder=win.locator('[data-test-explorer-item="VistaEmptyPane"]');
+  await expect(folder).toBeVisible();
+  await folder.dblclick();
+  const empty=win.locator("[data-test-computer-empty]");
+  await expect(empty).toHaveText("This folder is empty");
+  await expect(empty).toHaveCSS("opacity","0.6");
+  await expect(empty).toHaveCSS("padding-top","12px");
+  await toolbar.getByRole("button",{name:"View",exact:true}).click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  await expect(win.locator("[data-test-listview-columnheader]")).toHaveCount(0);
+  await expect(win.locator(".explorer-list")).toHaveCount(0);
+  await win.locator('input[aria-label="Upload files"]').setInputFiles({
+    name:"VistaPane.txt",mimeType:"text/plain",buffer:Buffer.from("content")
+  });
+  await expect(win.locator('[data-test-explorer-item="VistaPane.txt"]')).toBeVisible();
+  await expect(empty).toHaveCount(0);
+  await expect(win.locator("[data-test-listview-columnheader] button")).toHaveText(["Name","Date modified","Type","Size"]);
+  const search=win.getByRole("searchbox",{name:"Search files"});
+  await search.fill("VistaNoMatch123456");
+  await expect(empty).toHaveText("No items match your search.");
+  await expect(win.locator("[data-test-listview-columnheader]")).toHaveCount(0);
+  await expect(win.locator(".computer__search-again")).toBeVisible();
+  await search.fill("");
+  await expect(win.locator('[data-test-explorer-item="VistaPane.txt"]')).toBeVisible();
+  await expect(win.locator("[data-test-listview-columnheader]")).toBeVisible();
+});
+
+
+test("Vista item context gesture consumes trailing click before a fresh double tap",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.getByRole("button",{name:"New folder",exact:true}).click();
+  const create=win.getByRole("dialog",{name:"New folder"});
+  await create.getByRole("textbox",{name:"New folder name"}).fill("VistaHeldFolder");
+  await create.getByRole("button",{name:"OK",exact:true}).click();
+  const row=win.locator('[data-test-explorer-item="VistaHeldFolder"]');
+  await expect(row).toBeVisible();
+  await row.click();
+  // Reproduce the browser event ordering of a context-menu hold followed
+  // by a compatibility click. This is deterministic event-level coverage,
+  // not a claim that a physical touch device generated the gesture.
+  await row.evaluate(node=>{
+    const r=node.getBoundingClientRect();
+    const init={bubbles:true,cancelable:true,clientX:r.left+r.width/2,clientY:r.top+r.height/2};
+    node.dispatchEvent(new PointerEvent("pointerdown",{...init,pointerType:"touch",pointerId:1,isPrimary:true,button:0}));
+    node.dispatchEvent(new MouseEvent("contextmenu",{...init,button:2}));
+  });
+  const menu=win.getByRole("menu",{name:"File actions",exact:true});
+  await expect(menu).toBeVisible();
+  await expect(menu).toHaveCSS("background-color","rgb(241, 241, 241)");
+  await expect(menu.getByRole("menuitem").first()).toHaveCSS("color","rgb(0, 0, 0)");
+  await expect(menu.getByRole("menuitem",{name:"Open",exact:true})).toHaveCSS("font-weight","700");
+  await expect(menu.getByRole("menuitem",{name:"Send to",exact:true})).toHaveCount(1);
+  await expect(menu.locator(":scope > .explorer-context-separator")).toHaveCount(4);
+  await expect(menu.locator(':scope > button[role="menuitem"]')).toHaveText(["Open","Send to","Cut","Copy","Delete","Rename","Properties"]);
+  await row.evaluate(node=>(node as HTMLButtonElement).click());
+  await expect(menu).toBeVisible();
+  await expect(row).toBeVisible();
+  await expect(win.getByRole("navigation",{name:"Folder path"})).not.toContainText("VistaHeldFolder");
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await row.dblclick();
+  await expect(win.getByRole("navigation",{name:"Folder path"})).toContainText("VistaHeldFolder");
+});
+
+
+test("Vista vertical source scrollbar follows real file overflow and gesture commands",async({page},info)=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const content=win.locator(".explorer-content");
+  const vertical=content.locator("..").locator('[data-test-scrollbar="vertical"]');
+  await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+  await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles(
+    Array.from({length:48},(_,i)=>({
+      name:"VistaScroll-"+String(i).padStart(2,"0")+".txt",
+      mimeType:"text/plain",buffer:Buffer.from("scroll probe")
+    }))
+  );
+  const rows=win.locator('[data-test-explorer-item^="VistaScroll-"]');
+  await expect(rows).toHaveCount(48);
+  await expect(vertical).toBeVisible();
+  const thumb=vertical.getByRole("scrollbar",{name:"Vertical scroll"});
+  const down=vertical.getByRole("button",{name:"Scroll down",exact:true});
+  const read=()=>content.evaluate(el=>({top:el.scrollTop,range:el.scrollHeight-el.clientHeight,client:el.clientHeight}));
+  const reset=async()=>{
+    await thumb.focus();
+    await page.keyboard.press("Home");
+    await expect.poll(async()=>(await read()).top).toBe(0);
+  };
+  await reset();
+  await expect.poll(async()=>(await read()).range).toBeGreaterThan(100);
+  await down.click();
+  await expect.poll(async()=>(await read()).top).toBe(20);
+  const arrow=(await down.boundingBox())!;
+  await page.mouse.move(arrow.x+arrow.width/2,arrow.y+arrow.height/2);
+  await page.mouse.down();
+  await expect.poll(async()=>(await read()).top).toBeGreaterThanOrEqual(80);
+  await page.mouse.up();
+  const released=(await read()).top;
+  await page.waitForTimeout(250);
+  expect((await read()).top).toBe(released);
+  await reset();
+  const track=vertical.locator(".source-scrollbar-track");
+  const trackBox=(await track.boundingBox())!;
+  const thumbBox=(await thumb.boundingBox())!;
+  const travel=trackBox.height-thumbBox.height;
+  expect(travel).toBeGreaterThan(0);
+  const x=thumbBox.x+thumbBox.width/2,y=thumbBox.y+thumbBox.height/2;
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x,y+travel/2,{steps:8});
+  await expect(thumb).toHaveClass(/active/);
+  await page.mouse.up();
+  await expect(thumb).not.toHaveClass(/active/);
+  await expect.poll(async()=>{
+    const m=await read();
+    return Math.abs(m.top/m.range-0.5);
+  }).toBeLessThan(0.04);
+  await reset();
+  await page.mouse.click(trackBox.x+trackBox.width/2,trackBox.y+trackBox.height-2);
+  await expect.poll(async()=>{const m=await read();return m.range-m.top;}).toBeLessThanOrEqual(2);
+  await reset();
+  await thumb.click({button:"right"});
+  const menu=page.getByRole("menu",{name:"Scrollbar actions"});
+  await expect(menu.getByRole("menuitem")).toHaveText(["Scroll here","Top","Bottom","Page up","Page down","Scroll up","Scroll down"]);
+  await expect(menu.getByRole("separator")).toHaveCount(3);
+  await menu.getByRole("menuitem",{name:"Bottom",exact:true}).click();
+  await expect.poll(async()=>{const m=await read();return m.range-m.top;}).toBe(0);
+  await thumb.click({button:"right"});
+  await menu.getByRole("menuitem",{name:"Top",exact:true}).click();
+  await expect.poll(async()=>(await read()).top).toBe(0);
+  await vertical.hover();
+  await page.mouse.wheel(0,80);
+  await expect.poll(async()=>(await read()).top).toBeGreaterThan(0);
+  if(info.project.name==="chromium-mobile"){
+    await reset();
+    const box=(await thumb.boundingBox())!;
+    const client=await page.context().newCDPSession(page);
+    const tx=box.x+box.width/2,ty=box.y+box.height/2;
+    try{
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:tx,y:ty}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:tx,y:ty+travel/2}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+      await expect.poll(async()=>{
+        const m=await read();
+        return Math.abs(m.top/m.range-0.5);
+      }).toBeLessThan(0.08);
+      await expect(thumb).not.toHaveClass(/active/);
+    }finally{
+      await client.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]}).catch(()=>{});
+      await client.detach();
+    }
+  }
+  await reset();
+  await rows.first().click();
+  await thumb.focus();
+  await page.keyboard.press("Delete");
+  await expect(win.getByRole("alertdialog")).toHaveCount(0);
+  await expect(rows).toHaveCount(48);
+  await win.getByRole("searchbox",{name:"Search files"}).fill("VistaScroll-no-match");
+  await expect(win.locator("[data-test-computer-empty]")).toHaveText("No items match your search.");
+  await expect(vertical).toHaveCount(0);
+  await win.getByRole("searchbox",{name:"Search files"}).fill("");
+  await expect(rows).toHaveCount(48);
+  await expect(vertical).toBeVisible();
+});
+
+
+test("Vista navigation source scrollbar is independent of folder contents and compact layout",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const nav=win.locator(".explorer-navigation");
+  const host=nav.locator("..");
+  const content=win.locator(".explorer-content");
+  const vertical=host.locator('[data-test-scrollbar="vertical"]');
+  await expect(host).toHaveClass(/is-custom/);
+  await expect(host).toHaveCSS("width","200px");
+  // Constrain only the actual navigation host to reliably exercise overflow
+  // even on viewports where every real location normally fits.
+  await host.evaluate(el=>{el.style.height="110px";el.style.alignSelf="flex-start";});
+  await expect(vertical).toBeVisible();
+  await expect(nav).toHaveCSS("scrollbar-width","none");
+  const thumb=vertical.getByRole("scrollbar",{name:"Vertical scroll"});
+  await expect(thumb).toHaveAttribute("aria-controls",(await nav.getAttribute("id"))!);
+  const before=await content.evaluate(el=>el.scrollTop);
+  await thumb.focus();
+  await page.keyboard.press("Home");
+  await expect.poll(()=>nav.evaluate(el=>el.scrollTop)).toBe(0);
+  await vertical.getByRole("button",{name:"Scroll down",exact:true}).click();
+  await expect.poll(()=>nav.evaluate(el=>el.scrollTop)).toBe(20);
+  await thumb.click({button:"right"});
+  await page.getByRole("menu",{name:"Scrollbar actions"}).getByRole("menuitem",{name:"Bottom",exact:true}).click();
+  await expect.poll(()=>nav.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop)).toBe(0);
+  expect(await content.evaluate(el=>el.scrollTop)).toBe(before);
+  await thumb.focus();
+  await page.keyboard.press("Home");
+  await expect.poll(()=>nav.evaluate(el=>el.scrollTop)).toBe(0);
+  // The outer divider and scrollbar swap physical sides under RTL while
+  // commands still act on the same navigation pane.
+  const barOnLeft=()=>host.evaluate(el=>{
+    const bar=el.querySelector('[data-test-scrollbar="vertical"]')!;
+    const pane=el.querySelector(".explorer-navigation")!;
+    return bar.getBoundingClientRect().left<pane.getBoundingClientRect().left;
+  });
+  await expect.poll(barOnLeft).toBe(false);
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect.poll(barOnLeft).toBe(true);
+  await expect(host).toHaveCSS("border-left-width","1px");
+  await vertical.getByRole("button",{name:"Scroll down",exact:true}).click();
+  await expect.poll(()=>nav.evaluate(el=>el.scrollTop)).toBe(20);
+  expect(await content.evaluate(el=>el.scrollTop)).toBe(before);
+  await page.locator("html").evaluate(el=>el.removeAttribute("dir"));
+  await expect.poll(barOnLeft).toBe(false);
+  await host.evaluate(el=>{el.style.removeProperty("height");el.style.removeProperty("align-self");});
+  await page.setViewportSize({width:390,height:844});
+  await expect(host).not.toHaveClass(/is-custom/);
+  await expect(vertical).toHaveCount(0);
+  await expect(nav).toHaveCSS("overflow-x","auto");
+  await page.setViewportSize({width:1280,height:900});
+  await expect(host).toHaveClass(/is-custom/);
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  await expect(nav.getByRole("button",{name:"Documents",exact:true})).toHaveAttribute("aria-current","location");
+});
+
+
+test("Vista source scrollbar host releases mutually sustained cross-axis overflow",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const content=win.locator(".explorer-content");
+  const host=content.locator("..");
+  const horizontal=host.locator('[data-test-scrollbar="horizontal"]');
+  const vertical=host.locator('[data-test-scrollbar="vertical"]');
+  const corner=host.locator(".source-scrollbar-corner");
+  // Isolate grid sizing from the file-view's own wrapping and minimum sizes.
+  // This controlled overflow fixture uses the real mounted Explorer host.
+  await content.evaluate(el=>{
+    for(const child of Array.from(el.children))if(child instanceof HTMLElement)child.style.display="none";
+    el.style.position="relative";
+  });
+  await expect(horizontal).toHaveCount(0);
+  await expect(vertical).toHaveCount(0);
+  const base=await content.evaluate(el=>({width:el.clientWidth,height:el.clientHeight}));
+  expect(base.width).toBeGreaterThan(100);
+  expect(base.height).toBeGreaterThan(100);
+  await content.evaluate((el,size)=>{
+    const probe=document.createElement("div");
+    probe.dataset.testScrollbarOverflowProbe="";
+    Object.assign(probe.style,{position:"absolute",left:"0",top:"0",width:(size.width+100)+"px",height:(size.height-2)+"px"});
+    el.append(probe);
+  },base);
+  await expect(horizontal).toBeVisible();
+  await expect(vertical).toBeVisible();
+  await expect(corner).toBeVisible();
+  await expect.poll(()=>content.evaluate(el=>el.clientWidth)).toBeLessThan(base.width);
+  await expect.poll(()=>content.evaluate(el=>el.clientHeight)).toBeLessThan(base.height);
+  // The horizontal bar induced the vertical bar; without a full-pane probe
+  // both ranges can remain positive after the fixture fits the original pane.
+  await content.locator("[data-test-scrollbar-overflow-probe]").evaluate((el,width)=>{
+    (el as HTMLElement).style.width=width+"px";
+  },base.width-2);
+  await expect(horizontal).toHaveCount(0);
+  await expect(vertical).toHaveCount(0);
+  await expect(corner).toHaveCount(0);
+  const paneSize=()=>content.evaluate(el=>({width:el.clientWidth,height:el.clientHeight}));
+  await expect.poll(paneSize).toEqual(base);
+
+  // Exercise real caption-control resizing with the same mounted host.
+  const maximize=win.locator('[data-source-window-control="maximize"]');
+  const restore=win.locator('[data-source-window-control="restore"]');
+  await maximize.click();
+  await expect(win).toHaveClass(/is-maximized/);
+  await expect.poll(async()=>(await paneSize()).width).toBeGreaterThan(base.width+4);
+  await expect.poll(async()=>(await paneSize()).height).toBeGreaterThan(base.height+4);
+  const expanded=await paneSize();
+  await restore.click();
+  await expect(win).not.toHaveClass(/is-maximized/);
+  await expect.poll(paneSize).toEqual(base);
+  const fixture=content.locator("[data-test-scrollbar-overflow-probe]");
+  await fixture.evaluate((el,size)=>{
+    Object.assign((el as HTMLElement).style,{width:size.width+"px",height:size.height+"px"});
+  },{width:Math.floor((base.width+expanded.width)/2),height:Math.floor((base.height+expanded.height)/2)});
+  await expect(horizontal).toBeVisible();
+  await expect(vertical).toBeVisible();
+  await expect(corner).toBeVisible();
+  const hThumb=horizontal.getByRole("scrollbar");
+  const vThumb=vertical.getByRole("scrollbar");
+  await hThumb.focus();
+  await page.keyboard.press("End");
+  await vThumb.focus();
+  await page.keyboard.press("End");
+  await expect.poll(()=>content.evaluate(el=>el.scrollWidth-el.clientWidth-el.scrollLeft)).toBe(0);
+  await expect.poll(()=>content.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop)).toBe(0);
+  await maximize.click();
+  await expect(win).toHaveClass(/is-maximized/);
+  await expect(horizontal).toHaveCount(0);
+  await expect(vertical).toHaveCount(0);
+  await expect(corner).toHaveCount(0);
+  await expect.poll(paneSize).toEqual(expanded);
+  await expect.poll(()=>content.evaluate(el=>({left:el.scrollLeft,top:el.scrollTop}))).toEqual({left:0,top:0});
+  await restore.click();
+  await expect(win).not.toHaveClass(/is-maximized/);
+  await expect(horizontal).toBeVisible();
+  await expect(vertical).toBeVisible();
+  await expect(corner).toBeVisible();
+  await expect.poll(()=>content.evaluate(el=>({left:el.scrollLeft,top:el.scrollTop}))).toEqual({left:0,top:0});
+});
+
+
+test("Vista RTL scrollbar axes follow actual window edge resizing",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const content=win.locator(".explorer-content");
+  const host=content.locator("..");
+  const horizontal=host.locator('[data-test-scrollbar="horizontal"]');
+  const vertical=host.locator('[data-test-scrollbar="vertical"]');
+  const corner=host.locator(".source-scrollbar-corner");
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect(content).toHaveCSS("direction","rtl");
+  await content.evaluate(el=>{
+    for(const child of Array.from(el.children))if(child instanceof HTMLElement)child.style.display="none";
+    el.style.position="relative";
+  });
+  await expect(horizontal).toHaveCount(0);
+  await expect(vertical).toHaveCount(0);
+  const paneSize=()=>content.evaluate(el=>({width:el.clientWidth,height:el.clientHeight}));
+  const base=await paneSize();
+  const original=(await win.boundingBox())!;
+  await content.evaluate((el,size)=>{
+    const fixture=document.createElement("div");
+    // Logical start is the physical right edge in RTL, so overflow
+    // extends into the browser's negative scrollLeft coordinate range.
+    Object.assign(fixture.style,{position:"absolute",insetInlineStart:"0",top:"0",
+      width:(size.width+20)+"px",height:(size.height+20)+"px"});
+    el.append(fixture);
+  },base);
+  await expect(horizontal).toBeVisible();
+  await expect(vertical).toBeVisible();
+  await expect(corner).toBeVisible();
+  const geometry=()=>host.evaluate(el=>{
+    const pane=el.querySelector(".explorer-content")!.getBoundingClientRect();
+    const v=el.querySelector('[data-test-scrollbar="vertical"]')!.getBoundingClientRect();
+    const h=el.querySelector('[data-test-scrollbar="horizontal"]')!.getBoundingClientRect();
+    const c=el.querySelector(".source-scrollbar-corner")!.getBoundingClientRect();
+    return {left:v.right<=pane.left+1,below:h.top>=pane.bottom-1,
+      cornerLeft:Math.abs(c.left-v.left)<=1,cornerBelow:Math.abs(c.top-h.top)<=1};
+  });
+  await expect.poll(geometry).toEqual({left:true,below:true,cornerLeft:true,cornerBelow:true});
+  const thumb=horizontal.getByRole("scrollbar");
+  await thumb.focus();
+  await page.keyboard.press("Home");
+  await expect.poll(()=>content.evaluate(el=>el.scrollLeft+el.scrollWidth-el.clientWidth)).toBe(0);
+  await expect(thumb).toHaveAttribute("aria-valuenow","0");
+  await thumb.click({button:"right"});
+  const menu=page.getByRole("menu",{name:"Scrollbar actions"});
+  await expect(menu).toHaveAttribute("dir","rtl");
+  const gutter=await menu.evaluate(el=>getComputedStyle(el,"::before").right);
+  expect(gutter).toBe("30px");
+  await menu.getByRole("menuitem",{name:"Right edge",exact:true}).click();
+  await expect.poll(()=>content.evaluate(el=>el.scrollLeft)).toBe(0);
+  await expect(thumb).toBeFocused();
+
+  const resize=async(dx:number,dy:number)=>{
+    const handle=(await win.locator('[data-test-window-resize="se"]').boundingBox())!;
+    const x=handle.x+handle.width/2,y=handle.y+handle.height/2;
+    await page.mouse.move(x,y);
+    await page.mouse.down();
+    await page.mouse.move(x+dx,y+dy,{steps:8});
+    await page.mouse.up();
+  };
+  await resize(60,60);
+  await expect.poll(async()=>(await win.boundingBox())!.width).toBeGreaterThan(original.width+20);
+  await expect.poll(async()=>(await win.boundingBox())!.height).toBeGreaterThan(original.height+20);
+  await expect(horizontal).toHaveCount(0);
+  await expect(vertical).toHaveCount(0);
+  await expect(corner).toHaveCount(0);
+  await expect.poll(()=>content.evaluate(el=>({left:el.scrollLeft,top:el.scrollTop}))).toEqual({left:0,top:0});
+  await resize(-60,-60);
+  await expect.poll(async()=>(await win.boundingBox())!.width).toBe(original.width);
+  await expect.poll(async()=>(await win.boundingBox())!.height).toBe(original.height);
+  await expect(horizontal).toBeVisible();
+  await expect(vertical).toBeVisible();
+  await expect(corner).toBeVisible();
+  await expect.poll(geometry).toEqual({left:true,below:true,cornerLeft:true,cornerBelow:true});
+  await thumb.focus();
+  await page.keyboard.press("End");
+  await expect.poll(()=>content.evaluate(el=>el.scrollLeft)).toBe(0);
+});
+
+
+test("Vista narrow Explorer cascades preserve command inventory and stacked traversal",async({page})=>{
+  await page.setViewportSize({width:320,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  expect(await page.evaluate(()=>window.innerWidth)).toBe(320);
+  for(const app of ["computer","bin"] as const){
+    await page.locator('[data-test-desktop-icon="'+app+'"]').dblclick();
+    const win=page.locator('[data-test-window="'+app+'"]');
+    const content=win.locator(".explorer-content");
+    const root=win.locator('[data-test-explorer-context="background"]');
+    const child=root.locator("[data-test-explorer-background-submenu]");
+    const background=async()=>{
+      const bounds=(await content.boundingBox())!;
+      await content.click({button:"right",position:{x:Math.max(10,bounds.width-12),y:Math.max(10,bounds.height-12)}});
+      await expect(root).toBeVisible();
+    };
+    const inventory=()=>root.locator(':scope > button[role="menuitem"]');
+    const common=["View","Sort by","Refresh",app==="bin"?"Empty Recycle Bin":"Paste","Upload Files","Map Directory"];
+    await background();
+    await expect(inventory()).toHaveText([...common,"Properties"]);
+    await expect(root.getByRole("menuitem",{name:"Map Directory",exact:true})).toBeDisabled();
+    await expect(root.getByRole("menuitem",{name:"Properties",exact:true})).toBeDisabled();
+    await expect(root.getByRole("menuitem",{name:"Upload Files",exact:true})).toBeDisabled();
+    if(app==="computer"){
+      await page.keyboard.press("Escape");
+      await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+      await background();
+      await expect(inventory()).toHaveText([...common,"New","Properties"]);
+      await expect(root.getByRole("menuitem",{name:"Upload Files",exact:true})).toBeEnabled();
+    }
+    for(const [id,name] of (app==="computer"?[["sort","Sort by"],["view","View"],["new","New"]]:[["sort","Sort by"],["view","View"]])){
+      const trigger=root.locator("[data-test-explorer-context-"+id+"]");
+      const before=(await root.boundingBox())!;
+      await trigger.click();
+      await expect(child).toHaveAttribute("aria-label",name);
+      await expect(child).toHaveAttribute("data-cascade","stacked");
+      const bounds=await child.boundingBox();
+      expect(bounds).not.toBeNull();
+      expect(bounds!.x).toBeGreaterThanOrEqual(-1);
+      expect(bounds!.y).toBeGreaterThanOrEqual(-1);
+      expect(bounds!.x+bounds!.width).toBeLessThanOrEqual(321);
+      expect(bounds!.y+bounds!.height).toBeLessThanOrEqual(901);
+      expect(Math.abs((await root.boundingBox())!.height-before.height)).toBeLessThan(2);
+      await root.getByRole("menuitem",{name:"Refresh",exact:true}).hover();
+      await expect(child).toHaveAttribute("aria-label",name);
+      await child.getByRole(id==="new"?"menuitem":"menuitemradio").first().focus();
+      await page.keyboard.press("ArrowLeft");
+      await expect(child).toHaveCount(0);
+      await expect(trigger).toBeFocused();
+    }
+    await page.keyboard.press("Escape");
+    await expect(root).toHaveCount(0);
+    await win.getByRole("button",{name:/^Close /}).click();
+  }
+});
+
+
+test("Vista archive commands round-trip binary Guest bytes and guard virtual destinations",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const bytes=Buffer.from([0,255,1,0,100,254,17]);
+  const original=win.locator('[data-test-explorer-item="VistaArchive.bin"]');
+  const archive=win.locator('[data-test-explorer-item="VistaArchive.zip"]');
+  const unsupported=win.locator('[data-test-explorer-item="VistaArchive.rar"]');
+  await win.locator('input[aria-label="Upload files"]').setInputFiles([
+    {name:"VistaArchive.bin",mimeType:"application/octet-stream",buffer:bytes},
+    {name:"VistaArchive.rar",mimeType:"application/octet-stream",buffer:Buffer.from([1,2,3])}
+  ]);
+  const menu=win.locator('[data-test-explorer-context="item"]');
+  await expect(original).toBeVisible();
+  await original.click({button:"right"});
+  await menu.locator("[data-test-explorer-item-send-to]").click();
+  const send=menu.getByRole("menu",{name:"Send to",exact:true});
+  await expect(send.getByRole("menuitem")).toHaveText(["Compressed (zipped) folder","Desktop (create shortcut)"]);
+  await send.getByRole("menuitem",{name:"Compressed (zipped) folder",exact:true}).click();
+  await expect(archive).toBeVisible();
+  await unsupported.click({button:"right"});
+  await expect(menu.getByRole("menuitem",{name:"Extract here",exact:true})).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  const search=win.getByRole("searchbox",{name:"Search files"});
+  await search.fill("VistaArchive.zip");
+  await expect(win.getByRole("navigation",{name:"Folder path"})).toContainText("Search Results");
+  await expect(archive).toBeVisible();
+  await archive.click({button:"right"});
+  await expect(menu.getByRole("menuitem",{name:"Extract here",exact:true})).toBeDisabled();
+  await menu.locator("[data-test-explorer-item-send-to]").click();
+  await expect(send.getByRole("menuitem",{name:"Compressed (zipped) folder",exact:true})).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await search.fill("");
+  await expect(original).toBeVisible();
+  await original.click({button:"right"});
+  await menu.getByRole("menuitem",{name:"Delete",exact:true}).click();
+  await win.getByRole("alertdialog",{name:"Confirm file operation"}).getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(original).toHaveCount(0);
+  await archive.click({button:"right"});
+  await expect(menu.getByRole("menuitem",{name:"Extract here",exact:true})).toBeEnabled();
+  await expect(menu.locator(':scope > button[role="menuitem"]')).toHaveText(["Open","Extract here","Send to","Download","Cut","Copy","Delete","Rename","Properties"]);
+  await menu.getByRole("menuitem",{name:"Extract here",exact:true}).click();
+  await expect(original).toBeVisible();
+  await expect(archive).toBeVisible();
+  await original.click({button:"right"});
+  const downloaded=page.waitForEvent("download");
+  await menu.getByRole("menuitem",{name:"Download",exact:true}).click();
+  const file=await downloaded;
+  expect(file.suggestedFilename()).toBe("VistaArchive.bin");
+  expect(await readFile(await file.path())).toEqual(bytes);
+});
