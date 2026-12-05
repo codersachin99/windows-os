@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
-import {sourceOrganizeArtwork,legacyArt,sourceShellAsset,sourceThemeProgramArt,sourceThemeSpecialFolderArt,sourceNavigationArtwork} from "@windows-os/assets";
+import {sourceOrganizeArtwork,legacyArt,sourceShellAsset,sourceThemeProgramArt,sourceThemeSpecialFolderArt,sourceNavigationArtwork,sourceVistaExplorerMenuArtwork} from "@windows-os/assets";
 import {
   searchFiles, SourceSearchIndex, decodeSourceFindPath, decodeSourceSearchPath, sourceFindSearchRequest,
   sourceMountedSearchRoots,
@@ -1675,6 +1675,7 @@ export function ExplorerApp({
         {theme==="winvista"&&<div role="separator" className="explorer-context-separator"/>}
         {isBin&&<button role="menuitem" disabled={!state.items.length}
           onClick={()=>contextAction(requestEmptyBin)}>
+          {theme==="winvista"&&<img className="explorer-context-command-icon" src={sourceVistaExplorerMenuArtwork.bin} alt=""/>}
           Empty Recycle Bin</button>}
         {!isBin&&<button role="menuitem"
           onClick={()=>contextAction(pasteSelection)}
@@ -1746,6 +1747,8 @@ export function ExplorerApp({
                 <Fragment key={kind}><button role="menuitem"
                   data-test-explorer-context-new-kind={kind}
                   onClick={()=>contextAction(()=>createSourceExplorerItem(kind))}>
+                  {theme==="winvista"&&<img className="explorer-context-command-icon" alt=""
+                    src={sourceVistaExplorerMenuArtwork[kind==="folder"?"folder-s":kind==="richtext"?"wordpad":"text-s"]}/>}
                   {label}
                 </button>
                 {theme==="winvista"&&kind==="folder"&&<div role="separator" className="explorer-context-separator"/>}
