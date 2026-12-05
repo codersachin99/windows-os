@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { VirtualFileStore } from "@windows-os/filesystem";
+import { VirtualFileStore, SOURCE_GUEST_PROFILE, createSourceGuestArchive } from "@windows-os/filesystem";
 import { ExplorerSession } from "./model";
 
 describe("source-following Explorer navigation contract", () => {
@@ -181,6 +181,90 @@ describe("source-following Explorer navigation contract", () => {
     await explorer.refresh();
     await expect(explorer.open("/note.txt")).rejects.toMatchObject({ code: "ENOTDIR" });
     expect(explorer.snapshot().path).toBe("/");
+    explorer.close();
+  });
+});
+
+
+describe("read-only Guest ZIP navigation history",()=>{
+  async function fixture(){
+    const fs=new VirtualFileStore();
+    const folder=SOURCE_GUEST_PROFILE+"/Documents";
+    let current="";
+    for(const part of folder.split("/").filter(Boolean)){
+      current+="/"+part;
+      await fs.mkdir(current);
+    }
+    await fs.mkdir(folder+"/Nested");
+    await fs.mkdir(folder+"/Nested/Empty");
+    const bytes=Uint8Array.from([0,255,1,9,0]);
+    await fs.writeBytes(bytes,folder+"/Nested/Bytes.bin");
+    const archive=await createSourceGuestArchive(fs,folder,[folder+"/Nested"]);
+    return {fs,folder,archive,bytes};
+  }
+  it("opens ZIP explicitly, visits nested folders, restores history and exits with Up",async()=>{
+    const {fs,folder,archive,bytes}=await fixture();
+    const explorer=new ExplorerSession(fs,folder);
+    await explorer.refresh();
+    await expect(explorer.open(archive)).rejects.toMatchObject({code:"ENOTDIR"});
+    await explorer.openArchive(archive);
+    expect(explorer.snapshot()).toMatchObject({path:archive,archiveRoot:archive,canGoBack:true});
+    expect(explorer.visible().map(e=>e.name)).toEqual(["Nested"]);
+    await explorer.open(archive+"/Nested");
+    expect(explorer.visible().map(e=>e.name).sort()).toEqual(["Bytes.bin","Empty"]);
+    expect(explorer.readArchiveMemberBytes(archive+"/Nested/Bytes.bin")).toEqual(bytes);
+    explorer.select(archive+"/Nested/Bytes.bin");
+    await explorer.open(archive+"/Nested/Empty");
+    expect(explorer.visible()).toEqual([]);
+    expect(explorer.snapshot().selected).toEqual([]);
+    await explorer.back();
+    expect(explorer.snapshot().path).toBe(archive+"/Nested");
+    await explorer.forward();
+    expect(explorer.snapshot().path).toBe(archive+"/Nested/Empty");
+    await explorer.up();
+    await explorer.up();
+    await explorer.up();
+    expect(explorer.snapshot().path).toBe(folder);
+    expect(explorer.snapshot().archiveRoot).toBeUndefined();
+    expect(()=>explorer.readArchiveMemberBytes(archive+"/Nested/Bytes.bin")).toThrow("No active ZIP directory");
+    await explorer.back();
+    expect(explorer.snapshot().archiveRoot).toBe(archive);
+    explorer.close();
+  });
+  it("blocks archive mutations and invalid navigation without touching Guest files",async()=>{
+    const {fs,folder,archive}=await fixture();
+    const explorer=new ExplorerSession(fs,folder);
+    const before=await fs.list(folder);
+    const archiveBytes=await fs.readBytes(archive);
+    await explorer.openArchive(archive);
+    await expect(explorer.createFolder("No writes")).rejects.toThrow("read-only");
+    await expect(explorer.rename(archive+"/Nested","Changed")).rejects.toThrow("read-only");
+    await expect(explorer.rename(folder+"/Nested","Changed")).rejects.toThrow("read-only");
+    await expect(explorer.openArchive(archive)).rejects.toThrow("Nested or hoisted");
+    expect(()=>explorer.searchVirtual("Bytes",archive)).toThrow("read-only member search");
+    await expect(explorer.open(archive+"/missing")).rejects.toMatchObject({code:"ENOENT"});
+    await expect(explorer.open(archive+"/Nested/Bytes.bin")).rejects.toMatchObject({code:"ENOTDIR"});
+    expect(explorer.snapshot().path).toBe(archive);
+    expect(await fs.list(folder)).toEqual(before);
+    expect(await fs.readBytes(archive)).toEqual(archiveBytes);
+    const hoisted=new ExplorerSession(fs,folder,folder);
+    await expect(hoisted.openArchive(archive)).rejects.toThrow("Nested or hoisted");
+    hoisted.close();
+    explorer.close();
+  });
+  it("invalidates member access after the backing archive disappears and permits Back",async()=>{
+    const {fs,folder,archive}=await fixture();
+    const explorer=new ExplorerSession(fs,folder);
+    await explorer.openArchive(archive);
+    await fs.remove(archive);
+    await explorer.refresh();
+    expect(explorer.snapshot()).toMatchObject({path:archive,archiveRoot:archive,items:[],busy:false});
+    expect(explorer.snapshot().error).toContain("unavailable");
+    expect(()=>explorer.readArchiveMemberBytes(archive+"/Nested/Bytes.bin")).toThrow("No active ZIP directory");
+    await explorer.back();
+    expect(explorer.snapshot().path).toBe(folder);
+    await expect(explorer.forward()).rejects.toMatchObject({code:"ENOENT"});
+    expect(explorer.snapshot().path).toBe(folder);
     explorer.close();
   });
 });
