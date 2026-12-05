@@ -1673,3 +1673,23 @@ of the original to Guest Bin, extraction and downloaded byte equality.
 This verifies ZIP workflow, not browsing inside archives or parity
 with every original archive format. Request focused CI. Full browser
 acceptance and paired screenshots remain open. Main/frozen unchanged.
+
+
+## Frozen ZIP-only Explorer predicate audit
+
+Frozen computer.js openFile calls 4cca.b for file association.
+Locate exact 4cca.b and 0e9a.c in
+shared~plugin-embed~sandbox~system-cache~vue-app~vue-store.js
+at 26b9f0ce. The source archive extension predicate is j(t,/^zip$/)
+(case-insensitive through lowercased extension); ZIP maps to Computer.
+ExplorerItemMenu G.items() hides Extract here unless this predicate
+matches and the item is single and outside an archive. The previous
+React model incorrectly displayed disabled extraction for RAR/7z/TAR/GZ.
+Correct the shared Explorer inventory to hide those commands rather than
+claim support, keeping unavailable genuine ZIP extraction visibly disabled
+as a Guest-service adapter. Update model tests and both Win7/Vista
+browser expectations. ZIP browsing is still unmigrated: original
+association dispatch is now confirmed, but the archive path/session
+provider and safe read-only member navigation need a separate slice.
+CI 47542655425 still running at inspection; these new commits need another
+verification pass. Main and frozen reference unchanged.
