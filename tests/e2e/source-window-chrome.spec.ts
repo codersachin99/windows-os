@@ -2913,6 +2913,11 @@ test("Vista opens ZIP as a read-only Explorer namespace with history and binary 
   const menu=win.locator('[data-test-explorer-context="item"]');
   const crumbs=win.getByRole("navigation",{name:"Folder path"});
   await expect(archive).toBeVisible();
+  await expect(archive).toHaveAttribute("data-source-icon-type","zip");
+  await expect(archive).toHaveAttribute("data-source-icon-artwork","original");
+  const zipIcon=archive.locator(".listview__item-iconbox img");
+  await expect(zipIcon).toHaveAttribute("src","/assets/images/zip.f4f09d10.webp");
+  await expect.poll(()=>zipIcon.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await archive.click({button:"right"});
   await menu.getByRole("menuitem",{name:"Open",exact:true}).click();
   await expect(explorer).toHaveAttribute("data-source-archive-root",/\/VistaBrowse\.zip$/);
