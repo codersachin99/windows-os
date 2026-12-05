@@ -152,10 +152,10 @@ describe("read-only mounted Guest ZIP directory",()=>{
   });
   it("shares path, collision and directory-data validation with extraction",async()=>{
     const fs=await guest();
-    const bad=[{"../Escape.txt":"bad"},{"Folder/A.txt":"a","folder/B.txt":"b"},{"Folder/":"unexpected directory data"}];
+    const bad:Record<string,string>[]=[{"../Escape.txt":"bad"},{"Folder/A.txt":"a","folder/B.txt":"b"},{"Folder/":"unexpected directory data"}];
     for(let i=0;i<bad.length;i++){
       const root=FOLDER+"/BadBrowse"+i+".zip";
-      await fs.writeBytes(zipped(bad[i] as Record<string,string>),root);
+      await fs.writeBytes(zipped(bad[i]),root);
       await expect(openSourceGuestZipDirectory(fs,root)).rejects.toBeInstanceOf(Error);
       await expect(extractSourceGuestZip(fs,FOLDER,root)).rejects.toBeInstanceOf(Error);
     }
