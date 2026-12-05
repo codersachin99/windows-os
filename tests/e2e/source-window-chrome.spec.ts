@@ -1801,6 +1801,8 @@ test("Vista Sort by cascade orders real files and retains sort radio state",asyn
   const order=async()=>entries.evaluateAll(rows=>rows.map(row=>row.getAttribute("data-test-explorer-item")));
   await openSort();
   const root=win.getByRole("menu",{name:"Folder actions",exact:true});
+  await expect(root.locator(":scope > .explorer-context-separator").first()).toHaveCSS("height","1px");
+  await expect(root.locator(":scope > .explorer-context-separator").first()).toHaveCSS("margin-top","4px");
   for(const popup of [root,submenu]){
     await expect(popup).toHaveCSS("background-color","rgb(241, 241, 241)");
     await expect(popup).toHaveCSS("border-top-color","rgb(151, 151, 151)");
@@ -2159,7 +2161,10 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await expect(bin.locator(".explorer-item.is-selected")).toHaveCount(2);
   await recycled(nameA).click({button:"right"});
   await expect(bin.locator(".explorer-item.is-selected")).toHaveCount(2);
-  await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Restore",exact:true}).click();
+  const binMenu=bin.locator('[data-test-explorer-context="item"]');
+  await expect(binMenu.locator(":scope > .explorer-context-separator")).toHaveCount(2);
+  await expect(binMenu.getByRole("menuitem")).toHaveText(["Restore","Delete","Properties"]);
+  await binMenu.getByRole("menuitem",{name:"Restore",exact:true}).click();
   await expect(recycled(nameB)).toHaveCount(0);
   await expect(recycled(nameA)).toBeVisible();
   await expect(bin.locator(".explorer-error")).toBeVisible();
@@ -2397,6 +2402,9 @@ test("Vista item context gesture consumes trailing click before a fresh double t
   await expect(menu).toBeVisible();
   await expect(menu).toHaveCSS("background-color","rgb(241, 241, 241)");
   await expect(menu.getByRole("menuitem").first()).toHaveCSS("color","rgb(0, 0, 0)");
+  await expect(menu.getByRole("menuitem",{name:"Open",exact:true})).toHaveCSS("font-weight","700");
+  await expect(menu.getByRole("menuitem",{name:"Send to",exact:true})).toHaveCount(1);
+  await expect(menu.locator(":scope > .explorer-context-separator")).toHaveCount(4);
   await row.evaluate(node=>(node as HTMLButtonElement).click());
   await expect(menu).toBeVisible();
   await expect(row).toBeVisible();
