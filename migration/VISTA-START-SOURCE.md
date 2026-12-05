@@ -1654,3 +1654,22 @@ new layout implementation. The narrow stacked behavior is an
 existing React viewport adapter rather than original desktop layout.
 Archive/mapped-directory host behavior and paired screenshots remain
 outstanding. Request combined focused CI. Main/frozen unchanged.
+
+
+## Vista narrow context verification and archive commands
+
+CI 47541779154 on da51ff1 (job 145741426358) passed 180 unit
+test files and 244 targeted Chromium browser tests, four skipped,
+zero failures. Both narrow Computer/Bin command inventory and
+stacked traversal scenarios passed. Audit ExplorerItemMenu G.items()
+against existing shared Guest archive services. Align extraction
+availability with the writable-folder gate already used by compression;
+keep virtual search destinations read-only for both archive creation
+and extraction. Existing mounted Guest ZIP limits, collision handling,
+atomic writes and unsupported RAR/7z/tar/gz disabled state are unchanged.
+Add Vista browser regression exercising real binary upload, Send to
+compression, unsupported RAR, virtual-search command gates, deletion
+of the original to Guest Bin, extraction and downloaded byte equality.
+This verifies ZIP workflow, not browsing inside archives or parity
+with every original archive format. Request focused CI. Full browser
+acceptance and paired screenshots remain open. Main/frozen unchanged.
