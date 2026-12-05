@@ -62,11 +62,16 @@ describe("pinned main.js ExplorerItemMenu, ordinary Computer files",()=>{
     });
     expect(zip.find(item=>item.id==="extract-here"))
       .toEqual({id:"extract-here",label:"Extract here",disabled:false});
-    for(const other of ["Compressed.rar","Compressed.7z","Compressed.tar"]){
-      expect(sourceExplorerItemMenu({
-        selected:[file(other)],canRecycle:true,canExtractGuestZip:true
-      }).find(item=>item.id==="extract-here")?.disabled).toBe(true);
+    for(const other of ["Compressed.rar","Compressed.7z","Compressed.tar","Compressed.gz","Compressed.zip.txt"]){
+      for(const canExtractGuestZip of [false,true]){
+        expect(sourceExplorerItemMenu({
+          selected:[file(other)],canRecycle:true,canExtractGuestZip
+        }).some(item=>item.id==="extract-here")).toBe(false);
+      }
     }
+    expect(sourceExplorerItemMenu({
+      selected:[file("Folder.zip","directory")],canRecycle:true,canExtractGuestZip:true
+    }).some(item=>item.id==="extract-here")).toBe(false);
     expect(sourceExplorerItemMenu({
       selected:[file("Compressed.zip"),file("Note.txt")],
       canRecycle:true,canExtractGuestZip:true
