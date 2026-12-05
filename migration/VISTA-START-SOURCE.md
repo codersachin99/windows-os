@@ -1807,3 +1807,24 @@ Small ZIP artwork is available in registry but no new small-icon
 rendering path is introduced in this slice. Request focused CI.
 Member app associations, source separate-window lifecycle and paired
 visual acceptance remain outstanding. Main/frozen unchanged.
+
+
+## Verified ZIP artwork and inherited default file icon completion
+
+CI 47548424099 on ba730dd (job 145762266685) passed TypeScript,
+180 unit test files, 248 targeted Chromium browser tests, four
+skipped, zero failures. Vista original ZIP image load and browsing
+passed desktop/mobile. Audit 4cca.p and frozen icons.registry.json:
+Vista has no overrides for text, media, wpl, richtext, executable.
+Import the five exact missing default Git blobs:
+text.76e36c46.webp 9cd50f2d07b27c2fc70f9a417953ca0dd3981ff8;
+media.c979578f.webp 3220e617ac26fe4116c4049a5370a0f060f1542c;
+wpl.63bb928d.webp 5d5a378c599927fdbce16cb6e88ae5125ee175f9;
+richtext.b7aec3b8.webp d60a4bb02e60abc6477600bccfe2298a14c34fa9;
+executable.3634b9ec.webp 98a67ac9c3b5e26d281953c1955a810a2962f2f0.
+Register shared defaults without replacing existing theme overrides.
+Verify Win7/Vista classification and real Vista uploaded file row
+image loading; fixtures are inert bytes, not executable/media content.
+Request focused CI. Other theme-specific override completeness,
+small icon variants, application association parity and paired visual
+acceptance remain separate tasks. Main/frozen unchanged.
