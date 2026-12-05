@@ -1803,6 +1803,8 @@ test("Vista Sort by cascade orders real files and retains sort radio state",asyn
   await win.locator("[data-test-explorer-context-new]").click();
   const newMenu=win.getByRole("menu",{name:"New",exact:true});
   await expect(newMenu).toBeVisible();
+  await expect(newMenu).toHaveCSS("min-width","180px");
+  await expect(newMenu.getByRole("menuitem")).toHaveText(["Folder","Rich Text Document","Text Document"]);
   for(const [kind,path] of [["folder","folder-s.4debcf84.webp"],["richtext","wordpad.580596f1.webp"],["text","text-s.3a41b2f4.webp"]]){
     const img=newMenu.locator('[data-test-explorer-context-new-kind="'+kind+'"] img');
     await expect(img).toHaveAttribute("src","/assets/images/"+path);
@@ -1818,6 +1820,7 @@ test("Vista Sort by cascade orders real files and retains sort radio state",asyn
   await expect(root.locator(":scope > .explorer-context-separator").first()).toHaveCSS("height","1px");
   await expect(root.locator(":scope > .explorer-context-separator").first()).toHaveCSS("margin-top","4px");
   for(const popup of [root,submenu]){
+    await expect(popup).toHaveCSS("min-width","180px");
     await expect(popup).toHaveCSS("background-color","rgb(241, 241, 241)");
     await expect(popup).toHaveCSS("border-top-color","rgb(151, 151, 151)");
     await expect(popup).toHaveCSS("padding-top","2px");
@@ -1828,6 +1831,8 @@ test("Vista Sort by cascade orders real files and retains sort radio state",asyn
     expect(gutter).toEqual({width:"2px",offset:"30px"});
   }
   await expect(root.locator('[data-test-explorer-context-sort]')).toHaveCSS("padding-left","32px");
+  await expect(submenu).toHaveCSS("width","180px");
+  await expect(submenu.getByRole("menuitemradio").first()).toHaveCSS("white-space","nowrap");
   await expect(submenu.getByRole("separator")).toHaveCSS("height","1px");
   await expect(submenu.getByRole("separator")).toHaveCSS("margin-top","4px");
   const selectedRadio=submenu.locator('[data-test-explorer-sort-key="name"]');
