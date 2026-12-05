@@ -712,6 +712,14 @@ export const sourceVistaIconArtwork=Object.freeze({
   "start": "/assets/images/start-button-winvista.f48c809a.webp",
   "sticky": "/assets/images/sticky-winvista.2eb5a2ad.webp"
 });
+/** Frozen ExplorerMenu ee.items() icon keys, inherited by Vista from
+ * icons.registry.json. All four paths are original Git blobs. */
+export const sourceVistaExplorerMenuArtwork=Object.freeze({
+  "folder-s":"/assets/images/folder-s.4debcf84.webp",
+  "wordpad":"/assets/images/wordpad.580596f1.webp",
+  "text-s":"/assets/images/text-s.3a41b2f4.webp",
+  "bin":"/assets/images/bin.7193a1d7.webp"
+});
 /** Pinned icons.registry.json default keys inherited by Vista. Keep these
  * separate from the eleven actual themes.winvista overrides. */
 export const sourceDefaultNavigationArtwork=Object.freeze({
