@@ -1,3 +1,4 @@
+import {zipSync} from "fflate";
 import {readFile} from "node:fs/promises";
 import {expect,test,type Page} from "@playwright/test";
 
@@ -2890,4 +2891,76 @@ test("Vista archive commands round-trip binary Guest bytes and guard virtual des
   const file=await downloaded;
   expect(file.suggestedFilename()).toBe("VistaArchive.bin");
   expect(await readFile(await file.path())).toEqual(bytes);
+});
+
+
+test("Vista opens ZIP as a read-only Explorer namespace with history and binary downloads",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const explorer=win.locator("[data-test-explorer]");
+  const nav=win.locator(".explorer-navigation");
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  const bytes=Buffer.from([0,255,2,0,123,254]);
+  const zip=Buffer.from(zipSync({"Nested/Bytes.bin":new Uint8Array(bytes),"Nested/Empty/":new Uint8Array(0)}));
+  const upload=win.locator('input[aria-label="Upload files"]');
+  await upload.setInputFiles({name:"VistaBrowse.zip",mimeType:"application/zip",buffer:zip});
+  const archive=win.locator('[data-test-explorer-item="VistaBrowse.zip"]');
+  const folder=win.locator('[data-test-explorer-item="Nested"]');
+  const member=win.locator('[data-test-explorer-item="Bytes.bin"]');
+  const menu=win.locator('[data-test-explorer-context="item"]');
+  const crumbs=win.getByRole("navigation",{name:"Folder path"});
+  await expect(archive).toBeVisible();
+  await archive.click({button:"right"});
+  await menu.getByRole("menuitem",{name:"Open",exact:true}).click();
+  await expect(explorer).toHaveAttribute("data-source-archive-root",/\/VistaBrowse\.zip$/);
+  await expect(folder).toBeVisible();
+  await expect(crumbs.getByRole("button",{name:"VistaBrowse.zip",exact:true})).toHaveAttribute("aria-current","location");
+  await folder.dblclick();
+  await expect(member).toBeVisible();
+  await expect(crumbs.getByRole("button",{name:"Nested",exact:true})).toHaveAttribute("aria-current","location");
+  await expect(upload).toBeDisabled();
+  await expect(win.getByRole("searchbox",{name:"Search files"})).toBeDisabled();
+  await expect(win.locator("[data-windows-os-drop-directory]")).toHaveCount(0);
+  await expect(win.locator(".explorer-command").getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
+  await member.click({button:"right"});
+  await expect(menu.locator(':scope > button[role="menuitem"]')).toHaveText(["Open","Download","Cut","Copy","Delete","Properties"]);
+  for(const name of ["Cut","Copy","Delete","Properties"]){
+    await expect(menu.getByRole("menuitem",{name,exact:true})).toBeDisabled();
+  }
+  const download=page.waitForEvent("download");
+  await menu.getByRole("menuitem",{name:"Download",exact:true}).click();
+  const file=await download;
+  expect(file.suggestedFilename()).toBe("Bytes.bin");
+  expect(await readFile(await file.path())).toEqual(bytes);
+  await member.click();
+  await page.keyboard.press("F2");
+  await page.keyboard.press("Delete");
+  await page.keyboard.press("Control+x");
+  await page.keyboard.press("Control+v");
+  await expect(win.getByRole("alertdialog")).toHaveCount(0);
+  await expect(win.locator("[data-test-source-listview-rename]")).toHaveCount(0);
+  await expect(member).toBeVisible();
+  await win.getByRole("button",{name:"Organize",exact:true}).click();
+  const organize=win.getByRole("menu",{name:"Organize",exact:true});
+  for(const name of ["Cut","Copy","Paste","Delete","Rename"]){
+    await expect(organize.getByRole("menuitem",{name,exact:true})).toBeDisabled();
+  }
+  await page.keyboard.press("Escape");
+  await win.getByRole("button",{name:"Back",exact:true}).click();
+  await expect(folder).toBeVisible();
+  await win.getByRole("button",{name:"Forward",exact:true}).click();
+  await expect(member).toBeVisible();
+  await crumbs.getByRole("button",{name:"VistaBrowse.zip",exact:true}).click();
+  await expect(folder).toBeVisible();
+  await crumbs.getByRole("button",{name:"Documents",exact:true}).click();
+  await expect(archive).toBeVisible();
+  await expect(folder).toHaveCount(0);
+  await expect(explorer).not.toHaveAttribute("data-source-archive-root",/.+/);
+  await expect(upload).toBeEnabled();
+  await expect(win.getByRole("searchbox",{name:"Search files"})).toBeEnabled();
+  await archive.dblclick();
+  await expect(folder).toBeVisible();
 });
