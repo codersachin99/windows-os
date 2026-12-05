@@ -2,7 +2,7 @@ import {describe,it,expect} from "vitest";
 import {zipSync} from "fflate";
 import {
   VirtualFileStore,sourceCanExtractGuestZip,
-  extractSourceGuestZip,createSourceGuestArchive
+  extractSourceGuestZip,createSourceGuestArchive,openSourceGuestZipDirectory
 } from "./index";
 import {SOURCE_GUEST_PROFILE} from "./sourceGuest";
 
@@ -110,5 +110,55 @@ describe("frozen main.js Extract here / mounted Guest ZIP",()=>{
     expect(sourceCanExtractGuestZip(FOLDER,FOLDER+"/Ready.rar")).toBe(false);
     expect(sourceCanExtractGuestZip(FOLDER,FOLDER+"/Nested/Ready.zip")).toBe(false);
     expect(sourceCanExtractGuestZip("/tmp","/tmp/Ready.zip")).toBe(false);
+  });
+});
+
+
+describe("read-only mounted Guest ZIP directory",()=>{
+  it("lists explicit and implicit directories and preserves exact member bytes without VFS writes",async()=>{
+    const fs=await guest();
+    const root=FOLDER+"/Browse.zip";
+    const binary=Uint8Array.from([0,255,1,0,250]);
+    const original=zipped({"Folder/Child.bin":binary,"Folder/Empty/":"","Note.txt":"hello"});
+    await fs.writeBytes(original,root);
+    const before=await fs.list(FOLDER);
+    const zip=await openSourceGuestZipDirectory(fs,root);
+    expect(zip.root).toBe(root);
+    expect(zip.stat(root)?.type).toBe("directory");
+    expect(zip.list(root).map(e=>[e.name,e.type])).toEqual([["Folder","directory"],["Note.txt","file"]]);
+    expect(zip.list(root+"/Folder").map(e=>e.name)).toEqual(["Child.bin","Empty"]);
+    expect(zip.list(root+"/Folder/Empty")).toEqual([]);
+    expect(zip.stat(root+"/Folder/Child.bin")?.size).toBe(binary.length);
+    const copy=zip.readBytes(root+"/Folder/Child.bin");
+    copy[0]=99;
+    expect(zip.readBytes(root+"/Folder/Child.bin")).toEqual(binary);
+    const entry=zip.stat(root+"/Note.txt")!;
+    entry.name="changed";
+    expect(zip.stat(root+"/Note.txt")?.name).toBe("Note.txt");
+    expect(await fs.list(FOLDER)).toEqual(before);
+    expect(await fs.readBytes(root)).toEqual(original);
+    expect(await fs.stat(root+"/Folder")).toBeNull();
+    expect(zip.stat(FOLDER+"/Note.txt")).toBeNull();
+    expect(zip.stat(root+"/Folder/../Note.txt")).toBeNull();
+    expect(()=>zip.list(root+"/Note.txt")).toThrow("Not a ZIP folder");
+    expect(()=>zip.readBytes(root+"/Folder")).toThrow("Cannot read a ZIP directory");
+  });
+  it("permits an empty ZIP view but keeps empty extraction rejected",async()=>{
+    const fs=await guest();
+    const root=FOLDER+"/Empty.zip";
+    await fs.writeBytes(zipped({}),root);
+    expect((await openSourceGuestZipDirectory(fs,root)).list(root)).toEqual([]);
+    await expect(extractSourceGuestZip(fs,FOLDER,root)).rejects.toMatchObject({code:"EINVAL"});
+  });
+  it("shares path, collision and directory-data validation with extraction",async()=>{
+    const fs=await guest();
+    const bad=[{"../Escape.txt":"bad"},{"Folder/A.txt":"a","folder/B.txt":"b"},{"Folder/":"unexpected directory data"}];
+    for(let i=0;i<bad.length;i++){
+      const root=FOLDER+"/BadBrowse"+i+".zip";
+      await fs.writeBytes(zipped(bad[i] as Record<string,string>),root);
+      await expect(openSourceGuestZipDirectory(fs,root)).rejects.toBeInstanceOf(Error);
+      await expect(extractSourceGuestZip(fs,FOLDER,root)).rejects.toBeInstanceOf(Error);
+    }
+    expect((await fs.list(FOLDER)).length).toBe(3);
   });
 });
