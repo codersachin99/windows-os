@@ -1594,3 +1594,24 @@ separator and accessible command assertions in existing browser
 scenarios. Existing cascade geometry adapter remains; source command
 icons and paired visual capture still pending. Request combined CI
 for grouping slice. No main or frozen-reference change.
+
+
+## Vista Explorer context command artwork
+
+CI 47536899074 on cbf61a3 (job 145726242335) passed 180 unit
+test files and 242 targeted Chromium browser tests, four skipped,
+zero failures. Command grouping and default Open weight verified.
+Frozen ExplorerMenu ee.items() specifies folder-s, wordpad, text-s
+and bin. The frozen icons.registry.json Vista override table omits
+all four, so inherit the exact default artwork. Import the three
+missing original WebP Git blobs, matching source SHA-1:
+folder-s 1956d82e57332a24a987eba1a0ccabd66991556b,
+text-s 4bb9ae97bdb2537832460c3d9cf44434f2aa6,
+wordpad 6434718abe49b2abfeaa0e97ccaaebf57d314573.
+The existing bin blob matches 441500f3f62403147f3f428a2a227065ba5f1e2e.
+Expose a dedicated registry mapping and render in Vista New and
+Empty Recycle Bin commands, with decorative empty alt text, original
+16px slot and logical 6px gutter offset. Disabled icon grayscale and
+opacity are a local visual adapter. Browser assertions verify loaded
+images and slot geometry. New artwork changes await focused CI;
+paired visual and full acceptance remain open. Main/frozen unchanged.
