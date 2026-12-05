@@ -2182,6 +2182,9 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await expect(bin.locator("[data-test-listview-columnheader]")).toHaveCount(0);
   await background();
   await expect(emptyAction).toBeDisabled();
+  await expect(emptyAction).toHaveCSS("color","rgb(109, 109, 109)");
+  await expect(emptyAction).toHaveCSS("opacity","1");
+  await expect(bin.locator('[data-test-explorer-context="background"]')).toHaveCSS("background-color","rgb(241, 241, 241)");
   await page.keyboard.press("Escape");
   await bin.locator('[data-source-window-control="close"]').click();
   await row(nameA).dblclick();
