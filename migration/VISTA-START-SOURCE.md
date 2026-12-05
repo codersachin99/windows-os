@@ -1741,3 +1741,25 @@ cannot protect direct UI calls to the shared VFS. Request combined
 verification of ZIP-only predicate, provider and session commits.
 Full acceptance and paired visual checks remain outstanding.
 Main/frozen reference unchanged.
+
+
+## Guest ZIP UI mutation guards and strict typing repair
+
+CI 47544229319 on af18d10 (job 145749113191) stopped at TypeScript
+TS2352 in sourceExtract.test.ts: heterogeneous invalid ZIP member maps
+inferred optional undefined values, incompatible with Record<string,string>.
+Explicitly type the fixture array; remove the assertion rather than
+weakening TypeScript. Unit/browser steps did not run.
+Prepare ExplorerApp for archiveRoot state: guard current-folder writes,
+drop destinations, native drag, cut/copy, delete confirmation and inline
+rename; disable Organize mutation commands, pass inArchive to the shared
+item menu, hide Send to through its source predicate, and reject shortcut
+creation. Read member downloads via session.readArchiveMemberBytes rather
+than physical fileStore. Do not dispatch virtual members to external
+program associations, including shortcut execution or icon reads.
+Disable physical search and close transient search, drag and mutation
+dialogs when entering an archive. Add archive-root DOM test metadata.
+ZIP file Open is still deliberately not wired in this slice; integration
+and end-to-end read-only acceptance are next, pending combined CI.
+Member file opening/search remain unsupported until safe adapters exist.
+Main/frozen reference unchanged.
