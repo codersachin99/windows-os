@@ -1,6 +1,6 @@
 import {unzipSync} from "fflate";
 import {
-  FileStoreError, getParentDirectory, normalizeFileUri, type VirtualFileStore
+  FileStoreError, getParentDirectory, normalizeFileUri, getFileName, type FileEntry, type VirtualFileStore
 } from "./index";
 import {
   SOURCE_GUEST_ZIP_MAX_BYTES, SOURCE_GUEST_ZIP_MAX_DEPTH,
@@ -60,18 +60,11 @@ function sourceExtractedContent(name:string,bytes:Uint8Array):Uint8Array|string{
   }catch{return bytes;}
 }
 
-export async function extractSourceGuestZip(
-  store:ExtractStore,folder:string,archivePath:string
-):Promise<string[]>{
-  if(!sourceCanExtractGuestZip(folder,archivePath)){
-    throw new FileStoreError("EINVAL","Choose a ZIP in the mounted Guest folder");
-  }
-  const destination=await store.stat(folder);
-  const archive=await store.stat(archivePath);
-  if(destination?.type!=="directory" || !archive || archive.type!=="file" ||
-     archive.originalPath){
-    throw new FileStoreError("ENOENT","Guest ZIP or destination is unavailable");
-  }
+/** Shared bounded decoder for extraction and read-only archive navigation.
+ * Destination prefix is a logical namespace; decoding never writes to VFS. */
+async function readGuestZipTree(
+  store:Pick<VirtualFileStore,"readBytes">,archive:FileEntry,archivePath:string,folder:string
+):Promise<Map<string,TreeMember>>{
   if(archive.size>SOURCE_GUEST_ZIP_MAX_BYTES){
     throw new FileStoreError("EINVAL","Guest ZIP is over the 32 MiB safety limit");
   }
@@ -94,6 +87,9 @@ export async function extractSourceGuestZip(
       throw new FileStoreError("EEXIST","Duplicate ZIP member name");
     }
     seenZipEntries.add(key);
+    if(directory&&info.originalSize!==0){
+      throw new FileStoreError("EINVAL","ZIP directory contains unexpected data");
+    }
     if(!directory){
       if(!Number.isSafeInteger(info.originalSize) || info.originalSize<0 ||
          totalBytes+info.originalSize>SOURCE_GUEST_ZIP_MAX_BYTES){
@@ -142,13 +138,78 @@ export async function extractSourceGuestZip(
       content:sourceExtractedContent(relative,content)});
     lowerNames.set(key,relative);
   }
-  if(!tree.size)throw new FileStoreError("EINVAL","The ZIP contains no files");
   if(tree.size>SOURCE_GUEST_ZIP_MAX_ITEMS){
     throw new FileStoreError("EINVAL","ZIP extracted tree safety limit exceeded");
   }
+  return tree;
+}
+
+export async function extractSourceGuestZip(
+  store:ExtractStore,folder:string,archivePath:string
+):Promise<string[]>{
+  if(!sourceCanExtractGuestZip(folder,archivePath)){
+    throw new FileStoreError("EINVAL","Choose a ZIP in the mounted Guest folder");
+  }
+  const destination=await store.stat(folder);
+  const archive=await store.stat(archivePath);
+  if(destination?.type!=="directory" || !archive || archive.type!=="file" ||
+     archive.originalPath){
+    throw new FileStoreError("ENOENT","Guest ZIP or destination is unavailable");
+  }
+  const tree=await readGuestZipTree(store,archive,archivePath,folder);
   // A single create-only VFS transaction covers implicit folders, explicit
   // empty folders and exact binary contents; no user file can be overwritten.
+  if(!tree.size)throw new FileStoreError("EINVAL","The ZIP contains no files");
   await store.createTreeAtomic([...tree.values()]);
   const roots=[...new Set([...tree.keys()].map(name=>name.split("/")[0]))];
   return roots.map(name=>folder+"/"+name);
+}
+
+/** Immutable, bounded ZIP namespace. Member paths are virtual and never
+ * published to the backing VFS. The Explorer session adapter is a separate
+ * integration; this object deliberately exposes no mutation methods. */
+export interface SourceGuestZipDirectory{
+  readonly root:string;
+  stat(path:string):FileEntry|null;
+  list(path:string):FileEntry[];
+  readBytes(path:string):Uint8Array;
+}
+export async function openSourceGuestZipDirectory(
+  store:Pick<VirtualFileStore,"stat"|"readBytes">,archivePath:string
+):Promise<SourceGuestZipDirectory>{
+  if(!sourceCanExtractGuestZip(getParentDirectory(archivePath),archivePath))
+    throw new FileStoreError("EINVAL","Choose a ZIP in the mounted Guest folder");
+  const archive=await store.stat(archivePath);
+  if(!archive||archive.type!=="file"||archive.originalPath)
+    throw new FileStoreError("ENOENT","Guest ZIP is unavailable");
+  const tree=await readGuestZipTree(store,archive,archivePath,archivePath);
+  const entries=new Map<string,FileEntry>();
+  const bytes=new Map<string,Uint8Array>();
+  entries.set(archivePath,{uri:archivePath,name:getFileName(archivePath),type:"directory",size:0,mtime:archive.mtime});
+  for(const member of tree.values()){
+    const content=member.type==="file"
+      ?typeof member.content==="string"?new TextEncoder().encode(member.content):member.content
+      :undefined;
+    entries.set(member.path,{uri:member.path,name:getFileName(member.path),type:member.type,
+      size:content?.byteLength??0,mtime:archive.mtime});
+    if(content)bytes.set(member.path,content);
+  }
+  const lookup=(path:string)=>path===normalizeFileUri(path)?entries.get(path):undefined;
+  return {
+    root:archivePath,
+    stat(path){const entry=lookup(path);return entry?{...entry}:null;},
+    list(path){
+      const entry=lookup(path);
+      if(!entry)throw new FileStoreError("ENOENT","ZIP folder not found");
+      if(entry.type!=="directory")throw new FileStoreError("ENOTDIR","Not a ZIP folder");
+      return [...entries.values()].filter(item=>item.uri!==archivePath&&getParentDirectory(item.uri)===path)
+        .map(item=>({...item}));
+    },
+    readBytes(path){
+      const entry=lookup(path);
+      if(!entry)throw new FileStoreError("ENOENT","ZIP member not found");
+      if(entry.type!=="file")throw new FileStoreError("EISDIR","Cannot read a ZIP directory");
+      return bytes.get(path)!.slice();
+    }
+  };
 }
