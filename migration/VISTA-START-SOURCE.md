@@ -1486,3 +1486,20 @@ This checks actual window resizing by caption controls, not manual
 edge drag or physical-device input. CI 47533478496 was still running
 during the audit; latest implementation and regression require
 subsequent combined CI. Main and frozen reference unchanged.
+
+
+## Vista RTL manual resize coverage
+
+Add a separate controlled overflow fixture in the mounted Explorer
+with logical inline-start anchoring in RTL. Check the negative native
+scrollLeft range, physical Home/Right edge commands, focus restoration,
+mirrored menu gutter, left vertical bar and bottom-left corner. Drag
+the actual southeast resize handle outward and back; assert both axes
+and corner disappear on expansion and return on contraction, with
+zero offsets after the no-overflow transition. This extends coverage
+rather than changing application behavior. Fixture dimensions are
+derived from the live pane; manual drag uses a 60px delta in a
+1280x900 viewport and remains subject to actual CI geometry checks.
+CI 47533478496 still running at inspection; no duplicate request.
+New RTL, resize and cross-axis implementation remain unverified.
+Main and frozen reference unchanged.
