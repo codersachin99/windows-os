@@ -1814,7 +1814,27 @@ test("Vista Sort by cascade orders real files and retains sort radio state",asyn
   await expect(root.locator('[data-test-explorer-context-sort]')).toHaveCSS("padding-left","32px");
   await expect(submenu.getByRole("separator")).toHaveCSS("height","1px");
   await expect(submenu.getByRole("separator")).toHaveCSS("margin-top","4px");
-  await expect(submenu.locator('[data-test-explorer-sort-key="name"]')).toHaveAttribute("aria-checked","true");
+  const selectedRadio=submenu.locator('[data-test-explorer-sort-key="name"]');
+  await expect(selectedRadio).toHaveAttribute("aria-checked","true");
+  await expect(selectedRadio).toHaveText("Name");
+  const radioPaint=await selectedRadio.evaluate(el=>{
+    const badge=getComputedStyle(el,"::before"),dot=getComputedStyle(el,"::after");
+    return {badgeWidth:badge.width,badgeHeight:badge.height,dotWidth:dot.width,
+      dotColor:dot.borderTopColor,dotOffset:dot.insetInlineStart,dotPaint:dot.backgroundImage};
+  });
+  expect(radioPaint).toMatchObject({badgeWidth:"22px",badgeHeight:"22px",dotWidth:"6px",dotColor:"rgb(26, 20, 144)",dotOffset:"8px"});
+  expect(radioPaint.dotPaint).toContain("radial-gradient");
+  expect(await submenu.locator('[data-test-explorer-sort-key="size"]').evaluate(el=>getComputedStyle(el,"::after").content)).toBe("none");
+  const arrowPaint=()=>root.locator('[data-test-explorer-context-sort]').evaluate(el=>{
+    const style=getComputedStyle(el,"::after");
+    return {left:style.borderLeftColor,right:style.borderRightColor,offset:style.insetInlineEnd};
+  });
+  await expect(root.locator('[data-test-explorer-context-sort]')).toHaveText("Sort by");
+  expect(await arrowPaint()).toEqual({left:"rgb(0, 0, 0)",right:"rgba(0, 0, 0, 0)",offset:"2px"});
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect.poll(arrowPaint).toEqual({left:"rgba(0, 0, 0, 0)",right:"rgb(0, 0, 0)",offset:"2px"});
+  await page.locator("html").evaluate(el=>el.removeAttribute("dir"));
+  await expect.poll(arrowPaint).toEqual({left:"rgb(0, 0, 0)",right:"rgba(0, 0, 0, 0)",offset:"2px"});
   await submenu.locator('[data-test-explorer-sort-key="size"]').click();
   expect(await order()).toEqual(["VistaSort-b.txt","VistaSort-c.txt","VistaSort-a.txt"]);
   await openSort();
