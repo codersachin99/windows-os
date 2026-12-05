@@ -15,13 +15,20 @@ describe("source 4cca icons with only verified pinned artwork",()=>{
       sourceType:"notepad",src:legacyArt.notepad,exactSourceArtwork:true
     });
   });
-  it("retains source type while clearly falling back for missing original art",()=>{
-    expect(icon("notes.txt")).toEqual({
-      sourceType:"text",src:legacyArt.file,exactSourceArtwork:false
-    });
-    expect(icon("music.mp3")).toEqual({
-      sourceType:"media",src:legacyArt.file,exactSourceArtwork:false
-    });
+  it("resolves all inherited original file type artwork for Win7 and Vista",()=>{
+    for(const theme of ["win7","winvista"] as const){
+      for(const [name,sourceType,asset] of [
+        ["notes.txt","text","text.76e36c46.webp"],
+        ["music.mp3","media","media.c979578f.webp"],
+        ["movie.mp4","media","media.c979578f.webp"],
+        ["playlist.wpl","wpl","wpl.63bb928d.webp"],
+        ["document.rtf","richtext","richtext.b7aec3b8.webp"],
+        ["unregistered.exe","executable","executable.3634b9ec.webp"]
+      ] as const){
+        expect(sourceComputerIconArtwork({name,type:"file"},null,theme))
+          .toEqual({sourceType,src:"/assets/images/"+asset,exactSourceArtwork:true});
+      }
+    }
   });
   it("uses inherited original ZIP artwork rather than the generic file fallback",()=>{
     for(const theme of ["win7","winvista"] as const){
