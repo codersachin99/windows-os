@@ -1114,6 +1114,9 @@ test("Vista instant search uses real Guest results and clears virtual location",
   await expect(crumbs.getByText("Search Results in Documents",{exact:true})).toBeVisible();
   await expect(win.getByRole("status").filter({hasText:/^1 found/})).toBeVisible();
   await expect(alpha).toBeVisible();
+  const highlight=alpha.locator(".listview__item-highlight");
+  await expect(highlight).toHaveText("vista-instant-alpha");
+  await expect(highlight).toHaveCSS("background-color","rgb(255, 243, 140)");
   await expect(beta).toHaveCount(0);
   await expect(win.getByRole("button",{name:"Save search",exact:true})).toBeDisabled();
   await search.fill("vista-instant-beta");
@@ -1455,6 +1458,7 @@ test("Vista Explorer source list paint follows real selection and keyboard focus
   await expect(alpha).toHaveClass(/is-selected/);
   await expect(alpha).toHaveCSS("border-top-color","rgb(125, 162, 206)");
   await expect(alpha).toHaveCSS("background-image",/rgb\(193, 220, 252\).*rgb\(220, 235, 252\)/);
+  await expect(alpha).toHaveCSS("box-shadow",/rgba\(255, 255, 255, 0\.667\).*inset/);
   if(info.project.name!=="chromium-mobile"){
     await beta.hover();
     await expect(beta).toHaveCSS("border-top-color","rgb(184, 214, 252)");
@@ -1463,6 +1467,8 @@ test("Vista Explorer source list paint follows real selection and keyboard focus
   await beta.focus();
   await expect(beta).toBeFocused();
   await expect(beta).toHaveCSS("border-top-color","rgb(125, 162, 206)");
+  await expect(beta).toHaveCSS("background-image",/rgb\(193, 220, 252\).*rgb\(220, 235, 252\)/);
+  await expect(alpha).toHaveClass(/is-selected/);
   await beta.click();
   await expect(beta).toHaveClass(/is-selected/);
   await expect(alpha).not.toHaveClass(/is-selected/);
@@ -1476,6 +1482,13 @@ test("Vista Explorer source list paint follows real selection and keyboard focus
   const first=win.locator(".explorer-list .explorer-item").first();
   expect(await first.evaluate(el=>getComputedStyle(el,"::after").backgroundColor)).toBe("rgba(0, 0, 0, 0.133)");
   await expect(first).toHaveCSS("position","relative");
+  const separator=await first.evaluate(el=>{
+    const style=getComputedStyle(el,"::after");
+    return {height:style.height,bottom:style.bottom,left:style.left,right:style.right};
+  });
+  expect(separator).toEqual({height:"1px",bottom:"-1px",left:"0px",right:"0px"});
+  const last=win.locator(".explorer-list .explorer-item").last();
+  expect(await last.evaluate(el=>getComputedStyle(el,"::after").content)).toBe("none");
 });
 
 
