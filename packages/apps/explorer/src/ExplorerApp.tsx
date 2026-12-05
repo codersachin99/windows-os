@@ -421,6 +421,8 @@ export function ExplorerApp({
       void execute(() => session.open(path));
     } else if (inArchive) {
       setMessage("Download this ZIP member or extract the archive before opening it.");
+    } else if (/\.zip$/i.test(path)) {
+      void execute(()=>session.openArchive(path));
     } else if (/\.txt$/i.test(path)) {
       onOpenTextFile(path);
     } else if (matchesSourceKind({
