@@ -337,6 +337,14 @@ export function ExplorerApp({
     ?sourceSortExplorerEntries(unsorted,vistaSort):unsorted;
   // Stable data signature: icon-map renders do not cause filesystem read loops.
   const inArchive=Boolean(state.archiveRoot);
+  useEffect(()=>{
+    if(!inArchive)return;
+    setPrompt(null);setConfirm(null);setRenamingUri(null);
+    setContext(null);setDropTarget(null);setShowSearchDialog(false);
+    setShowCompanion(false);setVistaSearchOptionsOpen(false);setPendingSearch(null);
+    if(dragToken.current)fileDragSession.end(dragToken.current);
+    dragToken.current=null;
+  },[inArchive]);
   const sourceShortcutEntries=inArchive?[]:visible.filter(sourceIsShortcutEntry);
   const sourceShortcutSignature=sourceShortcutEntries.map(item=>
     JSON.stringify([item.uri,item.mtime,item.size])).join("|");
@@ -1248,7 +1256,7 @@ export function ExplorerApp({
           </p>}
         </SourceListView>
   );
-  return <div className={"windows-explorer explorer-stage"+(theme==="win7"?" is-source-win7":theme==="winvista"?" is-source-vista":theme==="win10"?" is-source-win10":(theme==="win8"||theme==="win81")?" is-source-win8":"")} data-test-explorer="" onKeyDown={handleKeys}>
+  return <div className={"windows-explorer explorer-stage"+(theme==="win7"?" is-source-win7":theme==="winvista"?" is-source-vista":theme==="win10"?" is-source-win10":(theme==="win8"||theme==="win81")?" is-source-win8":"")} data-test-explorer="" data-source-archive-root={state.archiveRoot} onKeyDown={handleKeys}>
     <div className="explorer-address">
       {sourceAddressBar
         ? <SourceWin7Navigation
@@ -1411,7 +1419,7 @@ export function ExplorerApp({
           </label>}
     </div>
     <div className="explorer-workspace">
-      {!isBin && showCompanion ? <SearchCompanion key={state.path}
+      {!inArchive && !isBin && showCompanion ? <SearchCompanion key={state.path}
         initialScope={state.path} initialNamePattern={namePattern}
         onSearch={searchInComputer} onClose={() => setShowCompanion(false)} /> :
       <SourceScrollbarHost enabled={theme==="winvista"&&wideNavigation} pane={navigationRef} controlsId={navigationId}>
@@ -1762,9 +1770,9 @@ export function ExplorerApp({
           </div>}
       </>}
     </div>}
-    {showSearchDialog && !isBin && <SearchDialog initialScope={state.path}
+    {!inArchive && showSearchDialog && !isBin && <SearchDialog initialScope={state.path}
       onSearch={searchInComputer} onClose={() => setShowSearchDialog(false)} />}
-    {confirm && <SourceMessageDialog
+    {!inArchive && confirm && <SourceMessageDialog
       label={theme==="winvista"&&confirm.operation==="permanent"?"Confirm Delete":"Confirm file operation"}
       data={{type:"confirm",header:theme==="winvista"&&confirm.operation==="permanent"?"Confirm Delete":"Confirm file operation",
         message:confirm.operation === "empty" ? "Permanently delete every item in the Recycle Bin?" :
@@ -1776,7 +1784,7 @@ export function ExplorerApp({
         if(accepted) void executeDelete();
         else setConfirm(null);
       }} />}
-    {prompt && <div className="explorer-prompt__backdrop">
+    {!inArchive && prompt && <div className="explorer-prompt__backdrop">
       <form className="explorer-prompt" role="dialog" aria-label={prompt === "folder" ? "New folder" : "Rename"}
         onSubmit={submitPrompt}>
         <label htmlFor="explorer-name">{prompt === "folder" ? "New folder name" : "Rename item"}</label>
