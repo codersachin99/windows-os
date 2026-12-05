@@ -173,8 +173,9 @@
   background-color: #c7e7ff77;
 }
 
-/* Source 2e2c.w search highlights are spans inside file titles, not HTML injection. */
-.explorer-search-mark { color:inherit; font:inherit; background:#ffe38c; padding:0; }
+/* Frozen 0616 ListviewItem highlight paint in 49e2ebd6.css.
+ * Preserve semantic mark and inherited text styling in the React adapter. */
+.explorer-search-mark { color:inherit; font:inherit; background:#fff38c; padding:0; }
 
 
 /* Shared original Win7 27px history sprites now live in
