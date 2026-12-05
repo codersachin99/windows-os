@@ -1716,3 +1716,28 @@ timestamps currently inherit the archive file mtime (local adapter).
 CI 47542655425 still running at inspection; provider and
 ZIP-only predicate changes need subsequent combined verification.
 Main and frozen reference unchanged.
+
+
+## Guest ZIP session navigation and verified archive round-trip
+
+CI 47542655425 on 9837c3c (job 145744180679) passed 180 unit
+test files, 246 targeted Chromium browser tests, four skipped,
+zero failures. Vista compression/extraction binary round-trip and
+virtual search destination gates passed desktop/mobile.
+Integrate openSourceGuestZipDirectory into ExplorerSession via
+explicit openArchive(path), archiveRoot state/history, validated
+member folder navigation, Back/Forward/Up and refresh. Ordinary
+open(path) still rejects files unless resolving a current virtual
+archive directory. Reload the bounded archive on history navigation
+or refresh instead of retaining decoded archives in history; clear
+member access on refresh, error, exit and close. Reject hoisted
+Explorer archive access, nested ZIP opening, virtual archive search,
+folder creation and rename at model level. Tests exercise exact bytes,
+history, selection reset, invalid paths, read-only mutation gates
+and deleted backing archive recovery. UI ZIP dispatch remains
+deliberately unconnected until context menus, toolbar, drag/drop,
+clipboard, search and download are adapted; model guards alone
+cannot protect direct UI calls to the shared VFS. Request combined
+verification of ZIP-only predicate, provider and session commits.
+Full acceptance and paired visual checks remain outstanding.
+Main/frozen reference unchanged.
