@@ -1,3 +1,4 @@
+import {readFile} from "node:fs/promises";
 import {expect,test,type Page} from "@playwright/test";
 
 /** Original WindowMain and WindowControl source:
@@ -2833,4 +2834,60 @@ test("Vista narrow Explorer cascades preserve command inventory and stacked trav
     await expect(root).toHaveCount(0);
     await win.getByRole("button",{name:/^Close /}).click();
   }
+});
+
+
+test("Vista archive commands round-trip binary Guest bytes and guard virtual destinations",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const bytes=Buffer.from([0,255,1,0,100,254,17]);
+  const original=win.locator('[data-test-explorer-item="VistaArchive.bin"]');
+  const archive=win.locator('[data-test-explorer-item="VistaArchive.zip"]');
+  const unsupported=win.locator('[data-test-explorer-item="VistaArchive.rar"]');
+  await win.locator('input[aria-label="Upload files"]').setInputFiles([
+    {name:"VistaArchive.bin",mimeType:"application/octet-stream",buffer:bytes},
+    {name:"VistaArchive.rar",mimeType:"application/octet-stream",buffer:Buffer.from([1,2,3])}
+  ]);
+  const menu=win.locator('[data-test-explorer-context="item"]');
+  await expect(original).toBeVisible();
+  await original.click({button:"right"});
+  await menu.locator("[data-test-explorer-item-send-to]").click();
+  const send=menu.getByRole("menu",{name:"Send to",exact:true});
+  await expect(send.getByRole("menuitem")).toHaveText(["Compressed (zipped) folder","Desktop (create shortcut)"]);
+  await send.getByRole("menuitem",{name:"Compressed (zipped) folder",exact:true}).click();
+  await expect(archive).toBeVisible();
+  await unsupported.click({button:"right"});
+  await expect(menu.getByRole("menuitem",{name:"Extract here",exact:true})).toBeDisabled();
+  await page.keyboard.press("Escape");
+  const search=win.getByRole("searchbox",{name:"Search files"});
+  await search.fill("VistaArchive.zip");
+  await expect(win.getByRole("navigation",{name:"Folder path"})).toContainText("Search Results");
+  await expect(archive).toBeVisible();
+  await archive.click({button:"right"});
+  await expect(menu.getByRole("menuitem",{name:"Extract here",exact:true})).toBeDisabled();
+  await menu.locator("[data-test-explorer-item-send-to]").click();
+  await expect(send.getByRole("menuitem",{name:"Compressed (zipped) folder",exact:true})).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await search.fill("");
+  await expect(original).toBeVisible();
+  await original.click({button:"right"});
+  await menu.getByRole("menuitem",{name:"Delete",exact:true}).click();
+  await win.getByRole("alertdialog",{name:"Confirm file operation"}).getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(original).toHaveCount(0);
+  await archive.click({button:"right"});
+  await expect(menu.getByRole("menuitem",{name:"Extract here",exact:true})).toBeEnabled();
+  await expect(menu.locator(':scope > button[role="menuitem"]')).toHaveText(["Open","Extract here","Send to","Download","Cut","Copy","Delete","Rename","Properties"]);
+  await menu.getByRole("menuitem",{name:"Extract here",exact:true}).click();
+  await expect(original).toBeVisible();
+  await expect(archive).toBeVisible();
+  await original.click({button:"right"});
+  const downloaded=page.waitForEvent("download");
+  await menu.getByRole("menuitem",{name:"Download",exact:true}).click();
+  const file=await downloaded;
+  expect(file.suggestedFilename()).toBe("VistaArchive.bin");
+  expect(await readFile(await file.path())).toEqual(bytes);
 });
