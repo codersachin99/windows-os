@@ -34,7 +34,7 @@ export function SourceScrollbarHost({enabled,pane,controlsId,children}:{
     if(!custom||!el||!wrapper){setSnapshot(initial);return;}
     let frame=0;
     let disposed=false;
-    const measure=()=>{
+    const measure=(probeOverflow=true)=>{
       if(disposed)return;
       let next={horizontal:read(el,"horizontal").metrics,vertical:read(el,"vertical").metrics};
       // Both auto tracks can sustain one another after content shrinks.
@@ -43,7 +43,7 @@ export function SourceScrollbarHost({enabled,pane,controlsId,children}:{
       // visibility, so a failed probe cannot move the user's scroll position.
       const verticalBar=wrapper.querySelector<HTMLElement>(':scope > [data-test-scrollbar="vertical"]');
       const horizontalBar=wrapper.querySelector<HTMLElement>(':scope > [data-test-scrollbar="horizontal"]');
-      if(next.horizontal.range>0&&next.vertical.range>0&&verticalBar&&horizontalBar&&
+      if(probeOverflow&&next.horizontal.range>0&&next.vertical.range>0&&verticalBar&&horizontalBar&&
         next.horizontal.range<=verticalBar.offsetWidth&&next.vertical.range<=horizontalBar.offsetHeight){
         const left=el.scrollLeft,top=el.scrollTop;
         wrapper.classList.add("is-overflow-probe");
@@ -76,14 +76,16 @@ export function SourceScrollbarHost({enabled,pane,controlsId,children}:{
     mutation.observe(el,{childList:true,subtree:true,attributes:true,attributeFilter:["class","dir","style"]});
     const direction=new MutationObserver(schedule);
     direction.observe(document.documentElement,{attributes:true,attributeFilter:["dir","class"]});
-    const scroll=()=>measure();
+    // Offset-only updates must not perform a layout probe: restoring a
+    // clamped offset during a probe can itself enqueue a scroll event.
+    const scroll=()=>measure(false);
     el.addEventListener("scroll",scroll,{passive:true});
     const wheel=(event:WheelEvent)=>{
       if(!(event.target instanceof Element)||!event.target.closest(".source-vista-scrollbar"))return;
       event.preventDefault();
       el.scrollTop+=event.deltaY;
       el.scrollLeft+=event.deltaX;
-      measure();
+      measure(false);
     };
     wrapper.addEventListener("wheel",wheel,{passive:false});
     measure();
