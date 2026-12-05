@@ -1633,3 +1633,24 @@ need a host permission adapter, protected/virtual locations stay
 read-only, and unavailable source services remain disabled. Request
 focused CI for sizing; full inventory audit, narrow viewport cascade
 acceptance and paired screenshots remain open. Main/frozen unchanged.
+
+
+## Vista intrinsic menu verification and narrow cascade inventory
+
+CI 47539083563 on b44e208 (job 145733037233) passed 180 unit
+test files and 242 targeted Chromium browser tests, four skipped,
+zero failures. Original minimum and intrinsic submenu width verified.
+Audit frozen main.js ExplorerMenu ee.items(), ExplorerItemMenu G.items(),
+en-US.json and SDK final source flags: Copy Path is hidden; Upload
+Files and Map Directory are present, with host mapping disabled in
+the React adapter. Computer overview and Bin omit New, Documents
+includes New; ordinary folder item omits Download and Extract here.
+Extend real browser coverage at 320x900 for Computer and Bin background
+inventory, writable/limited gates, Sort by/View/New stacked submenu
+viewport bounds, parent height stability, traversal across Refresh,
+ArrowLeft closure and trigger focus. Add exact folder item command
+order to held-gesture regression. These are test additions, not a
+new layout implementation. The narrow stacked behavior is an
+existing React viewport adapter rather than original desktop layout.
+Archive/mapped-directory host behavior and paired screenshots remain
+outstanding. Request combined focused CI. Main/frozen unchanged.
