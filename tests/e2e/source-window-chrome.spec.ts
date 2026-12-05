@@ -2578,5 +2578,46 @@ test("Vista source scrollbar host releases mutually sustained cross-axis overflo
   await expect(horizontal).toHaveCount(0);
   await expect(vertical).toHaveCount(0);
   await expect(corner).toHaveCount(0);
-  await expect.poll(()=>content.evaluate(el=>({width:el.clientWidth,height:el.clientHeight}))).toEqual(base);
+  const paneSize=()=>content.evaluate(el=>({width:el.clientWidth,height:el.clientHeight}));
+  await expect.poll(paneSize).toEqual(base);
+
+  // Exercise real caption-control resizing with the same mounted host.
+  const maximize=win.locator('[data-source-window-control="maximize"]');
+  const restore=win.locator('[data-source-window-control="restore"]');
+  await maximize.click();
+  await expect(win).toHaveClass(/is-maximized/);
+  await expect.poll(async()=>(await paneSize()).width).toBeGreaterThan(base.width+4);
+  await expect.poll(async()=>(await paneSize()).height).toBeGreaterThan(base.height+4);
+  const expanded=await paneSize();
+  await restore.click();
+  await expect(win).not.toHaveClass(/is-maximized/);
+  await expect.poll(paneSize).toEqual(base);
+  const fixture=content.locator("[data-test-scrollbar-overflow-probe]");
+  await fixture.evaluate((el,size)=>{
+    Object.assign((el as HTMLElement).style,{width:size.width+"px",height:size.height+"px"});
+  },{width:Math.floor((base.width+expanded.width)/2),height:Math.floor((base.height+expanded.height)/2)});
+  await expect(horizontal).toBeVisible();
+  await expect(vertical).toBeVisible();
+  await expect(corner).toBeVisible();
+  const hThumb=horizontal.getByRole("scrollbar");
+  const vThumb=vertical.getByRole("scrollbar");
+  await hThumb.focus();
+  await page.keyboard.press("End");
+  await vThumb.focus();
+  await page.keyboard.press("End");
+  await expect.poll(()=>content.evaluate(el=>el.scrollWidth-el.clientWidth-el.scrollLeft)).toBe(0);
+  await expect.poll(()=>content.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop)).toBe(0);
+  await maximize.click();
+  await expect(win).toHaveClass(/is-maximized/);
+  await expect(horizontal).toHaveCount(0);
+  await expect(vertical).toHaveCount(0);
+  await expect(corner).toHaveCount(0);
+  await expect.poll(paneSize).toEqual(expanded);
+  await expect.poll(()=>content.evaluate(el=>({left:el.scrollLeft,top:el.scrollTop}))).toEqual({left:0,top:0});
+  await restore.click();
+  await expect(win).not.toHaveClass(/is-maximized/);
+  await expect(horizontal).toBeVisible();
+  await expect(vertical).toBeVisible();
+  await expect(corner).toBeVisible();
+  await expect.poll(()=>content.evaluate(el=>({left:el.scrollLeft,top:el.scrollTop}))).toEqual({left:0,top:0});
 });
