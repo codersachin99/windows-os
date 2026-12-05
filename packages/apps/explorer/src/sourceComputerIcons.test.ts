@@ -29,8 +29,17 @@ describe("source 4cca icons with only verified pinned artwork",()=>{
         sourceType:"zip",src:"/assets/images/zip.f4f09d10.webp",exactSourceArtwork:true
       });
     }
-    expect(sourceComputerIconArtwork({name:"archive.zip",type:"file"},null,"onebit").src)
-      .toBe("/assets/images/zip-onebit.75fd7aa6.svg");
+    for(const [theme,asset] of [
+      ["onebit","zip-onebit.75fd7aa6.svg"],
+      ["chromeos","zip-chromeos.f405c15d.svg"],
+      ["ubuntu","zip-ubuntu.cef6da1f.svg"],
+      ["kubuntu","zip-ubuntu.cef6da1f.svg"],
+      ["aeroNoir","zip-aeroNoir.20c3456d.webp"],
+      ["oxygen","zip-oxygen.38e964f7.webp"]
+    ] as const){
+      expect(sourceComputerIconArtwork({name:"archive.zip",type:"file"},null,theme))
+        .toEqual({sourceType:"zip",src:"/assets/images/"+asset,exactSourceArtwork:true});
+    }
   });
 });
 
