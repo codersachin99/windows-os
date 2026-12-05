@@ -336,7 +336,8 @@ export function ExplorerApp({
   const visible=theme==="winvista"&&vistaSort&&found===null
     ?sourceSortExplorerEntries(unsorted,vistaSort):unsorted;
   // Stable data signature: icon-map renders do not cause filesystem read loops.
-  const sourceShortcutEntries=visible.filter(sourceIsShortcutEntry);
+  const inArchive=Boolean(state.archiveRoot);
+  const sourceShortcutEntries=inArchive?[]:visible.filter(sourceIsShortcutEntry);
   const sourceShortcutSignature=sourceShortcutEntries.map(item=>
     JSON.stringify([item.uri,item.mtime,item.size])).join("|");
   useEffect(()=>{
@@ -365,7 +366,7 @@ export function ExplorerApp({
       });
     });
     return ()=>{active=false;};
-  },[theme,sourceShortcutSignature]);
+  },[theme,sourceShortcutSignature,inArchive]);
   // Final pinned Computer source additionally gates touch checkboxes on
   // app.config.json features.showItemCheckboxes, which is false by default.
   const sourceIsTouch = typeof window !== "undefined" && (
@@ -410,6 +411,8 @@ export function ExplorerApp({
       setMessage("Restore this item from the Recycle Bin before opening it.");
     } else if (type === "directory") {
       void execute(() => session.open(path));
+    } else if (inArchive) {
+      setMessage("Download this ZIP member or extract the archive before opening it.");
     } else if (/\.txt$/i.test(path)) {
       onOpenTextFile(path);
     } else if (matchesSourceKind({
@@ -465,11 +468,11 @@ export function ExplorerApp({
     state.path===(volume?.pathConfig.root??"/");
   const vistaVirtualSearch=theme==="winvista"&&!isBin&&
     (showSourceSearchLocation||Boolean(state.search.trim()));
-  const canWriteCurrentFolder=!isBin&&!vistaOverview&&!vistaVirtualSearch;
+  const canWriteCurrentFolder=!inArchive&&!isBin&&!vistaOverview&&!vistaVirtualSearch;
   const bandEnabled=theme==="winvista"&&!vistaOverview;
   const band=useSourceExplorerBand(bandEnabled,state.path,state.selected,paths=>session.selectPaths(paths));
   useSourceExplorerLongPress(contentRef,theme==="winvista",state.path);
-  const canWriteDropDirectory=(directory:string)=>!isBin&&
+  const canWriteDropDirectory=(directory:string)=>!inArchive&&!isBin&&
     !(theme==="winvista"&&(vistaVirtualSearch||
       directory===(volume?.pathConfig.root??"/")));
 
@@ -478,13 +481,13 @@ export function ExplorerApp({
     const text = name.trim();
     void execute(async () => {
       if (prompt === "folder" && canWriteCurrentFolder) await session.createFolder(text);
-      else if (prompt === "rename" && selected && !hasProtectedRoot([selected.uri])) await session.rename(selected.uri, text);
+      else if (prompt === "rename" && !inArchive && selected && !hasProtectedRoot([selected.uri])) await session.rename(selected.uri, text);
       setPrompt(null);
       setName("");
     });
   };
   const requestDelete = () => {
-    if (!state.selected.length || protectedSelection || !trashPath) return;
+    if (inArchive || !state.selected.length || protectedSelection || !trashPath) return;
     const paths=isBin?binSelection:[...state.selected];
     if(paths.length)setConfirm({operation:isBin?"permanent":"recycle",paths,trashPath,
       names:paths.map(path=>{
@@ -499,7 +502,7 @@ export function ExplorerApp({
   const executeDelete = () => {
     const pending=confirm;
     setConfirm(null);
-    if(!pending||pending.trashPath!==trashPath)return;
+    if(inArchive||!pending||pending.trashPath!==trashPath)return;
     void execute(async () => {
       if(pending.operation==="empty"&&recycleBinPath){
         await fileStore.emptyTrash(recycleBinPath);
@@ -515,7 +518,7 @@ export function ExplorerApp({
     void execute(()=>sourceEachInBin(binSelection,path=>fileStore.restore(path,recycleBinPath)));
   };
   const copySelection = (mode: "cut" | "copy") => {
-    if (!state.selected.length || protectedSelection) return;
+    if (inArchive || !state.selected.length || protectedSelection) return;
     fileClipboard.prepare(state.selected, mode);
   };
   const pasteSelection = () => void execute(async () => {
@@ -529,7 +532,7 @@ export function ExplorerApp({
     const files=sourceExplorerDownloadableItems(entries);
     void execute(async()=>{
       for(const item of files){
-        const bytes=await fileStore.readBytes(item.uri);
+        const bytes=inArchive?session.readArchiveMemberBytes(item.uri):await fileStore.readBytes(item.uri);
         const url=URL.createObjectURL(new Blob([new Uint8Array(bytes)],{
           type:"application/octet-stream"
         }));
@@ -545,7 +548,7 @@ export function ExplorerApp({
   };
   /** Native drag state is independent from Cut/Copy clipboard contents. */
   const startDrag = (event: DragEvent<HTMLElement>, uri: string) => {
-    if (isBin) { event.preventDefault(); return; }
+    if (inArchive || isBin) { event.preventDefault(); return; }
     const paths = state.selected.includes(uri) ? state.selected : [uri];
     if(hasProtectedRoot(paths)){event.preventDefault();return;}
     const token = fileDragSession.begin(paths);
@@ -560,7 +563,7 @@ export function ExplorerApp({
     setDropTarget(null);
   };
   const canDrop = (event: DragEvent<HTMLElement>) =>
-    !isBin && (Array.from(event.dataTransfer.types).includes(SHELL_DRAG_TYPE)
+    !inArchive && !isBin && (Array.from(event.dataTransfer.types).includes(SHELL_DRAG_TYPE)
       || Array.from(event.dataTransfer.types).includes("Files"));
   const overDrop = (event: DragEvent<HTMLElement>, directory: string) => {
     if (!canDrop(event)||!canWriteDropDirectory(directory)) return;
@@ -621,6 +624,7 @@ export function ExplorerApp({
     }
   };
   const runSearch = (query?: SourceFindQuery) => {
+    if(inArchive)return;
     searchActive.current = true;
     currentSearch.current?.abort();
     const controller = new AbortController();
@@ -683,11 +687,12 @@ export function ExplorerApp({
   };
   rerunActiveSearch.current = () => runSearch();
   const searchAgain=(scope:string|null)=>{
-    if(virtualSearchHistory)session.searchVirtual(state.search,scope,true);
+    if(!inArchive&&virtualSearchHistory)session.searchVirtual(state.search,scope,true);
   };
   const searchDisplayPath=state.virtualSearchScope===null?volume?.pathConfig.root??"/":
     state.virtualSearchScope??state.path;
   const changeSearchText=(text:string)=>{
+    if(inArchive)return;
     if(!virtualSearchHistory){session.search(text);return;}
     if(!text.trim()){
       if(state.virtualSearchScope!==undefined)
@@ -704,12 +709,13 @@ export function ExplorerApp({
   // the field returns to real folder breadcrumbs and the original listing.
   // Both Computer and Bin use source webpack 1902's 300ms default delay.
   useEffect(() => {
-    if (!instantSearch || (!state.search.trim()&&state.virtualSearchScope===undefined)) return;
+    if (inArchive || !instantSearch || (!state.search.trim()&&state.virtualSearchScope===undefined)) return;
     const handle = window.setTimeout(() => rerunActiveSearch.current(), SOURCE_INSTANT_SEARCH_DELAY_MS);
     return () => window.clearTimeout(handle);
-  }, [instantSearch, state.search,state.path,state.virtualSearchScope,state.virtualSearchOptions?.namePattern,state.virtualSearchOptions?.subfolders, subfolders, namePattern]);
+  }, [inArchive,instantSearch, state.search,state.path,state.virtualSearchScope,state.virtualSearchOptions?.namePattern,state.virtualSearchOptions?.subfolders, subfolders, namePattern]);
   const searchInComputer = (query: SourceFindQuery) => {
     setShowSearchDialog(false);
+    if(inArchive)return;
     if (query.scope && query.scope !== state.path) {
       // Preserve source searchFromDialog/openPath parent navigation rather
       // than opening a second shell window as standalone Find does.
@@ -878,7 +884,7 @@ export function ExplorerApp({
     action();
   };
   const requestRename = () => {
-    if (!selected || isBin || protectedSelection || hasProtectedRoot([selected.uri])) return;
+    if (inArchive || !selected || isBin || protectedSelection || hasProtectedRoot([selected.uri])) return;
     if (theme === "win7" || theme === "winvista") {
       setRenamingUri(selected.uri);
     } else {
@@ -888,7 +894,7 @@ export function ExplorerApp({
   };
   const commitInlineRename = (uri: string, value: string) => {
     setRenamingUri(null);
-    if(hasProtectedRoot([uri]))return;
+    if(inArchive||hasProtectedRoot([uri]))return;
     const nextName = value.trim();
     if (!nextName) {
       setMessage("File name cannot be empty.");
@@ -900,7 +906,7 @@ export function ExplorerApp({
   };
 
   const organizeItems = sourceOrganizeItems({
-    selectedPaths:state.selected, protectedRoots,
+    selectedPaths:inArchive?[]:state.selected, protectedRoots,
     clipboardHasPaths:canWriteCurrentFolder&&clipboardState.paths.length > 0,
     canMoveToTrash:Boolean(trashPath), isRecycleBin:isBin,
     recycleBinPath, canCloseWindow:Boolean(onClose)
@@ -927,10 +933,10 @@ export function ExplorerApp({
     sourceCanExtractGuestZip(state.path,contextSelection[0].uri));
   const contextItemMenu=sourceExplorerItemMenu({
     selected:contextSelection,canRecycle:Boolean(trashPath),canExtractGuestZip,
-    protectedRoots
+    protectedRoots,inArchive
   });
   const sourceDesktopPath=volume?.desktopPath??null;
-  const canSendToDesktop=Boolean(!isBin&&sourceDesktopPath&&contextSelection.length&&
+  const canSendToDesktop=Boolean(!inArchive&&!isBin&&sourceDesktopPath&&contextSelection.length&&
     contextSelection.every(item=>item.uri.startsWith(SOURCE_COMPUTER_ROOT+"/")&&
       !item.originalPath&&!sourceIsShortcutEntry(item)));
   const canCompressGuest=Boolean(canWriteCurrentFolder&&contextSelection.length&&
@@ -938,7 +944,7 @@ export function ExplorerApp({
     sourceCanCompressSelection(state.path,contextSelection.map(item=>item.uri)));
   const sendToItems=sourceExplorerSendToMenu(canSendToDesktop,canCompressGuest);
   const sendSelectionToDesktop=()=>{
-    if(!sourceDesktopPath)return;
+    if(!canSendToDesktop||!sourceDesktopPath)return;
     const paths=contextSelection.map(entry=>entry.uri);
     void execute(async()=>{
       await createSourcePathDesktopShortcuts(fileStore,sourceDesktopPath,paths);
@@ -1104,7 +1110,7 @@ export function ExplorerApp({
             itemLabel={displayName}
             active={state.selected.includes(item.uri)}
             toggle={showSourceCheckboxes ? () => session.select(item.uri,true) : undefined}
-            draggable={!isBin&&!hasProtectedRoot([item.uri])}
+            draggable={!inArchive&&!isBin&&!hasProtectedRoot([item.uri])}
             onDragStart={event => startDrag(event, item.uri)}
             onDragEnd={endDrag}
             onDragOver={item.type === "directory" && !isBin
@@ -1287,12 +1293,12 @@ export function ExplorerApp({
         placeholder={instantSearch
           ? sourceExplorerSearchPlaceholder(showSourceSearchLocation?searchDisplayPath:state.path, volume?.pathConfig, trashPath)
           : "Search"}
-        aria-label="Search files" value={state.search}
+        aria-label="Search files" value={state.search} disabled={inArchive}
         onChange={event => changeSearchText(event.target.value)} />
       {!instantSearch &&
-        <button type="button" onClick={() => runSearch()} disabled={searchBusy}
+        <button type="button" onClick={() => runSearch()} disabled={inArchive||searchBusy}
           aria-label="Find files">Find</button>}
-      {theme==="winvista"&&<button type="button" ref={vistaSearchOptionsTrigger}
+      {theme==="winvista"&&<button type="button" disabled={inArchive} ref={vistaSearchOptionsTrigger}
         className="explorer-vista-search-options-trigger" aria-label="Search options"
         title="Search options" aria-expanded={vistaSearchOptionsOpen}
         aria-controls={vistaSearchOptionsId}
@@ -1301,7 +1307,7 @@ export function ExplorerApp({
     <div className={"explorer-search-controls"+(theme==="winvista"?" explorer-vista-search-options":"")}
       id={theme==="winvista"?vistaSearchOptionsId:undefined}
       ref={vistaSearchOptionsPanel}
-      hidden={theme==="winvista"&&!vistaSearchOptionsOpen}>
+      hidden={inArchive||(theme==="winvista"&&!vistaSearchOptionsOpen)}>
       <label><input type="checkbox" checked={state.virtualSearchOptions?.subfolders??subfolders}
         onChange={event => {
           if(state.virtualSearchScope!==undefined&&state.virtualSearchOptions)
@@ -1381,14 +1387,14 @@ export function ExplorerApp({
         {/* Vista exposes selection commands inside Organize. Keep the
             duplicate direct buttons for other themes pending their audits. */}
         {theme!=="winvista"&&<>
-          <button onClick={requestRename} disabled={state.selected.length !== 1 || protectedSelection}>Rename</button>
-          <button disabled={!state.selected.length || protectedSelection} onClick={() => copySelection("cut")}>Cut</button>
-          <button disabled={!state.selected.length || protectedSelection} onClick={() => copySelection("copy")}>Copy</button>
+          <button onClick={requestRename} disabled={inArchive||state.selected.length !== 1 || protectedSelection}>Rename</button>
+          <button disabled={inArchive||!state.selected.length || protectedSelection} onClick={() => copySelection("cut")}>Cut</button>
+          <button disabled={inArchive||!state.selected.length || protectedSelection} onClick={() => copySelection("copy")}>Copy</button>
         </>}
         {/* The background context action and Ctrl+V support empty
             destinations without changing the source Organize selection gate. */}
         {theme!=="winvista"&&<button disabled={!canWriteCurrentFolder||!clipboardState.paths.length} onClick={pasteSelection}>Paste</button>}
-        {theme!=="winvista"&&<button disabled={!state.selected.length || !trashPath || protectedSelection} onClick={requestDelete}
+        {theme!=="winvista"&&<button disabled={inArchive||!state.selected.length || !trashPath || protectedSelection} onClick={requestDelete}
           title={trashPath ? "Move selected items to the Recycle Bin" : "Source trashPath not mounted"}>Delete</button>}
       </>}
       {/* Frozen Vista Computer.toolbar() has no Refresh command. Its
