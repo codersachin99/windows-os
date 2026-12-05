@@ -1575,3 +1575,22 @@ failed computed-style checks. Request combined CI including the new
 radio and disclosure indicators; command grouping is deferred until
 the repair passes. No paired screenshot acceptance. Main and frozen
 reference unchanged.
+
+
+## Vista context grouping and cascade verification
+
+CI 47536183311 on 45fd69d (job 145724027443) passed: 180 unit
+test files, 242 targeted Chromium browser passes, four skipped,
+zero failures. Both repaired Sort by and item held-gesture tests
+passed desktop/mobile, including radio/disclosure assertions.
+Locate exact frozen src/modules/system/main.js ExplorerItemMenu
+G.items() and ExplorerMenu ee.items() at 26b9f0ce. Restore the
+visible-command hasDivider groups after Open, Extract here, Send to,
+Copy, Rename, Bin Restore/Delete, background Refresh, optional
+Map Directory and New, and New > Folder. Preserve hidden predicates,
+existing service availability and command ordering. Bold Open and
+remove the redundant Send to text arrow in Vista only. Add real
+separator and accessible command assertions in existing browser
+scenarios. Existing cascade geometry adapter remains; source command
+icons and paired visual capture still pending. Request combined CI
+for grouping slice. No main or frozen-reference change.
