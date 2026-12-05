@@ -1693,3 +1693,26 @@ association dispatch is now confirmed, but the archive path/session
 provider and safe read-only member navigation need a separate slice.
 CI 47542655425 still running at inspection; these new commits need another
 verification pass. Main and frozen reference unchanged.
+
+
+## Read-only Guest ZIP directory foundation
+
+Share the existing bounded sourceExtract.ts ZIP decoder between
+Extract here and the new openSourceGuestZipDirectory provider.
+Reuse mounted Guest path validation, entry/depth/byte limits,
+case-folded collision checks and exact UTF-8 round-trip handling.
+Reject nonempty directory members before inflation; preserve existing
+atomic extraction semantics including rejection of empty extraction.
+The provider exposes root/stat/list/readBytes only, returning copied
+metadata and bytes, with virtual member URIs below the archive file
+and no mutations of the physical Guest VFS. Empty ZIPs can be viewed.
+Unit scenarios cover nested and empty folders, implicit directories,
+binary preservation, defensive copies, traversal and collision
+rejection, invalid directory payloads and untouched backing VFS.
+This is infrastructure, not yet connected to ExplorerSession:
+history, breadcrumbs, member downloads and mutation gates must be
+wired together before enabling ZIP Open in the UI. Archive member
+timestamps currently inherit the archive file mtime (local adapter).
+CI 47542655425 still running at inspection; provider and
+ZIP-only predicate changes need subsequent combined verification.
+Main and frozen reference unchanged.
