@@ -1516,3 +1516,25 @@ Request one combined focused CI on the current branch for the new
 cross-axis host changes, maximize/restore and RTL manual resize tests.
 The complete browser suite and paired visual capture were skipped in
 the previous run and remain open. Main and frozen reference unchanged.
+
+
+## Vista cross-axis scrollbar verification and Explorer context paint
+
+CI 47534293194 on da40eb4 (job 145718169210) passed TypeScript,
+180 unit test files, inventory, original artwork/Contacts and build,
+242 focused Chromium browser tests with four skipped and zero failures.
+Cross-axis release/maximize/restore and RTL actual edge drag passed
+desktop and mobile. Full acceptance and visual capture were skipped.
+
+Explorer root item/background and nested menus still used generic
+blue paint in ExplorerApp.css. Apply the frozen Vista winui-menu
+panel, border, inset and directional shadow, logical 2px icon gutter,
+32px leading padding, 4px vertical padding, 1.25rem line height,
+hover gradient, disabled palette and Sort by embossed separator.
+Scope to winvista and retain current cascade widths/positioning and
+existing text-based radio/disclosure indicators. This is a paint
+slice, not a full source menu markup or command-inventory replacement.
+Add assertions to existing Sort by, held item gesture and Bin
+empty-action regressions. Request combined focused CI; exact screenshot
+pairing and original radio/arrow artwork remain open. Main/frozen
+reference unchanged.
