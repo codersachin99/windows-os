@@ -1469,3 +1469,20 @@ responsive reflow still require coverage. CI 47533478496 was running
 with TypeScript, unit, source inventory/artwork/Contacts and build
 passed; the new commits require a subsequent focused run.
 Main and frozen reference unchanged.
+
+
+## Vista scrollbar resize and offset-only measurement
+
+Keep full-pane overflow probes on the observer-driven geometry path.
+Native scroll and forwarded wheel updates now read metrics without
+temporarily collapsing the reserved tracks; restoring an offset in
+a probe can itself queue a scroll event, so this separates that path
+from geometry observation. Extend the controlled overflow browser
+fixture with actual maximize/restore caption controls, choosing fixed
+content dimensions between measured restored and maximized pane sizes.
+Assert both axes and corner appear when restored, disappear when
+maximized, and native offsets clamp to zero and remain zero on restore.
+This checks actual window resizing by caption controls, not manual
+edge drag or physical-device input. CI 47533478496 was still running
+during the audit; latest implementation and regression require
+subsequent combined CI. Main and frozen reference unchanged.
