@@ -36,7 +36,25 @@ export function SourceScrollbarHost({enabled,pane,controlsId,children}:{
     let disposed=false;
     const measure=()=>{
       if(disposed)return;
-      const next={horizontal:read(el,"horizontal").metrics,vertical:read(el,"vertical").metrics};
+      let next={horizontal:read(el,"horizontal").metrics,vertical:read(el,"vertical").metrics};
+      // Both auto tracks can sustain one another after content shrinks.
+      // Only probe when the current extents could fit in the unreserved pane.
+      // Restore the original layout and native offsets before React commits
+      // visibility, so a failed probe cannot move the user's scroll position.
+      const verticalBar=wrapper.querySelector<HTMLElement>(':scope > [data-test-scrollbar="vertical"]');
+      const horizontalBar=wrapper.querySelector<HTMLElement>(':scope > [data-test-scrollbar="horizontal"]');
+      if(next.horizontal.range>0&&next.vertical.range>0&&verticalBar&&horizontalBar&&
+        next.horizontal.range<=verticalBar.offsetWidth&&next.vertical.range<=horizontalBar.offsetHeight){
+        const left=el.scrollLeft,top=el.scrollTop;
+        wrapper.classList.add("is-overflow-probe");
+        try{
+          const probe={horizontal:read(el,"horizontal").metrics,vertical:read(el,"vertical").metrics};
+          if(!probe.horizontal.range&&!probe.vertical.range)next=probe;
+        }finally{
+          wrapper.classList.remove("is-overflow-probe");
+          el.scrollLeft=left;el.scrollTop=top;
+        }
+      }
       setSnapshot(previous=>equal(previous.horizontal,next.horizontal)&&equal(previous.vertical,next.vertical)?previous:next);
     };
     const schedule=()=>{
