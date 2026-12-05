@@ -1,6 +1,6 @@
 import {
-  FileStoreError, getParentDirectory, normalizeFileUri,
-  type FileEntry, type VirtualFileStore
+  FileStoreError, getParentDirectory, normalizeFileUri, openSourceGuestZipDirectory,
+  type FileEntry, type VirtualFileStore, type SourceGuestZipDirectory
 } from "@windows-os/filesystem";
 import {sourceExplorerPick} from "./sourceExplorerSelection";
 
@@ -15,6 +15,8 @@ export interface ExplorerState {
   items: FileEntry[];
   selected: string[];
   search: string;
+  /** Virtual read-only ZIP namespace; never a writable VFS directory. */
+  archiveRoot?:string;
   /** undefined=ordinary folder, null=all mounted disks, string=search scope. */
   virtualSearchScope?:string|null;
   virtualSearchOptions?:{namePattern:string|null;subfolders:boolean};
@@ -26,7 +28,7 @@ export interface ExplorerState {
 }
 
 export interface ExplorerVirtualQuery {text:string;scope:string|null;namePattern?:string|null;subfolders?:boolean}
-interface ExplorerHistoryEntry {path:string;query?:ExplorerVirtualQuery}
+interface ExplorerHistoryEntry {path:string;query?:ExplorerVirtualQuery;archiveRoot?:string}
 
 export class ExplorerSession {
   private paths: ExplorerHistoryEntry[];
@@ -38,6 +40,7 @@ export class ExplorerSession {
   private closed = false;
   private revision = 0;
   private selectionAnchor:string|null=null;
+  private archive:SourceGuestZipDirectory|null=null;
 
   constructor(private readonly filesystem: VirtualFileStore, path = "/", rootPath?: string, initialQuery?:ExplorerVirtualQuery) {
     const initial = normalizeFileUri(path);
@@ -71,6 +74,7 @@ export class ExplorerSession {
   }
   close(): void {
     this.closed = true;
+    this.archive=null;
     this.revision++;
     this.stop?.();
     this.stop = null;
@@ -128,6 +132,7 @@ export class ExplorerSession {
       ?{namePattern:query.namePattern??null,subfolders:query.subfolders}:undefined};
   }
   searchVirtual(text:string,scope:string|null,append=false,options?:{namePattern:string|null;subfolders:boolean}):void{
+    if(this.state.archiveRoot)throw new FileStoreError("EINVAL","Archive search requires a read-only member search adapter");
     if(!text.trim()&&(options?.namePattern===null||options?.namePattern===undefined))return;
     const query=this.validateSearchQuery({text,scope,...options});
     const current=this.paths[this.position];
@@ -156,13 +161,18 @@ export class ExplorerSession {
   }
   setViewMode(viewMode: ExplorerViewMode): void { this.set({ viewMode }); }
 
-  async refresh(): Promise<void> {
+  async refresh(): Promise<void> {await this.refreshLocation();}
+  private async refreshLocation(prepared?:SourceGuestZipDirectory):Promise<void>{
     const version = ++this.revision;
     const path = this.state.path;
+    const archiveRoot=this.state.archiveRoot;
+    this.archive=null;
     this.set({ busy: true, error: null });
     try {
-      const items = await this.filesystem.list(path);
+      const archive=archiveRoot?(prepared??await openSourceGuestZipDirectory(this.filesystem,archiveRoot)):null;
+      const items=archive?archive.list(path):await this.filesystem.list(path);
       if (this.closed || version !== this.revision) return;
+      this.archive=archive;
       this.set({
         items, busy: false, error: null,
         selected: this.state.selected.filter(x => items.some(item => item.uri === x)),
@@ -182,27 +192,55 @@ export class ExplorerSession {
     if (!item) throw new FileStoreError("ENOENT", "Folder not found: " + path);
     if (item.type !== "directory") throw new FileStoreError("ENOTDIR", "Not a folder: " + path);
   }
-  private async visit(entry:ExplorerHistoryEntry):Promise<void>{
+  private async validateLocation(entry:ExplorerHistoryEntry):Promise<SourceGuestZipDirectory|undefined>{
+    if(!entry.archiveRoot){await this.validateFolder(entry.path);return;}
+    if(this.rootPath)throw new FileStoreError("EINVAL","Archives are unavailable in a hoisted Explorer");
+    const archive=await openSourceGuestZipDirectory(this.filesystem,entry.archiveRoot);
+    const item=archive.stat(entry.path);
+    if(!item)throw new FileStoreError("ENOENT","ZIP folder not found: "+entry.path);
+    if(item.type!=="directory")throw new FileStoreError("ENOTDIR","Not a ZIP folder: "+entry.path);
+    return archive;
+  }
+  private async visit(entry:ExplorerHistoryEntry,prepared?:SourceGuestZipDirectory):Promise<void>{
     this.selectionAnchor=null;
-    this.set({path:entry.path,selected:[],search:entry.query?.text??"",
+    this.archive=null;
+    this.set({path:entry.path,archiveRoot:entry.archiveRoot,selected:[],search:entry.query?.text??"",
       ...this.virtualState(entry.query),...this.history()});
-    await this.refresh();
+    await this.refreshLocation(prepared);
+  }
+  private async openLocation(entry:ExplorerHistoryEntry,addHistory=true):Promise<void>{
+    const prepared=await this.validateLocation(entry);
+    if(addHistory&&(entry.path!==this.state.path||entry.archiveRoot!==this.state.archiveRoot||this.paths[this.position].query)){
+      this.paths=[...this.paths.slice(0,this.position+1),entry];
+      this.position=this.paths.length-1;
+    }
+    await this.visit(entry,prepared);
   }
   async open(path:string,addHistory=true):Promise<void>{
     const uri=normalizeFileUri(path);
-    await this.validateFolder(uri);
-    if(addHistory&&(uri!==this.state.path||this.paths[this.position].query)){
-      this.paths=[...this.paths.slice(0,this.position+1),{path:uri}];
-      this.position=this.paths.length-1;
-    }
-    await this.visit({path:uri});
+    const root=this.state.archiveRoot;
+    await this.openLocation({path:uri,archiveRoot:root&&(uri===root||uri.startsWith(root+"/"))?root:undefined},addHistory);
+  }
+  /** Explicit archive dispatch; ordinary open() continues rejecting files.
+   * Only the current archive namespace may resolve virtual member paths. */
+  async openArchive(path:string):Promise<void>{
+    if(this.state.archiveRoot||this.rootPath)
+      throw new FileStoreError("EINVAL","Nested or hoisted ZIP navigation is unavailable");
+    const uri=normalizeFileUri(path);
+    if(uri!==path)throw new FileStoreError("EINVAL","Invalid ZIP path");
+    await this.openLocation({path:uri,archiveRoot:uri});
+  }
+  readArchiveMemberBytes(path:string):Uint8Array{
+    if(!this.state.archiveRoot||!this.archive||this.closed)
+      throw new FileStoreError("EINVAL","No active ZIP directory");
+    return this.archive.readBytes(path);
   }
   private async moveHistory(position:number):Promise<void>{
     if(position<0||position>=this.paths.length)return;
     const entry=this.paths[position];
-    await this.validateFolder(entry.path);
+    const prepared=await this.validateLocation(entry);
     this.position=position;
-    await this.visit(entry);
+    await this.visit(entry,prepared);
   }
   async back():Promise<void>{await this.moveHistory(this.position-1);}
   async forward():Promise<void>{await this.moveHistory(this.position+1);}
@@ -211,12 +249,14 @@ export class ExplorerSession {
     await this.open(getParentDirectory(this.state.path));
   }
   async createFolder(name: string): Promise<void> {
+    if(this.state.archiveRoot)throw new FileStoreError("EINVAL","ZIP folders are read-only");
     if (!name.trim() || name === "." || name === ".." || /[/\\\0]/.test(name)) {
       throw new FileStoreError("EINVAL", "Invalid folder name");
     }
     await this.filesystem.mkdir((this.state.path === "/" ? "" : this.state.path) + "/" + name.trim());
   }
   async rename(uri: string, name: string): Promise<void> {
+    if(this.state.archiveRoot)throw new FileStoreError("EINVAL","ZIP folders are read-only");
     if (!name.trim() || name === "." || name === ".." || /[/\\\0]/.test(name)) {
       throw new FileStoreError("EINVAL", "Invalid name");
     }
