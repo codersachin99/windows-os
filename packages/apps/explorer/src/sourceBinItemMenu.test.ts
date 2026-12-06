@@ -18,3 +18,8 @@ describe("source main.js Bin ExplorerItemMenu host===bin",()=>{
     ]);
   });
 });
+
+it("disables Restore and Delete for nested or mixed Bin search selections",()=>{
+  expect(sourceBinItemMenu(true,false).every(item=>item.disabled)).toBe(true);
+  expect(sourceBinItemMenu(false,false).every(item=>item.disabled)).toBe(true);
+});
