@@ -1,3 +1,4 @@
+import {sourceOrganizeItems} from "./sourceOrganizeMenu";
 import {describe,it,expect} from "vitest";
 import {VirtualFileStore} from "@windows-os/filesystem";
 import {sourceBinSelectedPaths,sourceBinCanRestore,sourceEachInBin,sourceBinCanDelete} from "./sourceBinOperations";
@@ -49,4 +50,17 @@ describe("direct Bin command eligibility",()=>{
     expect(sourceBinCanDelete(["/bin/a"],null)).toBe(false);
     expect(sourceBinCanDelete(["/bin/a","/bin/b"],"/bin")).toBe(true);
   });
+});
+
+it("Organize Delete uses the same direct Bin selection gate",()=>{
+  for(const [paths,enabled] of [
+    [["/bin/a","/bin/b"],true],
+    [["/bin/a/child"],false],
+    [["/bin/a","/bin/b/child"],false]
+  ] as const){
+    const commands=sourceOrganizeItems({selectedPaths:paths,protectedRoots:[],
+      clipboardHasPaths:false,canMoveToTrash:true,isRecycleBin:true,
+      recycleBinPath:"/bin",canCloseWindow:true});
+    expect(commands.find(item=>item.id==="delete")?.enabled).toBe(enabled);
+  }
 });
