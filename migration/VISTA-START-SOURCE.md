@@ -1873,3 +1873,26 @@ highlight text/color, inset shadow, focused versus selected rows,
 and Content divider size/position/last-row omission. Request focused
 CI. Paired visual acceptance and other theme audits remain open.
 Main/frozen unchanged.
+
+
+## Verified ListView paint and Recycle Bin selection guards
+
+CI 47562520437 on 393da82 (job 145806829307) passed TypeScript,
+180 unit test files and 250 targeted Chromium browser tests,
+four skipped, zero failures. Search highlight, keyboard focus and
+Content divider regressions passed desktop/mobile.
+Frozen bin.js hoists Computer at trashPath; main.js provides the
+Restore/Delete/Properties menu. The Guest VFS adapter deliberately
+permits restore and permanent delete only for direct Bin entries.
+Previously Organize Delete accepted any descendant, the item menu
+always enabled Delete, and mixed selections could silently operate
+on only direct entries. Unify these paths with sourceBinCanDelete:
+require every selected path to be a direct Bin entry, then check
+restore metadata. Keep valid direct multi-item restore/delete and
+existing confirmation/collision behavior. Reject mixed selections
+as a safety adapter, not a claim of exact original nested-search
+semantics. Unit coverage checks direct, nested, mixed and invalid
+selection paths and agreement between the Organize and context
+menus. Request focused CI. Browser coverage for nested Bin search
+and paired visual acceptance remain outstanding.
+Main/frozen unchanged.
