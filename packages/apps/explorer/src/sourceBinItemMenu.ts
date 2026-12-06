@@ -20,10 +20,11 @@ export interface SourceBinItemMenuEntry{
   label:string;
   disabled:boolean;
 }
-export function sourceBinItemMenu(hasOriginalPath:boolean):SourceBinItemMenuEntry[]{
+export function sourceBinItemMenu(hasOriginalPath:boolean,canDelete=true):SourceBinItemMenuEntry[]{
   return SOURCE_BIN_ITEM_ACTIONS.map(item=>({
     ...item,
     disabled:item.id==="properties"||
-      (item.id==="restore"&&!hasOriginalPath)
+      (item.id==="restore"&&(!hasOriginalPath||!canDelete))||
+      (item.id==="delete"&&!canDelete)
   }));
 }
