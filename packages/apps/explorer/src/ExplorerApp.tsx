@@ -43,7 +43,7 @@ import {sourceComputerIconArtwork,sourceShortcutCustomIconURL} from "./sourceCom
 import {sourceVistaMountedDisk} from "./sourceComputerDisks";
 import {sourceReadStorageQuota,sourceGuestQuotaConfig,type SourceStorageQuota} from "./sourceStorageQuota";
 import {sourceBinItemMenu,type SourceBinItemAction} from "./sourceBinItemMenu";
-import {sourceBinSelectedPaths,sourceBinCanRestore,sourceEachInBin} from "./sourceBinOperations";
+import {sourceBinSelectedPaths,sourceBinCanRestore,sourceEachInBin,sourceBinCanDelete} from "./sourceBinOperations";
 import {sourceExplorerItemMenu,sourceExplorerDownloadableItems,
   sourceExplorerSendToMenu,type SourceExplorerItemAction} from "./sourceExplorerItemMenu";
 import {sourceExplorerSubmenuPlacement} from "./sourceExplorerSubmenuPlacement";
@@ -471,7 +471,8 @@ export function ExplorerApp({
   const hasProtectedRoot=(paths:readonly string[])=>paths.some(path=>protectedRoots.includes(path));
   const protectedSelection=hasProtectedRoot(state.selected);
   const binSelection=recycleBinPath?sourceBinSelectedPaths(state.selected,recycleBinPath):[];
-  const binRestoreAvailable=sourceBinCanRestore(binSelection.map(path=>visible.find(item=>item.uri===path)??{}));
+  const binDeleteAvailable=sourceBinCanDelete(state.selected,recycleBinPath);
+  const binRestoreAvailable=binDeleteAvailable&&sourceBinCanRestore(binSelection.map(path=>visible.find(item=>item.uri===path)??{}));
   // Vista uses the mounted Computer container as its virtual overview;
   // neither that container nor shell:search is a source write destination.
   const vistaOverview=theme==="winvista"&&!isBin&&state.virtualSearchScope===undefined&&
@@ -498,6 +499,7 @@ export function ExplorerApp({
   };
   const requestDelete = () => {
     if (inArchive || !state.selected.length || protectedSelection || !trashPath) return;
+    if(isBin&&!binDeleteAvailable)return;
     const paths=isBin?binSelection:[...state.selected];
     if(paths.length)setConfirm({operation:isBin?"permanent":"recycle",paths,trashPath,
       names:paths.map(path=>{
@@ -1378,7 +1380,7 @@ export function ExplorerApp({
         </button>}
       {isBin ? theme!=="winvista"&&<>
         <button disabled={!binRestoreAvailable} onClick={restoreSelection}>Restore</button>
-        <button disabled={!binSelection.length} onClick={requestDelete}>Delete permanently</button>
+        <button disabled={!binDeleteAvailable} onClick={requestDelete}>Delete permanently</button>
         <button disabled={!state.items.length} onClick={requestEmptyBin}>Empty Recycle Bin</button>
       </> : <>
         {/* Vista's Computer overview and virtual search are not writable
@@ -1573,7 +1575,7 @@ export function ExplorerApp({
         }
       }}>
       {context.kind === "item" && context.uri && (isBin ? <>
-        {sourceBinItemMenu(binRestoreAvailable).map(action=><Fragment key={action.id}>
+        {sourceBinItemMenu(binRestoreAvailable,binDeleteAvailable).map(action=><Fragment key={action.id}>
           <button role="menuitem"
             data-test-bin-context-action={action.id}
             disabled={action.disabled}
