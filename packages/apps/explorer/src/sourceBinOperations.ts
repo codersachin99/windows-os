@@ -8,6 +8,11 @@ export function sourceBinSelectedPaths(paths:readonly string[],trashPath:string)
     path!==root&&getParentDirectory(path)===root);
 }
 
+/** Reject mixed or nested selections instead of silently deleting a subset. */
+export function sourceBinCanDelete(paths:readonly string[],trashPath:string|null|undefined):boolean{
+  return Boolean(trashPath&&paths.length&&sourceBinSelectedPaths(paths,trashPath).length===new Set(paths).size);
+}
+
 export function sourceBinCanRestore(entries:readonly Pick<FileEntry,"originalPath">[]):boolean{
   return entries.length>0&&entries.every(entry=>Boolean(entry.originalPath));
 }
