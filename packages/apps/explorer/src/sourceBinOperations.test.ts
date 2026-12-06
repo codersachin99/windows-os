@@ -1,6 +1,6 @@
 import {describe,it,expect} from "vitest";
 import {VirtualFileStore} from "@windows-os/filesystem";
-import {sourceBinSelectedPaths,sourceBinCanRestore,sourceEachInBin} from "./sourceBinOperations";
+import {sourceBinSelectedPaths,sourceBinCanRestore,sourceEachInBin,sourceBinCanDelete} from "./sourceBinOperations";
 
 describe("source Recycle Bin operations",()=>{
   it("only admits direct Bin entries, not roots or unrelated paths",()=>{
@@ -37,5 +37,16 @@ describe("source Recycle Bin operations",()=>{
       if(path!=="c")throw new Error(path);
     })).rejects.toThrow("a");
     expect(attempted).toEqual(["a","b","c"]);
+  });
+});
+
+
+describe("direct Bin command eligibility",()=>{
+  it("rejects mixed, nested, empty, root and out-of-Bin selections",()=>{
+    for(const paths of [[],["/bin"],["/bin/a/child"],["/bin/a","/bin/b/child"],["/bin/a","/docs/b"]]){
+      expect(sourceBinCanDelete(paths,"/bin")).toBe(false);
+    }
+    expect(sourceBinCanDelete(["/bin/a"],null)).toBe(false);
+    expect(sourceBinCanDelete(["/bin/a","/bin/b"],"/bin")).toBe(true);
   });
 });
