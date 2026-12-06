@@ -1,3 +1,5 @@
+import {sourceBinCanDelete} from "./sourceBinOperations";
+
 /**
  * Source Computer toolbar Organize.items from
  * legacy-win7@26b9f0ce/src/modules/apps/computer.js#toolbar().
@@ -49,9 +51,7 @@ export function sourceOrganizeItems(state: SourceOrganizeState): SourceOrganizeI
   // Trash entries carry restore metadata and must not be moved/renamed using
   // normal file operations. Only allow Delete via the existing permanent
   // confirmation; never permit deleting the bin root or an unrelated path.
-  const binRoot = state.recycleBinPath?.replace(/\/$/, "");
-  const hasSafeBinSelection = state.isRecycleBin && Boolean(binRoot) &&
-    selected.length > 0 && selected.every(path => path.startsWith(binRoot + "/"));
+  const hasSafeBinSelection = state.isRecycleBin && sourceBinCanDelete(selected,state.recycleBinPath);
   return SOURCE_ORGANIZE_DEFINITIONS.map(def => {
     let enabled = false;
     switch (def.id) {
