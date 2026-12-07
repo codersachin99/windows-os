@@ -53,6 +53,7 @@ export const legacyArt = {
   startOrb: "/assets/images/start-button.b35eae12.webp",
   win7Brand: "/assets/images/start-button-classic.ec7b0b9f.webp",
   recycleBin: "/assets/images/bin.7193a1d7.webp",
+  recycleBinFull: "/assets/images/bin-full.02b99cab.webp",
   computer: "/assets/images/computer.f1f7f519.webp",
   notepad: "/assets/images/notepad.90e3ce4c.webp",
   calculator: "/assets/images/calc.1733a9a0.webp",
@@ -876,6 +877,13 @@ export function sourceShellAsset(theme: string, kind: SourceShellArtworkKind): s
 }
 
 
+
+/** Source BaseIcon switches bin -> bin-full using actual trash inventory.
+ * Theme override takes precedence over inherited original artwork. */
+export function sourceRecycleBinArtwork(theme:string,full:boolean):string{
+  return sourceShellAsset(theme,full?"binFull":"bin")??
+    (full?legacyArt.recycleBinFull:legacyArt.recycleBin);
+}
 
 /** Source-pinned shared card-game art and sound used by source
  * Solitaire e202, Spider 6b74 and shared card 5ea1. These are
