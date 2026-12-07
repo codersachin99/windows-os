@@ -2165,6 +2165,9 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const computer=page.locator('[data-test-window="computer"]');
+  const desktopBin=page.locator('[data-test-desktop-icon="bin"] .desktop__icon-icon');
+  const emptyArt="/assets/images/bin.7193a1d7.webp",fullArt="/assets/images/bin-full.02b99cab.webp";
+  await expect(desktopBin).toHaveAttribute("src",emptyArt);
   await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   const upload=computer.locator('input[aria-label="Upload files"]');
   const file=(name:string,body:string)=>({name,mimeType:"text/plain",buffer:Buffer.from(body)});
@@ -2183,6 +2186,8 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await expect(row(nameA)).toHaveCount(0);
   await expect(row(nameB)).toHaveCount(0);
   await expect(row(nameC)).toHaveCount(0);
+  await expect(desktopBin).toHaveAttribute("src",fullArt);
+  await expect.poll(()=>desktopBin.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   await upload.setInputFiles(file(nameA,"replacement a"));
   await expect(row(nameA)).toBeVisible();
 
@@ -2192,6 +2197,18 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await expect(recycled(nameA)).toBeVisible();
   await expect(recycled(nameB)).toBeVisible();
   await expect(recycled(nameC)).toBeVisible();
+  const navBin=bin.locator(".explorer-navigation__home img").first();
+  const addressBin=bin.locator(".explorer-address__source-icon");
+  await expect(navBin).toHaveAttribute("src",fullArt);
+  await expect(addressBin).toHaveAttribute("src",fullArt);
+  const binSearch=bin.getByRole("searchbox",{name:"Search files"});
+  await binSearch.fill("no-matching-Bin-icon-fixture");
+  await expect(bin.getByRole("status").filter({hasText:/^0 found/})).toBeVisible();
+  await expect(navBin).toHaveAttribute("src",fullArt);
+  await expect(desktopBin).toHaveAttribute("src",fullArt);
+  await binSearch.fill("");
+  await expect(recycled(nameC)).toBeVisible();
+  await expect(addressBin).toHaveAttribute("src",fullArt);
   await bin.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
   await bin.getByRole("menuitemradio",{name:"Details",exact:true}).click();
   await expect(bin.locator("[data-test-listview-columnheader] button")).toHaveText(["Name","Date modified","Type","Size"]);
@@ -2208,6 +2225,8 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await expect(binMenu.getByRole("menuitem")).toHaveText(["Restore","Delete","Properties"]);
   await binMenu.getByRole("menuitem",{name:"Restore",exact:true}).click();
   await expect(recycled(nameB)).toHaveCount(0);
+  await expect(desktopBin).toHaveAttribute("src",fullArt);
+  await expect(navBin).toHaveAttribute("src",fullArt);
   await expect(recycled(nameA)).toBeVisible();
   await expect(bin.locator(".explorer-error")).toBeVisible();
   await expect(row(nameB)).toHaveCount(1);
@@ -2246,6 +2265,9 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await emptyAction.click();
   await emptyConfirm.getByRole("button",{name:"Yes",exact:true}).click();
   await expect(recycled(nameC)).toHaveCount(0);
+  await expect(desktopBin).toHaveAttribute("src",emptyArt);
+  await expect(navBin).toHaveAttribute("src",emptyArt);
+  await expect(addressBin).toHaveAttribute("src",emptyArt);
   const empty=bin.locator("[data-test-computer-empty]");
   await expect(empty).toHaveText("This folder is empty");
   await expect(empty).toHaveCSS("opacity","0.6");
