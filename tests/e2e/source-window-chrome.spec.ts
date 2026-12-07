@@ -2199,6 +2199,10 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await expect(recycled(nameC)).toBeVisible();
   const navBin=bin.locator(".explorer-navigation__home img").first();
   const addressBin=bin.locator(".explorer-address__source-icon");
+  const captionBin=bin.locator(".windows-window__titlebar > img");
+  const taskbarBin=page.locator('[data-test-taskbar-running-group="bin"] img, [data-test-taskbar-pin="bin"] img');
+  await expect(captionBin).toHaveAttribute("src",fullArt);
+  await expect(taskbarBin).toHaveAttribute("src",fullArt);
   await expect(navBin).toHaveAttribute("src",fullArt);
   await expect(addressBin).toHaveAttribute("src",fullArt);
   const binSearch=bin.getByRole("searchbox",{name:"Search files"});
@@ -2268,6 +2272,8 @@ test("Vista Bin batch restore continues after a collision and permanent deletion
   await expect(desktopBin).toHaveAttribute("src",emptyArt);
   await expect(navBin).toHaveAttribute("src",emptyArt);
   await expect(addressBin).toHaveAttribute("src",emptyArt);
+  await expect(captionBin).toHaveAttribute("src",emptyArt);
+  await expect(taskbarBin).toHaveAttribute("src",emptyArt);
   const empty=bin.locator("[data-test-computer-empty]");
   await expect(empty).toHaveText("This folder is empty");
   await expect(empty).toHaveCSS("opacity","0.6");
