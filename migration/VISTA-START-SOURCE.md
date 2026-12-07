@@ -1921,3 +1921,25 @@ selection rejection via context, Organize and keyboard Delete,
 followed by intact folder restoration. Request focused CI.
 Paired visual acceptance and original trash storage audit remain
 outstanding. Main/frozen reference unchanged.
+
+
+## Inherited full Bin artwork and inventory synchronization
+
+CI 47772699059 on 7dd59f9 (job 146472609121) passed unit tests;
+at this checkpoint the targeted browser step is still running.
+Frozen icons.registry.json supplies bin.7193a1d7.webp and
+bin-full.02b99cab.webp; Vista has no override. Frozen main.js
+BaseIcon switches bin to bin-full when trash.length > 0.
+Import exact default full artwork blob
+4ec01a375045add180a64a1d82c430bdafff2747. Use
+sourceRecycleBinArtwork to resolve theme-specific overrides first,
+then inherited default artwork, leaving sourceShellAsset override
+semantics unchanged. Desktop uses mounted trash count; Bin
+navigation and ordinary breadcrumbs use unfiltered session items
+instead of search-result count. Search breadcrumbs retain search
+art. Extend asset tests and Vista batch restore/empty regression
+to cover initial empty, full after deletion, no-match search,
+partial restore and final empty state. Combined verification remains pending; avoid duplicating the currently active CI run.
+No change to trash storage or confirmation semantics. Other shell
+icon consumers and full paired visuals remain to audit.
+Main/frozen reference unchanged.
