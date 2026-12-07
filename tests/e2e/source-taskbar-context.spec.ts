@@ -282,6 +282,15 @@ for(const theme of ["macos","ubuntu"] as const){
     const empty=theme==="macos"?"/assets/images/bin-mac.499e907b.webp":"/assets/images/bin-ubuntu.509f78ac.webp";
     const full=theme==="macos"?"/assets/images/bin-full-mac.67e3d272.webp":"/assets/images/bin-full-ubuntu.2faf5a4b.webp";
     const image=dock.locator("img");
+    // Original Ubuntu dock has recents/running apps, not a fixed Trash item.
+    if(theme==="ubuntu"){
+      await expect(dock).toHaveCount(0);
+      await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+      const initialBin=page.locator('[data-test-window="bin"]');
+      await expect(initialBin).toBeVisible();
+      await expect(image).toHaveAttribute("src",empty);
+      await initialBin.locator('[data-source-window-control="minimize"]').click();
+    }
     await expect(image).toHaveAttribute("src",empty);
     const name=theme+"DockBinArt.txt";
     const file=await recycleArtworkFixture(page,name);
