@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
-import {sourceOrganizeArtwork,legacyArt,sourceShellAsset,sourceThemeProgramArt,sourceThemeSpecialFolderArt,sourceNavigationArtwork,sourceVistaExplorerMenuArtwork} from "@windows-os/assets";
+import {sourceOrganizeArtwork,legacyArt,sourceShellAsset,sourceThemeProgramArt,sourceThemeSpecialFolderArt,sourceNavigationArtwork,sourceVistaExplorerMenuArtwork,sourceRecycleBinArtwork} from "@windows-os/assets";
 import {
   searchFiles, SourceSearchIndex, decodeSourceFindPath, decodeSourceSearchPath, sourceFindSearchRequest,
   sourceMountedSearchRoots,
@@ -1014,7 +1014,7 @@ export function ExplorerApp({
           aria-current={state.path===(recycleBinPath??computerHomePath)?"location":undefined}
           onClick={() => void execute(() => session.open(recycleBinPath ?? computerHomePath))}>
           <img src={isBin
-            ? sourceShellAsset(theme,visible.length?"binFull":"bin") ?? legacyArt.recycleBin
+            ? sourceRecycleBinArtwork(theme,state.items.length>0)
             : sourceShellAsset(theme,"computer") ?? legacyArt.computer} alt="" />
           {isBin ? "Recycle Bin" : "Computer"}
         </button>;
@@ -1292,7 +1292,7 @@ export function ExplorerApp({
               items={sourceExplorerAddressBreadcrumbs(showSourceSearchLocation?searchDisplayPath:state.path, volume?.pathConfig,
                 trashPath, showSourceSearchLocation, classicSourceSearch)}
               icon={showSourceSearchLocation ? legacyArt.search :
-                isBin ? legacyArt.recycleBin : legacyArt.computer}
+                isBin ? sourceRecycleBinArtwork(theme,state.items.length>0) : legacyArt.computer}
               onNavigate={path => void execute(() => session.open(path))} />
             <button type="button" className="explorer-address__source-refresh"
               aria-label="Reload current folder" title="Refresh"
