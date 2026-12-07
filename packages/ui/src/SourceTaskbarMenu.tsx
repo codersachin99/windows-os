@@ -14,6 +14,7 @@ export type SourceTaskbarContext =
 interface SourceTaskbarMenuProps{
   context:SourceTaskbarContext;
   theme:string;
+  binArtwork?:string;
   windows:readonly DesktopWindow[];
   pinned:readonly string[];
   dispatch:Dispatch<DesktopAction>;
@@ -53,7 +54,7 @@ export function sourceTaskbarBackgroundPosition(
 }
 
 export function SourceTaskbarMenu({
-  context,theme,windows,pinned,dispatch,onRequestCloseWindow,onClose,returnFocusTarget
+  context,theme,binArtwork,windows,pinned,dispatch,onRequestCloseWindow,onClose,returnFocusTarget
 }:SourceTaskbarMenuProps){
   const ref=useRef<HTMLDivElement>(null);
   const [position,setPosition]=useState({left:0,top:0});
@@ -137,7 +138,7 @@ export function SourceTaskbarMenu({
     }}>
     {options.map(item=>{
       const icon=context.kind==="item"?(item.id==="open"&&app
-        ?sourceThemeProgramArt(theme,app.id)??app.icon
+        ?(app.id==="bin"?binArtwork:undefined)??sourceThemeProgramArt(theme,app.id)??app.icon
         :sourceTaskbarCommandArtwork(theme,item.id)):undefined;
       return <Fragment key={item.id}><button type="button"
       role="menuitem" disabled={item.disabled}
