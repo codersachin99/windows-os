@@ -3019,3 +3019,111 @@ test("Vista inherited file-type artwork loads for real Guest files",async({page}
     await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
   }
 });
+
+
+test("Vista Bin duplicate display names retain independent restore paths and search highlights",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const computer=page.locator('[data-test-window="computer"]');
+  const nav=computer.locator(".explorer-navigation");
+  const filename="VistaDuplicate.txt";
+  for(const folder of ["Documents","Downloads"]){
+    await nav.getByRole("button",{name:folder,exact:true}).click();
+    await computer.locator('input[aria-label="Upload files"]').setInputFiles({
+      name:filename,mimeType:"text/plain",buffer:Buffer.from(folder)
+    });
+    const row=computer.locator('[data-test-explorer-item="'+filename+'"]');
+    await expect(row).toBeVisible();
+    await row.click({button:"right"});
+    await computer.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Delete",exact:true}).click();
+    await computer.getByRole("alertdialog",{name:"Confirm file operation"}).getByRole("button",{name:"Yes",exact:true}).click();
+    await expect(row).toHaveCount(0);
+  }
+  await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+  const bin=page.locator('[data-test-window="bin"]');
+  const rows=bin.getByRole("button",{name:filename,exact:true});
+  await expect(rows).toHaveCount(2);
+  const keys=await rows.evaluateAll(items=>items.map(el=>el.getAttribute("data-key")));
+  expect(new Set(keys).size).toBe(2);
+  await expect(bin.locator('[data-test-explorer-item="VistaDuplicate (1).txt"]')).toHaveAttribute("title",filename);
+  const search=bin.getByRole("searchbox",{name:"Search files"});
+  await search.fill("VistaDuplicate");
+  await expect(bin.getByRole("status").filter({hasText:/^2 found/})).toBeVisible();
+  await expect(rows.locator(".listview__item-highlight")).toHaveText(["VistaDuplicate","VistaDuplicate"]);
+  await search.fill("");
+  await expect(rows).toHaveCount(2);
+  await rows.first().click();
+  await rows.last().click({modifiers:["Control"]});
+  await rows.first().click({button:"right"});
+  await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Restore",exact:true}).click();
+  await expect(rows).toHaveCount(0);
+  await bin.getByRole("button",{name:"Close Recycle Bin",exact:true}).click();
+  for(const folder of ["Documents","Downloads"]){
+    await nav.getByRole("button",{name:folder,exact:true}).click();
+    const row=computer.locator('[data-test-explorer-item="'+filename+'"]');
+    await expect(row).toBeVisible();
+    await row.click({button:"right"});
+    const download=page.waitForEvent("download");
+    await computer.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Download",exact:true}).click();
+    expect(await readFile(await (await download).path(),"utf8")).toBe(folder);
+  }
+});
+
+test("Vista Bin nested search rejects mixed permanent-delete selections",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const computer=page.locator('[data-test-window="computer"]');
+  const nav=computer.locator(".explorer-navigation");
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  await computer.locator(".explorer-command").getByRole("button",{name:"New folder",exact:true}).click();
+  const dialog=computer.getByRole("dialog",{name:"New folder"});
+  await dialog.getByRole("textbox",{name:"New folder name"}).fill("VistaNestedBinFolder");
+  await dialog.getByRole("button",{name:"OK",exact:true}).click();
+  const folder=computer.locator('[data-test-explorer-item="VistaNestedBinFolder"]');
+  await folder.dblclick();
+  await computer.locator('input[aria-label="Upload files"]').setInputFiles({
+    name:"VistaNestedBinChild.txt",mimeType:"text/plain",buffer:Buffer.from("keep child")
+  });
+  await expect(computer.locator('[data-test-explorer-item="VistaNestedBinChild.txt"]')).toBeVisible();
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  await folder.click({button:"right"});
+  await computer.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Delete",exact:true}).click();
+  await computer.getByRole("alertdialog",{name:"Confirm file operation"}).getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(folder).toHaveCount(0);
+  await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+  const bin=page.locator('[data-test-window="bin"]');
+  const root=bin.locator('[data-test-explorer-item="VistaNestedBinFolder"]');
+  const child=bin.locator('[data-test-explorer-item="VistaNestedBinChild.txt"]');
+  const search=bin.getByRole("searchbox",{name:"Search files"});
+  await search.fill("VistaNestedBin");
+  await expect(child).toBeVisible();
+  await expect(root).toBeVisible();
+  await root.click();
+  await child.click({modifiers:["Control"]});
+  await expect(bin.locator(".explorer-item.is-selected")).toHaveCount(2);
+  await child.click({button:"right"});
+  const menu=bin.locator('[data-test-explorer-context="item"]');
+  await expect(menu.getByRole("menuitem",{name:"Restore",exact:true})).toBeDisabled();
+  await expect(menu.getByRole("menuitem",{name:"Delete",exact:true})).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await bin.getByRole("button",{name:"Organize",exact:true}).click();
+  await expect(bin.getByRole("menu",{name:"Organize",exact:true}).getByRole("menuitem",{name:"Delete",exact:true})).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await child.focus();
+  await page.keyboard.press("Delete");
+  await expect(bin.getByRole("alertdialog")).toHaveCount(0);
+  await expect(child).toBeVisible();
+  await expect(root).toBeVisible();
+  await search.fill("");
+  await expect(child).toHaveCount(0);
+  await root.click({button:"right"});
+  await menu.getByRole("menuitem",{name:"Restore",exact:true}).click();
+  await expect(root).toHaveCount(0);
+  await expect(folder).toBeVisible();
+  await folder.dblclick();
+  await expect(computer.locator('[data-test-explorer-item="VistaNestedBinChild.txt"]')).toBeVisible();
+});
