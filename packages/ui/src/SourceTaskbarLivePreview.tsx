@@ -10,6 +10,7 @@ interface SourceTaskbarLivePreviewProps{
   windows:readonly DesktopWindow[];
   left:number;
   theme:ThemeId;
+  binArtwork?:string;
   onStay():void;
   onLeave():void;
   onPeek(id:string|null):void;
@@ -24,10 +25,11 @@ interface SourceTaskbarLivePreviewProps{
  * explicitly replaced so hover cannot make another network connection.
  */
 export function SourceTaskbarPreviewCard({
-  win,theme,onPeek,onActivate,onClose
+  win,theme,binArtwork,onPeek,onActivate,onClose
 }:{
   win:DesktopWindow;
   theme:ThemeId;
+  binArtwork?:string;
   onPeek(id:string|null):void;
   onActivate(id:string):void;
   onClose(id:string):void;
@@ -95,14 +97,14 @@ export function SourceTaskbarPreviewCard({
     frame.appendChild(clone);
     container.appendChild(frame);
     return ()=>container.replaceChildren();
-  },[win.id,win.title,win.width,win.height,win.minimized]);
+  },[win.id,win.title,win.width,win.height,win.minimized,binArtwork]);
   return <article className="windows-taskbar__preview-card"
       data-test-taskbar-preview-window={win.id}
       onMouseEnter={()=>onPeek(win.id)}
       onMouseLeave={()=>onPeek(null)}
       onClick={()=>onActivate(win.id)}>
     <div className="windows-taskbar__preview-titlebar">
-      <img src={sourceThemeProgramArt(theme,win.appId)??win.icon}
+      <img src={(win.appId==="bin"?binArtwork:undefined)??sourceThemeProgramArt(theme,win.appId)??win.icon}
         alt="" width={16} height={16} draggable={false}/>
       <span title={win.title}>{win.title}</span>
       <button type="button" className="windows-taskbar__preview-close"
@@ -126,7 +128,7 @@ export function SourceTaskbarPreviewCard({
 }
 
 export function SourceTaskbarLivePreview({
-  appId,windows,left,theme,onStay,onLeave,onPeek,onActivate,onClose
+  appId,windows,left,theme,binArtwork,onStay,onLeave,onPeek,onActivate,onClose
 }:SourceTaskbarLivePreviewProps){
   const maxWidth=Math.max(0,windows.length*SOURCE_TASKBAR_PEEK_CARD_WIDTH+
     Math.max(0,windows.length-1)*SOURCE_TASKBAR_PEEK_CARD_GAP);
@@ -137,6 +139,6 @@ export function SourceTaskbarLivePreview({
       style={{left,maxWidth:"min("+maxWidth+"px,calc(100vw - 20px))"}}
       onMouseEnter={onStay} onMouseLeave={onLeave}>
     {windows.map(win=><SourceTaskbarPreviewCard key={win.id} win={win}
-      theme={theme} onPeek={onPeek} onActivate={onActivate} onClose={onClose}/>)}
+      theme={theme} binArtwork={win.appId==="bin"?binArtwork:undefined} onPeek={onPeek} onActivate={onActivate} onClose={onClose}/>)}
   </div>;
 }
