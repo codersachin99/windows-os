@@ -12,7 +12,7 @@ import {
   importDroppedFiles, SHELL_DRAG_TYPE,
   sourceExecutablePath, SOURCE_START_MENU_PROGRAMS,
   SOURCE_COMPUTER_ROOT, SOURCE_GUEST_PROFILE, SOURCE_WIN2K_START_SEARCH_PATH,
-  matchesSourceKind, sourceSizeFromBytes, sourceDriveIconKey, type FileEntry, type SourceSearchHighlight
+  matchesSourceKind, sourceSizeFromBytes, sourceDriveIconKey, getFileName, type FileEntry, type SourceSearchHighlight
 } from "@windows-os/filesystem";
 import { fileClipboard, fileDragSession, fileStore, sourceFilesystemRuntime,
   SOURCE_FINAL_DESKTOP_MENU_FLAGS } from "@windows-os/sdk";
@@ -43,7 +43,7 @@ import {sourceComputerIconArtwork,sourceShortcutCustomIconURL} from "./sourceCom
 import {sourceVistaMountedDisk} from "./sourceComputerDisks";
 import {sourceReadStorageQuota,sourceGuestQuotaConfig,type SourceStorageQuota} from "./sourceStorageQuota";
 import {sourceBinItemMenu,type SourceBinItemAction} from "./sourceBinItemMenu";
-import {sourceBinSelectedPaths,sourceBinCanRestore,sourceEachInBin,sourceBinCanDelete} from "./sourceBinOperations";
+import {sourceBinSelectedPaths,sourceBinCanRestore,sourceEachInBin,sourceBinCanDelete,sourceBinDisplayEntry} from "./sourceBinOperations";
 import {sourceExplorerItemMenu,sourceExplorerDownloadableItems,
   sourceExplorerSendToMenu,type SourceExplorerItemAction} from "./sourceExplorerItemMenu";
 import {sourceExplorerSubmenuPlacement} from "./sourceExplorerSubmenuPlacement";
@@ -332,7 +332,9 @@ export function ExplorerApp({
   const [vistaSort,setVistaSort]=useState<SourceExplorerSort|null>(null);
   const displayedSort=vistaSort??{key:"name",ascending:true} as const;
   // Virtual results must not fall back to the backing folder while pending or failed.
-  const unsorted=found??(theme==="winvista"&&state.virtualSearchScope!==undefined?[]:session.visible());
+  const folderEntries=isBin?state.items.map(sourceBinDisplayEntry).filter(item=>
+    item.name.toLocaleLowerCase().includes(state.search.trim().toLocaleLowerCase())):session.visible();
+  const unsorted=found??(theme==="winvista"&&state.virtualSearchScope!==undefined?[]:folderEntries);
   const visible=theme==="winvista"&&vistaSort&&found===null
     ?sourceSortExplorerEntries(unsorted,vistaSort):unsorted;
   // Stable data signature: icon-map renders do not cause filesystem read loops.
@@ -653,7 +655,13 @@ export function ExplorerApp({
     const broaderScope=!query?state.virtualSearchScope:undefined;
     const allMountedDisks = broaderScope===null || (broaderScope===undefined&&
       (query?.scope === "" || (!query && !virtualSearchHistory&&initialSourceSearch?.scope === null)));
-    void searchFiles(searchIndex, {
+    // Search the same original names shown in the Bin, never the internal
+    // collision suffix. Keep the underlying cached listing and URI identity.
+    const searchFilesystem=isBin?{
+      stat:(path:string)=>searchIndex.stat(path),
+      list:async(path:string)=>(await searchIndex.list(path)).map(sourceBinDisplayEntry)
+    }:searchIndex;
+    void searchFiles(searchFilesystem, {
       ...(query ? sourceFindSearchRequest({
           ...query, scope: query.scope || state.path
         })
@@ -1100,8 +1108,7 @@ export function ExplorerApp({
             const disk=vistaDiskRoot?sourceVistaMountedDisk(item,vistaDiskConfig):null;
             const icon=disk?{sourceType:disk.iconType,src:disk.src,exactSourceArtwork:true}:
               sourceComputerIconArtwork(item,shortcutIcons[item.uri],theme);
-            const displayName=disk?.label??(isBin&&theme==="winvista"&&item.originalPath
-              ?item.originalPath.split("/").pop()??item.name:item.name);
+            const displayName=disk?.label??item.name;
             const diskInfo=disk?<>
               <span className="listview__item-label" title={item.uri}
                 style={state.viewMode==="details"?{width:sourceComputerDetailsLabelWidth(false)}:undefined}>{displayName}</span>
@@ -1133,7 +1140,7 @@ export function ExplorerApp({
             className={"explorer-item " +
               (state.selected.includes(item.uri) ? "is-selected " : "") +
               (dropTarget === item.uri ? "is-drop-target" : "")}
-            data-test-explorer-item={item.name}
+            data-test-explorer-item={isBin?getFileName(item.uri):item.name}
             data-test-vista-mounted-disk={disk?item.uri:undefined}
             data-source-icon-type={icon?.sourceType}
             data-source-icon-override={sourceIsShortcutEntry(item)
@@ -1142,7 +1149,7 @@ export function ExplorerApp({
               sourceShortcutCustomIconURL(shortcutIcons[item.uri]??"")?"custom":"fallback"}
             data-windows-os-drop-directory={item.type === "directory"&&canWriteDropDirectory(item.uri) ? item.uri : undefined}
             aria-label={displayName}
-            title={isBin&&theme==="winvista"?displayName:undefined}
+            title={isBin?displayName:undefined}
             onClick={event => {
               if(theme==="winvista")session.pick(item.uri,{
                 toggle:!vistaOverview&&(event.ctrlKey||event.metaKey),
@@ -1180,8 +1187,7 @@ export function ExplorerApp({
                         onCommit={value => commitInlineRename(item.uri, value)}
                         onCancel={() => setRenamingUri(null)}/>
                     : <span className="listview__item-label" title={item.uri}>
-                        {isBin && item.originalPath ? item.originalPath.split("/").pop()
-                          : found !== null ? sourceMarkedName(item.name, foundHighlights[item.uri]) : item.name}
+                        {found!==null?sourceMarkedName(item.name,foundHighlights[item.uri]):item.name}
                       </span>}
                   {sourceComputerItemExtras(item, "content", found !== null, volume).map((value,index) =>
                     <SourceListViewExtra key={index}>{value}</SourceListViewExtra>)}
@@ -1194,8 +1200,7 @@ export function ExplorerApp({
                         onCancel={() => setRenamingUri(null)}/>
                     : <span className="listview__item-label" title={item.uri}
                         style={{width:sourceComputerDetailsLabelWidth(showSourceCheckboxes)}}>
-                        {isBin && item.originalPath ? item.originalPath.split("/").pop()
-                          : found !== null ? sourceMarkedName(item.name, foundHighlights[item.uri]) : item.name}
+                        {found!==null?sourceMarkedName(item.name,foundHighlights[item.uri]):item.name}
                       </span>}
                   {sourceComputerItemExtras(item,"details").map((value,index,extras) =>
                     <SourceListViewExtra key={index}
@@ -1209,8 +1214,7 @@ export function ExplorerApp({
                         onCommit={value => commitInlineRename(item.uri, value)}
                         onCancel={() => setRenamingUri(null)}/>
                     : <span className="listview__item-label" title={item.uri}>
-                        {isBin && item.originalPath ? item.originalPath.split("/").pop()
-                          : found !== null ? sourceMarkedName(item.name, foundHighlights[item.uri]) : item.name}
+                        {found!==null?sourceMarkedName(item.name,foundHighlights[item.uri]):item.name}
                       </span>}
                   {sourceComputerItemExtras(item, "tiles").map((value,index) =>
                     <SourceListViewExtra key={index}>{value}</SourceListViewExtra>)}
@@ -1222,8 +1226,7 @@ export function ExplorerApp({
                         onCommit={value=>commitInlineRename(item.uri,value)}
                         onCancel={()=>setRenamingUri(null)}/>
                     : <span className="listview__item-label" title={item.uri}>
-                        {isBin&&item.originalPath?item.originalPath.split("/").pop()
-                          :found!==null?sourceMarkedName(item.name,foundHighlights[item.uri]):item.name}
+                        {found!==null?sourceMarkedName(item.name,foundHighlights[item.uri]):item.name}
                       </span>}
                 </span>
               : renamingUri === item.uri
@@ -1231,8 +1234,7 @@ export function ExplorerApp({
                   onCommit={value => commitInlineRename(item.uri, value)}
                   onCancel={() => setRenamingUri(null)}/>
               : <span className="listview__item-label" title={item.uri}>
-                  {isBin && item.originalPath ? item.originalPath.split("/").pop()
-                    : found !== null ? sourceMarkedName(item.name, foundHighlights[item.uri]) : item.name}
+                  {found!==null?sourceMarkedName(item.name,foundHighlights[item.uri]):item.name}
                 </span>}
             {!disk && ((state.viewMode === "details" && !sourceDetails) ||
                 (state.viewMode === "tiles" && !sourceDetails)) &&
