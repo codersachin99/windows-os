@@ -1986,3 +1986,21 @@ hover previews. No runtime behavior change in this slice.
 Request focused verification. Paired screenshot acceptance and
 remaining Computer association parity are open.
 Main/frozen reference unchanged.
+
+
+## Ubuntu dynamic dock lifecycle regression repair
+
+CI 47811724650 on 67ef328 (job 146603563955) passed TypeScript,
+unit tests, source inventory/artwork/Contacts audits and Vite build.
+Focused Chromium: 258 passed, four skipped, two failed. Both failures
+were Ubuntu desktop/mobile at the initial dock Bin locator, before
+any trash mutation. The original dock-ubuntu.js e5fe items() includes
+only first three recent IDs and unique running IDs; sourceUbuntuDockItems
+already preserves this contract. Commit d064a1c repairs the test by
+asserting initial absence, opening Bin via Desktop and minimizing it
+before the unchanged full/empty artwork and real restore assertions.
+Vista pinned/menu/preview and macOS dock cases passed the failed run.
+No runtime change. Request focused exact-head CI; do not mark repaired
+Ubuntu case green until it passes. Main and frozen source unchanged.
+Next: remaining Computer association parity after verification;
+paired original/React visual acceptance remains outstanding.
