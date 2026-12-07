@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useLayoutEffect,useRef,useState,useSyncExternalStore,type CSSProperties,type Dispatch} from "react";
 import {sourceIsAeroFamily,sourceWin7ThemeChromeColors,sourceAeroAppearanceRead,
   sourceAeroAppearanceSave,type SourceAeroAppearance,type DesktopAction,type DesktopState,type DesktopWindow} from "@windows-os/contracts";
-import {legacyArt,sourceIsSolidThemeWallpaper,sourceShellAsset,sourceThemeProgramArt,sourceThemeTrayArtwork} from "@windows-os/assets";
+import {legacyArt,sourceIsSolidThemeWallpaper,sourceShellAsset,sourceThemeProgramArt,sourceThemeTrayArtwork,sourceRecycleBinArtwork} from "@windows-os/assets";
 import { appRegistry,fileStore,sourceTaskbarPreferences,sourceTaskbarCanCenter,sourceRecentPrograms,sourceNotifications,sourceNotificationCurrent,type SourceNotificationSnapshot } from "@windows-os/sdk";
 import {useSourceTrashCount} from "./useSourceTrashCount";
 import {SourceTaskbarSearchIcon} from "./SourceTaskbarSearchIcon";
@@ -413,7 +413,8 @@ export function DesktopShell({
   const previewHideTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
   const taskbarGroups=sourceTaskbarGroups(state.windows,pinnedPrograms);
   const macDockRef=useRef<HTMLDivElement>(null);
-  const dockTrashCount=useSourceTrashCount(state.theme==="macos"||state.theme==="ubuntu");
+  const trashCount=useSourceTrashCount();
+  const binArtwork=sourceRecycleBinArtwork(state.theme,trashCount>0);
   const macDockGroups=sourceMacOSDockGroups(pinnedPrograms,dockRecent,state.windows.map(win=>win.appId));
   const buttonMode=taskbarConfig.type;
   const paginateTaskbar=state.theme!=="macos"&&state.theme!=="ubuntu";
@@ -729,7 +730,7 @@ export function DesktopShell({
       ) : (
         <WindowFrame key={win.id} theme={state.theme}
           peekTarget={peekWindowId===win.id}
-          window={{...win,icon:sourceThemeProgramArt(state.theme,win.appId)??win.icon}}
+          window={{...win,icon:win.appId==="bin"?binArtwork:sourceThemeProgramArt(state.theme,win.appId)??win.icon}}
           active={!win.minimized&&win.z===highestVisibleWindowZ}
           dispatch={dispatch}
           onRequestClose={() => requestClose(win.id)}>
@@ -758,7 +759,7 @@ export function DesktopShell({
       {state.windows.filter(win => win.appId === "magnifier").map(win => (
         <WindowFrame key={win.id} theme={state.theme}
           peekTarget={peekWindowId===win.id}
-          window={{...win,icon:sourceThemeProgramArt(state.theme,win.appId)??win.icon}}
+          window={{...win,icon:win.appId==="bin"?binArtwork:sourceThemeProgramArt(state.theme,win.appId)??win.icon}}
           active={!win.minimized&&win.z===highestVisibleWindowZ}
           dispatch={dispatch}
           onRequestClose={() => requestClose(win.id)}>
@@ -829,7 +830,7 @@ export function DesktopShell({
                   className={"source-ubuntu-dock-button"+(running.length?" is-running":"")}
                   aria-label={"Open or switch to "+app.label} title={app.label}
                   onClick={()=>{dispatch({type:"CLOSE_START"});if(running[0])dispatch({type:"FOCUS_WINDOW",id:running[0].id});else dispatch({type:"OPEN_APP",app});}}>
-                  <img src={(id==="bin"?sourceShellAsset(state.theme,dockTrashCount>0?"binFull":"bin"):sourceThemeProgramArt(state.theme,id))??app.icon} alt="" width={36} height={36}/>
+                  <img src={(id==="bin"?binArtwork:sourceThemeProgramArt(state.theme,id))??app.icon} alt="" width={36} height={36}/>
                 </button>
               </div>;
             })}
@@ -880,7 +881,7 @@ export function DesktopShell({
                     if(instances.length)activateTaskbarGroup(instances);
                     else{dismissLivePreview();dispatch({type:"OPEN_APP",app});}
                   }}>
-                  <img src={(id==="bin"?sourceShellAsset(state.theme,dockTrashCount>0?"binFull":"bin"):sourceThemeProgramArt(state.theme,id))??app.icon} alt="" width={48} height={48}/>
+                  <img src={(id==="bin"?binArtwork:sourceThemeProgramArt(state.theme,id))??app.icon} alt="" width={48} height={48}/>
                 </button>;
               })}
             </div>):<>
@@ -917,9 +918,8 @@ export function DesktopShell({
                 if(instances.length)activateTaskbarGroup(instances);
                 else {dismissLivePreview();dispatch({type:"OPEN_APP",app});}
               }}>
-              <img src={sourceThemeProgramArt(state.theme,programId)??(
-                programId==="computer"?sourceShellAsset(state.theme,"computer"):
-                programId==="bin"?sourceShellAsset(state.theme,"bin"):null)??app.icon}
+              <img src={programId==="bin"?binArtwork:sourceThemeProgramArt(state.theme,programId)??(
+                programId==="computer"?sourceShellAsset(state.theme,"computer"):null)??app.icon}
                 alt="" width={26} height={26} />
               {buttonMode!=="combine"&&<span className="windows-taskbar__item-label"
                 aria-hidden="true">{app.label}</span>}
@@ -953,7 +953,7 @@ export function DesktopShell({
                 });
               }}
               onClick={()=>activateTaskbarGroup(windows)}>
-              <img src={sourceThemeProgramArt(state.theme,group.appId)??win.icon}
+              <img src={group.appId==="bin"?binArtwork:sourceThemeProgramArt(state.theme,group.appId)??win.icon}
                 alt="" width={26} height={26}/>
               {buttonMode!=="combine"&&<span className="windows-taskbar__item-label"
                 aria-hidden="true">{app?.label??win.title}</span>}
@@ -1028,7 +1028,7 @@ export function DesktopShell({
       {livePreview&&state.windows.some(win=>win.appId===livePreview.appId)&&
         <SourceTaskbarLivePreview appId={livePreview.appId}
           windows={state.windows.filter(win=>win.appId===livePreview.appId)}
-          left={livePreview.left} theme={state.theme}
+          left={livePreview.left} theme={state.theme} binArtwork={binArtwork}
           onStay={cancelPreviewHide} onLeave={schedulePreviewHide}
           onPeek={setPeekWindowId}
           onActivate={id=>{
@@ -1039,7 +1039,7 @@ export function DesktopShell({
             dismissLivePreview();
             requestClose(id);
           }}/>}
-      {taskbarContext&&<SourceTaskbarMenu context={taskbarContext} theme={state.theme}
+      {taskbarContext&&<SourceTaskbarMenu context={taskbarContext} theme={state.theme} binArtwork={binArtwork}
         windows={state.windows} pinned={pinnedPrograms} dispatch={dispatch}
         onRequestCloseWindow={requestClose} onClose={closeTaskbarContext}
         returnFocusTarget={taskbarContextReturnFocus.current}/>}
