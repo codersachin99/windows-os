@@ -1,5 +1,5 @@
 import {expect,it} from "vitest";
-import {sourceShellAsset,sourceThemeProgramArt,sourceThemeFileIconArtwork,sourceThemeSpecialFolderArt,legacyArt} from "./index";
+import {sourceShellAsset,sourceThemeProgramArt,sourceThemeFileIconArtwork,sourceThemeSpecialFolderArt,legacyArt,sourceRecycleBinArtwork} from "./index";
 it("maps the entire original Vista override registry without inventing theme-specific shared icons",()=>{
   const original={
   "calc": "/assets/images/calc-winvista.46d50b40.webp",
@@ -25,4 +25,15 @@ it("maps the entire original Vista override registry without inventing theme-spe
   expect(sourceThemeProgramArt("winvista","__proto__")).toBeNull();
   expect(sourceThemeProgramArt("winvista","notepad")).toBeNull();
   expect(sourceThemeProgramArt("win7","calc")).toBeNull();
+});
+
+
+it("resolves original inherited Bin state without changing Vista override semantics",()=>{
+  for(const theme of ["win7","winvista"]){
+    expect(sourceRecycleBinArtwork(theme,false)).toBe("/assets/images/bin.7193a1d7.webp");
+    expect(sourceRecycleBinArtwork(theme,true)).toBe("/assets/images/bin-full.02b99cab.webp");
+  }
+  expect(sourceShellAsset("winvista","binFull")).toBeNull();
+  expect(sourceRecycleBinArtwork("winxp",true)).toBe("/assets/images/bin-full-winxp.ba3f6193.webp");
+  expect(sourceRecycleBinArtwork("onebit",true)).toBe(sourceRecycleBinArtwork("onebit",false));
 });
