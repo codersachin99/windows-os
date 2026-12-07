@@ -1896,3 +1896,28 @@ selection paths and agreement between the Organize and context
 menus. Request focused CI. Browser coverage for nested Bin search
 and paired visual acceptance remain outstanding.
 Main/frozen unchanged.
+
+
+## Verified Bin command guards and original filename presentation
+
+CI 47627922169 on e8d7883 (job 146013536265) passed TypeScript,
+180 unit test files and 250 targeted Chromium browser tests,
+four skipped, zero failures. Existing Vista batch restore and
+permanent deletion confirmation passed desktop/mobile.
+Guest VFS uses unique collision-suffixed Bin storage names while
+the row labels already display originalPath basenames. Previously
+search ranking/highlights and sorting used the storage names, and
+Bin row labels suppressed all search highlights. Introduce a
+sourceBinDisplayEntry projection preserving URI and originalPath;
+apply to normal Bin rows and cached search listings before ranking.
+Use one projected name for display, artwork and sort, preserve
+storage basename in data-test-explorer-item for distinct test
+identity, and restore safe highlight rendering. This is a local
+metadata adapter, not a claim about exact original trash storage.
+Add duplicate-name unit restoration test and real Vista browser
+scenarios for original-name highlights, restoration to independent
+folders with exact downloaded bytes, and mixed direct/nested search
+selection rejection via context, Organize and keyboard Delete,
+followed by intact folder restoration. Request focused CI.
+Paired visual acceptance and original trash storage audit remain
+outstanding. Main/frozen reference unchanged.
