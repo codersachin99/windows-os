@@ -1965,3 +1965,24 @@ alongside Desktop, navigation and address icons. Request combined
 CI for previous inherited full artwork and these shell changes.
 Preview/menu and dock-specific lifecycle assertions and paired
 visual acceptance remain outstanding. Main/frozen unchanged.
+
+
+## Verified full Bin shell artwork and additional lifecycle coverage
+
+CI 47775905496 on 6a0975f (job 146482992295) passed TypeScript,
+180 unit test files and 254 targeted Chromium browser tests,
+four skipped, zero failures. The extended Vista batch restore
+regression passed desktop/mobile with inherited original full
+and empty artwork on Desktop, navigation, address bar, caption
+and running taskbar button, including no-match search and partial
+restore. Add three browser scenarios to the existing targeted
+source-taskbar-context.spec.ts suite: Vista pinned Bin state and
+taskbar Open menu artwork before/after deletion and restoration;
+hover preview header and actual cloned caption artwork on
+hover-capable devices; macOS/Ubuntu dock and caption artwork
+using each original theme override through real Guest deletion
+and restoration. Touch-only devices deliberately do not assert
+hover previews. No runtime behavior change in this slice.
+Request focused verification. Paired screenshot acceptance and
+remaining Computer association parity are open.
+Main/frozen reference unchanged.
