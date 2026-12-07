@@ -205,3 +205,100 @@ test("Onebit source default StartMenuBase exposes libraries, recent apps and con
   await start.locator('[data-test-startmenu-link="documents"]').click();
   await expect(page.locator('[data-test-window="computer"]')).toBeVisible();
 });
+
+
+// Actual Guest trash mutations, not mocked icon state or direct storage edits.
+async function recycleArtworkFixture(page:Page,name:string){
+  await page.locator("[data-test-desktop-upload-input]").setInputFiles({
+    name,mimeType:"text/plain",buffer:Buffer.from("Bin artwork state fixture")
+  });
+  const file=page.locator('[data-test-desktop-file="/EXTERNAL/computer/drive0/Users/Guest/Desktop/'+name+'"]');
+  await expect(file).toBeVisible();
+  await file.click({button:"right"});
+  await page.locator('[data-test-desktop-item-action="delete"]').click();
+  await page.getByRole("alertdialog",{name:"Confirm desktop deletion"}).getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(file).toHaveCount(0);
+  return file;
+}
+
+test("Vista pinned Bin, taskbar Open and hover preview follow original artwork state",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  const desktop=page.locator('[data-test-desktop-icon="bin"]');
+  const empty="/assets/images/bin.7193a1d7.webp",full="/assets/images/bin-full.02b99cab.webp";
+  await desktop.click({button:"right"});
+  await page.locator('[data-test-desktop-item-action="pin"]').click();
+  const pin=page.locator('[data-test-taskbar-pin="bin"]');
+  const pinImage=pin.locator("img");
+  await expect(pinImage).toHaveAttribute("src",empty);
+  const name="VistaPinnedBinArt.txt";
+  const file=await recycleArtworkFixture(page,name);
+  await expect(pinImage).toHaveAttribute("src",full);
+  await pin.click({button:"right"});
+  const menu=page.locator('[data-test-taskbar-context="item"]');
+  const open=menu.locator('[data-test-taskbar-context-action="open"]');
+  await expect(open.locator("img")).toHaveAttribute("src",full);
+  await open.click();
+  const bin=page.locator('[data-test-window="bin"]');
+  const row=bin.locator('[data-test-explorer-item="'+name+'"]');
+  await expect(row).toBeVisible();
+  const preview=page.locator('[data-test-taskbar-preview-group="bin"]');
+  if(!(await page.evaluate(()=>matchMedia("(hover: none)").matches))){
+    await pin.hover();
+    await expect(preview).toBeVisible({timeout:3500});
+    await expect(preview.locator(".windows-taskbar__preview-titlebar img")).toHaveAttribute("src",full);
+    await expect(preview.locator(".is-preview-clone .windows-window__titlebar > img")).toHaveAttribute("src",full);
+    await preview.locator("[data-test-taskbar-preview-activate]").click();
+    await expect(preview).toHaveCount(0);
+  }
+  await row.click({button:"right"});
+  await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Restore",exact:true}).click();
+  await expect(row).toHaveCount(0);
+  await expect(pinImage).toHaveAttribute("src",empty);
+  if(!(await page.evaluate(()=>matchMedia("(hover: none)").matches))){
+    await pin.hover();
+    await expect(preview).toBeVisible({timeout:3500});
+    await expect(preview.locator(".windows-taskbar__preview-titlebar img")).toHaveAttribute("src",empty);
+    await expect(preview.locator(".is-preview-clone .windows-window__titlebar > img")).toHaveAttribute("src",empty);
+    await preview.locator("[data-test-taskbar-preview-activate]").click();
+    await expect(preview).toHaveCount(0);
+  }
+  await bin.locator('[data-source-window-control="close"]').click();
+  await expect(file).toBeVisible();
+  await pin.click({button:"right"});
+  await expect(open.locator("img")).toHaveAttribute("src",empty);
+  await menu.locator('[data-test-taskbar-context-action="pin"]').click();
+  await expect(pin).toHaveCount(0);
+});
+
+for(const theme of ["macos","ubuntu"] as const){
+  test(theme+" dock Bin artwork follows deletion and restoration in the same Guest session",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    const dock=page.locator(theme==="macos"?'[data-test-macos-dock-item="bin"]':'[data-source-ubuntu-dock-id="bin"]');
+    const desktop=page.locator('[data-test-desktop-icon="bin"] .desktop__icon-icon');
+    const empty=theme==="macos"?"/assets/images/bin-mac.499e907b.webp":"/assets/images/bin-ubuntu.509f78ac.webp";
+    const full=theme==="macos"?"/assets/images/bin-full-mac.67e3d272.webp":"/assets/images/bin-full-ubuntu.2faf5a4b.webp";
+    const image=dock.locator("img");
+    await expect(image).toHaveAttribute("src",empty);
+    const name=theme+"DockBinArt.txt";
+    const file=await recycleArtworkFixture(page,name);
+    await expect(image).toHaveAttribute("src",full);
+    await expect(desktop).toHaveAttribute("src",full);
+    await dock.click();
+    const bin=page.locator('[data-test-window="bin"]');
+    const row=bin.locator('[data-test-explorer-item="'+name+'"]');
+    await expect(row).toBeVisible();
+    await expect(bin.locator(".windows-window__titlebar > img")).toHaveAttribute("src",full);
+    await row.click({button:"right"});
+    await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Restore",exact:true}).click();
+    await expect(row).toHaveCount(0);
+    await expect(image).toHaveAttribute("src",empty);
+    await expect(desktop).toHaveAttribute("src",empty);
+    await expect(bin.locator(".windows-window__titlebar > img")).toHaveAttribute("src",empty);
+    await bin.locator('[data-source-window-control="close"]').click();
+    await expect(file).toBeVisible();
+  });
+}
