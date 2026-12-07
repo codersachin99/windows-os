@@ -1,7 +1,7 @@
 import {sourceOrganizeItems} from "./sourceOrganizeMenu";
 import {describe,it,expect} from "vitest";
 import {VirtualFileStore} from "@windows-os/filesystem";
-import {sourceBinSelectedPaths,sourceBinCanRestore,sourceEachInBin,sourceBinCanDelete} from "./sourceBinOperations";
+import {sourceBinSelectedPaths,sourceBinCanRestore,sourceEachInBin,sourceBinCanDelete,sourceBinDisplayEntry} from "./sourceBinOperations";
 
 describe("source Recycle Bin operations",()=>{
   it("only admits direct Bin entries, not roots or unrelated paths",()=>{
@@ -63,4 +63,23 @@ it("Organize Delete uses the same direct Bin selection gate",()=>{
       recycleBinPath:"/bin",canCloseWindow:true});
     expect(commands.find(item=>item.id==="delete")?.enabled).toBe(enabled);
   }
+});
+
+
+it("projects duplicate recycled names without changing distinct URIs or restore destinations",async()=>{
+  const fs=new VirtualFileStore();
+  for(const folder of ["/bin","/docs","/downloads"])await fs.mkdir(folder);
+  await fs.write("first","/docs/Report.txt");
+  await fs.write("second","/downloads/Report.txt");
+  await fs.trash("/docs/Report.txt","/bin");
+  await fs.trash("/downloads/Report.txt","/bin");
+  const raw=await fs.list("/bin");
+  const presented=raw.map(sourceBinDisplayEntry);
+  expect(presented.map(e=>e.name)).toEqual(["Report.txt","Report.txt"]);
+  expect(new Set(presented.map(e=>e.uri)).size).toBe(2);
+  expect(presented.map(e=>e.originalPath).sort()).toEqual(["/docs/Report.txt","/downloads/Report.txt"]);
+  expect(raw.some(e=>e.name==="Report (1).txt")).toBe(true);
+  for(const entry of presented)await fs.restore(entry.uri,"/bin");
+  expect(new TextDecoder().decode(await fs.readBytes("/docs/Report.txt"))).toBe("first");
+  expect(new TextDecoder().decode(await fs.readBytes("/downloads/Report.txt"))).toBe("second");
 });
