@@ -1943,3 +1943,25 @@ partial restore and final empty state. Combined verification remains pending; av
 No change to trash storage or confirmation semantics. Other shell
 icon consumers and full paired visuals remain to audit.
 Main/frozen reference unchanged.
+
+
+## Verified duplicate Bin restoration and remaining shell icon consumers
+
+CI 47772699059 on 7dd59f9 (job 146472609121) passed TypeScript,
+180 unit test files, 254 targeted Chromium browser tests, four
+skipped, zero failures. Both duplicate-name independent byte
+restoration and mixed nested search deletion guards passed
+desktop/mobile. Frozen taskbar-base.js uses BaseIcon for program
+and window items; frozen main.js BaseIcon resolves bin-full from
+trash inventory. Extend the inherited artwork resolver to live
+window captions, pinned/running taskbar buttons, macOS/Ubuntu
+dock, taskbar program Open icon and preview header. Use one
+DesktopShell trash count subscription for these surfaces; pass
+resolved artwork to the menu and preview without changing the
+stored app/window icon or theme override registry. Refresh a Bin
+preview snapshot when its artwork changes. Extend existing Vista
+batch restore/empty regression to assert caption and taskbar art
+alongside Desktop, navigation and address icons. Request combined
+CI for previous inherited full artwork and these shell changes.
+Preview/menu and dock-specific lifecycle assertions and paired
+visual acceptance remain outstanding. Main/frozen unchanged.
