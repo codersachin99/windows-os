@@ -3059,7 +3059,7 @@ test("Vista Bin duplicate display names retain independent restore paths and sea
   await rows.first().click({button:"right"});
   await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Restore",exact:true}).click();
   await expect(rows).toHaveCount(0);
-  await bin.getByRole("button",{name:"Close Recycle Bin",exact:true}).click();
+  await bin.locator('[data-source-window-control="close"]').click();
   for(const folder of ["Documents","Downloads"]){
     await nav.getByRole("button",{name:folder,exact:true}).click();
     const row=computer.locator('[data-test-explorer-item="'+filename+'"]');
@@ -3123,6 +3123,7 @@ test("Vista Bin nested search rejects mixed permanent-delete selections",async({
   await root.click({button:"right"});
   await menu.getByRole("menuitem",{name:"Restore",exact:true}).click();
   await expect(root).toHaveCount(0);
+  await bin.locator('[data-source-window-control="close"]').click();
   await expect(folder).toBeVisible();
   await folder.dblclick();
   await expect(computer.locator('[data-test-explorer-item="VistaNestedBinChild.txt"]')).toBeVisible();
