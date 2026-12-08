@@ -116,3 +116,34 @@ and disabled unfinished controls. New work awaits verification.
 Next: finish editor/ribbon verification, then guarded document
 Open/Save/Save As and persistent omission handling before registering
 WordPad and RTF association. Main and frozen source unchanged.
+
+
+## Guarded document workflow
+
+CI 48084479512 on 1758b41 completed SUCCESS, verifying the
+interactive WordPad editor foundation. Subsequent ribbon commits
+are included in the next checkpoint.
+
+WordpadApp now composes the actual editor, Home/File ribbon,
+shared Guest VirtualFileDialog, title and close-handler contracts.
+Initial and dialog Open read real bytes, recognize source legacy
+HTML versus plain text, reject standard RTF and invalid input.
+Save and Save As serialize the safe markup into original HTML
+storage for both TXT and RTF. Canonical Guest system-drive paths,
+document extension and Bin exclusions are checked. Partial imports
+retain original-path protection across edits; sanitized copies must
+use a different name. Explicit save-copy and shared overwrite
+confirmation are required. New clears path intentionally rather than
+replicating original clean() path retention. Unsaved changes protect
+New/Open/Exit; original Alt shortcuts are connected. No real host
+filesystem access. Existing source 8 MiB import limit also applies
+to saves. Native editing and ribbon layout are provisional.
+Toolbar paste/date-time and remaining formatting controls are
+pending. New app is exercised via a dev-only browser fixture with
+actual Guest storage; not yet registered or wired to Explorer.
+Tests cover path restrictions, original preservation, save-copy,
+New cancellation/discard, real RTF rejection, reopen/save/exit.
+Request combined focused verification after prior run completed.
+Next: verify workflow and ribbon, register app + RTF association,
+then complete remaining source formatting and visual acceptance.
+Main and frozen reference unchanged; PDF viewer still pending.
