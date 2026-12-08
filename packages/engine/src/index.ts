@@ -113,6 +113,14 @@ export function sourceWindowLimit(app:AppDefinition):number{
 }
 function openWindow(state: DesktopState, app: AppDefinition, file?: { path: string }): DesktopState {
   if (state.phase !== "desktop") return state;
+  // Local Chrome association uses the existing window/tab lifecycle. Keep
+  // normal program launches and other applications on their existing policy.
+  if(app.id==="chrome"&&file){
+    const existing=state.windows.filter(win=>win.appId==="chrome").sort((a,b)=>b.z-a.z)[0];
+    if(existing)return {...state,topZ:state.topZ+1,startOpen:false,
+      windows:state.windows.map(win=>win.id===existing.id?{...win,minimized:false,z:state.topZ+1,
+        chromeFileRequests:[...(win.chromeFileRequests??(win.file?[win.file.path]:[])),file.path]}:win)};
+  }
   // Source Sticky Notes and Magnifier each address a single shell window
   // by their original fixed program IDs, even across repeated Start/Run opens.
   const singleton = app.allowMultipleWindows===false
@@ -147,6 +155,7 @@ function openWindow(state: DesktopState, app: AppDefinition, file?: { path: stri
     id: `${app.id}-${ordinal}`,
     appId: app.id,
     file,
+    ...(app.id==="chrome"&&file?{chromeFileRequests:[file.path]}:{}),
     title: app.label,
     icon: app.icon,
     ...placement,
