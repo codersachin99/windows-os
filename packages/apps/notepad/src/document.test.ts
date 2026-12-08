@@ -92,3 +92,33 @@ describe("source-mapped native Notepad document engine", () => {
     expect(formatNotepadDateTime(new Date(2026, 10, 12, 9, 5))).toBe("09:05 12/11/2026");
   });
 });
+
+
+describe("byte-backed Guest text documents", () => {
+  it("opens uploaded UTF-8 bytes and saves edits without changing the file path", async () => {
+    const fs = new VirtualFileStore();
+    const original = "\uFEFF# Résumé\nবাংলা";
+    const bytes = new TextEncoder().encode(original);
+    await fs.writeBytes(bytes, "/notes.md");
+    const doc = new NotepadDocument(fs);
+    await doc.open("/notes.md");
+    expect(doc.snapshot()).toMatchObject({path:"/notes.md",content:original,isChanged:false});
+    expect(await fs.readBytes("/notes.md")).toEqual(bytes);
+    doc.changeContent(original+"!");
+    await doc.save();
+    expect(await fs.readBytes("/notes.md")).toEqual(new TextEncoder().encode(original+"!"));
+  });
+  it("rejects invalid UTF-8 and NUL bytes without modifying either document", async () => {
+    const fs = new VirtualFileStore();
+    await fs.write("keep", "/keep.txt");
+    const doc = new NotepadDocument(fs);
+    await doc.open("/keep.txt");
+    doc.changeContent("unsaved");
+    for (const bytes of [Uint8Array.of(0xff,0xfe),Uint8Array.of(65,0,66)]) {
+      await fs.writeBytes(bytes,"/bad.json");
+      await expect(doc.open("/bad.json")).rejects.toMatchObject({code:"EINVAL"});
+      expect(doc.snapshot()).toMatchObject({path:"/keep.txt",content:"unsaved",isChanged:true});
+      expect(await fs.readBytes("/bad.json")).toEqual(bytes);
+    }
+  });
+});
