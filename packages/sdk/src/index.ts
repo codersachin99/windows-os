@@ -129,6 +129,12 @@ const builtinApps: AppDefinition[] = [
     window: { width: 450, height: 220, resizable: false, location: "bottom-left" }
   },
   {
+    id: "wordpad", label: "WordPad", icon: legacySourceIconArtwork("wordpad").src,
+    kind: "utility", desktop: false, showInStart: true,
+    // Source WordPad uses a resizable WindowMain; initial geometry provisional.
+    window: { width: 760, height: 540 }
+  },
+  {
     id: "notepad", label: "Notepad", icon: legacyArt.notepad,
     kind: "utility", desktop: false, showInStart: true,
     window: { width: 620, height: 440 }
