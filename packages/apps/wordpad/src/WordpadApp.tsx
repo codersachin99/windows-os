@@ -40,7 +40,7 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
   const apply=(document:SourceWordpadDocument)=>{
     if(!editor.current)throw new Error("WordPad editor is unavailable.");
     const raw=document.content??"";
-    const markup=/^\s*\uFEFF?\s*<(?:[a-z!/?])/i.test(raw)?raw:sourceWordpadPlainTextMarkup(raw);
+    const markup=/^\s*<(?:[a-z!/?])/i.test(raw)?raw:sourceWordpadPlainTextMarkup(raw);
     const result=editor.current.load(markup);
     const next=editor.current.snapshot();
     setDoc(document);setHtml(next.html);setBaseline(next.html);
@@ -71,7 +71,7 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
     setHtml(value.html);
     if(value.omitted)setOmitted(true);
   };
-  const cancel=()=>{pending.current=null;setDialog(null);editor.current?.focus();};
+  const cancel=()=>{if(busy.current)return;pending.current=null;setDialog(null);editor.current?.focus();};
   const afterSave=()=>{
     const after=pending.current;pending.current=null;
     setDialog(null);after?.();
@@ -91,7 +91,7 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
     if(!dirty){afterSave();return;}
     busy.current=true;setWorking(true);setError("");
     try{await persist(doc.path);afterSave();}
-    catch(cause){setError(cause instanceof Error?cause.message:"Save failed");}
+    catch(cause){pending.current=null;setError(cause instanceof Error?cause.message:"Save failed");}
     finally{busy.current=false;setWorking(false);}
   };
   const guard=(after:()=>void)=>{
