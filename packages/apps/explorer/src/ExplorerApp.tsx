@@ -74,6 +74,7 @@ interface ExplorerAppProps {
   onOpenPhotoFile?(path: string): void;
   onOpenMediaFile?(path: string): void;
   onOpenHtmlFile?(path: string): void;
+  onOpenRichTextFile?(path: string): void;
   onLaunchSourceProgram?(programId: string): boolean;
   initialPath?: string;
   initialArchive?: boolean;
@@ -151,7 +152,7 @@ function VistaDiskGroup({name,count,children}:{name:string;count:number;children
 }
 
 export function ExplorerApp({
-  onOpenTextFile, onOpenPhotoFile, onOpenMediaFile, onOpenHtmlFile, onLaunchSourceProgram, initialPath, initialArchive=false, onOpenArchive, recycleBinPath, onOpenFind,
+  onOpenTextFile, onOpenPhotoFile, onOpenMediaFile, onOpenHtmlFile, onOpenRichTextFile, onLaunchSourceProgram, initialPath, initialArchive=false, onOpenArchive, recycleBinPath, onOpenFind,
   onClose, theme = "win7"
 }: ExplorerAppProps) {
   const classicSearchStyle = sourceExplorerSearchStyle(theme);
@@ -435,7 +436,10 @@ export function ExplorerApp({
     } else if (/\.zip$/i.test(path)) {
       if(onOpenArchive)onOpenArchive(path);
       else void execute(()=>session.openArchive(path));
-    } else if (matchesSourceKind({name:getFileName(path),type:"file"},"text") && !/\.[^.]*rtf$/i.test(path)) {
+    } else if (/\.[^.]*rtf$/i.test(getFileName(path))) {
+      if(onOpenRichTextFile)onOpenRichTextFile(path);
+      else setMessage("WordPad is unavailable.");
+    } else if (matchesSourceKind({name:getFileName(path),type:"file"},"text")) {
       onOpenTextFile(path);
     } else if (matchesSourceKind({
       uri:path,name:path.split("/").pop() ?? path,type:"file",size:0,mtime:0
