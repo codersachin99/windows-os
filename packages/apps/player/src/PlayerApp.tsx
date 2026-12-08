@@ -9,6 +9,7 @@ import {
  sourcePlayerEffectiveVolume,sourcePlayerShowsAllControls,
  type SourcePlayerKind,type SourcePlayerLibrary,type SourcePlayerState
 } from "./model";
+import {sourceProbeWebmKind} from "./webmProbe";
 import "./PlayerApp.css";
 
 interface PlayerFile {
@@ -46,6 +47,7 @@ export function PlayerApp({initialFilePath,systemVolume=100,systemMuted=false,on
  const mediaRef=useRef<HTMLAudioElement|HTMLVideoElement|null>(null);
  const objectUrl=useRef("");
  const epoch=useRef(0);
+ const pendingLoad=useRef<AbortController|null>(null);
  const closeRef=useRef(onClose);
  closeRef.current=onClose;
  const stopCurrent=useCallback(()=>{
@@ -55,13 +57,21 @@ export function PlayerApp({initialFilePath,systemVolume=100,systemMuted=false,on
  },[]);
  const loadFile=useCallback(async(path:string)=>{
    const revision=++epoch.current;
-   const kind=sourcePlayerKind(path),mime=sourcePlayerMime(path);
-   if(!kind||!mime){setError("This file type is not supported by the source media library.");return;}
+   pendingLoad.current?.abort();pendingLoad.current=null;
+   let kind=sourcePlayerKind(path),mime=sourcePlayerMime(path);
+   if(!kind||!mime){setBusy(false);setError("This file type is not supported by the source media library.");return;}
+   const controller=new AbortController();pendingLoad.current=controller;
    setBusy(true);setError("");setOpenDialog(false);setMenu(false);setManaging(false);
    try{
      const [entry,bytes]=await Promise.all([fileStore.stat(path),fileStore.readBytes(path)]);
      if(!entry||entry.type!=="file")throw new Error("File not found");
      const exact=new Uint8Array(bytes.length);exact.set(bytes);
+     if(revision!==epoch.current||controller.signal.aborted)return;
+     if(mime==="video/webm"){
+       kind=await sourceProbeWebmKind(new Blob([exact.buffer],{type:mime}),controller.signal);
+       mime=kind==="music"?"audio/webm":"video/webm";
+     }
+     if(revision!==epoch.current||controller.signal.aborted)return;
      const blob=new Blob([exact.buffer],{type:mime});
      const url=URL.createObjectURL(blob);
      if(revision!==epoch.current){URL.revokeObjectURL(url);return;}
@@ -71,11 +81,14 @@ export function PlayerApp({initialFilePath,systemVolume=100,systemMuted=false,on
      setLibrary(kind);setState(SOURCE_PLAYER_STATES.Stop);setCurrentTime(0);setDuration(null);
    }catch(cause){
      if(revision===epoch.current)setError(cause instanceof Error?cause.message:"Cannot open media file");
-   }finally{if(revision===epoch.current)setBusy(false);}
+   }finally{
+     if(pendingLoad.current===controller)pendingLoad.current=null;
+     if(revision===epoch.current)setBusy(false);
+   }
  },[stopCurrent]);
  useEffect(()=>{
    if(initialFilePath)void loadFile(initialFilePath);
-   return()=>{++epoch.current;stopCurrent();};
+   return()=>{++epoch.current;pendingLoad.current?.abort();pendingLoad.current=null;stopCurrent();};
  },[initialFilePath,loadFile,stopCurrent]);
  useEffect(()=>{
    const node=root.current;if(!node)return;
@@ -90,7 +103,7 @@ export function PlayerApp({initialFilePath,systemVolume=100,systemMuted=false,on
  },[volume,muted,file,systemVolume,systemMuted]);
  const close=useCallback(()=>{
    if(openDialog)return;
-   ++epoch.current;stopCurrent();closeRef.current();
+   ++epoch.current;pendingLoad.current?.abort();pendingLoad.current=null;stopCurrent();closeRef.current();
  },[openDialog,stopCurrent]);
  useEffect(()=>onRegisterClose?.(close),[close,onRegisterClose]);
  const changeLibrary=(value:SourcePlayerLibrary)=>{
