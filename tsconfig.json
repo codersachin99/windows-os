@@ -85,6 +85,9 @@
       "@windows-os/filesystem": [
         "packages/filesystem/src/index.ts"
       ],
+      "@windows-os/apps/wordpad": [
+        "packages/apps/wordpad/src/index.ts"
+      ],
       "@windows-os/apps/notepad": [
         "packages/apps/notepad/src/index.ts"
       ],
