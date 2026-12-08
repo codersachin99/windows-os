@@ -44,3 +44,23 @@ describe("pinned legacy Chrome",()=>{
     expect(branch.history).toEqual(["https://a.example/","https://c.example/"]);
   });
 });
+
+
+describe("Guest HTML route",()=>{
+  const path="/EXTERNAL/computer/drive0/Users/Guest/Documents/Example.HTML";
+  it("preserves local file case, title and tab history",()=>{
+    expect(resolveChromeInput(path,"google")).toBe(path);
+    const tab=addChromeTab(initialChromeState(),path).tabs[1];
+    expect(tab).toMatchObject({url:path,title:"Example.HTML",history:[path],historyIndex:0});
+    const home=pushChromeHistory(tab,"");
+    expect(stepChromeHistory(home,"back").url).toBe(path);
+  });
+  it("rejects host paths, traversal, other extensions and recycled HTML",()=>{
+    for(const bad of ["/etc/index.html","file:///etc/index.html",
+      "/EXTERNAL/computer/drive0/../drive0/index.html",
+      "/EXTERNAL/computer/drive0/index.pdf",
+      "/EXTERNAL/computer/drive0/Users/Guest/AppData/Roaming/WindowsOS/Windows/RecycleBin/index.html"]){
+      expect(resolveChromeInput(bad,"google")).toBeNull();
+    }
+  });
+});
