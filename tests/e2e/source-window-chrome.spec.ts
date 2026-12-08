@@ -3276,3 +3276,43 @@ test("Vista HTML and HTM associations render isolated Guest documents in Chrome"
   }
   expect(remoteRequests).toBe(0);
 });
+
+
+test("Vista WebM association selects real audio or video tracks using metadata",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  // Tiny original synthetic fixtures: 158ms silent Opus, 200ms blue VP8.
+  const fixtures=[
+    {name:"GuestAudio.webm",kind:"audio",mime:"audio/webm",base64:"GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQRChYECGFOAZwEAAAAAAAJIEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggFATbuMU6uEHFO7a1OsggIy7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhAY8AAAAAAABZUrmvlrgEAAAAAAABc14EBc8WIArOwaL0MwbecgQAitZyDdW5kiIEAhoZBX09QVVNWqoNjLqBWu4QExLQAg4EC4ZGfgQG1iEDncAAAAAAAYmSBEGOik09wdXNIZWFkAQE4AYC7AAAAAAASVMNn/HNzn2PAgGfImUWjh0VOQ09ERVJEh4xMYXZmNjEuNy4xMDNzc9djwItjxYgCs7BovQzBt2fIokWjh0VOQ09ERVJEh5VMYXZjNjEuMTkuMTAxIGxpYm9wdXNnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAwLjE1ODAwMDAwMAAfQ7Z17OeBAKOLgQAAgAgL5LmgvISjioEAFYAIB8azDsajioEAKYAIB8azDsajioEAPYAIB8azDsajioEAUYAIB8azDsajioEAZYAIB8azDsajioEAeYAIB8azDsagkqGKgQCNAAgHxrMOxnWigzVn4BxTu2uRu4+zgQC3iveBAfGCAcHwgQM="},
+    {name:"GuestVideo.WEBM",kind:"video",mime:"video/webm",base64:"GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAH/EU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHWTbuMU6uEElTDZ1OsggEjTbuMU6uEHFO7a1OsggHp7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsCrXsYMPQkBNgIxMYXZmNjEuNy4xMDNXQYxMYXZmNjEuNy4xMDNEiYhAaQAAAAAAABZUrmvIrgEAAAAAAAA/14EBc8WI4dnDbIfTVa+cgQAitZyDdW5kiIEAhoVWX1ZQOIOBASPjg4QL68IA4JCwgRC6gRCagQJVsIRVuYEBElTDZ/tzc59jwIBnyJlFo4dFTkNPREVSRIeMTGF2ZjYxLjcuMTAzc3PWY8CLY8WI4dnDbIfTVa9nyKFFo4dFTkNPREVSRIeUTGF2YzYxLjE5LjEwMSBsaWJ2cHhnyKFFo4hEVVJBVElPTkSHkzAwOjAwOjAwLjIwMDAwMDAwMAAfQ7Z1weeBAKO8gQAAgLACAJ0BKhAAEAAARwiFhYiFhIgCAgJ1qgP4Agz9KAD+/00S//xYV/FhX8WFf/FhX/z8zu3F/OYAHFO7a5G7j7OBALeK94EB8YIBo/CBAw=="}
+  ];
+  await win.locator('input[aria-label="Upload files"]').setInputFiles([
+    ...fixtures.map(f=>({name:f.name,mimeType:"application/octet-stream",buffer:Buffer.from(f.base64,"base64")})),
+    {name:"Broken.webm",mimeType:"video/webm",buffer:Buffer.from([0,1,2,3])}
+  ]);
+  for(const fixture of fixtures){
+    await win.locator('[data-test-explorer-item="'+fixture.name+'"]').dblclick();
+    const player=page.locator('[data-test-window="player"]');
+    const media=player.locator('[data-test-player-'+fixture.kind+']');
+    await expect(media).toHaveAttribute("src",/^blob:/,{timeout:10000});
+    await expect(player.locator('[data-test-player-'+(fixture.kind==="audio"?"video":"audio")+']')).toHaveCount(0);
+    await expect.poll(()=>media.evaluate(node=>(node as HTMLMediaElement).readyState)).toBeGreaterThanOrEqual(1);
+    const payload=await media.evaluate(async node=>{
+      const blob=await (await fetch((node as HTMLMediaElement).src)).blob();
+      return {mime:blob.type,bytes:Array.from(new Uint8Array(await blob.arrayBuffer()))};
+    });
+    expect(payload).toEqual({mime:fixture.mime,bytes:Array.from(Buffer.from(fixture.base64,"base64"))});
+    await player.locator('[data-source-window-control="close"]').click();
+    await expect(player).toHaveCount(0);
+  }
+  await win.locator('[data-test-explorer-item="Broken.webm"]').dblclick();
+  const broken=page.locator('[data-test-window="player"]');
+  await expect(broken.getByRole("alert")).toContainText(/WebM metadata/i,{timeout:10000});
+  await expect(broken.locator("[data-test-player-audio],[data-test-player-video]")).toHaveCount(0);
+  await broken.locator('[data-source-window-control="close"]').click();
+  await expect(broken).toHaveCount(0);
+});
