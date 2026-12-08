@@ -2066,3 +2066,34 @@ support or playback parity. Request focused CI on the new head.
 Next: verify this checkpoint, then safe Chrome HTML/PDF association,
 WebM detection, WordPad and remaining Computer lifecycle work.
 Paired visuals remain outstanding; main/frozen source unchanged.
+
+
+## Verified media associations, local Chrome HTML and WebM metadata
+
+CI 47989311024 on 1ec3882 completed SUCCESS. Previous source media
+association and loader regression checkpoint is verified.
+
+Frozen player.js 9b15 load() delegates WebM track detection to
+0e9a.p: inspect a detached video's loaded metadata and classify by
+positive video dimensions. Ported to sourceProbeWebmKind with
+explicit error, five-second timeout, abort handling and object URL
+cleanup. PlayerApp cancels superseded and closed-window probes,
+uses audio/webm or video/webm according to detected track kind,
+and transfers exact Guest bytes. Added real Chromium acceptance
+using synthetic silent Opus audio-only and blue VP8 video fixtures
+plus malformed WebM rejection. Codec and autoplay parity remain
+outside the scope of this slice.
+
+The intervening local Chrome HTML/HTM association and static
+sandboxed rendering commits are included in this checkpoint;
+see migration/CHROME-SOURCE.md. Original PDFObject references
+a /pdfjs/web/viewer.html fallback, but the expected pdfjs viewer
+and build paths were not found in the frozen repository during
+inspection. PDF viewing remains pending; do not invent a working
+renderer or fetch external scripts.
+
+Request one focused CI for the accumulated Chrome HTML and WebM
+changes. No duplicate run while the preceding run was active.
+Next: verify combined checkpoint, then original Chrome window
+reuse, PDF viewer audit, WordPad/RTF and installed executable
+and ZIP lifecycle parity. Main and frozen source unchanged.
