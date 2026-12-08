@@ -2922,7 +2922,10 @@ test("Vista archive commands round-trip binary Guest bytes and guard virtual des
   await menu.locator("[data-test-explorer-item-send-to]").click();
   await expect(send.getByRole("menuitem",{name:"Compressed (zipped) folder",exact:true})).toBeDisabled();
   await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
   await search.fill("");
+  await expect(search).toHaveValue("");
+  await expect(win.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"Documents",exact:true})).toBeVisible();
   await expect(original).toBeVisible();
   await original.click({button:"right"});
   await menu.getByRole("menuitem",{name:"Delete",exact:true}).click();
@@ -3364,4 +3367,46 @@ test("Vista local Chrome opens reuse the existing window and retain independent 
   await open(fixtures[1].name);
   await expect(tabs).toHaveCount(2);
   await expect(frame.getByRole("heading",{name:fixtures[1].heading})).toBeVisible();
+});
+
+
+test("Vista Explorer Escape restores row focus without stealing subsequent search focus",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles({
+    name:"FocusArchive.txt",mimeType:"text/plain",buffer:Buffer.from("focus fixture")
+  });
+  const row=win.locator('[data-test-explorer-item="FocusArchive.txt"]');
+  const search=win.getByRole("searchbox",{name:"Search files"});
+  const menu=win.locator('[data-test-explorer-context="item"]');
+  await expect(row).toBeVisible();
+  await row.click({button:"right"});
+  await expect(menu).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toHaveCount(0);
+  await expect(row).toBeFocused();
+  await search.fill("FocusArchive");
+  await expect(win.getByRole("navigation",{name:"Folder path"})).toContainText("Search Results");
+  await expect(row).toBeVisible();
+  await row.click({button:"right"});
+  await expect(menu).toBeVisible();
+  // Model a focus handoff within the same event turn as Escape. The queued
+  // animation-frame focus restoration must not overwrite the newer focus.
+  await search.evaluate(input=>{
+    const active=document.activeElement;
+    active?.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true,cancelable:true}));
+    (input as HTMLInputElement).focus();
+  });
+  await expect(menu).toHaveCount(0);
+  await search.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+  await expect(search).toBeFocused();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.press("Backspace");
+  await expect(search).toHaveValue("");
+  await expect(win.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"Documents",exact:true})).toBeVisible();
+  await expect(row).toBeVisible();
 });
