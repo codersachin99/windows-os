@@ -1,5 +1,5 @@
 import {useEffect,useImperativeHandle,useRef,type ClipboardEvent,type DragEvent,type Ref} from "react";
-import {sourceWordpadMarkup,type SourceWordpadMarkup} from "./markup";
+import {sourceWordpadMarkup,sourceWordpadStyleAllowed,type SourceWordpadMarkup} from "./markup";
 import "./WordpadEditor.css";
 
 export type WordpadCommand="bold"|"italic"|"underline"|"strikeThrough"|"subscript"|"superscript"|
@@ -10,6 +10,10 @@ export interface WordpadEditorHandle{
   focus():void;
   command(command:WordpadCommand):boolean;
   insertText(text:string):boolean;
+  fontFamily(value:string):boolean;
+  textColor(value:string):boolean;
+  highlightColor(value:string):boolean;
+  clipboard(command:"cut"|"copy"):boolean;
 }
 interface WordpadEditorProps{
   ref?:Ref<WordpadEditorHandle>;
@@ -76,7 +80,19 @@ export function WordpadEditor({ref,onChange,readOnly=false}:WordpadEditorProps){
     },
     snapshot,focus,
     command:command=>COMMANDS.has(command)&&run(command),
-    insertText:text=>run("insertText",text)
+    insertText:text=>run("insertText",text),
+    fontFamily:value=>sourceWordpadStyleAllowed("font-family",value)&&run("fontName",value),
+    textColor:value=>/^#[0-9a-f]{6}$/i.test(value)&&run("foreColor",value),
+    highlightColor:value=>/^#[0-9a-f]{6}$/i.test(value)&&run("hiliteColor",value),
+    clipboard:command=>{
+      if(!host.current||(command==="cut"&&readOnly)||!(command==="cut"||command==="copy"))return false;
+      focus();
+      const selection=window.getSelection();
+      if(!selection?.rangeCount||!belongs(selection.getRangeAt(0)))return false;
+      const changed=document.execCommand(command);
+      if(changed&&command==="cut")report();
+      return changed;
+    }
   }));
   const paste=(event:ClipboardEvent<HTMLDivElement>)=>{
     event.preventDefault();
