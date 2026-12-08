@@ -308,3 +308,29 @@ describe("final source global and per-app multi-window limits",()=>{
     expect(again.windowLimitError).toBeUndefined();
   });
 });
+
+
+describe("Chrome local file window lifecycle adapter",()=>{
+  it("queues every file request in the most recently active window and restores it",()=>{
+    const app=appRegistry.get("chrome")!;
+    const path="/EXTERNAL/computer/drive0/Users/Guest/Documents/Example.html";
+    const desktop=desktopReducer(initialDesktopState(),{type:"GUEST_LOGIN"});
+    const first=desktopReducer(desktop,{type:"OPEN_APP",app,file:{path}});
+    const id=first.windows[0].id;
+    expect(first.windows[0].chromeFileRequests).toEqual([path]);
+    const min=desktopReducer(first,{type:"MINIMIZE_WINDOW",id});
+    const again=desktopReducer(min,{type:"OPEN_APP",app,file:{path}});
+    expect(again.windows).toHaveLength(1);
+    expect(again.windows[0]).toMatchObject({id,minimized:false,chromeFileRequests:[path,path]});
+    const second=desktopReducer(again,{type:"OPEN_APP",app});
+    expect(second.windows).toHaveLength(2);
+    const target=second.windows[1].id;
+    const next=desktopReducer(second,{type:"OPEN_APP",app,file:{path}});
+    expect(next.windows[1]).toMatchObject({id:target,chromeFileRequests:[path]});
+    expect(next.windows[0].chromeFileRequests).toEqual([path,path]);
+    const focused=desktopReducer(next,{type:"FOCUS_WINDOW",id});
+    const different=desktopReducer(focused,{type:"OPEN_APP",app,file:{path:path.replace("Example","Other")}});
+    expect(different.windows[0].chromeFileRequests).toEqual([path,path,path.replace("Example","Other")]);
+    expect(different.windows[1].chromeFileRequests).toEqual([path]);
+  });
+});
