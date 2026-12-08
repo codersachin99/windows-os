@@ -4,6 +4,8 @@ import {
   pushChromeHistory,stepChromeHistory,resolveChromeInput,titleForChromeUrl,
   type ChromeTab,type ChromeSearchEngine
 } from "./model";
+import {fileStore} from "@windows-os/sdk";
+import {sourceChromeLocalHtml,sourceChromeHtmlPreview} from "./localHtml";
 import "./ChromeApp.css";
 const KEY="windows-os:chrome:guest:v1";
 const LOGO="/assets/images/google.d3503fb1.svg";
@@ -45,8 +47,10 @@ function Settings({engine,onChange}:{engine:ChromeSearchEngine;onChange:(value:C
 }
 
 /** Source Google Chrome's window body. Shared WindowFrame owns titlebar/drag. */
-export function ChromeApp({onClose}:{onClose:()=>void}){
-  const [state,setState]=useState(initialChromeState);
+export function ChromeApp({onClose,initialFilePath}:{onClose:()=>void;initialFilePath?:string}){
+  const [state,setState]=useState(()=>initialFilePath&&sourceChromeLocalHtml(initialFilePath)
+    ?addChromeTab(initialChromeState(),initialFilePath):initialChromeState());
+  const [localPreview,setLocalPreview]=useState<{path:string;reload:number;html:string}|null>(null);
   const [address,setAddress]=useState("");
   const [blankSearch,setBlankSearch]=useState("");
   const [engine,setEngine]=useState(initialEngine);
@@ -56,6 +60,25 @@ export function ChromeApp({onClose}:{onClose:()=>void}){
   const menuRef=useRef<HTMLDivElement|null>(null);
   const current=state.tabs.find(t=>t.id===state.activeId)??state.tabs[0];
   useEffect(()=>{setAddress(current.url);setError("");},[current.id,current.url]);
+  useEffect(()=>{
+    if(!sourceChromeLocalHtml(current.url))return;
+    const path=current.url,id=current.id;
+    let cancelled=false;
+    setLocalPreview(null);setError("");
+    void (async()=>{
+      try{
+        const entry=await fileStore.stat(path);
+        if(!entry||entry.type!=="file"||entry.originalPath)throw new Error("Guest HTML file is unavailable.");
+        const html=sourceChromeHtmlPreview(await fileStore.readBytes(path));
+        if(!cancelled)setLocalPreview({path,reload,html});
+      }catch(cause){
+        if(!cancelled)setError(cause instanceof Error?cause.message:"Cannot open Guest HTML file.");
+      }finally{
+        if(!cancelled)setState(s=>({...s,tabs:s.tabs.map(t=>t.id===id&&t.url===path?{...t,loading:false}:t)}));
+      }
+    })();
+    return()=>{cancelled=true;};
+  },[current.id,current.url,current.revision,reload]);
   useEffect(()=>{
     if(!menuOpen)return;
     const outside=(e:PointerEvent)=>{
@@ -151,6 +174,9 @@ export function ChromeApp({onClose}:{onClose:()=>void}){
         <h2>About Chrome</h2><p>Source About Chrome details remain pending.</p></div>}
       {current.url==="chrome://dino"&&<div className="source-chrome__unported" role="status">
         T-Rex Dino Game requires the original source game engine, which is not yet ported.</div>}
+      {sourceChromeLocalHtml(current.url)&&localPreview?.path===current.url&&localPreview.reload===reload&&
+        <iframe title="Guest HTML preview" data-test-chrome-local-html="" sandbox=""
+          referrerPolicy="no-referrer" srcDoc={localPreview.html}/>}
       {online&&<iframe key={current.id+"-"+current.revision+"-"+reload}
         title="Chrome webpage" data-test-web-iframe="" src={current.url}
         sandbox="allow-forms allow-scripts allow-popups" referrerPolicy="no-referrer"
