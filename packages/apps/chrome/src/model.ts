@@ -1,3 +1,4 @@
+import {sourceChromeLocalHtml} from "./localHtml";
 /** Source-pinned legacy-win7 Chrome webpack 7839a and 90b3. */
 export const CHROME_SEARCH_ENGINES=[
   {value:"google",label:"Google",url:"google.com/search?igu=1&q="},
@@ -27,13 +28,15 @@ export type ChromeTab={
 export type ChromeState={tabs:readonly ChromeTab[];activeId:number;nextId:number};
 export function titleForChromeUrl(url:string){
   if(!url)return "New Tab";
+  if(sourceChromeLocalHtml(url))return url.split("/").pop()??"Local file";
   if(url==="chrome://dino")return "T-Rex Dino Game";
   if(url==="chrome://chrome/settings")return "Settings";
   if(url==="chrome://chrome")return "About";
   try{return new URL(url).hostname;}catch{return "New Tab";}
 }
 export function newChromeTab(id:number,url=""):ChromeTab{
-  return {id,url,title:titleForChromeUrl(url),history:[],historyIndex:-1,loading:!!url,error:false,revision:0};
+  const local=sourceChromeLocalHtml(url);
+  return {id,url,title:titleForChromeUrl(url),history:local?[url]:[],historyIndex:local?0:-1,loading:!!url,error:false,revision:0};
 }
 export function initialChromeState():ChromeState{
   return {tabs:[newChromeTab(1)],activeId:1,nextId:2};
@@ -66,7 +69,8 @@ export function resolveChromeInput(raw:string,engine:ChromeSearchEngine):string|
   const lower=original.toLowerCase();
   if(lower==="dino"||lower==="chrome://dino")return "chrome://dino";
   if(lower==="chrome://chrome/settings"||lower==="chrome://chrome")return lower;
-  if(original.startsWith("//"))return null;
+  if(sourceChromeLocalHtml(original))return original;
+  if(original.startsWith("/")||original.startsWith("\\"))return null;
   if(/^[a-z][a-z0-9+.-]*:/i.test(original)&&!/^https?:\/\//i.test(original))return null;
   // Fully-qualified URL credentials must be rejected *before* search fallback.
   // Otherwise https://user:pass@host is mistaken for a search string.
