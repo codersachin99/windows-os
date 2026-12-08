@@ -1,4 +1,4 @@
-import {FileStoreError,getFileName,type VirtualFileStore} from "@windows-os/filesystem";
+import {FileStoreError,getFileName,normalizeFileUri,SOURCE_SYSTEM_DISK,SOURCE_GUEST_TRASH,type VirtualFileStore} from "@windows-os/filesystem";
 
 /** Frozen wordpad.js 42b0 stores Tiptap HTML even when the extension is .rtf.
  * The raw representation is intentionally opaque at this boundary: a future
@@ -42,4 +42,31 @@ export async function readSourceWordpadDocument(store:SourceWordpadStorage,path:
  * expose destructive actions and Save/Save As confirmation. */
 export function sourceWordpadClean(document:SourceWordpadDocument):SourceWordpadDocument{
   return {...document,content:""};
+}
+
+
+/** The shell workflow operates only on actual Guest document paths. */
+export function sourceWordpadDocumentPath(path:string):boolean{
+  try{
+    const lower=path.toLowerCase();
+    return path===normalizeFileUri(path)&&lower.startsWith(SOURCE_SYSTEM_DISK.toLowerCase()+"/")&&
+      lower!==SOURCE_GUEST_TRASH.toLowerCase()&&!lower.startsWith(SOURCE_GUEST_TRASH.toLowerCase()+"/")&&
+      /\.(?:[^.]*rtf|txt)$/i.test(getFileName(path));
+  }catch{return false;}
+}
+
+/** Original Save stores the HTML string even for TXT. The omission guard is
+ * an explicit migration safety adapter: a partial import can only be saved
+ * to a different name, never over its original path. */
+export async function writeSourceWordpadDocument(
+  store:Pick<VirtualFileStore,"write">,path:string,html:string,
+  options:{protectedPath?:string|null}={}
+):Promise<SourceWordpadDocument>{
+  if(!sourceWordpadDocumentPath(path))throw new FileStoreError("EINVAL","Choose a Guest RTF or TXT document outside the Recycle Bin.");
+  if(options.protectedPath&&options.protectedPath.toLowerCase()===path.toLowerCase())
+    throw new FileStoreError("EINVAL","Unsupported imported content: save a copy under a different name.");
+  if(new TextEncoder().encode(html).byteLength>MAX_DOCUMENT_BYTES)
+    throw new FileStoreError("EINVAL","WordPad document exceeds the 8 MiB save limit.");
+  await store.write(html,path);
+  return {fileName:getFileName(path),path,content:html};
 }
