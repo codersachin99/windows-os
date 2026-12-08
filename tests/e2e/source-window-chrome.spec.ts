@@ -3156,3 +3156,36 @@ test("Vista Bin nested search rejects mixed permanent-delete selections",async({
   await folder.dblclick();
   await expect(computer.locator('[data-test-explorer-item="VistaNestedBinChild.txt"]')).toBeVisible();
 });
+
+
+test("Vista source Notepad associations open real uploaded UTF-8 documents",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const fixtures=[
+    {name:"SourceNotes.MD",content:"# Résumé"},
+    {name:"SourceData.json",content:'{"guest":"WindowsOS"}'},
+    {name:"SourceConfig.xml",content:"<guest>WindowsOS</guest>"},
+    {name:"SourcePlaylist.wpl",content:"<smil></smil>"},
+    {name:"SourceReadme.readme",content:"Guest readme"},
+    {name:"SourcePlain.text",content:"Guest plain text"}
+  ];
+  await win.locator('input[aria-label="Upload files"]').setInputFiles(
+    fixtures.map(({name,content})=>({name,mimeType:"application/octet-stream",buffer:Buffer.from(content)}))
+  );
+  for(const [index,fixture] of fixtures.entries()){
+    const row=win.locator('[data-test-explorer-item="'+fixture.name+'"]');
+    await expect(row).toBeVisible();
+    if(index===0){
+      await row.click({button:"right"});
+      await win.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Open",exact:true}).click();
+    }else await row.dblclick();
+    const notepad=page.locator('[data-test-window="notepad"]');
+    await expect(notepad.locator(".cm-content")).toContainText(fixture.content);
+    await notepad.locator('[data-source-window-control="close"]').click();
+    await expect(notepad).toHaveCount(0);
+  }
+});
