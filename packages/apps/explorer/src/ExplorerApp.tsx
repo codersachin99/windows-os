@@ -10,7 +10,7 @@ import {
   sourceShortcutIconValue,
   readSourceShortcutText,
   importDroppedFiles, SHELL_DRAG_TYPE,
-  sourceExecutablePath, SOURCE_START_MENU_PROGRAMS,
+  sourceInstalledProgramByPath, SOURCE_START_MENU_PROGRAMS,
   SOURCE_COMPUTER_ROOT, SOURCE_GUEST_PROFILE, SOURCE_WIN2K_START_SEARCH_PATH,
   matchesSourceKind, sourceSizeFromBytes, sourceDriveIconKey, getFileName, type FileEntry, type SourceSearchHighlight
 } from "@windows-os/filesystem";
@@ -418,12 +418,17 @@ export function ExplorerApp({
     // opened, BEFORE its type dispatch. bin.js hoists the same Explorer to
     // trashPath. Do not let deleted directories bypass this guard and expose
     // recursive browsing of items that have not been restored.
+    const installed=type==="file"&&!inArchive&&!isBin?sourceInstalledProgramByPath(path):undefined;
     if (isBin) {
       setMessage("Restore this item from the Recycle Bin before opening it.");
     } else if (type === "directory") {
       void execute(() => session.open(path));
     } else if (inArchive) {
       setMessage("Download this ZIP member or extract the archive before opening it.");
+    } else if (installed) {
+      if (!onLaunchSourceProgram?.(installed.id)) {
+        setMessage("The original " + installed.name + " application has not been migrated yet.");
+      }
     } else if (/\.zip$/i.test(path)) {
       void execute(()=>session.openArchive(path));
     } else if (matchesSourceKind({name:getFileName(path),type:"file"},"text") && !/\.[^.]*rtf$/i.test(path)) {
@@ -459,14 +464,7 @@ export function ExplorerApp({
         }
       });
     } else {
-      const installed = sourcePrograms.find(program => sourceExecutablePath(program) === path);
-      if (installed) {
-        if (!onLaunchSourceProgram?.(installed.id)) {
-          setMessage("The original " + installed.name + " application has not been migrated yet.");
-        }
-      } else {
-        setMessage("No original application association has been migrated for this file type.");
-      }
+      setMessage("No original application association has been migrated for this file type.");
     }
   };
 
