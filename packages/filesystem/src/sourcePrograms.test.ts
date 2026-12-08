@@ -4,6 +4,7 @@ import { ensureSourceGuestDirectories, SOURCE_GUEST_PROFILE } from "./sourceGues
 import {
   sourcePrograms, sourceProgramsById, sourceShortcut,
   sourceShortcutPath, sourceExecutablePath, sourceExecutableStub,
+  sourceInstalledProgramByName, sourceInstalledProgramByPath,
   parseSourceShortcut, installSourceGuestPrograms, SOURCE_START_MENU_PROGRAMS
 } from "./sourcePrograms";
 
@@ -91,5 +92,25 @@ describe("pinned original c170 program manifest and 760d installer", () => {
     await installSourceGuestPrograms(fs);
     expect(await fs.read(link)).toBe('{"exe":"calc","icon":"calc"}');
     expect(await fs.readBytes(exe)).toEqual(new Uint8Array([1, 2, 3]));
+  });
+});
+
+
+describe("frozen 8c25 installed program resolution",()=>{
+  it("resolves every source install path and case-insensitive basename",()=>{
+    for(const program of sourcePrograms.filter(p=>p.installPath)){
+      const path=sourceExecutablePath(program)!;
+      expect(sourceInstalledProgramByPath(path)?.id).toBe(program.id);
+      expect(sourceInstalledProgramByPath(path.toUpperCase())?.id).toBe(program.id);
+      const name=path.split("/").pop()!;
+      expect(sourceInstalledProgramByName(name.toUpperCase())?.id).toBe(program.id);
+      expect(sourceInstalledProgramByPath(SOURCE_GUEST_PROFILE+"/Downloads/"+name.toUpperCase())?.id).toBe(program.id);
+    }
+  });
+  it("rejects unknown filenames, bare aliases and misleading extensions",()=>{
+    for(const name of ["","calculator","notepad","explorer","unknown.exe","notepad.exe.txt","notepad.exe ","fakecalc.exe","unknown.cpl"]){
+      expect(sourceInstalledProgramByName(name)).toBeUndefined();
+      expect(sourceInstalledProgramByPath(SOURCE_GUEST_PROFILE+"/Documents/"+name)).toBeUndefined();
+    }
   });
 });
