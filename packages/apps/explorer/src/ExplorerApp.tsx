@@ -76,6 +76,8 @@ interface ExplorerAppProps {
   onOpenHtmlFile?(path: string): void;
   onLaunchSourceProgram?(programId: string): boolean;
   initialPath?: string;
+  initialArchive?: boolean;
+  onOpenArchive?(path:string):void;
   recycleBinPath?: string;
   onOpenFind?(scope: string): void;
   onClose?(): void;
@@ -149,7 +151,7 @@ function VistaDiskGroup({name,count,children}:{name:string;count:number;children
 }
 
 export function ExplorerApp({
-  onOpenTextFile, onOpenPhotoFile, onOpenMediaFile, onOpenHtmlFile, onLaunchSourceProgram, initialPath, recycleBinPath, onOpenFind,
+  onOpenTextFile, onOpenPhotoFile, onOpenMediaFile, onOpenHtmlFile, onLaunchSourceProgram, initialPath, initialArchive=false, onOpenArchive, recycleBinPath, onOpenFind,
   onClose, theme = "win7"
 }: ExplorerAppProps) {
   const classicSearchStyle = sourceExplorerSearchStyle(theme);
@@ -175,8 +177,9 @@ export function ExplorerApp({
   const virtualSearchHistory=theme==="winvista"&&!initialFind;
   const session = useMemo(() => new ExplorerSession(
     fileStore, recycleBinPath ?? initialComputerPath ?? "/", recycleBinPath,
-    virtualSearchHistory&&!isBin&&initialSourceSearch?initialSourceSearch:undefined
-  ), [initialComputerPath, recycleBinPath,virtualSearchHistory,initialSourceSearch,isBin]);
+    virtualSearchHistory&&!isBin&&initialSourceSearch?initialSourceSearch:undefined,
+    initialArchive
+  ), [initialComputerPath, recycleBinPath,virtualSearchHistory,initialSourceSearch,isBin,initialArchive]);
   // Original Computer owns a per-window listing cache; close it on unmount,
   // not on every search, so repeated Find searches reuse the same index.
   const searchIndex = useMemo(() => new SourceSearchIndex(fileStore), []);
@@ -430,7 +433,8 @@ export function ExplorerApp({
         setMessage("The original " + installed.name + " application has not been migrated yet.");
       }
     } else if (/\.zip$/i.test(path)) {
-      void execute(()=>session.openArchive(path));
+      if(onOpenArchive)onOpenArchive(path);
+      else void execute(()=>session.openArchive(path));
     } else if (matchesSourceKind({name:getFileName(path),type:"file"},"text") && !/\.[^.]*rtf$/i.test(path)) {
       onOpenTextFile(path);
     } else if (matchesSourceKind({
