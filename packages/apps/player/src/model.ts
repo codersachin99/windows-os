@@ -10,25 +10,34 @@ export const SOURCE_PLAYER_INITIAL={
 };
 export type SourcePlayerKind=SourcePlayerLibrary;
 const EXTENSIONS:Record<SourcePlayerKind,readonly string[]>={
-  music:["mp3","wav","ogg","oga","m4a","aac","flac"],
-  videos:["mp4","webm","ogv","mov","m4v","avi"],
+  music:["mp3","wav","ogg","oga","m4a","aac","flac","wma","mid"],
+  videos:["mp4","webm","ogv","mov","m4v","avi","ogm","mpg","mpeg","wmv"],
   pictures:["png","jpg","jpeg","bmp","gif","webp"]
 };
+// Exact extension lookup for the local player loader; retain explicit Open
+// compatibility formats OGA/M4V and the existing WebM video default.
+function playerExtension(name:string):string{
+  const basename=name.split("/").pop()??"";
+  const dot=basename.lastIndexOf(".");
+  return dot<0?"":basename.slice(dot+1).toLowerCase();
+}
 export function sourcePlayerKind(name:string):SourcePlayerKind|null{
-  const ext=name.split(".").pop()?.toLowerCase()??"";
+  const ext=playerExtension(name);
   for(const kind of SOURCE_PLAYER_LIBRARIES)if(EXTENSIONS[kind].includes(ext))return kind;
   return null;
 }
 export function sourcePlayerMime(name:string):string|null{
-  const ext=name.split(".").pop()?.toLowerCase();
+  const ext=playerExtension(name);
   if(!ext)return null;
   const mimes:Record<string,string>={
     mp3:"audio/mpeg",wav:"audio/wav",ogg:"audio/ogg",oga:"audio/ogg",m4a:"audio/mp4",
-    aac:"audio/aac",flac:"audio/flac",mp4:"video/mp4",webm:"video/webm",
+    aac:"audio/aac",flac:"audio/flac",wma:"audio/x-ms-wma",mid:"audio/midi",
+    mp4:"video/mp4",webm:"video/webm",
     ogv:"video/ogg",mov:"video/quicktime",m4v:"video/mp4",avi:"video/x-msvideo",
+    ogm:"video/ogg",mpg:"video/mpeg",mpeg:"video/mpeg",wmv:"video/x-ms-wmv",
     png:"image/png",jpg:"image/jpeg",jpeg:"image/jpeg",bmp:"image/bmp",gif:"image/gif",webp:"image/webp"
   };
-  return mimes[ext]??null;
+  return Object.hasOwn(mimes,ext)?mimes[ext]:null;
 }
 export function sourcePlayerClock(value:number|null):string|null{
   // Source player.js 9b15 helper g(): null for unset/zero, HH:MM:SS if >=1 hour.
