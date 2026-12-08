@@ -770,9 +770,18 @@ export function ExplorerApp({
     const escape = (event: KeyboardEvent) => {
       if(event.key!=="Escape")return;
       event.preventDefault();
+      const origin=contextReturnFocus.current;
+      const closingMenu=contextRef.current;
+      const previousFocus=document.activeElement;
       setContext(null);
       window.requestAnimationFrame(()=>{
-        const origin=contextReturnFocus.current;
+        // Escape returns focus to the invoking row only while focus is
+        // still unclaimed. A subsequent search click/keyboard action (or
+        // newly opened menu) must not lose focus to this deferred callback.
+        if(contextRef.current)return;
+        const active=document.activeElement;
+        if(active&&active!==document.body&&active!==document.documentElement&&
+          !(active===previousFocus&&closingMenu?.contains(active)))return;
         if(origin?.isConnected)origin.focus({preventScroll:true});
         else contentRef.current?.focus({preventScroll:true});
       });
