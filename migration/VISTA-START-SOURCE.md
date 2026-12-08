@@ -2123,3 +2123,31 @@ Next: remaining installed executable, ZIP lifecycle and
 WordPad/RTF source parity; PDFJS assets remain unlocated and
 paired visual acceptance outstanding. Main and frozen source
 unchanged.
+
+
+## Verified Explorer focus repair and frozen installed program resolver
+
+CI 48013406178 on fd340fa (job 147296530798) completed SUCCESS:
+905 unit tests in 180 files, 272 focused desktop/mobile Chromium
+cases passed, four skipped, TypeScript, source/artwork/Contacts
+audits and Vite build passed. The archive search-clear regression
+and Chrome lifecycle checkpoint are green; the exact cause of
+the earlier intermittent archive failure is not proven.
+
+Frozen computer.js openFile checks 8c25.c(uri) before 4cca.b(name).
+8c25.c searches c170 installed programs by case-insensitive full
+installation-path suffix, then 8c25.b exact case-insensitive
+basename. React now shares this resolver across Explorer dispatch
+and executable artwork basename matching, including known CPL
+names for opening (icon classification remains the original kind
+predicate). This resolves manifest IDs only; uploaded executable
+bytes are never run. Directory, archive and Recycle Bin guards
+remain unchanged. Unknown and unmigrated apps report errors,
+and deceptive names such as notepad.exe.txt remain text files.
+Added unit checks across all 34 installed source programs and
+browser scenarios for real System32 Notepad, copied uppercase
+EXE/CPL files, unsupported and unmigrated applications and the
+text extension boundary. Request focused exact-head CI. Next:
+ZIP separate-window lifecycle, WordPad/RTF and PDF integration.
+Main and frozen reference unchanged; paired visual acceptance
+remains outstanding.
