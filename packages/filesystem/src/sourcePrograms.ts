@@ -58,6 +58,19 @@ export function sourceShortcutPath(program: SourceProgram): string | null {
 export function sourceExecutablePath(program: SourceProgram): string | null {
   return program.installPath ? SOURCE_SYSTEM_DISK + "/" + program.installPath : null;
 }
+/** Frozen 8c25.b: exact, case-insensitive installed basename, not an alias. */
+export function sourceInstalledProgramByName(name:string):SourceProgram|undefined{
+  const lower=name.toLowerCase();
+  return sourcePrograms.find(program=>program.installPath?.split("/").pop()?.toLowerCase()===lower);
+}
+/** Frozen 8c25.c: full install-path suffix wins, then basename fallback.
+ * This resolves only a manifest ID; Guest bytes are never executed. */
+export function sourceInstalledProgramByPath(path:string):SourceProgram|undefined{
+  if(!path)return undefined;
+  const lower=path.toLowerCase();
+  return sourcePrograms.find(program=>program.installPath&&lower.endsWith("/"+program.installPath.toLowerCase()))
+    ??sourceInstalledProgramByName(path.slice(path.lastIndexOf("/")+1));
+}
 export function sourceExecutableStub(): Uint8Array {
   const bytes = new Uint8Array(1024);
   bytes[0] = 77; // M
