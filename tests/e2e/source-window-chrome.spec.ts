@@ -3234,3 +3234,45 @@ test("Vista original media associations deliver Guest bytes to the real Player",
     await expect(player).toHaveCount(0);
   }
 });
+
+
+test("Vista HTML and HTM associations render isolated Guest documents in Chrome",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  let remoteRequests=0;
+  await page.route("https://guest-preview.invalid/**",route=>{remoteRequests++;return route.abort();});
+  const html='<html><body><h1 onclick="parent.document.body.dataset.guestScript=1">Guest HTML heading</h1><p>Résumé</p><script>parent.document.body.dataset.guestScript=1</script><img src="https://guest-preview.invalid/pixel"><iframe src="https://guest-preview.invalid/frame"></iframe><meta http-equiv="refresh" content="0;url=https://guest-preview.invalid/redirect"></body></html>';
+  await win.locator('input[aria-label="Upload files"]').setInputFiles(["GuestPreview.HTML","GuestPreview.htm"].map(name=>({name,mimeType:"text/html",buffer:Buffer.from(html)})));
+  for(const [index,name] of ["GuestPreview.HTML","GuestPreview.htm"].entries()){
+    const row=win.locator('[data-test-explorer-item="'+name+'"]');
+    await expect(row).toBeVisible();
+    if(index===0){
+      await row.click({button:"right"});
+      await win.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Open",exact:true}).click();
+    }else await row.dblclick();
+    const chrome=page.locator('[data-test-window="chrome"]');
+    const local=chrome.locator("[data-test-chrome-local-html]");
+    const frame=chrome.frameLocator("[data-test-chrome-local-html]");
+    await expect(local).toHaveAttribute("sandbox","");
+    await expect(frame.getByRole("heading",{name:"Guest HTML heading"})).toBeVisible();
+    await expect(frame.getByText("Résumé")).toBeVisible();
+    await expect(frame.locator("h1")).not.toHaveAttribute("onclick",/.+/);
+    await expect(frame.locator("script,img,iframe,meta[http-equiv=refresh]")).toHaveCount(0);
+    await frame.getByRole("heading",{name:"Guest HTML heading"}).click();
+    expect(await page.locator("body").getAttribute("data-guest-script")).toBeNull();
+    await expect(chrome.locator(".source-chrome__tab.selected")).toContainText(name);
+    await chrome.getByRole("button",{name:"Home",exact:true}).click();
+    await expect(chrome.locator("[data-test-chrome-new-tab]")).toBeVisible();
+    await chrome.getByRole("button",{name:"Back",exact:true}).click();
+    await expect(frame.getByRole("heading",{name:"Guest HTML heading"})).toBeVisible();
+    await chrome.getByRole("button",{name:"Reload",exact:true}).click();
+    await expect(frame.getByRole("heading",{name:"Guest HTML heading"})).toBeVisible();
+    await chrome.locator('[data-source-window-control="close"]').click();
+    await expect(chrome).toHaveCount(0);
+  }
+  expect(remoteRequests).toBe(0);
+});
