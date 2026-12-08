@@ -2004,3 +2004,35 @@ No runtime change. Request focused exact-head CI; do not mark repaired
 Ubuntu case green until it passes. Main and frozen source unchanged.
 Next: remaining Computer association parity after verification;
 paired original/React visual acceptance remains outstanding.
+
+
+## Verified Ubuntu dynamic dock and original Notepad text associations
+
+CI 47814567878 on 881b057 (job 146613322670) completed SUCCESS:
+TypeScript, units, source inventory/artwork/Contacts audits, Vite
+production build and focused desktop/mobile Chromium passed.
+The repaired Ubuntu dynamic dock tests are verified; visual capture
+was skipped.
+
+Frozen computer.js openFile checks installed path before 4cca.b
+in src/modules/chunks/shared~plugin-embed~sandbox~system-cache~vue-app~vue-store.js.
+The association branches are image -> photo, audio/video -> player,
+HTML/PDF -> chrome, RTF -> wordpad, text -> notepad, ZIP or
+extensionless -> computer, known executable -> installed program,
+else unsupported. 0e9a.n uses the final extension suffix
+(txt|text|readme|md|json|xml|rtf|wpl), case insensitive.
+This slice replaces the TXT-only Explorer predicate with the existing
+source text matcher excluding RTF. Existing archive, photo, media,
+shortcut and installed-path adapters are otherwise unchanged.
+Non-TXT Guest uploads retain bytes, so Notepad now falls back from
+binary read EINVAL to strict UTF-8 decoding, retaining BOM and
+rejecting invalid UTF-8/NUL rather than silently replacing bytes.
+This is a local safety adapter, not original encoding parity.
+Added unit tests for UTF-8 BOM/Unicode, unchanged read bytes,
+save round-trip and invalid encoding preserving current document,
+plus Vista browser context Open/double-click fixtures for MD, JSON,
+XML, WPL, README and TEXT. Request focused CI.
+Next: exact source media predicate, safe Chrome/WordPad association
+and source executable/extensionless/ZIP lifecycle audit. No unsafe
+host launch or fake association added. Full paired visuals remain
+outstanding. Main and frozen reference unchanged.
