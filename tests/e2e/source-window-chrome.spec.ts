@@ -3410,3 +3410,45 @@ test("Vista Explorer Escape restores row focus without stealing subsequent searc
   await expect(win.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"Documents",exact:true})).toBeVisible();
   await expect(row).toBeVisible();
 });
+
+
+test("Vista Explorer resolves original installed executable and CPL names without executing Guest bytes",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const row=(name:string)=>win.locator('[data-test-explorer-item="'+name+'"]');
+  const close=async(id:string)=>{
+    const app=page.locator('[data-test-window="'+id+'"]');
+    await expect(app).toBeVisible();
+    await app.locator('[data-source-window-control="close"]').click();
+    await expect(app).toHaveCount(0);
+  };
+  await win.locator('[data-test-vista-mounted-disk="/EXTERNAL/computer/drive0"]').dblclick();
+  await row("Windows").dblclick();
+  await row("System32").dblclick();
+  await row("notepad.exe").dblclick();
+  await close("notepad");
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const names=["NOTEPAD.EXE","CALC.EXE","SYSDM.CPL","WORDPAD.EXE","UnknownGuest.exe","notepad.exe.txt"];
+  await win.locator('input[aria-label="Upload files"]').setInputFiles(names.map(name=>({
+    name,mimeType:"application/octet-stream",buffer:Buffer.from("Inert Guest fixture")
+  })));
+  await expect(row("NOTEPAD.EXE")).toHaveAttribute("data-source-icon-type","notepad");
+  await row("NOTEPAD.EXE").click({button:"right"});
+  await win.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Open",exact:true}).click();
+  await expect(page.locator('[data-test-window="notepad"] .cm-content')).toHaveText("");
+  await close("notepad");
+  await row("CALC.EXE").dblclick();
+  await close("calc");
+  await row("SYSDM.CPL").dblclick();
+  await close("system");
+  await row("WORDPAD.EXE").dblclick();
+  await expect(win.getByRole("alert")).toContainText("WordPad application has not been migrated yet.");
+  await row("UnknownGuest.exe").dblclick();
+  await expect(win.getByRole("alert")).toContainText("No original application association");
+  await row("notepad.exe.txt").dblclick();
+  await expect(page.locator('[data-test-window="notepad"] .cm-content')).toContainText("Inert Guest fixture");
+  await close("notepad");
+});
