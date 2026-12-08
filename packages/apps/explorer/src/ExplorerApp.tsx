@@ -425,7 +425,7 @@ export function ExplorerApp({
       setMessage("Download this ZIP member or extract the archive before opening it.");
     } else if (/\.zip$/i.test(path)) {
       void execute(()=>session.openArchive(path));
-    } else if (/\.txt$/i.test(path)) {
+    } else if (matchesSourceKind({name:getFileName(path),type:"file"},"text") && !/\.[^.]*rtf$/i.test(path)) {
       onOpenTextFile(path);
     } else if (matchesSourceKind({
       uri:path,name:path.split("/").pop() ?? path,type:"file",size:0,mtime:0
