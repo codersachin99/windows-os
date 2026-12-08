@@ -63,3 +63,28 @@ Next: integrate the native editing surface, guarded save workflow,
 ribbon controls and application registration. Full paired visual
 acceptance and PDF viewer integration remain outstanding. Main and
 frozen source unchanged.
+
+
+## Interactive editing surface
+
+CI 48070037073 on 100a33e9 (job 147490116707) completed SUCCESS.
+The separate ZIP window lifecycle and WordPad document/markup
+foundation are verified. New WordpadEditor uses an uncontrolled
+contentEditable DOM, scoped saved selection and a restricted native
+browser command adapter for bold/italic/underline/strikethrough,
+sub/superscript, alignment, standard lists, undo/redo and insertion.
+All loads and snapshots pass through the existing safe markup
+reconstruction; paste accepts plain text and drop is blocked.
+The readOnly flag guards mutation commands. This is a Chromium
+editing adapter, not the original Tiptap/ProseMirror implementation.
+The paper geometry and default font are provisional. Original custom
+list types, font/color/spacing editing commands, ribbon, dialog and
+save/overwrite workflows are pending. Import omission status must be
+retained at the future document level even after subsequent edits;
+the editor reports per-operation markup omission only. Do not yet
+register WordPad or dispatch RTF from Explorer. Browser fixture lives
+under tests/e2e/fixtures and is imported by Vite only in test; checks
+actual React formatting, selection retention, sanitized load, literal
+clipboard text and read-only command protection. Request exact-head
+focused CI. Paired visuals and PDF viewer remain outstanding.
+Main and frozen reference unchanged.
