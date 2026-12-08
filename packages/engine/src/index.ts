@@ -111,7 +111,7 @@ export function sourceWindowLimit(app:AppDefinition):number{
   return cap===undefined?SOURCE_FINAL_MAX_WINDOWS_PER_APP:
     Number.isInteger(cap)&&cap>=0?cap:SOURCE_FINAL_MAX_WINDOWS_PER_APP;
 }
-function openWindow(state: DesktopState, app: AppDefinition, file?: { path: string }): DesktopState {
+function openWindow(state: DesktopState, app: AppDefinition, file?: { path: string; archive?: true }): DesktopState {
   if (state.phase !== "desktop") return state;
   // Local Chrome association uses the existing window/tab lifecycle. Keep
   // normal program launches and other applications on their existing policy.
