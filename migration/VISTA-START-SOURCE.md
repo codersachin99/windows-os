@@ -2151,3 +2151,31 @@ text extension boundary. Request focused exact-head CI. Next:
 ZIP separate-window lifecycle, WordPad/RTF and PDF integration.
 Main and frozen reference unchanged; paired visual acceptance
 remains outstanding.
+
+
+## Frozen ZIP separate-window lifecycle
+
+Executable checkpoint 48066271361 on dbe2087 remained in progress
+at inspection; TypeScript, units, source/artwork/Contacts audits
+and Vite build had passed, browser verification not yet complete.
+Frozen computer.js openFile delegates the ZIP association to
+OpenWindow({id:"computer",file:{path}}); Computer openFile uses
+session.open(path,{skipHistory:true}). React now carries an explicit
+archive launch flag in the existing shell file payload, opens a
+separate Computer window and initializes ExplorerSession directly
+at its archive root without a preceding folder history entry.
+The original parent window stays mounted with its own location,
+selection and history. Existing ZIP byte reading, validation,
+read-only member commands, downloads and navigation protections
+remain unchanged. Standalone Explorer consumers without the shell
+callback retain explicit same-session archive opening. Added model
+coverage for an independent initial archive session, history and
+parent isolation; updated Vista browser regression to require two
+windows, disabled initial Back, nested history, byte-exact downloads,
+read-only controls, exit to physical folder and fresh reopening.
+The source tmpZip cache eviction and nested archive/member dispatch
+remain unaudited; malformed archives report an error in the child
+window. New tests have not been executed. Avoid overlapping CI
+while executable checkpoint is active; request exact-head focused
+CI after it completes. Next WordPad/RTF and PDF viewer audit.
+Frozen source and main unchanged; paired visuals pending.
