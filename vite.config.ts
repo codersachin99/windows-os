@@ -29,6 +29,7 @@ export default defineConfig({
       "@windows-os/sdk": app("./packages/sdk/src/index.ts"),
       "@windows-os/filesystem": app("./packages/filesystem/src/index.ts"),
       "@windows-os/apps/contacts": app("./packages/apps/contacts/src/index.ts"),
+      "@windows-os/apps/wordpad": app("./packages/apps/wordpad/src/index.ts"),
       "@windows-os/apps/notepad": app("./packages/apps/notepad/src/index.ts"),
       "@windows-os/apps/calculator": app("./packages/apps/calculator/src/index.ts"),
       "@windows-os/apps/cmd": app("./packages/apps/cmd/src/index.ts"),
