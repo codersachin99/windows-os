@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
-import {VirtualFileStore} from "@windows-os/filesystem";
-import {SOURCE_WORDPAD_FILE_TYPES,SOURCE_WORDPAD_INITIAL,readSourceWordpadDocument,sourceWordpadClean} from "./document";
+import {VirtualFileStore,ensureSourceGuestDirectories,SOURCE_GUEST_PROFILE,SOURCE_GUEST_TRASH} from "@windows-os/filesystem";
+import {SOURCE_WORDPAD_FILE_TYPES,SOURCE_WORDPAD_INITIAL,readSourceWordpadDocument,sourceWordpadClean,sourceWordpadDocumentPath,writeSourceWordpadDocument} from "./document";
 
 describe("frozen WordPad document storage",()=>{
   it("retains the original initial title, supported save labels and clean behavior",()=>{
@@ -41,5 +41,33 @@ describe("frozen WordPad document storage",()=>{
     await expect(readSourceWordpadDocument({readBytes:async()=>new Uint8Array(8*1024*1024+1)},"/Huge.rtf"))
       .rejects.toThrow("8 MiB");
     await expect(readSourceWordpadDocument(fs,"/Missing.rtf")).rejects.toMatchObject({code:"ENOENT"});
+  });
+});
+
+
+describe("WordPad guarded document writes",()=>{
+  it("restricts writes to canonical Guest document paths",()=>{
+    const folder=SOURCE_GUEST_PROFILE+"/Documents/";
+    expect(sourceWordpadDocumentPath(folder+"Note.RTF")).toBe(true);
+    expect(sourceWordpadDocumentPath(folder+"Note.txt")).toBe(true);
+    for(const path of ["/Note.rtf",folder+"../Note.rtf",folder+"Note.exe",SOURCE_GUEST_TRASH+"/Note.rtf",folder+"Note.rtf.exe"]){
+      expect(sourceWordpadDocumentPath(path)).toBe(false);
+    }
+  });
+  it("never overwrites a partial import and preserves source HTML in a separate copy",async()=>{
+    const fs=new VirtualFileStore();
+    await ensureSourceGuestDirectories(fs);
+    const original=SOURCE_GUEST_PROFILE+"/Documents/Original.rtf";
+    const copy=SOURCE_GUEST_PROFILE+"/Documents/Copy.txt";
+    const raw="<p>Text</p><img src='data:image/png;base64,AA=='>";
+    await fs.write(raw,original);
+    await expect(writeSourceWordpadDocument(fs,original,"<p>Edited</p>",{protectedPath:original})).rejects.toThrow("different name");
+    await expect(writeSourceWordpadDocument(fs,original.toUpperCase(),"<p>Edited</p>",{protectedPath:original})).rejects.toThrow("different name");
+    expect(await fs.read(original)).toBe(raw);
+    expect(await writeSourceWordpadDocument(fs,copy,"<p><strong>Edited</strong></p>",{protectedPath:original})).toEqual({
+      path:copy,fileName:"Copy.txt",content:"<p><strong>Edited</strong></p>"
+    });
+    expect(await fs.read(copy)).toBe("<p><strong>Edited</strong></p>");
+    expect(await fs.read(original)).toBe(raw);
   });
 });
