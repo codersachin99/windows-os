@@ -55,3 +55,29 @@ Vista browser tests for real HTML/HTM uploads, static Unicode rendering,
 blocked external requests/active content and Home/Back/Reload.
 These tests are unexecuted until focused CI. Prior media checkpoint
 47989311024 was still in progress at inspection; avoid duplicate CI.
+
+
+## Verified HTML/WebM and local Chrome window reuse adapter
+
+CI 47990307482 on 4a32f1d (job 147220684340) passed TypeScript,
+904 unit tests in 180 files, 268 focused desktop/mobile Chromium
+tests (four skipped), source/artwork/Contacts audits and build.
+The static HTML/HTM and WebM metadata scenarios passed.
+Frozen chrome.js openFile({path}) invokes addTab({url:path}).
+The exact original shell OpenWindow instance selection has not
+yet been confirmed. Use the highest-z existing Chrome window for
+local file association requests, restore it if minimized, and
+append ordered per-window file requests. Normal no-file Chrome
+launches retain existing multi-window policy. Consume every new
+request (including identical repeated paths) as an independent
+tab, preserving mounted tab history and avoiding duplicate
+delivery on ordinary shell rerenders. Request history is in-memory
+for the window lifetime; remount/tab-session persistence and the
+original tab-count limit remain unaudited. No change to static
+HTML isolation or PDF support. Added engine tests for ordering,
+focus/restore, and ordinary multiple-window launches; Vista
+browser test covers two real files, duplicate open, tab close,
+independent Home/Back and closing/reopening Chrome.
+Request focused verification. This is a window selection adapter,
+not a claim of exact original shell routing. Main and frozen
+source unchanged. Paired visual acceptance remains pending.
