@@ -1,0 +1,34 @@
+import {createRoot} from "react-dom/client";
+import {useRef,useState} from "react";
+import {WordpadEditor,type WordpadEditorHandle} from "../../../packages/apps/wordpad/src/WordpadEditor";
+import type {SourceWordpadMarkup} from "../../../packages/apps/wordpad/src/markup";
+
+/** Dev-only test fixture; never part of the production app registry. */
+export function mountWordpadEditorFixture(){
+  const host=document.createElement("div");
+  host.style.cssText="position:fixed;inset:0;z-index:2147483647;background:white;display:flex;flex-direction:column";
+  document.body.append(host);
+  function Fixture(){
+    const editor=useRef<WordpadEditorHandle>(null);
+    const [value,setValue]=useState<SourceWordpadMarkup>({html:"",omitted:false});
+    const [loaded,setLoaded]=useState(false);
+    const [readOnly,setReadOnly]=useState(false);
+    return <>
+      <div>
+        <button onClick={()=>{
+          const result=editor.current?.load('<p>Alpha Beta</p><script>window.wordpadEditorRan=true</script>');
+          if(result)setValue(result);
+          setLoaded(true);
+        }}>Load fixture</button>
+        <button onClick={()=>editor.current?.command("bold")}>Bold selection</button>
+        <button onClick={()=>editor.current?.command("italic")}>Italic selection</button>
+        <button onClick={()=>editor.current?.insertText(" inserted")}>Insert text</button>
+        <button onClick={()=>setReadOnly(value=>!value)}>Toggle read only</button>
+        <span data-test-wordpad-loaded={loaded?"yes":"no"} />
+      </div>
+      <WordpadEditor ref={editor} readOnly={readOnly} onChange={setValue}/>
+      <output data-test-wordpad-snapshot="" data-omitted={String(value.omitted)}>{value.html}</output>
+    </>;
+  }
+  createRoot(host).render(<Fixture/>);
+}
