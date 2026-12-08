@@ -1,0 +1,159 @@
+import {useEffect,useRef,useState,type KeyboardEvent} from "react";
+import {fileStore} from "@windows-os/sdk";
+import {getParentDirectory,SOURCE_GUEST_PROFILE} from "@windows-os/filesystem";
+import {VirtualFileDialog} from "@windows-os/apps/shared";
+import type {ThemeId} from "@windows-os/contracts";
+import {WordpadEditor,type WordpadEditorHandle} from "./WordpadEditor";
+import {WordpadRibbon,type WordpadFileAction} from "./WordpadRibbon";
+import {sourceWordpadPlainTextMarkup,type SourceWordpadMarkup} from "./markup";
+import {SOURCE_WORDPAD_INITIAL,SOURCE_WORDPAD_FILE_TYPES,readSourceWordpadDocument,
+  writeSourceWordpadDocument,sourceWordpadDocumentPath,type SourceWordpadDocument} from "./document";
+import "./WordpadApp.css";
+
+interface WordpadAppProps{
+  theme:ThemeId;
+  initialFilePath?:string;
+  onClose():void;
+  onTitleChange(title:string):void;
+  onRegisterClose(handler:()=>void):()=>void;
+}
+const SAVE_TYPES=Object.entries(SOURCE_WORDPAD_FILE_TYPES).map(([extension,label])=>({extension,label}));
+type Dialog="open"|"save"|"confirm"|null;
+const BLANK="<p><br></p>";
+
+/** Per-window document workflow. Partial imports retain a sticky protection
+ * flag until a safe copy is saved; edits alone never clear that protection. */
+export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegisterClose}:WordpadAppProps){
+  const editor=useRef<WordpadEditorHandle>(null);
+  const [ready,setReady]=useState(false);
+  const [doc,setDoc]=useState<SourceWordpadDocument>({...SOURCE_WORDPAD_INITIAL});
+  const [baseline,setBaseline]=useState(BLANK);
+  const [html,setHtml]=useState(BLANK);
+  const [protectedPath,setProtectedPath]=useState<string|null>(null);
+  const [omitted,setOmitted]=useState(false);
+  const [dialog,setDialog]=useState<Dialog>(null);
+  const [working,setWorking]=useState(false);
+  const busy=useRef(false);
+  const [error,setError]=useState("");
+  const pending=useRef<(()=>void)|null>(null);
+  const dirty=html!==baseline||omitted;
+  const apply=(document:SourceWordpadDocument)=>{
+    if(!editor.current)throw new Error("WordPad editor is unavailable.");
+    const raw=document.content??"";
+    const markup=/^\s*\uFEFF?\s*<(?:[a-z!/?])/i.test(raw)?raw:sourceWordpadPlainTextMarkup(raw);
+    const result=editor.current.load(markup);
+    const next=editor.current.snapshot();
+    setDoc(document);setHtml(next.html);setBaseline(next.html);
+    setProtectedPath(result.omitted?document.path:null);setOmitted(false);
+    setError("");
+  };
+  const latest=useRef({onClose,onTitleChange});
+  latest.current={onClose,onTitleChange};
+  useEffect(()=>{
+    let alive=true;
+    setReady(true);
+    editor.current?.load(BLANK);
+    if(initialFilePath){
+      busy.current=true;setWorking(true);
+      void (async()=>{
+        try{
+          if(!sourceWordpadDocumentPath(initialFilePath))throw new Error("Choose a Guest RTF or TXT document.");
+          const document=await readSourceWordpadDocument(fileStore,initialFilePath);
+          if(alive)apply(document);
+        }catch(cause){if(alive)setError(cause instanceof Error?cause.message:"Open failed");}
+        finally{if(alive){busy.current=false;setWorking(false);}}
+      })();
+    }
+    return()=>{alive=false;busy.current=false;};
+  },[initialFilePath]);
+  useEffect(()=>{latest.current.onTitleChange(doc.fileName+" - WordPad");},[doc.fileName]);
+  const edit=(value:SourceWordpadMarkup)=>{
+    setHtml(value.html);
+    if(value.omitted)setOmitted(true);
+  };
+  const cancel=()=>{pending.current=null;setDialog(null);editor.current?.focus();};
+  const afterSave=()=>{
+    const after=pending.current;pending.current=null;
+    setDialog(null);after?.();
+  };
+  const persist=async(path:string)=>{
+    if(!editor.current)throw new Error("WordPad editor is unavailable.");
+    const current=editor.current.snapshot();
+    const blocked=protectedPath??(omitted||current.omitted?doc.path:null);
+    const saved=await writeSourceWordpadDocument(fileStore,path,current.html,{protectedPath:blocked});
+    editor.current.load(current.html);
+    const next=editor.current.snapshot().html;
+    setDoc(saved);setHtml(next);setBaseline(next);setProtectedPath(null);setOmitted(false);setError("");
+  };
+  const save=async()=>{
+    if(busy.current)return;
+    if(!doc.path||protectedPath||omitted){setDialog("save");return;}
+    if(!dirty){afterSave();return;}
+    busy.current=true;setWorking(true);setError("");
+    try{await persist(doc.path);afterSave();}
+    catch(cause){setError(cause instanceof Error?cause.message:"Save failed");}
+    finally{busy.current=false;setWorking(false);}
+  };
+  const guard=(after:()=>void)=>{
+    if(busy.current||dialog)return;
+    if(dirty){pending.current=after;setDialog("confirm");}
+    else after();
+  };
+  const requestClose=()=>guard(()=>latest.current.onClose());
+  const closeRef=useRef(requestClose);closeRef.current=requestClose;
+  useEffect(()=>onRegisterClose(()=>closeRef.current()),[onRegisterClose]);
+  const fileAction=(action:WordpadFileAction)=>{
+    if(busy.current||dialog)return;
+    if(action==="new")guard(()=>{
+      // Deliberately clear path as well as text: source clean() retains
+      // the old path, which risks overwriting the previous document.
+      apply({...SOURCE_WORDPAD_INITIAL});editor.current?.focus();
+    });
+    if(action==="open")guard(()=>setDialog("open"));
+    if(action==="save")void save();
+    if(action==="save-as"){setError("");setDialog("save");}
+    if(action==="exit")requestClose();
+  };
+  const selected=async(path:string)=>{
+    if(busy.current)return;
+    busy.current=true;setWorking(true);
+    try{
+      if(dialog==="open"){
+        if(!sourceWordpadDocumentPath(path))throw new Error("Choose a Guest RTF or TXT document.");
+        apply(await readSourceWordpadDocument(fileStore,path));
+        setDialog(null);
+      }else{
+        await persist(path);afterSave();
+      }
+    }finally{busy.current=false;setWorking(false);}
+  };
+  const key=(event:KeyboardEvent<HTMLDivElement>)=>{
+    if(!event.altKey||event.ctrlKey||event.metaKey||dialog)return;
+    const actions:Record<string,WordpadFileAction>={n:"new",o:"open",s:event.shiftKey?"save-as":"save","4":"exit"};
+    const action=actions[event.key.toLowerCase()];
+    if(action){event.preventDefault();event.stopPropagation();fileAction(action);}
+  };
+  return <div className="wordpad-stage" data-test-wordpad="" onKeyDown={key}>
+    <WordpadRibbon theme={theme} editor={ready?editor.current:null} disabled={working||!!dialog}
+      onFileAction={fileAction} onError={setError}/>
+    <WordpadEditor ref={editor} readOnly={working||!!dialog} onChange={edit}/>
+    {(protectedPath||omitted)&&<div role="status" className="wordpad-warning">
+      Some document content could not be preserved. Save a copy under a different name to keep the original intact.
+    </div>}
+    {error&&<div role="alert" className="wordpad-warning">{error}</div>}
+    {(dialog==="open"||dialog==="save")&&<VirtualFileDialog fileStore={fileStore} mode={dialog}
+      initialDirectory={doc.path?getParentDirectory(doc.path):SOURCE_GUEST_PROFILE+"/Documents"}
+      suggestedName={dialog==="save"?(protectedPath||omitted?doc.fileName.replace(/\.[^.]+$/,"")+" - Copy":doc.fileName):""}
+      fileTypes={SAVE_TYPES} onCancel={cancel} onSelected={selected}/>}
+    {dialog==="confirm"&&<div className="wordpad-modal">
+      <section role="alertdialog" aria-modal="true" aria-label="Save WordPad changes">
+        <h2>WordPad</h2><p>Do you want to save changes to {doc.fileName}?</p>
+        <div>
+          <button disabled={working} onClick={()=>{setDialog(null);void save();}}>Yes</button>
+          <button disabled={working} onClick={()=>{const after=pending.current;pending.current=null;setDialog(null);after?.();}}>No</button>
+          <button disabled={working} onClick={cancel}>Cancel</button>
+        </div>
+      </section>
+    </div>}
+  </div>;
+}
