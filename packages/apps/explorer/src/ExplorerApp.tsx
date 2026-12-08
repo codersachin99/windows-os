@@ -432,7 +432,8 @@ export function ExplorerApp({
     },"picture")) {
       if(onOpenPhotoFile) onOpenPhotoFile(path);
       else setMessage("Windows Photo Viewer is unavailable.");
-    } else if (/\.(?:mp3|wav|ogg|oga|m4a|aac|flac|mp4|webm|ogv|mov|m4v|avi)$/i.test(path)) {
+    } else if (matchesSourceKind({name:getFileName(path),type:"file"},"music") ||
+      matchesSourceKind({name:getFileName(path),type:"file"},"video")) {
       if(onOpenMediaFile) onOpenMediaFile(path);
       else setMessage("Windows Media Player is unavailable.");
     } else if (/\.lnk$/i.test(path)) {
