@@ -47,9 +47,21 @@ function Settings({engine,onChange}:{engine:ChromeSearchEngine;onChange:(value:C
 }
 
 /** Source Google Chrome's window body. Shared WindowFrame owns titlebar/drag. */
-export function ChromeApp({onClose,initialFilePath}:{onClose:()=>void;initialFilePath?:string}){
-  const [state,setState]=useState(()=>initialFilePath&&sourceChromeLocalHtml(initialFilePath)
-    ?addChromeTab(initialChromeState(),initialFilePath):initialChromeState());
+export function ChromeApp({onClose,initialFilePath,fileRequests}:{onClose:()=>void;initialFilePath?:string;fileRequests?:readonly string[]}){
+  const [state,setState]=useState(()=>{
+    const paths=fileRequests??(initialFilePath?[initialFilePath]:[]);
+    return paths.filter(sourceChromeLocalHtml).reduce((s,path)=>addChromeTab(s,path),initialChromeState());
+  });
+  const consumedFiles=useRef(fileRequests?.length??0);
+  useEffect(()=>{
+    if(!fileRequests||fileRequests.length<=consumedFiles.current)return;
+    const paths=fileRequests.slice(consumedFiles.current).filter(sourceChromeLocalHtml);
+    consumedFiles.current=fileRequests.length;
+    if(paths.length){
+      setState(s=>paths.reduce((next,path)=>addChromeTab(next,path),s));
+      setMenuOpen(false);setReload(0);
+    }
+  },[fileRequests]);
   const [localPreview,setLocalPreview]=useState<{path:string;reload:number;html:string}|null>(null);
   const [address,setAddress]=useState("");
   const [blankSearch,setBlankSearch]=useState("");
