@@ -88,3 +88,31 @@ actual React formatting, selection retention, sanitized load, literal
 clipboard text and read-only command protection. Request exact-head
 focused CI. Paired visuals and PDF viewer remain outstanding.
 Main and frozen reference unchanged.
+
+
+## Source Home ribbon and command integration
+
+CI 48084479512 on 1758b41 remained active at inspection;
+TypeScript, units, source/artwork audits and build passed, browser
+verification still pending. No overlapping CI requested.
+
+Frozen wordpad.js 42b0 ribbon render (23940–24500) contains File
+and one default Home tab, with Clipboard, Font, Paragraph and Insert
+groups. No View tab is defined. File commands use the original
+Alt+N/O/S/Shift+S/4 labels and expose callbacks, not yet a document
+workflow. Reconstructed the group order and existing original icon
+keys via themed/original artwork lookup, with textual fallbacks.
+Native scoped fontName/foreColor/hiliteColor and cut/copy commands
+extend the previous browser editor adapter; colors require six-digit
+hex and font family passes the existing safe style constraint.
+File and Date/Time actions and toolbar Paste await app callbacks;
+font size, grow/shrink, indentation, custom list variants, spacing
+and Picture remain pending. Font choices are a provisional subset,
+native color pickers replace source palettes temporarily, toolbar
+active states and exact theme ribbon layout remain pending.
+No app registration yet. Added actual ribbon fixture and browser
+coverage for original group inventory, bold, font, color, alignment,
+and disabled unfinished controls. New work awaits verification.
+Next: finish editor/ribbon verification, then guarded document
+Open/Save/Save As and persistent omission handling before registering
+WordPad and RTF association. Main and frozen source unchanged.
