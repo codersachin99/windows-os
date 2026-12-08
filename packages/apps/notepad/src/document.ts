@@ -1,4 +1,4 @@
-import { getFileName, type VirtualFileStore } from "@windows-os/filesystem";
+import { FileStoreError, getFileName, type VirtualFileStore } from "@windows-os/filesystem";
 
 /**
  * Native React Notepad document engine, ported from
@@ -24,7 +24,8 @@ export interface NotepadDocumentState {
   isWrapped: boolean;
   isStatusVisible: boolean;
 }
-export type NotepadStorage = Pick<VirtualFileStore, "read" | "write" | "getParentDirectory">;
+export type NotepadStorage = Pick<VirtualFileStore, "read" | "write" | "getParentDirectory">
+  & Partial<Pick<VirtualFileStore, "readBytes">>;
 
 export const SOURCE_NOTEPAD_DEFAULT_FONT: Readonly<NotepadFont> = Object.freeze({
   font: "'lucida console',monospace",
@@ -124,7 +125,21 @@ export class NotepadDocument {
 
   async open(path: string): Promise<void> {
     // Source only updates document metadata after read succeeds.
-    const content = await this.filesystem.read(path, true);
+    let content: string;
+    try {
+      content = await this.filesystem.read(path, true);
+    } catch (cause) {
+      // Non-TXT uploads retain their original bytes. Only lossless UTF-8
+      // is editable here; never silently replace invalid binary data.
+      if (!(cause instanceof FileStoreError) || cause.code !== "EINVAL" || !this.filesystem.readBytes) throw cause;
+      const bytes = await this.filesystem.readBytes(path);
+      try {
+        content = new TextDecoder("utf-8", {fatal:true,ignoreBOM:true}).decode(bytes);
+        if (content.includes("\0")) throw new Error("NUL in text");
+      } catch {
+        throw new FileStoreError("EINVAL", "File is not supported UTF-8 text: " + path);
+      }
+    }
     const name = getFileName(path);
     this.state.content = content;
     this.state.fileName = name;
