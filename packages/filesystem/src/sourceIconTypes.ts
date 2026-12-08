@@ -1,6 +1,6 @@
 import type { FileEntry } from "./index";
 import { matchesSourceKind } from "./search";
-import { sourcePrograms } from "./sourcePrograms";
+import { sourceInstalledProgramByName } from "./sourcePrograms";
 
 /**
  * Exact branch precedence of pinned webpack 4cca.getIconType(name,type):
@@ -29,8 +29,7 @@ export function sourceFileIconType(entry: Pick<FileEntry,"name"|"type">):SourceF
   if(ext.endsWith("rtf"))return "richtext";
   if(matchesSourceKind(entry,"text"))return "text";
   if(matchesSourceKind(entry,"program")){
-    const lower=entry.name.toLowerCase();
-    const program=sourcePrograms.find(p=>p.installPath?.split("/").pop()?.toLowerCase()===lower);
+    const program=sourceInstalledProgramByName(entry.name);
     return program?.id??"executable";
   }
   if(ext==="zip")return "zip";
