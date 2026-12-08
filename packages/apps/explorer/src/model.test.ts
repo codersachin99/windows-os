@@ -202,6 +202,31 @@ describe("read-only Guest ZIP navigation history",()=>{
     const archive=await createSourceGuestArchive(fs,folder,[folder+"/Nested"]);
     return {fs,folder,archive,bytes};
   }
+  it("starts an independent ZIP session with no preceding folder history",async()=>{
+    const {fs,folder,archive,bytes}=await fixture();
+    const parent=new ExplorerSession(fs,folder);
+    await parent.refresh();
+    const child=new ExplorerSession(fs,archive,undefined,undefined,true);
+    expect(child.snapshot()).toMatchObject({path:archive,archiveRoot:archive,busy:true,canGoBack:false,canGoForward:false});
+    await child.refresh();
+    expect(child.visible().map(e=>e.name)).toEqual(["Nested"]);
+    await child.back();
+    expect(child.snapshot().path).toBe(archive);
+    await child.open(archive+"/Nested");
+    expect(child.readArchiveMemberBytes(archive+"/Nested/Bytes.bin")).toEqual(bytes);
+    await child.back();
+    expect(child.snapshot()).toMatchObject({path:archive,canGoBack:false,canGoForward:true});
+    await child.up();
+    expect(child.snapshot().path).toBe(folder);
+    expect(child.snapshot().archiveRoot).toBeUndefined();
+    await child.back();
+    expect(child.snapshot().archiveRoot).toBe(archive);
+    child.close();
+    expect(parent.snapshot()).toMatchObject({path:folder,canGoBack:false});
+    expect(parent.visible().some(e=>e.uri===archive)).toBe(true);
+    parent.close();
+    expect(()=>new ExplorerSession(fs,archive,folder,undefined,true)).toThrow("Invalid initial ZIP location");
+  });
   it("opens ZIP explicitly, visits nested folders, restores history and exits with Up",async()=>{
     const {fs,folder,archive,bytes}=await fixture();
     const explorer=new ExplorerSession(fs,folder);
