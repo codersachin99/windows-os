@@ -3492,3 +3492,53 @@ test("WordPad source markup adapter retains rich text without activating importe
   expect(await page.evaluate(()=>Reflect.get(window,"wordpadImportRan"))).toBeUndefined();
   expect(requests).toBe(0);
 });
+
+
+test("WordPad editor preserves selection for formatting and safely serializes edits",async({page})=>{
+  await page.goto("/?theme=winvista");
+  await page.evaluate(async modulePath=>{
+    const {mountWordpadEditorFixture}=await import(modulePath);
+    mountWordpadEditorFixture();
+  },"/@fs"+process.cwd().replace(/\\/g,"/")+"/tests/e2e/fixtures/wordpad-editor.tsx");
+  const editor=page.getByRole("textbox",{name:"WordPad document"});
+  const snapshot=page.locator("[data-test-wordpad-snapshot]");
+  await page.getByRole("button",{name:"Load fixture"}).click();
+  await expect(editor).toHaveText("Alpha Beta");
+  await expect(snapshot).toHaveAttribute("data-omitted","true");
+  await expect(editor.locator("script")).toHaveCount(0);
+  await editor.evaluate(node=>{
+    node.focus();
+    const range=document.createRange();
+    range.setStart(node.querySelector("p")!.firstChild!,0);
+    range.setEnd(node.querySelector("p")!.firstChild!,5);
+    const selection=window.getSelection()!;
+    selection.removeAllRanges();selection.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+  });
+  await page.getByRole("button",{name:"Bold selection"}).click();
+  const bold=editor.locator("b,strong,span[style*='font-weight']").filter({hasText:"Alpha"});
+  await expect(bold).toBeVisible();
+  await expect(snapshot).toContainText(/font-weight|<b>|<strong>/);
+  await expect(snapshot).toHaveAttribute("data-omitted","false");
+  await editor.evaluate(node=>{
+    node.focus();
+    const range=document.createRange();
+    range.selectNodeContents(node);range.collapse(false);
+    const selection=window.getSelection()!;
+    selection.removeAllRanges();selection.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+    const clipboardData=new DataTransfer();
+    clipboardData.setData("text/plain","<img src=x onerror=alert(1)>");
+    clipboardData.setData("text/html",'<img src="https://wordpad-import.invalid/pixel">');
+    node.dispatchEvent(new ClipboardEvent("paste",{clipboardData,bubbles:true,cancelable:true}));
+  });
+  await expect(editor).toContainText("<img src=x onerror=alert(1)>");
+  await expect(editor.locator("img")).toHaveCount(0);
+  await expect(snapshot).toContainText("&lt;img");
+  const before=await editor.innerHTML();
+  await page.getByRole("button",{name:"Toggle read only"}).click();
+  await expect(editor).toHaveAttribute("contenteditable","false");
+  await page.getByRole("button",{name:"Insert text"}).click();
+  expect(await editor.innerHTML()).toBe(before);
+  expect(await page.evaluate(()=>Reflect.get(window,"wordpadEditorRan"))).toBeUndefined();
+});
