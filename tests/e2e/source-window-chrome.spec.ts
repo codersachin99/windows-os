@@ -3542,3 +3542,44 @@ test("WordPad editor preserves selection for formatting and safely serializes ed
   expect(await editor.innerHTML()).toBe(before);
   expect(await page.evaluate(()=>Reflect.get(window,"wordpadEditorRan"))).toBeUndefined();
 });
+
+
+test("WordPad Home ribbon connects supported formatting to the editor",async({page})=>{
+  await page.goto("/?theme=winvista");
+  await page.evaluate(async modulePath=>{
+    const {mountWordpadEditorFixture}=await import(modulePath);
+    mountWordpadEditorFixture();
+  },"/@fs"+process.cwd().replace(/\\/g,"/")+"/tests/e2e/fixtures/wordpad-editor.tsx");
+  await page.getByRole("button",{name:"Load fixture"}).click();
+  const editor=page.getByRole("textbox",{name:"WordPad document"});
+  const ribbon=page.locator("[data-test-wordpad-ribbon]");
+  const snapshot=page.locator("[data-test-wordpad-snapshot]");
+  await expect(ribbon.locator(".wordpad-ribbon__label")).toHaveText(["Clipboard","Font","Paragraph","Insert"]);
+  await expect(ribbon.getByRole("button",{name:"View",exact:true})).toHaveCount(0);
+  await ribbon.getByRole("button",{name:"File",exact:true}).click();
+  await expect(ribbon.locator(".wordpad-ribbon__file button")).toHaveCount(5);
+  await ribbon.getByRole("button",{name:"Home",exact:true}).click();
+  const selectAll=()=>editor.evaluate(node=>{
+    node.focus();
+    const range=document.createRange();range.selectNodeContents(node);
+    const selection=window.getSelection()!;
+    selection.removeAllRanges();selection.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+  });
+  await selectAll();
+  await ribbon.getByRole("button",{name:"Bold",exact:true}).click();
+  await expect(snapshot).toContainText(/font-weight|<b>|<strong>/);
+  await selectAll();
+  await ribbon.getByRole("combobox",{name:"Font family"}).selectOption("Arial");
+  await expect(snapshot).toContainText(/font-family:\s*Arial/i);
+  await selectAll();
+  await ribbon.getByLabel("Text color",{exact:true}).fill("#ff0000");
+  await expect(snapshot).toContainText(/color:\s*(rgb\(255, 0, 0\)|#ff0000)/i);
+  await selectAll();
+  await ribbon.getByRole("button",{name:"Align center",exact:true}).click();
+  await expect(snapshot).toContainText(/text-align:\s*center/);
+  await expect(editor).toHaveText("Alpha Beta");
+  await expect(snapshot).toHaveAttribute("data-omitted","false");
+  await expect(ribbon.getByRole("combobox",{name:"Font size"})).toBeDisabled();
+  await expect(ribbon.getByRole("button",{name:"Picture",exact:true})).toBeDisabled();
+});
