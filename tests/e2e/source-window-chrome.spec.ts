@@ -3583,3 +3583,66 @@ test("WordPad Home ribbon connects supported formatting to the editor",async({pa
   await expect(ribbon.getByRole("combobox",{name:"Font size"})).toBeDisabled();
   await expect(ribbon.getByRole("button",{name:"Picture",exact:true})).toBeDisabled();
 });
+
+
+test("WordPad document workflow preserves partial imports and guards unsaved changes",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await expect(page.locator('[data-test-desktop-icon="computer"]')).toBeVisible();
+  const modulePath="/@fs"+process.cwd().replace(/\\/g,"/")+"/tests/e2e/fixtures/wordpad-workflow.tsx";
+  await page.evaluate(async path=>{const mod=await import(path);await mod.mountWordpadWorkflowFixture();},modulePath);
+  const app=page.locator("[data-test-wordpad]");
+  const editor=app.getByRole("textbox",{name:"WordPad document"});
+  const title=page.locator("[data-test-wordpad-workflow-title]");
+  const file=async(name:RegExp)=>{
+    await app.getByRole("button",{name:"File",exact:true}).click();
+    await app.locator(".wordpad-ribbon__file").getByRole("button",{name}).click();
+  };
+  const read=async(name:string)=>page.evaluate(async({path,name})=>{
+    const mod=await import(path);return mod.readWordpadWorkflowFile(name);
+  },{path:modulePath,name});
+  await expect(editor).toHaveText("Original");
+  await expect(title).toHaveText("Original.rtf - WordPad");
+  await expect(app.getByRole("status")).toContainText("Save a copy");
+  await editor.fill("Edited copy");
+  await file(/^Save\s*Alt\+S$/);
+  const dialog=app.getByRole("dialog",{name:"Save As"});
+  await expect(dialog).toBeVisible();
+  await dialog.getByLabel("File name:").fill("SavedCopy.rtf");
+  await dialog.getByRole("button",{name:"Save",exact:true}).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(title).toHaveText("SavedCopy.rtf - WordPad");
+  expect(await read("Original.rtf")).toContain("<img");
+  expect(await read("Original.rtf")).toContain("<strong>Original</strong>");
+  expect(await read("SavedCopy.rtf")).toContain("Edited copy");
+  expect(await read("SavedCopy.rtf")).not.toContain("<img");
+  await expect(app.getByRole("status")).toHaveCount(0);
+  await editor.fill("Unsaved text");
+  await file(/^New/);
+  const confirm=app.getByRole("alertdialog",{name:"Save WordPad changes"});
+  await expect(confirm).toBeVisible();
+  await confirm.getByRole("button",{name:"Cancel",exact:true}).click();
+  await expect(editor).toHaveText("Unsaved text");
+  await file(/^New/);
+  await confirm.getByRole("button",{name:"No",exact:true}).click();
+  await expect(title).toHaveText("Document - WordPad");
+  await expect(editor).toHaveText("");
+  await file(/^Open/);
+  const open=app.getByRole("dialog",{name:"Open",exact:true});
+  await open.getByLabel("File name:").fill("Genuine.rtf");
+  await open.getByRole("button",{name:"Open",exact:true}).click();
+  await expect(open.getByRole("alert")).toContainText("Standard RTF import");
+  await open.getByRole("button",{name:"Cancel",exact:true}).click();
+  await expect(title).toHaveText("Document - WordPad");
+  await file(/^Open/);
+  await open.getByLabel("File name:").fill("SavedCopy.rtf");
+  await open.getByRole("button",{name:"Open",exact:true}).click();
+  await expect(open).toHaveCount(0);
+  await expect(editor).toHaveText("Edited copy");
+  await editor.fill("Updated copy");
+  await file(/^Save\s*Alt\+S$/);
+  await expect.poll(()=>read("SavedCopy.rtf")).toContain("Updated copy");
+  await file(/^Exit/);
+  await expect(page.locator("[data-test-wordpad-workflow-closed]")).toBeVisible();
+});
