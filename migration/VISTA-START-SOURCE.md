@@ -2097,3 +2097,29 @@ changes. No duplicate run while the preceding run was active.
 Next: verify combined checkpoint, then original Chrome window
 reuse, PDF viewer audit, WordPad/RTF and installed executable
 and ZIP lifecycle parity. Main and frozen source unchanged.
+
+
+## Chrome lifecycle CI and Explorer Escape/search focus repair
+
+CI 48010629626 on 1b2bed3 (job 147287401984) passed TypeScript,
+unit tests, source/artwork/Contacts audits and Vite build. Both
+new Chrome window reuse browser cases passed; overall focused
+Chromium 269 passed, four skipped, one desktop failure in the
+existing Vista archive round-trip test at search clear (original
+file locator missing). Mobile archive test passed. The failed
+run does not establish the underlying cause. Inspection found
+a plausible independent race: Escape schedules row focus on
+requestAnimationFrame, which could steal focus from a later
+search input action. Commit 7ebb7fd captures the originating
+row/menu/focus at dismissal and restores focus only if still
+unclaimed and no new menu is present. Commit 4b22b63 adds a
+deterministic same-event-turn focus handoff regression and
+explicit menu closure, empty search and restored Documents
+breadcrumb assertions to the archive round-trip. No archive
+format or file mutation semantics changed. Request focused CI
+to validate this hypothesis and the complete accumulated head;
+do not declare the failed archive case fixed until verified.
+Next: remaining installed executable, ZIP lifecycle and
+WordPad/RTF source parity; PDFJS assets remain unlocated and
+paired visual acceptance outstanding. Main and frozen source
+unchanged.
