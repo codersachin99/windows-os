@@ -42,18 +42,21 @@ export class ExplorerSession {
   private selectionAnchor:string|null=null;
   private archive:SourceGuestZipDirectory|null=null;
 
-  constructor(private readonly filesystem: VirtualFileStore, path = "/", rootPath?: string, initialQuery?:ExplorerVirtualQuery) {
+  constructor(private readonly filesystem: VirtualFileStore, path = "/", rootPath?: string, initialQuery?:ExplorerVirtualQuery, initialArchive=false) {
     const initial = normalizeFileUri(path);
     this.rootPath = rootPath ? normalizeFileUri(rootPath) : null;
     if (this.rootPath && initial !== this.rootPath && !initial.startsWith(this.rootPath + "/")) {
       throw new FileStoreError("EINVAL", "Explorer path is outside its hoisted root");
     }
+    if(initialArchive&&(this.rootPath||initialQuery||initial!==path))
+      throw new FileStoreError("EINVAL","Invalid initial ZIP location");
+    const archiveRoot=initialArchive?initial:undefined;
     const query=initialQuery?this.validateSearchQuery(initialQuery):undefined;
-    this.paths = [{path:initial,query}];
+    this.paths = [{path:initial,query,archiveRoot}];
     this.state = {
-      path: initial, items: [], selected: [], search: query?.text??"",
+      path: initial, archiveRoot, items: [], selected: [], search: query?.text??"",
       ...this.virtualState(query), viewMode: "tiles",
-      busy: false, error: null, canGoBack: false, canGoForward: false
+      busy: initialArchive, error: null, canGoBack: false, canGoForward: false
     };
 
   }
