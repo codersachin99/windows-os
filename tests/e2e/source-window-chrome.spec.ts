@@ -3463,3 +3463,32 @@ test("Vista Explorer resolves original installed executable and CPL names withou
   await expect(page.locator('[data-test-window="notepad"] .cm-content')).toContainText("Inert Guest fixture");
   await close("notepad");
 });
+
+
+test("WordPad source markup adapter retains rich text without activating imported content",async({page})=>{
+  await page.goto("/?theme=winvista");
+  let requests=0;
+  await page.route("https://wordpad-import.invalid/**",route=>{requests++;return route.abort();});
+  const result=await page.evaluate(async modulePath=>{
+    const {sourceWordpadMarkup,sourceWordpadPlainTextMarkup}=await import(modulePath);
+    const input='<p style="text-align: center; line-height: 1.15; margin-bottom: 10pt"><strong>Résumé</strong> <em>বাংলা</em> <span style="color: rgb(1, 2, 3); font-size: 12pt">text</span></p><ol class="wordpad__editor-list" style="list-style-type: upper-roman"><li><p>Item</p></li></ol>';
+    const safe=sourceWordpadMarkup(input);
+    const hostile=sourceWordpadMarkup(input+'<p onclick="window.wordpadImportRan=true" style="position: fixed; background-image: url(https://wordpad-import.invalid/pixel)">Safe text</p><script>window.wordpadImportRan=true</script><img src="https://wordpad-import.invalid/img" onerror="window.wordpadImportRan=true"><svg onload="window.wordpadImportRan=true"></svg><a href="https://wordpad-import.invalid/link">Link text</a><iframe src="https://wordpad-import.invalid/frame"></iframe>');
+    const host=document.createElement("div");
+    host.dataset.testWordpadImport="";host.innerHTML=hostile.html;document.body.append(host);
+    return {safe,hostile,roundtrip:sourceWordpadMarkup(safe.html),plain:sourceWordpadPlainTextMarkup("<script>literal</script>\n\nSecond line")};
+  },"/@fs"+process.cwd().replace(/\\/g,"/")+"/packages/apps/wordpad/src/markup.ts");
+  expect(result.safe.omitted).toBe(false);
+  expect(result.roundtrip).toEqual(result.safe);
+  expect(result.hostile.omitted).toBe(true);
+  expect(result.hostile.html).not.toMatch(/onclick|<script|<img|<svg|<iframe|href=|position:|background-image:/i);
+  const host=page.locator("[data-test-wordpad-import]");
+  await expect(host.locator("strong")).toHaveText("Résumé");
+  await expect(host.locator("em")).toHaveText("বাংলা");
+  await expect(host.locator("ol")).toHaveCSS("list-style-type","upper-roman");
+  await expect(host).toContainText("Safe text");
+  await expect(host).toContainText("Link text");
+  expect(result.plain).toBe("<p>&lt;script&gt;literal&lt;/script&gt;</p><p><br></p><p>Second line</p>");
+  expect(await page.evaluate(()=>Reflect.get(window,"wordpadImportRan"))).toBeUndefined();
+  expect(requests).toBe(0);
+});
