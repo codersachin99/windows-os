@@ -43,6 +43,8 @@ export interface DesktopWindow {
   id: string;
   appId: string;
   file?: { path: string };
+  /** Ordered local file launches for an existing Chrome window. */
+  chromeFileRequests?: readonly string[];
   title: string;
   icon: string;
   x: number;
