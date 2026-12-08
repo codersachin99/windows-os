@@ -1,0 +1,1 @@
+export {WordpadApp} from "./WordpadApp";
