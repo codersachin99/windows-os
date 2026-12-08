@@ -73,6 +73,7 @@ interface ExplorerAppProps {
   onOpenTextFile(path: string): void;
   onOpenPhotoFile?(path: string): void;
   onOpenMediaFile?(path: string): void;
+  onOpenHtmlFile?(path: string): void;
   onLaunchSourceProgram?(programId: string): boolean;
   initialPath?: string;
   recycleBinPath?: string;
@@ -148,7 +149,7 @@ function VistaDiskGroup({name,count,children}:{name:string;count:number;children
 }
 
 export function ExplorerApp({
-  onOpenTextFile, onOpenPhotoFile, onOpenMediaFile, onLaunchSourceProgram, initialPath, recycleBinPath, onOpenFind,
+  onOpenTextFile, onOpenPhotoFile, onOpenMediaFile, onOpenHtmlFile, onLaunchSourceProgram, initialPath, recycleBinPath, onOpenFind,
   onClose, theme = "win7"
 }: ExplorerAppProps) {
   const classicSearchStyle = sourceExplorerSearchStyle(theme);
@@ -436,6 +437,9 @@ export function ExplorerApp({
       matchesSourceKind({name:getFileName(path),type:"file"},"video")) {
       if(onOpenMediaFile) onOpenMediaFile(path);
       else setMessage("Windows Media Player is unavailable.");
+    } else if (matchesSourceKind({name:getFileName(path),type:"file"},"webpage")) {
+      if(onOpenHtmlFile) onOpenHtmlFile(path);
+      else setMessage("Chrome is unavailable.");
     } else if (/\.lnk$/i.test(path)) {
       void execute(async () => {
         const text=await readSourceShortcutText(fileStore,path);
