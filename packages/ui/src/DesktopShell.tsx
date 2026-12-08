@@ -182,7 +182,7 @@ function ApplicationContent({
     onTitleChange={title => dispatch({ type: "SET_WINDOW_TITLE", id: windowId, title })}
     onRegisterClose={handler => registerClose(windowId, handler)} />;
   if (appId === "ie") return <InternetExplorerApp />;
-  if (appId === "chrome") return <ChromeApp onClose={() => dispatch({type:"CLOSE_WINDOW",id:windowId})} />;
+  if (appId === "chrome") return <ChromeApp initialFilePath={filePath} onClose={() => dispatch({type:"CLOSE_WINDOW",id:windowId})} />;
   if (appId === "player") return <PlayerApp initialFilePath={filePath} systemVolume={guestAudio.volume} systemMuted={guestAudio.muted}
     onClose={() => dispatch({ type:"CLOSE_WINDOW", id:windowId })}
     onRegisterClose={handler => registerClose(windowId,handler)} />;
@@ -246,6 +246,10 @@ function ApplicationContent({
     onOpenMediaFile={path => {
       const app = appRegistry.get("player");
       if (app) dispatch({ type: "OPEN_APP", app, file: { path } });
+    }}
+    onOpenHtmlFile={path => {
+      const app=appRegistry.get("chrome");
+      if(app)dispatch({type:"OPEN_APP",app,file:{path}});
     }}
     onLaunchSourceProgram={programId => {
       const app = appRegistry.get(programId);
