@@ -34,3 +34,21 @@ describe("pinned Media Player 9b15 contracts",()=>{
     expect(sourcePlayerShowsAllControls(400)).toBe(true);
   });
 });
+
+
+describe("source media extension loading",()=>{
+  it.each([
+    ["sample.WMA","music","audio/x-ms-wma"],["sample.mid","music","audio/midi"],
+    ["sample.ogm","videos","video/ogg"],["sample.mpg","videos","video/mpeg"],
+    ["sample.MPEG","videos","video/mpeg"],["sample.wmv","videos","video/x-ms-wmv"]
+  ] as const)("recognizes %s without promising codec support",(name,kind,mime)=>{
+    expect(sourcePlayerKind(name)).toBe(kind);
+    expect(sourcePlayerMime(name)).toBe(mime);
+  });
+  it("does not treat extensionless paths or inherited object properties as formats",()=>{
+    for(const name of ["mp3","/folder.mp3/wav","file.constructor","file.__proto__","file.custommp3"]){
+      expect(sourcePlayerKind(name)).toBeNull();
+      expect(sourcePlayerMime(name)).toBeNull();
+    }
+  });
+});
