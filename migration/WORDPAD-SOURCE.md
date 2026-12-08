@@ -36,3 +36,30 @@ Unit tests cover original initial state, clean semantics, UTF-8
 legacy HTML in .rtf/.txt, plain text, malformed/binary input, size
 limit and non-destructive true RTF rejection. No runtime app or
 association is registered by this slice. Tests are pending CI.
+
+
+## Rich-text import/serialization foundation and combined verification
+
+CI 48066271361 on dbe2087 (job 147477005763) completed SUCCESS.
+The installed EXE/CPL association checkpoint is verified.
+
+Frozen WordPad uses Tiptap text styles, paragraph alignment/spacing,
+custom orderedList with wordpad__editor-list class and list-style-type,
+and rich inline marks. The new markup adapter reconstructs a separate
+allowlisted tree from an inert template; it preserves safe inline and
+paragraph formatting, supported lists and text, but removes executable
+elements, foreign namespaces, resource-bearing elements and attributes,
+arbitrary CSS, and unknown controls. An omission flag records unsupported
+content, which must be surfaced before future overwrite actions. Plain
+text has a separate escaped paragraph conversion. This is a subset of
+source markup, not full Tiptap schema or image/link support. No live
+editor, save workflow or application registration yet.
+Added unit tests for formatting constraints and a Chromium test of the
+actual adapter via the Vite development module, safe formatting and
+idempotence, hostile markup, plain text escaping and no remote fetch.
+Request one focused CI on accumulated ZIP separate-window and WordPad
+document/markup foundations now that prior executable CI completed.
+Next: integrate the native editing surface, guarded save workflow,
+ribbon controls and application registration. Full paired visual
+acceptance and PDF viewer integration remain outstanding. Main and
+frozen source unchanged.
