@@ -3456,7 +3456,8 @@ test("Vista Explorer resolves original installed executable and CPL names withou
   await row("SYSDM.CPL").dblclick();
   await close("system");
   await row("WORDPAD.EXE").dblclick();
-  await expect(win.getByRole("alert")).toContainText("WordPad application has not been migrated yet.");
+  await expect(page.locator('[data-test-window="wordpad"]').getByRole("textbox",{name:"WordPad document"})).toHaveText("");
+  await close("wordpad");
   await row("UnknownGuest.exe").dblclick();
   await expect(win.getByRole("alert")).toContainText("No original application association");
   await row("notepad.exe.txt").dblclick();
@@ -3645,4 +3646,44 @@ test("WordPad document workflow preserves partial imports and guards unsaved cha
   await expect.poll(()=>read("SavedCopy.rtf")).toContain("Updated copy");
   await file(/^Exit/);
   await expect(page.locator("[data-test-wordpad-workflow-closed]")).toBeVisible();
+});
+
+
+test("Vista Explorer opens legacy rich-text documents in real WordPad and guards titlebar close",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const fixtures=[
+    {name:"GuestRich.RTF",content:"<p><strong>Original rich text</strong></p>"},
+    {name:"GuestStandard.rtf",content:"{\\rtf1\\ansi Standard RTF}"}
+  ];
+  await win.locator('input[aria-label="Upload files"]').setInputFiles(fixtures.map(f=>({
+    name:f.name,mimeType:"application/octet-stream",buffer:Buffer.from(f.content)
+  })));
+  const row=(name:string)=>win.locator('[data-test-explorer-item="'+name+'"]');
+  const app=page.locator('[data-test-window="wordpad"]');
+  const editor=app.getByRole("textbox",{name:"WordPad document"});
+  await row(fixtures[0].name).click({button:"right"});
+  await win.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Open",exact:true}).click();
+  await expect(editor.locator("strong")).toHaveText("Original rich text");
+  await editor.fill("Edited Guest document");
+  await app.locator('[data-source-window-control="close"]').click();
+  const confirm=app.getByRole("alertdialog",{name:"Save WordPad changes"});
+  await expect(confirm).toBeVisible();
+  await confirm.getByRole("button",{name:"Cancel",exact:true}).click();
+  await expect(editor).toHaveText("Edited Guest document");
+  await app.locator('[data-source-window-control="close"]').click();
+  await confirm.getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(app).toHaveCount(0);
+  await row(fixtures[0].name).dblclick();
+  await expect(editor).toHaveText("Edited Guest document");
+  await app.locator('[data-source-window-control="close"]').click();
+  await expect(app).toHaveCount(0);
+  await row(fixtures[1].name).dblclick();
+  await expect(app.getByRole("alert")).toContainText("Standard RTF import");
+  await app.locator('[data-source-window-control="close"]').click();
+  await expect(app).toHaveCount(0);
 });
