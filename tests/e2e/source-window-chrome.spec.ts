@@ -3189,3 +3189,48 @@ test("Vista source Notepad associations open real uploaded UTF-8 documents",asyn
     await expect(notepad).toHaveCount(0);
   }
 });
+
+
+test("Vista original media associations deliver Guest bytes to the real Player",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const fixtures=[
+    {name:"SourceAudio.WMA",kind:"audio",mime:"audio/x-ms-wma"},
+    {name:"SourceAudio.mid",kind:"audio",mime:"audio/midi"},
+    {name:"SourceVideo.ogm",kind:"video",mime:"video/ogg"},
+    {name:"SourceVideo.mpg",kind:"video",mime:"video/mpeg"},
+    {name:"SourceVideo.MPEG",kind:"video",mime:"video/mpeg"},
+    {name:"SourceVideo.wmv",kind:"video",mime:"video/x-ms-wmv"}
+  ];
+  // Deliberately invalid media bytes: verify association and transfer, not
+  // availability of browser codecs or fabricated successful playback.
+  const bytes=[0,253,128,65,10];
+  await win.locator('input[aria-label="Upload files"]').setInputFiles(
+    fixtures.map(({name})=>({name,mimeType:"application/octet-stream",buffer:Buffer.from(bytes)}))
+  );
+  for(const [index,fixture] of fixtures.entries()){
+    const row=win.locator('[data-test-explorer-item="'+fixture.name+'"]');
+    await expect(row).toBeVisible();
+    if(index===0){
+      await row.click({button:"right"});
+      await win.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Open",exact:true}).click();
+    }else await row.dblclick();
+    const player=page.locator('[data-test-window="player"]');
+    await expect(player.locator("[data-test-player-row]")).toContainText(fixture.name);
+    const media=player.locator('[data-test-player-'+fixture.kind+']');
+    await expect(media).toHaveAttribute("src",/^blob:/);
+    const payload=await media.evaluate(async node=>{
+      const response=await fetch((node as HTMLMediaElement).src);
+      const blob=await response.blob();
+      return {mime:blob.type,bytes:Array.from(new Uint8Array(await blob.arrayBuffer()))};
+    });
+    expect(payload).toEqual({mime:fixture.mime,bytes});
+    await expect(player.getByRole("alert")).toContainText(/Browser cannot decode this (audio|video) format/);
+    await player.locator('[data-source-window-control="close"]').click();
+    await expect(player).toHaveCount(0);
+  }
+});
