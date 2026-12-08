@@ -147,3 +147,28 @@ Request combined focused verification after prior run completed.
 Next: verify workflow and ribbon, register app + RTF association,
 then complete remaining source formatting and visual acceptance.
 Main and frozen reference unchanged; PDF viewer still pending.
+
+
+## WordPad shell registration and rich-text association
+
+CI 48089528046 on 270bc36 remained active at inspection:
+TypeScript, units, source/artwork/Contacts audits and Vite build
+passed, browser verification still in progress. Do not overlap CI.
+WordPad is now registered on the development branch as a real
+utility app with original artwork, provisional 760x540 resizable
+window geometry and Start Menu eligibility. Added package entry
+and TypeScript/Vite aliases. DesktopShell mounts WordpadApp and
+connects title updates, close handler registration and actual
+close. Explorer's original 4cca RTF suffix dispatch precedes
+ordinary text; installed executable resolution uses the already
+verified manifest resolver. No standard RTF parser introduced.
+Updated the earlier executable regression to expect real WordPad
+instead of an unmigrated-app error; added actual shell browser
+coverage for context Open, case-insensitive RTF, titlebar close
+Cancel/Save, persistence on reopen and standard RTF rejection.
+Start Menu eligibility is registered but its launch path has not
+yet been separately browser-tested in this slice. New registration
+and tests remain unverified until exact-head CI. Next: check prior
+CI, repair failures if any, verify accumulated head, complete
+font sizing/indentation/custom lists/spacing/date-time and visual
+parity. Main and frozen reference unchanged.
