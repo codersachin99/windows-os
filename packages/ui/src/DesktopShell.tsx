@@ -20,6 +20,7 @@ import {SourceMacOSDateTime} from "./SourceMacOSDateTime";
 import {SourceMacOSSpotlight} from "./SourceMacOSSpotlight";
 import { ContactsApp } from "@windows-os/apps/contacts";
 import { NotepadApp } from "@windows-os/apps/notepad";
+import { WordpadApp } from "@windows-os/apps/wordpad";
 import { CalculatorApp } from "@windows-os/apps/calculator";
 import { CmdApp } from "@windows-os/apps/cmd";
 import {
@@ -177,6 +178,10 @@ function ApplicationContent({
       dispatch({ type: "OPEN_APP", app });
       return true;
     }} />;
+  if (appId === "wordpad") return <WordpadApp theme={theme} initialFilePath={filePath}
+    onClose={() => dispatch({type:"CLOSE_WINDOW",id:windowId})}
+    onTitleChange={title => dispatch({type:"SET_WINDOW_TITLE",id:windowId,title})}
+    onRegisterClose={handler => registerClose(windowId,handler)} />;
   if (appId === "notepad") return <NotepadApp initialFilePath={filePath}
     onClose={() => dispatch({ type: "CLOSE_WINDOW", id: windowId })}
     onTitleChange={title => dispatch({ type: "SET_WINDOW_TITLE", id: windowId, title })}
@@ -251,6 +256,10 @@ function ApplicationContent({
     onOpenMediaFile={path => {
       const app = appRegistry.get("player");
       if (app) dispatch({ type: "OPEN_APP", app, file: { path } });
+    }}
+    onOpenRichTextFile={path=>{
+      const app=appRegistry.get("wordpad");
+      if(app)dispatch({type:"OPEN_APP",app,file:{path}});
     }}
     onOpenHtmlFile={path => {
       const app=appRegistry.get("chrome");
