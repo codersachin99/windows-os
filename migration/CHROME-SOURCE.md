@@ -29,3 +29,29 @@
 - Source local virtual PDF/HTML browser, fullscreen/browser-native integration, plugin `xframe` events, the offline T-Rex JavaScript game, exact website embedding behavior, complete error page, all themes and true pixel parity remain unimplemented or unverified.
 - This is not a native Chrome installation. Browser iframe CSP and `X-Frame-Options` can prohibit remote website display. No bypass is attempted.
 - **Full opt-in CI #43577115840 SUCCESS** at commit `ac1bc402`: 289/289 Vitest across 57 files, 294/294 desktop/mobile Playwright, 43/43 source-art audits, TypeScript, Contacts and Vite production build. This verifies implemented Chrome features, **not** complete original feature/pixel parity. Draft PR #1 remains unmerged, `main` unchanged, no product release.
+
+
+## Frozen 26b9f0ce local HTML association slice
+
+Original computer.js openFile delegates 4cca.b HTML/HTM and PDF to
+Chrome. Frozen chrome.js openFile adds a tab; loadFile sets the filename
+title, reads the local VFS file, then assigns HTML srcdoc or invokes
+PDFObject with the bundled PDFJS viewer fallback. React now routes
+source webpage suffixes from Explorer to Chrome via the existing shell
+OPEN_APP file payload. Within that window, add a filename tab next to
+the blank tab and seed local history. Read actual Guest VFS bytes,
+validate canonical system-drive path, exclude trash, reject missing
+or directory entries and use a strict UTF-8 static preview up to 2 MiB.
+Inert template parsing retains allowlisted structural HTML elements
+only, strips every attribute and active/resource element, and uses
+an empty sandbox and restrictive CSP. This is deliberately a safer
+static rendering adapter, not identical active HTML, CSS, link or
+relative-resource execution. No actual host file URL access, arbitrary
+blob URL input, or external fetch is added. PDF and the original
+PDFJS viewer fallback remain unported. Existing window opening policy
+remains unchanged (new Chrome window per association, not reuse of an
+already-open Chrome window). Added model route/history regression and
+Vista browser tests for real HTML/HTM uploads, static Unicode rendering,
+blocked external requests/active content and Home/Back/Reload.
+These tests are unexecuted until focused CI. Prior media checkpoint
+47989311024 was still in progress at inspection; avoid duplicate CI.
