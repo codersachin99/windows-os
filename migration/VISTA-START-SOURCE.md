@@ -2036,3 +2036,33 @@ Next: exact source media predicate, safe Chrome/WordPad association
 and source executable/extensionless/ZIP lifecycle audit. No unsafe
 host launch or fake association added. Full paired visuals remain
 outstanding. Main and frozen reference unchanged.
+
+
+## Verified Notepad associations and source media dispatch
+
+CI 47970208950 on 3c927c5 (job 147154086672) completed SUCCESS:
+895 unit tests in 180 files, 262 focused browser cases passed and
+four skipped; TypeScript, source/artwork/Contacts audits and Vite
+build passed. The prior UTF-8 text association slice is verified.
+
+Frozen 4cca.b uses 0e9a.d/o audio/video predicates (de73 suffix
+patterns). Replace Explorer's narrower ad hoc regex with the
+existing matchesSourceKind music/video predicates. Add WMA/MID
+and OGM/MPG/MPEG/WMV to the real Player loader with local browser
+MIME hints. Exact final extension required by the loader, rather
+than treating an extensionless name as a format; reject inherited
+object properties in MIME lookup. Frozen player.js 9b15 load()
+uses exact de73 list membership after association and probes WebM
+metadata for audio/video; that WebM probe is still pending.
+React keeps case-insensitive exact loader matching and existing
+OGA/M4V explicit-loader compatibility, but Explorer no longer
+associates those two non-source extensions. Full source dialog
+filters, picture formats and automatic playback remain separate
+work. Added unit checks for six media formats and invalid names;
+Vista browser context/double-click regression checks real Guest
+blob bytes, MIME and browser decoding error on deliberately
+invalid data. This is association/load acceptance, not codec
+support or playback parity. Request focused CI on the new head.
+Next: verify this checkpoint, then safe Chrome HTML/PDF association,
+WebM detection, WordPad and remaining Computer lifecycle work.
+Paired visuals remain outstanding; main/frozen source unchanged.
