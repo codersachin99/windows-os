@@ -230,6 +230,11 @@ function ApplicationContent({
   if (appId === "bin") return <RecycleBinApp theme={theme}
     onClose={() => onRequestCloseWindow(windowId)} />;
   if (appId === "computer") return <ExplorerApp theme={theme} initialPath={filePath}
+    initialArchive={windows.find(win=>win.id===windowId)?.file?.archive===true}
+    onOpenArchive={path=>{
+      const app=appRegistry.get("computer");
+      if(app)dispatch({type:"OPEN_APP",app,file:{path,archive:true}});
+    }}
     onClose={() => onRequestCloseWindow(windowId)}
     onOpenFind={scope => {
       const app = appRegistry.get("find");
