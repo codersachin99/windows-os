@@ -3316,3 +3316,52 @@ test("Vista WebM association selects real audio or video tracks using metadata",
   await broken.locator('[data-source-window-control="close"]').click();
   await expect(broken).toHaveCount(0);
 });
+
+
+test("Vista local Chrome opens reuse the existing window and retain independent tabs",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const fixtures=[{name:"FirstLocal.html",heading:"First local document"},{name:"SecondLocal.htm",heading:"Second local document"}];
+  await win.locator('input[aria-label="Upload files"]').setInputFiles(fixtures.map(f=>({
+    name:f.name,mimeType:"text/html",buffer:Buffer.from("<h1>"+f.heading+"</h1>")
+  })));
+  const open=async(name:string)=>{await win.locator('[data-test-explorer-item="'+name+'"]').dblclick();};
+  await open(fixtures[0].name);
+  const chrome=page.locator('[data-test-window="chrome"]');
+  const tabs=chrome.locator("[data-test-chrome-tab]");
+  const selected=chrome.locator(".source-chrome__tab.selected");
+  const frame=chrome.frameLocator("[data-test-chrome-local-html]");
+  const minimize=()=>chrome.locator('[data-source-window-control="minimize"]').click();
+  await expect(tabs).toHaveCount(2);
+  await expect(frame.getByRole("heading",{name:fixtures[0].heading})).toBeVisible();
+  await minimize();
+  await open(fixtures[1].name);
+  await expect(chrome).toHaveCount(1);
+  await expect(tabs).toHaveCount(3);
+  await expect(selected).toContainText(fixtures[1].name);
+  await expect(frame.getByRole("heading",{name:fixtures[1].heading})).toBeVisible();
+  await tabs.nth(1).locator(".source-chrome__tab-select").click();
+  await expect(frame.getByRole("heading",{name:fixtures[0].heading})).toBeVisible();
+  await chrome.getByRole("button",{name:"Home",exact:true}).click();
+  await expect(chrome.locator("[data-test-chrome-new-tab]")).toBeVisible();
+  await minimize();
+  await open(fixtures[1].name);
+  await expect(chrome).toHaveCount(1);
+  await expect(tabs).toHaveCount(4);
+  await expect(frame.getByRole("heading",{name:fixtures[1].heading})).toBeVisible();
+  await selected.locator('button[aria-label^="Close tab"]').click();
+  await expect(tabs).toHaveCount(3);
+  await tabs.nth(1).locator(".source-chrome__tab-select").click();
+  await expect(chrome.locator("[data-test-chrome-new-tab]")).toBeVisible();
+  await chrome.getByRole("button",{name:"Back",exact:true}).click();
+  await expect(frame.getByRole("heading",{name:fixtures[0].heading})).toBeVisible();
+  await chrome.locator('[data-source-window-control="close"]').click();
+  await expect(chrome).toHaveCount(0);
+  await open(fixtures[1].name);
+  await expect(tabs).toHaveCount(2);
+  await expect(frame.getByRole("heading",{name:fixtures[1].heading})).toBeVisible();
+});
