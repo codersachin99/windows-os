@@ -1,0 +1,112 @@
+import {useState,type ReactNode} from "react";
+import {legacySourceIconArtwork,sourceThemeProgramArt} from "@windows-os/assets";
+import type {ThemeId} from "@windows-os/contracts";
+import type {WordpadEditorHandle,WordpadCommand} from "./WordpadEditor";
+import "./WordpadRibbon.css";
+
+export type WordpadFileAction="new"|"open"|"save"|"save-as"|"exit";
+export interface WordpadRibbonProps{
+  theme:ThemeId;
+  editor:WordpadEditorHandle|null;
+  disabled?:boolean;
+  onFileAction?(action:WordpadFileAction):void;
+  onDateTime?():void;
+  onPaste?():void;
+  onError?(message:string):void;
+}
+// Frozen 42b0 Home only; font inventory/palettes still need the shared
+// bb45/2299 module audit. Use a bounded provisional system-font subset.
+const FONTS=["Calibri","Arial","Cambria","Courier New","Georgia","Lucida Console","Segoe UI","Times New Roman","Verdana"];
+const FILE_ACTIONS:[WordpadFileAction,string,string][]=[
+  ["new","New","Alt+N"],["open","Open","Alt+O"],["save","Save","Alt+S"],
+  ["save-as","Save as","Alt+Shift+S"],["exit","Exit","Alt+4"]
+];
+function RibbonGroup({label,children}:{label:string;children:ReactNode}){
+  return <section className="wordpad-ribbon__group" aria-label={label}>
+    <div className="wordpad-ribbon__commands">{children}</div>
+    <span className="wordpad-ribbon__label">{label}</span>
+  </section>;
+}
+export function WordpadRibbon({theme,editor,disabled=false,onFileAction,onDateTime,onPaste,onError}:WordpadRibbonProps){
+  const [fileOpen,setFileOpen]=useState(false);
+  const [font,setFont]=useState("Calibri");
+  const [color,setColor]=useState("#000000");
+  const [highlight,setHighlight]=useState("#ffff00");
+  const action=(command:()=>boolean)=>{
+    if(!command())onError?.("This editing command could not be applied.");
+  };
+  const command=(name:WordpadCommand)=>action(()=>editor?.command(name)??false);
+  const icon=(key:string,fallback:string)=>{
+    const original=legacySourceIconArtwork(key);
+    const path=sourceThemeProgramArt(theme,key)??(original.exactSourceArtwork?original.src:null);
+    return path?<img alt="" src={path}/>:<span aria-hidden="true">{fallback}</span>;
+  };
+  const button=(label:string,key:string,fallback:string,click?:()=>void)=>(
+    <button type="button" title={label} aria-label={label} disabled={disabled||!click}
+      onMouseDown={event=>event.preventDefault()} onClick={click}>{icon(key,fallback)}</button>
+  );
+  return <div className="wordpad-ribbon" data-test-wordpad-ribbon="">
+    <nav className="wordpad-ribbon__tabs" aria-label="WordPad ribbon tabs">
+      <button type="button" aria-expanded={fileOpen} disabled={disabled}
+        onClick={()=>setFileOpen(open=>!open)}>File</button>
+      <button type="button" aria-current="page" onClick={()=>setFileOpen(false)}>Home</button>
+    </nav>
+    {fileOpen?<div className="wordpad-ribbon__file" onKeyDown={event=>{if(event.key==="Escape")setFileOpen(false);}}>
+      <div aria-label="File commands">{FILE_ACTIONS.map(([id,label,shortcut])=><button type="button" key={id}
+        disabled={disabled||!onFileAction} onClick={()=>{setFileOpen(false);onFileAction?.(id);}}>
+        {label}<kbd>{shortcut}</kbd></button>)}</div>
+      <section aria-label="Recent documents">Recent documents</section>
+    </div>:<div className="wordpad-ribbon__home">
+      <RibbonGroup label="Clipboard">
+        {button("Paste","ribbon-paste","Paste",onPaste)}
+        {button("Cut","ribbon-cut","Cut",editor?()=>action(()=>editor.clipboard("cut")):undefined)}
+        {button("Copy","ribbon-copy","Copy",editor?()=>action(()=>editor.clipboard("copy")):undefined)}
+      </RibbonGroup>
+      <RibbonGroup label="Font">
+        <div className="wordpad-ribbon__row">
+          <select aria-label="Font family" value={font} disabled={disabled||!editor}
+            onChange={event=>{const value=event.target.value;setFont(value);action(()=>editor?.fontFamily(value)??false);}}>
+            {FONTS.map(value=><option key={value}>{value}</option>)}
+          </select>
+          <select aria-label="Font size" disabled value="11"><option>11</option></select>
+          {button("Grow font","ribbon-fontgrow","A+")}
+          {button("Shrink font","ribbon-fontshrink","A−")}
+        </div>
+        <div className="wordpad-ribbon__row">
+          {(["bold","italic","underline","strikeThrough","subscript","superscript"] as const).map((name,index)=>
+            <span key={name}>{button(["Bold","Italic","Underline","Strikethrough","Subscript","Superscript"][index],
+              "ribbon-font"+["bold","italic","underline","strike","sub","super"][index],
+              ["B","I","U","abc","x₂","x²"][index],editor?()=>command(name):undefined)}</span>)}
+          <label title="Highlight color">{icon("ribbon-fonthighlight","Highlight")}
+            <input type="color" aria-label="Highlight color" value={highlight} disabled={disabled||!editor}
+              onChange={event=>{const value=event.target.value;setHighlight(value);action(()=>editor?.highlightColor(value)??false);}}/>
+          </label>
+          <label title="Text color">{icon("ribbon-fontcolor","Color")}
+            <input type="color" aria-label="Text color" value={color} disabled={disabled||!editor}
+              onChange={event=>{const value=event.target.value;setColor(value);action(()=>editor?.textColor(value)??false);}}/>
+          </label>
+        </div>
+      </RibbonGroup>
+      <RibbonGroup label="Paragraph">
+        <div className="wordpad-ribbon__row">
+          {button("Decrease indent","ribbon-textdedent","←")}
+          {button("Increase indent","ribbon-textindent","→")}
+          {button("Bullet list","ribbon-textlist","•",editor?()=>command("insertUnorderedList"):undefined)}
+          {button("Numbered list","ribbon-textlist","1.",editor?()=>command("insertOrderedList"):undefined)}
+          {button("Line spacing","ribbon-textlineheight","↕")}
+        </div>
+        <div className="wordpad-ribbon__row">
+          {(["Left","Center","Right","Full"] as const).map((name,index)=><span key={name}>
+            {button(["Align left","Align center","Align right","Justify"][index],
+              "ribbon-text"+["left","center","right","justify"][index],["≡","≡","≡","≡"][index],
+              editor?()=>command(("justify"+name) as WordpadCommand):undefined)}</span>)}
+          {button("Paragraph dialog","ribbon-textdialog","…")}
+        </div>
+      </RibbonGroup>
+      <RibbonGroup label="Insert">
+        {button("Picture","photo","Picture")}
+        {button("Date and time","ribbon-datetime","Date",onDateTime)}
+      </RibbonGroup>
+    </div>}
+  </div>;
+}
