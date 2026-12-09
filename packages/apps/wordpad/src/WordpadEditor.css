@@ -29,3 +29,7 @@
 .wordpad__editor ol { list-style: decimal; }
 .wordpad__editor ul { list-style: disc; }
 .wordpad__editor li p { margin-bottom: 0; }
+
+/* Keep embedded raster pictures inside the document paper. Source resize
+ * handles and explicit aspect-ratio editing are a separate migration. */
+.wordpad__editor img { max-width:100%; object-fit:contain; }
