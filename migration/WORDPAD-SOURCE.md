@@ -317,3 +317,45 @@ focused CI once, now preceding run complete. Next: verify
 clipboard, then audit original picture insertion and safe
 Guest image persistence; toolbar selection states and paired
 visuals remain pending. No frozen source, main or release edits.
+
+
+## Verified clipboard checkpoint and embedded picture insertion
+
+CI 48224022577 on 19eefa6 (job 148031098639) completed
+SUCCESS: 942 unit tests in 186 files, 302 desktop/mobile
+Chromium tests passed, four skipped; other gates passed.
+Explicit toolbar Paste and keyboard-paste validation are verified.
+
+Frozen WordPad 42b0 handleOpenDialog/insertImage (24740–24870)
+selects Guest pictures and reads original bytes as Base64; Tiptap
+image extension (19200–19330) persists src, alt, title, width,
+height and source resize handles. New first slice supports
+canonical Base64 PNG and JPEG, 2 MiB per picture, dimensions
+up to 4096 per side/16 Mi pixels, signature/header validation
+and canonical Guest system disk paths outside Recycle Bin.
+New picture selection also requires successful browser decode.
+Imported HTML sanitizer reconstructs only validated embedded
+raster images, permits bounded width/height and text alt/title,
+removes all other attributes (including handlers and srcset)
+and still rejects remote URLs, SVG, invalid signatures and
+unsupported image types. Existing protected-import workflow
+applies to omissions. Picture ribbon opens shared Guest file
+dialog at Pictures, validates selected bytes, checks document
+byte budget, inserts at saved selection after unlock and
+guards against inactive window. Original encoded bytes are
+persisted in HTML. Added unit coverage with genuine PNG/JPEG
+fixtures and browser test of actual Guest dialog, invalid/SVG
+rejection, PNG insertion, decode and save/reopen.
+
+This is a deliberately bounded subset: original remaining
+image formats, filtered picker, image resize handles and
+aspect-ratio editing remain pending. Header validation of
+imported embedded images is not a full decoder validation;
+aggregate decoded image budget and performance of repeated
+large-image serialization need further hardening. Browser
+test covers PNG; JPEG header and byte tests are unit only.
+Request one focused exact-head CI now previous run completed.
+Next verify picture checkpoint, complete image budget/resize
+and selection-derived ribbon state, then paired visuals.
+Chrome PDF integration still pending. Main/frozen reference
+and releases unchanged.
