@@ -9,6 +9,7 @@ import {sourceWordpadPlainTextMarkup,type SourceWordpadMarkup} from "./markup";
 import {SOURCE_WORDPAD_INITIAL,SOURCE_WORDPAD_FILE_TYPES,readSourceWordpadDocument,
   writeSourceWordpadDocument,sourceWordpadDocumentPath,type SourceWordpadDocument} from "./document";
 import {sourceWordpadDateTimeOptions} from "./dateTime";
+import {readWordpadClipboard} from "./clipboard";
 import "./WordpadApp.css";
 
 interface WordpadAppProps{
@@ -26,6 +27,9 @@ const BLANK="<p><br></p>";
  * flag until a safe copy is saved; edits alone never clear that protection. */
 export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegisterClose}:WordpadAppProps){
   const editor=useRef<WordpadEditorHandle>(null);
+  const stage=useRef<HTMLDivElement>(null);
+  const clipboardEpoch=useRef(0);
+  const pendingPaste=useRef<string|null>(null);
   const [ready,setReady]=useState(false);
   const [doc,setDoc]=useState<SourceWordpadDocument>({...SOURCE_WORDPAD_INITIAL});
   const [baseline,setBaseline]=useState(BLANK);
@@ -68,7 +72,7 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
         finally{if(alive){busy.current=false;setWorking(false);}}
       })();
     }
-    return()=>{alive=false;busy.current=false;};
+    return()=>{alive=false;busy.current=false;clipboardEpoch.current++;pendingPaste.current=null;};
   },[initialFilePath]);
   useEffect(()=>{latest.current.onTitleChange(doc.fileName+" - WordPad");},[doc.fileName]);
   const edit=(value:SourceWordpadMarkup)=>{
@@ -136,15 +140,43 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
     const value=insertDate.current;insertDate.current=null;
     if(!editor.current?.insertText(value))setError("Date and time could not be inserted.");
   },[dialog,working]);
+  const isActiveWindow=()=>{
+    const frame=stage.current?.closest("[data-test-window-id]");
+    return !!stage.current&&(!frame||(frame.getAttribute("data-source-window-active")==="true"&&frame.hasAttribute("data-test-window")));
+  };
+  const paste=async()=>{
+    if(busy.current||dialog||!isActiveWindow())return;
+    const epoch=++clipboardEpoch.current;
+    busy.current=true;setWorking(true);setError("");
+    try{
+      // Call directly from the toolbar click while browser user activation
+      // is present; the app never reads the clipboard proactively.
+      const text=await readWordpadClipboard(navigator.clipboard);
+      if(epoch!==clipboardEpoch.current||!stage.current)return;
+      if(!isActiveWindow()){setError("Paste canceled because the window is no longer active.");return;}
+      if(text)pendingPaste.current=text;
+    }catch(cause){
+      if(epoch===clipboardEpoch.current&&stage.current)
+        setError(cause instanceof Error?cause.message:"Paste failed.");
+    }finally{
+      if(epoch===clipboardEpoch.current&&stage.current){busy.current=false;setWorking(false);}
+    }
+  };
+  useEffect(()=>{
+    if(dialog||working||pendingPaste.current===null)return;
+    const value=pendingPaste.current;pendingPaste.current=null;
+    if(!isActiveWindow()){setError("Paste canceled because the window is no longer active.");return;}
+    if(!editor.current?.insertText(value))setError("Clipboard text could not be inserted.");
+  },[dialog,working]);
   const key=(event:KeyboardEvent<HTMLDivElement>)=>{
     if(!event.altKey||event.ctrlKey||event.metaKey||dialog)return;
     const actions:Record<string,WordpadFileAction>={n:"new",o:"open",s:event.shiftKey?"save-as":"save","4":"exit"};
     const action=actions[event.key.toLowerCase()];
     if(action){event.preventDefault();event.stopPropagation();fileAction(action);}
   };
-  return <div className="wordpad-stage" data-test-wordpad="" onKeyDown={key}>
+  return <div ref={stage} className="wordpad-stage" data-test-wordpad="" onKeyDown={key}>
     <WordpadRibbon theme={theme} editor={ready?editor.current:null} disabled={working||!!dialog}
-      onFileAction={fileAction} onError={setError} onDateTime={()=>{
+      onFileAction={fileAction} onError={setError} onPaste={()=>void paste()} onDateTime={()=>{
         if(busy.current||dialog)return;
         setDateOptions(sourceWordpadDateTimeOptions(new Date()));setDateIndex(0);setDialog("datetime");
       }}/>
