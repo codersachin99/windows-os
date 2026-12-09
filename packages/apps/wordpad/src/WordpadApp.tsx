@@ -8,6 +8,7 @@ import {WordpadRibbon,type WordpadFileAction} from "./WordpadRibbon";
 import {sourceWordpadPlainTextMarkup,type SourceWordpadMarkup} from "./markup";
 import {SOURCE_WORDPAD_INITIAL,SOURCE_WORDPAD_FILE_TYPES,readSourceWordpadDocument,
   writeSourceWordpadDocument,sourceWordpadDocumentPath,type SourceWordpadDocument} from "./document";
+import {sourceWordpadDateTimeOptions} from "./dateTime";
 import "./WordpadApp.css";
 
 interface WordpadAppProps{
@@ -18,7 +19,7 @@ interface WordpadAppProps{
   onRegisterClose(handler:()=>void):()=>void;
 }
 const SAVE_TYPES=Object.entries(SOURCE_WORDPAD_FILE_TYPES).map(([extension,label])=>({extension,label}));
-type Dialog="open"|"save"|"confirm"|null;
+type Dialog="open"|"save"|"confirm"|"datetime"|null;
 const BLANK="<p><br></p>";
 
 /** Per-window document workflow. Partial imports retain a sticky protection
@@ -33,6 +34,9 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
   const [omitted,setOmitted]=useState(false);
   const [dialog,setDialog]=useState<Dialog>(null);
   const [working,setWorking]=useState(false);
+  const [dateOptions,setDateOptions]=useState(()=>sourceWordpadDateTimeOptions(new Date()));
+  const [dateIndex,setDateIndex]=useState(0);
+  const insertDate=useRef<string|null>(null);
   const busy=useRef(false);
   const [error,setError]=useState("");
   const pending=useRef<(()=>void)|null>(null);
@@ -127,6 +131,11 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
       }
     }finally{busy.current=false;setWorking(false);}
   };
+  useEffect(()=>{
+    if(dialog||working||insertDate.current===null)return;
+    const value=insertDate.current;insertDate.current=null;
+    if(!editor.current?.insertText(value))setError("Date and time could not be inserted.");
+  },[dialog,working]);
   const key=(event:KeyboardEvent<HTMLDivElement>)=>{
     if(!event.altKey||event.ctrlKey||event.metaKey||dialog)return;
     const actions:Record<string,WordpadFileAction>={n:"new",o:"open",s:event.shiftKey?"save-as":"save","4":"exit"};
@@ -135,7 +144,10 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
   };
   return <div className="wordpad-stage" data-test-wordpad="" onKeyDown={key}>
     <WordpadRibbon theme={theme} editor={ready?editor.current:null} disabled={working||!!dialog}
-      onFileAction={fileAction} onError={setError}/>
+      onFileAction={fileAction} onError={setError} onDateTime={()=>{
+        if(busy.current||dialog)return;
+        setDateOptions(sourceWordpadDateTimeOptions(new Date()));setDateIndex(0);setDialog("datetime");
+      }}/>
     <WordpadEditor ref={editor} readOnly={working||!!dialog} onChange={edit}/>
     {(protectedPath||omitted)&&<div role="status" className="wordpad-warning">
       Some document content could not be preserved. Save a copy under a different name to keep the original intact.
@@ -145,6 +157,17 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
       initialDirectory={doc.path?getParentDirectory(doc.path):SOURCE_GUEST_PROFILE+"/Documents"}
       suggestedName={dialog==="save"?(protectedPath||omitted?doc.fileName.replace(/\.[^.]+$/,"")+" - Copy":doc.fileName):""}
       fileTypes={SAVE_TYPES} onCancel={cancel} onSelected={selected}/>}
+    {dialog==="datetime"&&<div className="wordpad-modal">
+      <section role="dialog" aria-modal="true" aria-label="Date and time" className="wordpad-datetime">
+        <h2>Date and time</h2>
+        <select size={11} aria-label="Date and time format" value={String(dateIndex)}
+          onChange={event=>setDateIndex(Number(event.target.value))}>
+          {dateOptions.map((option,index)=><option key={option.value} value={String(index)}>{option.label}</option>)}
+        </select>
+        <div><button onClick={()=>{insertDate.current=dateOptions[dateIndex].label;setDialog(null);}}>OK</button>
+          <button onClick={cancel}>Cancel</button></div>
+      </section>
+    </div>}
     {dialog==="confirm"&&<div className="wordpad-modal">
       <section role="alertdialog" aria-modal="true" aria-label="Save WordPad changes">
         <h2>WordPad</h2><p>Do you want to save changes to {doc.fileName}?</p>
