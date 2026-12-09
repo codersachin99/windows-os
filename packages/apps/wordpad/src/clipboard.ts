@@ -8,6 +8,9 @@ export async function readWordpadClipboard(clipboard:WordpadTextClipboard|undefi
   let text:string;
   try{text=await clipboard.readText();}
   catch{throw new Error("Clipboard access was denied. Use Ctrl+V or your device's Paste command.");}
+  return validateWordpadClipboardText(text);
+}
+export function validateWordpadClipboardText(text:string):string{
   if(typeof text!=="string")throw new Error("The clipboard does not contain text.");
   if(new TextEncoder().encode(text).byteLength>WORDPAD_CLIPBOARD_MAX_BYTES)
     throw new Error("Clipboard text exceeds the 8 MiB limit.");
