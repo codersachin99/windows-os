@@ -1,5 +1,6 @@
 import {useEffect,useImperativeHandle,useRef,type ClipboardEvent,type DragEvent,type Ref} from "react";
 import {sourceWordpadMarkup,sourceWordpadStyleAllowed,type SourceWordpadMarkup} from "./markup";
+import {sourceWordpadPointSize} from "./fontSizes";
 import "./WordpadEditor.css";
 
 export type WordpadCommand="bold"|"italic"|"underline"|"strikeThrough"|"subscript"|"superscript"|
@@ -11,6 +12,7 @@ export interface WordpadEditorHandle{
   command(command:WordpadCommand):boolean;
   insertText(text:string):boolean;
   fontFamily(value:string):boolean;
+  fontSize(value:number):boolean;
   textColor(value:string):boolean;
   highlightColor(value:string):boolean;
   clipboard(command:"cut"|"copy"):boolean;
@@ -71,6 +73,45 @@ export function WordpadEditor({ref,onChange,readOnly=false}:WordpadEditorProps){
     if(changed)report();
     return changed;
   };
+  const fontSize=(value:number)=>{
+    const size=sourceWordpadPointSize(value),editor=host.current;
+    if(!size||!editor||readOnly)return false;
+    focus();
+    const selection=window.getSelection();
+    if(!selection?.rangeCount)return false;
+    const range=selection.getRangeAt(0);
+    // Exact point sizes are not expressible by execCommand's 1–7 size
+    // scale. Restrict this first adapter to a single selected text run;
+    // do not flatten paragraphs, nested markup or mixed selections.
+    if(!belongs(range)||range.collapsed||range.startContainer!==range.endContainer||
+      range.startContainer.nodeType!==Node.TEXT_NODE)return false;
+    const prefix=document.createRange();
+    prefix.selectNodeContents(editor);
+    prefix.setEnd(range.startContainer,range.startOffset);
+    const start=prefix.toString().length,text=range.toString();
+    const before=editor.textContent;
+    const span=document.createElement("span");
+    span.style.fontSize=size;span.textContent=text;
+    if(!document.execCommand("insertHTML",false,span.outerHTML))return false;
+    // Re-select the inserted text so consecutive Grow/Shrink commands
+    // target the same run, even when Chromium splits/merges text nodes.
+    if(editor.textContent===before){
+      const walker=document.createTreeWalker(editor,NodeFilter.SHOW_TEXT);
+      let offset=0,first:Node|null=null,last:Node|null=null,firstOffset=0,lastOffset=0;
+      for(let node=walker.nextNode();node;node=walker.nextNode()){
+        const length=node.textContent?.length??0;
+        if(!first&&start<offset+length){first=node;firstOffset=start-offset;}
+        if(first&&start+text.length<=offset+length){last=node;lastOffset=start+text.length-offset;break;}
+        offset+=length;
+      }
+      if(first&&last){
+        const next=document.createRange();
+        next.setStart(first,firstOffset);next.setEnd(last,lastOffset);
+        selection.removeAllRanges();selection.addRange(next);
+      }
+    }
+    report();return true;
+  };
   useImperativeHandle(ref,()=>({
     load(html){
       const result=sourceWordpadMarkup(html);
@@ -82,6 +123,7 @@ export function WordpadEditor({ref,onChange,readOnly=false}:WordpadEditorProps){
     command:command=>COMMANDS.has(command)&&run(command),
     insertText:text=>run("insertText",text),
     fontFamily:value=>sourceWordpadStyleAllowed("font-family",value)&&run("fontName",value),
+    fontSize,
     textColor:value=>/^#[0-9a-f]{6}$/i.test(value)&&run("foreColor",value),
     highlightColor:value=>/^#[0-9a-f]{6}$/i.test(value)&&run("hiliteColor",value),
     clipboard:command=>{
