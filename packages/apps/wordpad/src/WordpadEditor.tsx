@@ -1,6 +1,7 @@
 import {useEffect,useImperativeHandle,useRef,type ClipboardEvent,type DragEvent,type Ref} from "react";
 import {sourceWordpadMarkup,sourceWordpadStyleAllowed,type SourceWordpadMarkup} from "./markup";
 import {sourceWordpadPointSize} from "./fontSizes";
+import {sourceWordpadIndent,isWordpadLineHeight,isWordpadListType,SOURCE_WORDPAD_AFTER_SPACE_PX,type WordpadLineHeight,type WordpadListType} from "./paragraph";
 import "./WordpadEditor.css";
 
 export type WordpadCommand="bold"|"italic"|"underline"|"strikeThrough"|"subscript"|"superscript"|
@@ -13,6 +14,10 @@ export interface WordpadEditorHandle{
   insertText(text:string):boolean;
   fontFamily(value:string):boolean;
   fontSize(value:number):boolean;
+  indent(direction:1|-1):boolean;
+  lineHeight(value:WordpadLineHeight):boolean;
+  toggleAfterSpace():boolean;
+  listType(value:WordpadListType):boolean;
   textColor(value:string):boolean;
   highlightColor(value:string):boolean;
   clipboard(command:"cut"|"copy"):boolean;
@@ -112,6 +117,74 @@ export function WordpadEditor({ref,onChange,readOnly=false}:WordpadEditorProps){
     }
     report();return true;
   };
+  // Only act on explicitly selected paragraphs/headings inside this editor.
+  // The browser adapter changes block attributes directly; native undo
+  // for these attribute changes is not yet equivalent to Tiptap.
+  const selectedBlocks=(selector:string):HTMLElement[]=>{
+    const editor=host.current;
+    if(!editor||readOnly)return [];
+    focus();
+    const selection=window.getSelection();
+    if(!selection?.rangeCount)return [];
+    const range=selection.getRangeAt(0);
+    if(!belongs(range))return [];
+    const blocks=Array.from(editor.querySelectorAll<HTMLElement>(selector));
+    if(range.collapsed)return blocks.filter(block=>block.contains(range.startContainer));
+    return blocks.filter(block=>range.intersectsNode(block));
+  };
+  const indent=(direction:1|-1)=>{
+    if(direction!==1&&direction!==-1)return false;
+    const blocks=selectedBlocks("p,h1,h2,h3,h4,h5,h6");
+    if(!blocks.length)return false;
+    for(const block of blocks){
+      const current=parseFloat(block.style.paddingLeft)||0;
+      block.style.paddingLeft=sourceWordpadIndent(current,direction)+"px";
+    }
+    report();return true;
+  };
+  const lineHeight=(value:WordpadLineHeight)=>{
+    if(!isWordpadLineHeight(value))return false;
+    const blocks=selectedBlocks("p");
+    if(!blocks.length)return false;
+    for(const block of blocks)block.style.lineHeight=value;
+    report();return true;
+  };
+  const toggleAfterSpace=()=>{
+    const blocks=selectedBlocks("p");
+    if(!blocks.length)return false;
+    const enable=blocks.every(block=>parseFloat(getComputedStyle(block).marginBottom)===0);
+    for(const block of blocks)block.style.marginBottom=enable?SOURCE_WORDPAD_AFTER_SPACE_PX+"px":"0px";
+    report();return true;
+  };
+  const listType=(value:WordpadListType)=>{
+    const editor=host.current;
+    if(!editor||readOnly||!isWordpadListType(value))return false;
+    focus();
+    const selection=window.getSelection();
+    if(!selection?.rangeCount)return false;
+    const range=selection.getRangeAt(0);
+    if(!belongs(range))return false;
+    const closest=(node:Node,selector:string)=>(node.nodeType===Node.ELEMENT_NODE?node as Element:node.parentElement)?.closest(selector);
+    const start=closest(range.startContainer,"ol,ul"),end=closest(range.endContainer,"ol,ul");
+    // Reject cross-list selections and nested lists rather than restyling
+    // unrelated items. Original custom list uses an OL even for bullets.
+    if(start!==end||start?.querySelector("ol,ul")||start?.parentElement?.closest("ol,ul"))return false;
+    if(value==="none"){
+      if(!start)return true;
+      return run(start.localName==="ol"?"insertOrderedList":"insertUnorderedList");
+    }
+    if(!start||start.localName!=="ol"){
+      if(!run("insertOrderedList"))return false;
+    }
+    const active=window.getSelection();
+    if(!active?.rangeCount)return false;
+    const current=active.getRangeAt(0);
+    const list=closest(current.startContainer,"ol");
+    if(!list||!editor.contains(list)||closest(current.endContainer,"ol")!==list)return false;
+    (list as HTMLElement).style.listStyleType=value;
+    list.className="wordpad__editor-list";
+    report();return true;
+  };
   useImperativeHandle(ref,()=>({
     load(html){
       const result=sourceWordpadMarkup(html);
@@ -123,7 +196,7 @@ export function WordpadEditor({ref,onChange,readOnly=false}:WordpadEditorProps){
     command:command=>COMMANDS.has(command)&&run(command),
     insertText:text=>run("insertText",text),
     fontFamily:value=>sourceWordpadStyleAllowed("font-family",value)&&run("fontName",value),
-    fontSize,
+    fontSize,indent,lineHeight,toggleAfterSpace,listType,
     textColor:value=>/^#[0-9a-f]{6}$/i.test(value)&&run("foreColor",value),
     highlightColor:value=>/^#[0-9a-f]{6}$/i.test(value)&&run("hiliteColor",value),
     clipboard:command=>{
