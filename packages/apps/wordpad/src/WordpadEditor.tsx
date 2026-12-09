@@ -3,7 +3,7 @@ import {sourceWordpadMarkup,sourceWordpadStyleAllowed,type SourceWordpadMarkup} 
 import {sourceWordpadPointSize} from "./fontSizes";
 import {sourceWordpadIndent,isWordpadLineHeight,isWordpadListType,SOURCE_WORDPAD_AFTER_SPACE_PX,type WordpadLineHeight,type WordpadListType} from "./paragraph";
 import {validateWordpadClipboardText} from "./clipboard";
-import {sourceWordpadPictureData,type WordpadPicture} from "./picture";
+import {sourceWordpadPictureData,WordpadPictureBudget,type WordpadPicture} from "./picture";
 import "./WordpadEditor.css";
 
 export type WordpadCommand="bold"|"italic"|"underline"|"strikeThrough"|"subscript"|"superscript"|
@@ -201,7 +201,15 @@ export function WordpadEditor({ref,onChange,onError,readOnly=false}:WordpadEdito
     insertText:text=>run("insertText",text),
     insertPicture:picture=>{
       const checked=sourceWordpadPictureData(picture.src);
-      if(!checked)return false;
+      if(!checked||!host.current||readOnly)return false;
+      const budget=new WordpadPictureBudget();
+      // Conservative preflight: count existing images even when the current
+      // selection might replace one. Do not mutate if insertion exceeds limits.
+      for(const existing of host.current.querySelectorAll("img")){
+        const picture=sourceWordpadPictureData(existing.getAttribute("src")??"");
+        if(!picture||!budget.add(picture))return false;
+      }
+      if(!budget.add(checked)){onError?.("WordPad picture budget exceeded. Remove a picture before inserting another.");return false;}
       const image=document.createElement("img");
       image.setAttribute("src",checked.src);
       image.setAttribute("width",String(checked.width));
