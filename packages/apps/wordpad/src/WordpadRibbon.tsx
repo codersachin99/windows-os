@@ -2,6 +2,7 @@ import {useState,type ReactNode} from "react";
 import {legacySourceIconArtwork,sourceThemeProgramArt} from "@windows-os/assets";
 import type {ThemeId} from "@windows-os/contracts";
 import type {WordpadEditorHandle,WordpadCommand} from "./WordpadEditor";
+import {WORDPAD_FONT_SIZES,sourceWordpadStepSize} from "./fontSizes";
 import "./WordpadRibbon.css";
 
 export type WordpadFileAction="new"|"open"|"save"|"save-as"|"exit";
@@ -30,6 +31,11 @@ function RibbonGroup({label,children}:{label:string;children:ReactNode}){
 export function WordpadRibbon({theme,editor,disabled=false,onFileAction,onDateTime,onPaste,onError}:WordpadRibbonProps){
   const [fileOpen,setFileOpen]=useState(false);
   const [font,setFont]=useState("Calibri");
+  const [size,setSize]=useState(11);
+  const changeSize=(next:number)=>{
+    if(editor?.fontSize(next))setSize(next);
+    else onError?.("Select text within a single text run to change its font size.");
+  };
   const [color,setColor]=useState("#000000");
   const [highlight,setHighlight]=useState("#ffff00");
   const action=(command:()=>boolean)=>{
@@ -68,9 +74,12 @@ export function WordpadRibbon({theme,editor,disabled=false,onFileAction,onDateTi
             onChange={event=>{const value=event.target.value;setFont(value);action(()=>editor?.fontFamily(value)??false);}}>
             {FONTS.map(value=><option key={value}>{value}</option>)}
           </select>
-          <select aria-label="Font size" disabled value="11"><option>11</option></select>
-          {button("Grow font","ribbon-fontgrow","A+")}
-          {button("Shrink font","ribbon-fontshrink","A−")}
+          <select aria-label="Font size" value={String(size)} disabled={disabled||!editor}
+            onChange={event=>changeSize(Number(event.target.value))}>
+            {WORDPAD_FONT_SIZES.map(value=><option key={value}>{value}</option>)}
+          </select>
+          {button("Grow font","ribbon-fontgrow","A+",editor&&sourceWordpadStepSize(size,1)!==size?()=>changeSize(sourceWordpadStepSize(size,1)):undefined)}
+          {button("Shrink font","ribbon-fontshrink","A−",editor&&sourceWordpadStepSize(size,-1)!==size?()=>changeSize(sourceWordpadStepSize(size,-1)):undefined)}
         </div>
         <div className="wordpad-ribbon__row">
           {(["bold","italic","underline","strikeThrough","subscript","superscript"] as const).map((name,index)=>
