@@ -3946,6 +3946,8 @@ test("Vista WordPad embeds Guest PNG pictures and preserves original bytes on sa
   const image=editor.locator("img");
   await expect(image).toHaveCount(1);
   await expect(image).toHaveAttribute("src","data:image/png;base64,"+png);
+  await expect(image).toHaveAttribute("width","2");
+  await expect(image).toHaveAttribute("height","3");
   await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).naturalWidth)).toBe(2);
   await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).naturalHeight)).toBe(3);
   await expect(app.getByRole("status")).toHaveCount(0);
@@ -3955,6 +3957,8 @@ test("Vista WordPad embeds Guest PNG pictures and preserves original bytes on sa
   await row.dblclick();
   await expect(editor).toContainText("Picture document");
   await expect(image).toHaveAttribute("src","data:image/png;base64,"+png);
+  await expect(image).toHaveAttribute("width","2");
+  await expect(image).toHaveAttribute("height","3");
   await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).naturalWidth)).toBe(2);
   await expect(app.getByRole("status")).toHaveCount(0);
 });
@@ -3980,6 +3984,7 @@ test("WordPad picture reconstruction budgets repeated images and rejects remote 
   expect(result).toEqual({exact:false,excess:true,attributes:true,roundTrip:false});
   const host=page.locator("[data-wordpad-budget-probe]");
   await expect(host.locator("img")).toHaveCount(33);
+  await expect(host.locator("img[width='2'][height='3']")).toHaveCount(32);
   await expect(host.locator("img[srcset],img[onerror],img[width='4097']")).toHaveCount(0);
   await expect(host).toContainText("Before");
   await expect(host).toContainText("After");
