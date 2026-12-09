@@ -2,7 +2,7 @@
  * No imported nodes are attached to the live document. Only validated
  * embedded raster pictures are allowed; remote images and active content
  * remain explicitly omitted. */
-import {sourceWordpadPictureData,WordpadPictureBudget,type WordpadPicture} from "./picture";
+import {sourceWordpadPictureData,sourceWordpadPictureDisplayDimension,WordpadPictureBudget,type WordpadPicture} from "./picture";
 const TAGS=new Set(["p","div","span","strong","b","em","i","u","s","strike","sub","sup","br","hr",
   "h1","h2","h3","h4","h5","h6","blockquote","pre","code","ol","ul","li"]);
 const DROP_SUBTREE=new Set(["script","style","iframe","object","embed","template","noscript","img","video","audio","link","meta","base","form","input","button","textarea","select"]);
@@ -62,7 +62,7 @@ export function sourceWordpadMarkup(input:string):SourceWordpadMarkup{
       for(const attr of Array.from(element.attributes)){
         if(attr.name==="src")continue;
         if((attr.name==="alt"||attr.name==="title")&&attr.value.length<=1024){image.setAttribute(attr.name,attr.value);continue;}
-        if((attr.name==="width"||attr.name==="height")&&/^[1-9]\d{0,3}$/.test(attr.value)&&Number(attr.value)<=4096){image.setAttribute(attr.name,attr.value);continue;}
+        if((attr.name==="width"||attr.name==="height")&&sourceWordpadPictureDisplayDimension(attr.value)){image.setAttribute(attr.name,attr.value);continue;}
         omitted=true;
       }
       image.setAttribute("src",picture.src);
