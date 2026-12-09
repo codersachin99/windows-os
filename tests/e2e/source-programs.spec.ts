@@ -16,11 +16,19 @@ test("All Programs is populated from original installed .lnk shortcuts", async (
   await expect(start.locator('[data-test-source-program="notepad"]')).toBeEnabled();
   await expect(start.locator('[data-test-source-program="calc"]')).toBeEnabled();
   await expect(start.locator('[data-test-source-program="cmd"]')).toBeEnabled();
+  await expect(start.locator('[data-test-source-program="wordpad"]')).toBeEnabled();
+  await start.locator('[data-test-source-program="wordpad"]').click();
+  await expect(page.locator('[data-test-window="wordpad"]').getByRole("textbox",{name:"WordPad document"})).toBeVisible();
+  await page.locator('[data-test-window="wordpad"] [data-source-window-control="close"]').click();
+  await expect(page.locator('[data-test-window="wordpad"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Open Start menu" }).click();
+  await start.locator('[data-test-all-programs]').click();
+  await start.locator('[data-test-source-program-folder="Accessories"]').click();
   await start.locator('[data-test-source-program="notepad"]').click();
   await expect(page.locator('[data-test-window="notepad"] .cm-content')).toBeVisible();
 });
 
-test("Explorer opens migrated CMD/Notepad shortcuts and rejects genuinely nonported WordPad", async ({ page }) => {
+test("Explorer opens migrated CMD, WordPad and Notepad shortcuts", async ({ page }) => {
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer = page.locator('[data-test-window="computer"]');
   await explorer.getByRole("button", { name: "Programs" }).click();
@@ -37,8 +45,10 @@ test("Explorer opens migrated CMD/Notepad shortcuts and rejects genuinely nonpor
   await cmdInput.press("Enter");
   await expect(cmd).toHaveCount(0);
   await explorer.locator('[data-test-explorer-item="WordPad.lnk"]').dblclick();
-  await expect(explorer.getByRole("alert")).toContainText("WordPad application has not been migrated yet");
-  await expect(page.locator('[data-test-window="wordpad"]')).toHaveCount(0);
+  const wordpad=page.locator('[data-test-window="wordpad"]');
+  await expect(wordpad.getByRole("textbox",{name:"WordPad document"})).toBeVisible();
+  await wordpad.locator('[data-source-window-control="close"]').click();
+  await expect(wordpad).toHaveCount(0);
 
   await explorer.locator('[data-test-explorer-item="Notepad.lnk"]').dblclick();
   await expect(page.locator('[data-test-window="notepad"] .cm-content')).toBeVisible();
