@@ -184,7 +184,7 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
     if(dialog||working||pendingPicture===null)return;
     const picture=pendingPicture;setPendingPicture(null);
     if(!isActiveWindow()){setError("Picture insertion canceled because the window is no longer active.");return;}
-    if(!editor.current?.insertPicture(picture))setError("Picture could not be inserted.");
+    if(!editor.current?.insertPicture(picture))setError("Picture could not be inserted. Check the document picture limits and remove an existing picture if necessary.");
   },[dialog,working,pendingPicture]);
   const key=(event:KeyboardEvent<HTMLDivElement>)=>{
     if(!event.altKey||event.ctrlKey||event.metaKey||dialog)return;
