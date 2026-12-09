@@ -3958,3 +3958,30 @@ test("Vista WordPad embeds Guest PNG pictures and preserves original bytes on sa
   await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).naturalWidth)).toBe(2);
   await expect(app.getByRole("status")).toHaveCount(0);
 });
+
+
+test("WordPad picture reconstruction budgets repeated images and rejects remote sources",async({page})=>{
+  await page.goto("/?theme=winvista");
+  let requests=0;
+  await page.route("https://wordpad-import.invalid/**",route=>{requests++;return route.abort();});
+  const result=await page.evaluate(async modulePath=>{
+    const {sourceWordpadMarkup}=await import(modulePath);
+    const src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAFElEQVR4nGM8IWfDwMDAxMDAgKAAFmYBKDyNj44AAAAASUVORK5CYII=";
+    const tag='<img src="'+src+'" width="2" height="3" alt="Guest picture">';
+    const exact=sourceWordpadMarkup("<p>Before</p>"+tag.repeat(32)+"<p>After</p>");
+    const excess=sourceWordpadMarkup("<p>Before</p>"+tag.repeat(33)+"<img src='https://wordpad-import.invalid/remote.png'><p>After</p>");
+    const attributes=sourceWordpadMarkup('<img src="'+src+'" width="4097" onerror="window.wordpadImageRan=true" srcset="https://wordpad-import.invalid/pixel 2x">');
+    const host=document.createElement("div");
+    host.dataset.wordpadBudgetProbe="";
+    host.innerHTML=excess.html+attributes.html;
+    document.body.append(host);
+    return {exact:exact.omitted,excess:excess.omitted,attributes:attributes.omitted,roundTrip:sourceWordpadMarkup(excess.html).omitted};
+  },"/@fs"+process.cwd().replace(/\\/g,"/")+"/packages/apps/wordpad/src/markup.ts");
+  expect(result).toEqual({exact:false,excess:true,attributes:true,roundTrip:false});
+  const host=page.locator("[data-wordpad-budget-probe]");
+  await expect(host.locator("img")).toHaveCount(33);
+  await expect(host.locator("img[srcset],img[onerror],img[width='4097']")).toHaveCount(0);
+  await expect(host).toContainText("Before");
+  await expect(host).toContainText("After");
+  expect(requests).toBe(0);
+});
