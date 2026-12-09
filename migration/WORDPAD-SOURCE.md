@@ -391,3 +391,31 @@ needed, then aspect-ratio sizing/resize handles and exact-head
 combined tests. Further formats, selection-derived ribbon state,
 paired visuals and PDF integration remain pending. Main and frozen
 reference unchanged.
+
+
+## Picture dimension regression repair
+
+CI 48300778101 on 1248fe5 (job 148292164538) failed
+only the picture lifecycle test in both Chromium projects:
+302 passed, four skipped, two failed; non-browser gates
+passed. Picture insertion and actual natural dimensions
+were verified before the failure, but the unexpected
+partial-import warning blocked the save/reopen assertions.
+Inspected exact source characters in markup.ts and found
+two literal backslashes before d in the dimension regex,
+so all ordinary numeric image width/height attributes
+were marked omitted. Corrected to one regex escape, then
+isolated a shared positive integer display dimension
+validator and added valid/invalid boundary unit tests.
+Strengthened actual shell PNG lifecycle checks for width
+and height before save and after reopen, and the aggregate
+reconstruction test for retained dimensions. No suppression
+of omission warnings or relaxation of unsafe attributes.
+Request combined exact-head CI for the fix plus previous
+aggregate budget and static PNG validation. Prior run
+complete, no overlap. Local standalone Chromium probe
+timed out; the source-level defect is confirmed but the
+complete repair awaits CI. No resize feature yet; prioritize
+green picture persistence, then aspect-ratio sizing and
+resize handles, imported decoder validation and selection
+state. Main, frozen reference and releases unchanged.
