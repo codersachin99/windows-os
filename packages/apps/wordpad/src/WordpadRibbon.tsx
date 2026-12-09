@@ -13,6 +13,7 @@ export interface WordpadRibbonProps{
   disabled?:boolean;
   onFileAction?(action:WordpadFileAction):void;
   onDateTime?():void;
+  onPicture?():void;
   onPaste?():void;
   onError?(message:string):void;
 }
@@ -29,7 +30,7 @@ function RibbonGroup({label,children}:{label:string;children:ReactNode}){
     <span className="wordpad-ribbon__label">{label}</span>
   </section>;
 }
-export function WordpadRibbon({theme,editor,disabled=false,onFileAction,onDateTime,onPaste,onError}:WordpadRibbonProps){
+export function WordpadRibbon({theme,editor,disabled=false,onFileAction,onDateTime,onPaste,onPicture,onError}:WordpadRibbonProps){
   const [fileOpen,setFileOpen]=useState(false);
   const [font,setFont]=useState("Calibri");
   const [size,setSize]=useState(11);
@@ -124,7 +125,7 @@ export function WordpadRibbon({theme,editor,disabled=false,onFileAction,onDateTi
         </div>
       </RibbonGroup>
       <RibbonGroup label="Insert">
-        {button("Picture","photo","Picture")}
+        {button("Picture","photo","Picture",onPicture)}
         {button("Date and time","ribbon-datetime","Date",onDateTime)}
       </RibbonGroup>
     </div>}
