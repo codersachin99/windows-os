@@ -3581,7 +3581,7 @@ test("WordPad Home ribbon connects supported formatting to the editor",async({pa
   await expect(snapshot).toContainText(/text-align:\s*center/);
   await expect(editor).toHaveText("Alpha Beta");
   await expect(snapshot).toHaveAttribute("data-omitted","false");
-  await expect(ribbon.getByRole("combobox",{name:"Font size"})).toBeDisabled();
+  await expect(ribbon.getByRole("combobox",{name:"Font size"})).toBeEnabled();
   await expect(ribbon.getByRole("button",{name:"Picture",exact:true})).toBeDisabled();
 });
 
@@ -3731,4 +3731,68 @@ test("Vista WordPad Date and time dialog inserts the selected frozen format at t
   await expect(app).toHaveCount(0);
   await win.locator('[data-test-explorer-item="DateTime.rtf"]').dblclick();
   await expect(editor).toHaveText("Before "+chosen+"after");
+});
+
+
+test("WordPad exact point sizing grows and shrinks a selected text run without changing neighboring text",async({page})=>{
+  await page.goto("/?theme=winvista");
+  await page.evaluate(async modulePath=>{
+    const {mountWordpadEditorFixture}=await import(modulePath);
+    mountWordpadEditorFixture();
+  },"/@fs"+process.cwd().replace(/\\/g,"/")+"/tests/e2e/fixtures/wordpad-editor.tsx");
+  await page.getByRole("button",{name:"Load fixture"}).click();
+  const editor=page.getByRole("textbox",{name:"WordPad document"});
+  const ribbon=page.locator("[data-test-wordpad-ribbon]");
+  const size=ribbon.getByRole("combobox",{name:"Font size"});
+  const snapshot=page.locator("[data-test-wordpad-snapshot]");
+  await editor.evaluate(node=>{
+    node.focus();
+    const text=node.querySelector("p")!.firstChild!;
+    const range=document.createRange();range.setStart(text,0);range.setEnd(text,5);
+    const selection=window.getSelection()!;
+    selection.removeAllRanges();selection.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+  });
+  const expectSize=async(points:number)=>{
+    await expect(size).toHaveValue(String(points));
+    await expect(editor).toHaveText("Alpha Beta");
+    await expect.poll(()=>editor.evaluate(node=>{
+      const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+      const values:number[]=[];
+      let offset=0;
+      for(let text=walker.nextNode();text;text=walker.nextNode()){
+        const length=text.textContent?.length??0;
+        const font=parseFloat(getComputedStyle(text.parentElement!).fontSize);
+        if(length&&offset<5)values.push(font);
+        offset+=length;
+      }
+      return values.length&&values.every(v=>Math.abs(v-points*4/3)<0.1);
+    })).toBe(true);
+    await expect(snapshot).toHaveAttribute("data-omitted","false");
+    await expect.poll(()=>page.evaluate(()=>window.getSelection()?.toString())).toBe("Alpha");
+  };
+  await size.selectOption("14");
+  await expectSize(14);
+  await ribbon.getByRole("button",{name:"Grow font",exact:true}).click();
+  await expectSize(16);
+  await ribbon.getByRole("button",{name:"Shrink font",exact:true}).click();
+  await expectSize(14);
+  const tailSize=await editor.evaluate(node=>{
+    const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+    let tail:Node|null=null;
+    for(let text=walker.nextNode();text;text=walker.nextNode())tail=text;
+    return parseFloat(getComputedStyle(tail!.parentElement!).fontSize);
+  });
+  expect(tailSize).toBeCloseTo(11*4/3,1);
+  await editor.evaluate(node=>{
+    node.focus();
+    const range=document.createRange();range.selectNodeContents(node);range.collapse(false);
+    const selection=window.getSelection()!;
+    selection.removeAllRanges();selection.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+  });
+  const before=await editor.innerHTML();
+  await size.selectOption("24");
+  await expect(size).toHaveValue("14");
+  expect(await editor.innerHTML()).toBe(before);
 });
