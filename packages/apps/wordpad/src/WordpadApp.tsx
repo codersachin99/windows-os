@@ -180,7 +180,7 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
         if(busy.current||dialog)return;
         setDateOptions(sourceWordpadDateTimeOptions(new Date()));setDateIndex(0);setDialog("datetime");
       }}/>
-    <WordpadEditor ref={editor} readOnly={working||!!dialog} onChange={edit}/>
+    <WordpadEditor ref={editor} readOnly={working||!!dialog} onChange={edit} onError={setError}/>
     {(protectedPath||omitted)&&<div role="status" className="wordpad-warning">
       Some document content could not be preserved. Save a copy under a different name to keep the original intact.
     </div>}
