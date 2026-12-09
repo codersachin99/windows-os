@@ -359,3 +359,35 @@ Next verify picture checkpoint, complete image budget/resize
 and selection-derived ribbon state, then paired visuals.
 Chrome PDF integration still pending. Main/frozen reference
 and releases unchanged.
+
+
+## Aggregate embedded picture resource protection
+
+CI 48300778101 on 1248fe5 (job 148292164538) still active at
+latest inspection. Non-browser gates passed; Chromium remains
+in progress. No duplicate run requested.
+
+Added a per-document budget of 32 picture occurrences and
+32 Mi intrinsic pixels, independent of displayed dimensions.
+Every repeated occurrence counts separately. Markup reconstruction
+flags over-budget images as omissions and retains remaining text,
+so the existing protected-original save workflow applies.
+Per-reconstruction validation cache avoids re-decoding identical
+accepted image data during the same pass; no global image cache.
+Native editor insertion preflights existing image occurrences
+and the candidate before mutation; conservative when selection
+would replace an image. Existing 2 MiB per-picture and 4096px
+intrinsic side limits retained. PNG header checks now additionally
+require bounded chunk structure, IDAT and terminal IEND, reject
+APNG animation chunks. This is not full CRC or decoder validation.
+Newly selected pictures still use browser decode; asynchronous
+decoder validation for imported embedded pictures remains pending.
+Added unit tests for count, intrinsic pixel limit, PNG truncation
+and APNG rejection; browser test exercises repeated-image
+reconstruction, retained surrounding text, remote image and
+unsafe attribute removal. New budget changes unverified.
+No resize UI yet: next verify preceding picture CI, repair as
+needed, then aspect-ratio sizing/resize handles and exact-head
+combined tests. Further formats, selection-derived ribbon state,
+paired visuals and PDF integration remain pending. Main and frozen
+reference unchanged.
