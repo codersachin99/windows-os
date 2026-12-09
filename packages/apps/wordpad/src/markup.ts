@@ -2,7 +2,7 @@
  * No imported nodes are attached to the live document. Only validated
  * embedded raster pictures are allowed; remote images and active content
  * remain explicitly omitted. */
-import {sourceWordpadPictureData} from "./picture";
+import {sourceWordpadPictureData,WordpadPictureBudget,type WordpadPicture} from "./picture";
 const TAGS=new Set(["p","div","span","strong","b","em","i","u","s","strike","sub","sup","br","hr",
   "h1","h2","h3","h4","h5","h6","blockquote","pre","code","ol","ul","li"]);
 const DROP_SUBTREE=new Set(["script","style","iframe","object","embed","template","noscript","img","video","audio","link","meta","base","form","input","button","textarea","select"]);
@@ -42,6 +42,10 @@ export function sourceWordpadMarkup(input:string):SourceWordpadMarkup{
   source.innerHTML=input;
   const output=document.createElement("div");
   let omitted=false;
+  const pictureBudget=new WordpadPictureBudget();
+  // Reuse validation within this reconstruction only; repeated occurrences
+  // still consume the full picture budget. Never retain document data globally.
+  const pictures=new Map<string,WordpadPicture>();
   const copy=(node:Node,parent:HTMLElement,depth:number):void=>{
     if(depth>MAX_DEPTH){omitted=true;return;}
     if(node.nodeType===Node.TEXT_NODE){
@@ -50,8 +54,10 @@ export function sourceWordpadMarkup(input:string):SourceWordpadMarkup{
     if(node.nodeType!==Node.ELEMENT_NODE){omitted=true;return;}
     const element=node as HTMLElement;
     if(element.namespaceURI==="http://www.w3.org/1999/xhtml"&&element.localName==="img"){
-      const picture=sourceWordpadPictureData(element.getAttribute("src")??"");
-      if(!picture){omitted=true;return;}
+      const src=element.getAttribute("src")??"";
+      const picture=pictures.get(src)??sourceWordpadPictureData(src);
+      if(!picture||!pictureBudget.add(picture)){omitted=true;return;}
+      pictures.set(src,picture);
       const image=document.createElement("img");
       for(const attr of Array.from(element.attributes)){
         if(attr.name==="src")continue;
