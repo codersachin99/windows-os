@@ -6,6 +6,11 @@ const MAX_SIDE=4096;
 export const WORDPAD_DOCUMENT_MAX_PICTURES=32;
 export const WORDPAD_DOCUMENT_MAX_IMAGE_PIXELS=32*1024*1024;
 export interface WordpadPicture{src:string;width:number;height:number}
+
+/** Width/height attributes use positive whole CSS pixels, not arbitrary CSS. */
+export function sourceWordpadPictureDisplayDimension(value:string):boolean{
+  return /^[1-9]\d{0,3}$/.test(value)&&Number(value)<=MAX_SIDE;
+}
 /** Count every image occurrence, including repeated copies of the same
  * encoded image, and use intrinsic rather than displayed dimensions. */
 export class WordpadPictureBudget{
