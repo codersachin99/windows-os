@@ -10,6 +10,7 @@ import {SOURCE_WORDPAD_INITIAL,SOURCE_WORDPAD_FILE_TYPES,readSourceWordpadDocume
   writeSourceWordpadDocument,sourceWordpadDocumentPath,type SourceWordpadDocument} from "./document";
 import {sourceWordpadDateTimeOptions} from "./dateTime";
 import {readWordpadClipboard} from "./clipboard";
+import {readWordpadPicture,type WordpadPicture} from "./picture";
 import "./WordpadApp.css";
 
 interface WordpadAppProps{
@@ -20,7 +21,7 @@ interface WordpadAppProps{
   onRegisterClose(handler:()=>void):()=>void;
 }
 const SAVE_TYPES=Object.entries(SOURCE_WORDPAD_FILE_TYPES).map(([extension,label])=>({extension,label}));
-type Dialog="open"|"save"|"confirm"|"datetime"|null;
+type Dialog="open"|"save"|"confirm"|"datetime"|"picture"|null;
 const BLANK="<p><br></p>";
 
 /** Per-window document workflow. Partial imports retain a sticky protection
@@ -30,6 +31,7 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
   const stage=useRef<HTMLDivElement>(null);
   const clipboardEpoch=useRef(0);
   const [pendingPaste,setPendingPaste]=useState<string|null>(null);
+  const [pendingPicture,setPendingPicture]=useState<WordpadPicture|null>(null);
   const [ready,setReady]=useState(false);
   const [doc,setDoc]=useState<SourceWordpadDocument>({...SOURCE_WORDPAD_INITIAL});
   const [baseline,setBaseline]=useState(BLANK);
@@ -126,7 +128,17 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
     if(busy.current)return;
     busy.current=true;setWorking(true);
     try{
-      if(dialog==="open"){
+      if(dialog==="picture"){
+        const picture=await readWordpadPicture(fileStore,path);
+        const probe=new Image();probe.src=picture.src;
+        try{await probe.decode();}catch{throw new Error("The selected picture could not be decoded.");}
+        if(!stage.current)return;
+        if(!isActiveWindow())throw new Error("Picture insertion canceled because the window is no longer active.");
+        const current=editor.current?.snapshot().html??"";
+        if(new TextEncoder().encode(current).byteLength+picture.src.length+256>8*1024*1024)
+          throw new Error("This picture would exceed the WordPad document size limit.");
+        setPendingPicture(picture);setDialog(null);
+      }else if(dialog==="open"){
         if(!sourceWordpadDocumentPath(path))throw new Error("Choose a Guest RTF or TXT document.");
         apply(await readSourceWordpadDocument(fileStore,path));
         setDialog(null);
@@ -168,6 +180,12 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
     if(!isActiveWindow()){setError("Paste canceled because the window is no longer active.");return;}
     if(!editor.current?.insertText(value))setError("Clipboard text could not be inserted.");
   },[dialog,working,pendingPaste]);
+  useEffect(()=>{
+    if(dialog||working||pendingPicture===null)return;
+    const picture=pendingPicture;setPendingPicture(null);
+    if(!isActiveWindow()){setError("Picture insertion canceled because the window is no longer active.");return;}
+    if(!editor.current?.insertPicture(picture))setError("Picture could not be inserted.");
+  },[dialog,working,pendingPicture]);
   const key=(event:KeyboardEvent<HTMLDivElement>)=>{
     if(!event.altKey||event.ctrlKey||event.metaKey||dialog)return;
     const actions:Record<string,WordpadFileAction>={n:"new",o:"open",s:event.shiftKey?"save-as":"save","4":"exit"};
@@ -176,7 +194,7 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
   };
   return <div ref={stage} className="wordpad-stage" data-test-wordpad="" onKeyDown={key}>
     <WordpadRibbon theme={theme} editor={ready?editor.current:null} disabled={working||!!dialog}
-      onFileAction={fileAction} onError={setError} onPaste={()=>void paste()} onDateTime={()=>{
+      onFileAction={fileAction} onError={setError} onPaste={()=>void paste()} onPicture={()=>{if(!busy.current&&!dialog){setError("");setDialog("picture");}}} onDateTime={()=>{
         if(busy.current||dialog)return;
         setDateOptions(sourceWordpadDateTimeOptions(new Date()));setDateIndex(0);setDialog("datetime");
       }}/>
@@ -185,6 +203,8 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
       Some document content could not be preserved. Save a copy under a different name to keep the original intact.
     </div>}
     {error&&<div role="alert" className="wordpad-warning">{error}</div>}
+    {dialog==="picture"&&<VirtualFileDialog fileStore={fileStore} mode="open"
+      initialDirectory={SOURCE_GUEST_PROFILE+"/Pictures"} onCancel={cancel} onSelected={selected}/>}
     {(dialog==="open"||dialog==="save")&&<VirtualFileDialog fileStore={fileStore} mode={dialog}
       initialDirectory={doc.path?getParentDirectory(doc.path):SOURCE_GUEST_PROFILE+"/Documents"}
       suggestedName={dialog==="save"?(protectedPath||omitted?doc.fileName.replace(/\.[^.]+$/,"")+" - Copy":doc.fileName):""}
