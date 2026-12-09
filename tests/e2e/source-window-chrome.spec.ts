@@ -3687,3 +3687,48 @@ test("Vista Explorer opens legacy rich-text documents in real WordPad and guards
   await app.locator('[data-source-window-control="close"]').click();
   await expect(app).toHaveCount(0);
 });
+
+
+test("Vista WordPad Date and time dialog inserts the selected frozen format at the saved caret",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles({
+    name:"DateTime.rtf",mimeType:"application/octet-stream",buffer:Buffer.from("<p>Before after</p>")
+  });
+  await win.locator('[data-test-explorer-item="DateTime.rtf"]').dblclick();
+  const app=page.locator('[data-test-window="wordpad"]');
+  const editor=app.getByRole("textbox",{name:"WordPad document"});
+  await expect(editor).toHaveText("Before after");
+  await editor.evaluate(node=>{
+    node.focus();
+    const range=document.createRange();
+    range.setStart(node.querySelector("p")!.firstChild!,7);range.collapse(true);
+    const selection=window.getSelection()!;
+    selection.removeAllRanges();selection.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+  });
+  const open=()=>app.getByRole("button",{name:"Date and time",exact:true}).click();
+  await open();
+  const dialog=app.getByRole("dialog",{name:"Date and time"});
+  const formats=dialog.getByRole("listbox",{name:"Date and time format"});
+  await expect(formats.locator("option")).toHaveCount(11);
+  await expect(editor).toHaveAttribute("contenteditable","false");
+  await dialog.getByRole("button",{name:"Cancel",exact:true}).click();
+  await expect(editor).toHaveText("Before after");
+  await open();
+  await formats.selectOption("5");
+  const chosen=await formats.locator("option").nth(5).textContent();
+  expect(chosen).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  await dialog.getByRole("button",{name:"OK",exact:true}).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(editor).toHaveText("Before "+chosen+"after");
+  await app.locator('[data-source-window-control="close"]').click();
+  await app.getByRole("alertdialog",{name:"Save WordPad changes"}).getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(app).toHaveCount(0);
+  await win.locator('[data-test-explorer-item="DateTime.rtf"]').dblclick();
+  await expect(editor).toHaveText("Before "+chosen+"after");
+});
