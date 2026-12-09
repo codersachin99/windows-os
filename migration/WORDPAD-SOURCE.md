@@ -231,3 +231,31 @@ disabled-size assertion. New commits await CI. Next check preceding
 shell/DateTime CI, repair if necessary, then request exact-head
 verification; continue paragraph/list controls and Start Menu
 launch coverage. Frozen source, main and releases unchanged.
+
+
+## Original paragraph controls and custom list inventory
+
+CI 48219653006 on 5193252 remained in progress at latest
+inspection; prior non-browser gates green, no duplicate CI.
+Frozen 42b0 Eu (19340–19450) applies 32px padding-left steps
+to headings/paragraphs, maximum seven levels; Mh (17780–17845)
+supports paragraph line height and 10pt after-space rendered
+as rounded 13px. Frozen ou orderedList extension uses the
+wordpad__editor-list class and list-style-type, including disc
+on OL. Ported constants and scoped native editor commands,
+connected ribbon selectors for all seven source list types
+and four spacing values, plus indent/dedent and after-space.
+Markup allowlist now retains padding-left up to 224px so
+source indent survives import and serialization. Unit and actual
+browser fixture coverage added. Corrected previous font sizing
+browser test to pass points explicitly into page evaluation.
+Direct block attribute edits are not native undo-equivalent;
+paragraph controls currently act on existing p/heading nodes,
+custom list command rejects nested or cross-list selections,
+and selection-derived toolbar state, source Tab shortcuts,
+exact split menu visuals and list semantics remain pending.
+All accumulated commits are unverified. Next check 48219653006,
+repair any regressions and request combined CI once complete.
+Remaining WordPad picture insertion, paste, richer selection
+state, Start launch test and paired visual acceptance; PDF
+viewer integration remains pending. Main/frozen reference unchanged.
