@@ -3756,7 +3756,7 @@ test("WordPad exact point sizing grows and shrinks a selected text run without c
   const expectSize=async(points:number)=>{
     await expect(size).toHaveValue(String(points));
     await expect(editor).toHaveText("Alpha Beta");
-    await expect.poll(()=>editor.evaluate(node=>{
+    await expect.poll(()=>editor.evaluate((node,points)=>{
       const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
       const values:number[]=[];
       let offset=0;
@@ -3767,7 +3767,7 @@ test("WordPad exact point sizing grows and shrinks a selected text run without c
         offset+=length;
       }
       return values.length&&values.every(v=>Math.abs(v-points*4/3)<0.1);
-    })).toBe(true);
+    },points)).toBe(true);
     await expect(snapshot).toHaveAttribute("data-omitted","false");
     await expect.poll(()=>page.evaluate(()=>window.getSelection()?.toString())).toBe("Alpha");
   };
@@ -3795,4 +3795,51 @@ test("WordPad exact point sizing grows and shrinks a selected text run without c
   await size.selectOption("24");
   await expect(size).toHaveValue("14");
   expect(await editor.innerHTML()).toBe(before);
+});
+
+
+test("WordPad original paragraph controls preserve indentation spacing and custom list markup",async({page})=>{
+  await page.goto("/?theme=winvista");
+  await page.evaluate(async modulePath=>{
+    const {mountWordpadEditorFixture}=await import(modulePath);
+    mountWordpadEditorFixture();
+  },"/@fs"+process.cwd().replace(/\\/g,"/")+"/tests/e2e/fixtures/wordpad-editor.tsx");
+  await page.getByRole("button",{name:"Load fixture"}).click();
+  const editor=page.getByRole("textbox",{name:"WordPad document"});
+  const ribbon=page.locator("[data-test-wordpad-ribbon]");
+  const snapshot=page.locator("[data-test-wordpad-snapshot]");
+  await editor.evaluate(node=>{
+    node.focus();
+    const range=document.createRange();
+    range.setStart(node.querySelector("p")!.firstChild!,2);range.collapse(true);
+    const selection=window.getSelection()!;
+    selection.removeAllRanges();selection.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+  });
+  const p=editor.locator("p");
+  for(let i=0;i<8;i++)await ribbon.getByRole("button",{name:"Increase indent",exact:true}).click();
+  await expect(p).toHaveCSS("padding-left","224px");
+  await ribbon.getByRole("button",{name:"Decrease indent",exact:true}).click();
+  await expect(p).toHaveCSS("padding-left","192px");
+  await ribbon.getByRole("combobox",{name:"Line spacing"}).selectOption("1.5");
+  await expect(snapshot).toContainText("line-height: 1.5");
+  await ribbon.getByRole("button",{name:"Toggle 10pt space after paragraphs"}).click();
+  await expect(p).toHaveCSS("margin-bottom","0px");
+  await ribbon.getByRole("button",{name:"Toggle 10pt space after paragraphs"}).click();
+  await expect(p).toHaveCSS("margin-bottom","13px");
+  await expect(snapshot).toContainText("padding-left: 192px");
+  await expect(snapshot).toHaveAttribute("data-omitted","false");
+  const style=ribbon.getByRole("combobox",{name:"List style"});
+  await expect(style.locator("option:not([disabled])")).toHaveCount(7);
+  await style.selectOption("upper-roman");
+  const list=editor.locator("ol");
+  await expect(list).toHaveClass("wordpad__editor-list");
+  await expect(list).toHaveCSS("list-style-type","upper-roman");
+  await style.selectOption("disc");
+  await expect(list).toHaveCSS("list-style-type","disc");
+  await expect(snapshot).toContainText("list-style-type: disc");
+  await expect(editor).toHaveText("Alpha Beta");
+  await style.selectOption("none");
+  await expect(list).toHaveCount(0);
+  await expect(editor).toHaveText("Alpha Beta");
 });
