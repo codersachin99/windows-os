@@ -62,7 +62,7 @@ export function sourceWordpadMarkup(input:string):SourceWordpadMarkup{
       for(const attr of Array.from(element.attributes)){
         if(attr.name==="src")continue;
         if((attr.name==="alt"||attr.name==="title")&&attr.value.length<=1024){image.setAttribute(attr.name,attr.value);continue;}
-        if((attr.name==="width"||attr.name==="height")&&/^[1-9]\\d{0,3}$/.test(attr.value)&&Number(attr.value)<=4096){image.setAttribute(attr.name,attr.value);continue;}
+        if((attr.name==="width"||attr.name==="height")&&/^[1-9]\d{0,3}$/.test(attr.value)&&Number(attr.value)<=4096){image.setAttribute(attr.name,attr.value);continue;}
         omitted=true;
       }
       image.setAttribute("src",picture.src);
