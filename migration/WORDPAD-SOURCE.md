@@ -284,3 +284,36 @@ registration regression repairs, accumulated font size and
 paragraph/list changes. No clipboard/picture feature added
 in this repair slice; defer to a green checkpoint. Main and
 frozen source unchanged; full-suite and paired visuals pending.
+
+
+## Verified shell/formatting checkpoint and toolbar Paste
+
+CI 48221535343 on dda2ffe (job 148022674518) completed
+SUCCESS: 939 unit tests in 185 files, 300 desktop/mobile
+browser tests passed, four skipped. All other gates passed.
+Start Search and original Accessories/Explorer shortcuts,
+font sizing, paragraph spacing, indentation and list tests
+are verified in that focused checkpoint.
+
+Added explicit WordPad toolbar text clipboard read using
+navigator.clipboard.readText on user action only. No background
+read or HTML/file clipboard access. Shared validation rejects
+NUL and text exceeding 8 MiB, and empty paste leaves selection
+and document unchanged. Unavailable or denied access reports
+a Ctrl+V/device Paste fallback. During asynchronous toolbar
+read, document commands are locked; epoch guards discard
+unmounted responses, inactive/minimized frame check prevents
+insertion into a non-active window, and pending insertion
+runs after unlocking using the editor's saved selection.
+Keyboard paste shares the validation and still inserts text
+only. Actual shell browser test uses a stubbed browser clipboard
+to exercise no proactive read, literal text/caret insertion,
+permission rejection, empty paste, save and reopen. Unit
+tests cover boundary values. Real host permission prompt,
+clipboard rich formatting, delayed focus/cancellation cases
+and complete clipboard parity are not yet verified. Native
+cut/copy remain previous implementation. Request exact-head
+focused CI once, now preceding run complete. Next: verify
+clipboard, then audit original picture insertion and safe
+Guest image persistence; toolbar selection states and paired
+visuals remain pending. No frozen source, main or release edits.
