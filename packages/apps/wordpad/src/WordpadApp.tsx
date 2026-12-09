@@ -29,7 +29,7 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
   const editor=useRef<WordpadEditorHandle>(null);
   const stage=useRef<HTMLDivElement>(null);
   const clipboardEpoch=useRef(0);
-  const pendingPaste=useRef<string|null>(null);
+  const [pendingPaste,setPendingPaste]=useState<string|null>(null);
   const [ready,setReady]=useState(false);
   const [doc,setDoc]=useState<SourceWordpadDocument>({...SOURCE_WORDPAD_INITIAL});
   const [baseline,setBaseline]=useState(BLANK);
@@ -72,7 +72,7 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
         finally{if(alive){busy.current=false;setWorking(false);}}
       })();
     }
-    return()=>{alive=false;busy.current=false;clipboardEpoch.current++;pendingPaste.current=null;};
+    return()=>{alive=false;busy.current=false;clipboardEpoch.current++;};
   },[initialFilePath]);
   useEffect(()=>{latest.current.onTitleChange(doc.fileName+" - WordPad");},[doc.fileName]);
   const edit=(value:SourceWordpadMarkup)=>{
@@ -154,7 +154,7 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
       const text=await readWordpadClipboard(navigator.clipboard);
       if(epoch!==clipboardEpoch.current||!stage.current)return;
       if(!isActiveWindow()){setError("Paste canceled because the window is no longer active.");return;}
-      if(text)pendingPaste.current=text;
+      if(text)setPendingPaste(text);
     }catch(cause){
       if(epoch===clipboardEpoch.current&&stage.current)
         setError(cause instanceof Error?cause.message:"Paste failed.");
@@ -163,11 +163,11 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
     }
   };
   useEffect(()=>{
-    if(dialog||working||pendingPaste.current===null)return;
-    const value=pendingPaste.current;pendingPaste.current=null;
+    if(dialog||working||pendingPaste===null)return;
+    const value=pendingPaste;setPendingPaste(null);
     if(!isActiveWindow()){setError("Paste canceled because the window is no longer active.");return;}
     if(!editor.current?.insertText(value))setError("Clipboard text could not be inserted.");
-  },[dialog,working]);
+  },[dialog,working,pendingPaste]);
   const key=(event:KeyboardEvent<HTMLDivElement>)=>{
     if(!event.altKey||event.ctrlKey||event.metaKey||dialog)return;
     const actions:Record<string,WordpadFileAction>={n:"new",o:"open",s:event.shiftKey?"save-as":"save","4":"exit"};
