@@ -172,3 +172,33 @@ and tests remain unverified until exact-head CI. Next: check prior
 CI, repair failures if any, verify accumulated head, complete
 font sizing/indentation/custom lists/spacing/date-time and visual
 parity. Main and frozen reference unchanged.
+
+
+## Verified document workflow and Date/Time insertion
+
+CI 48089528046 on 270bc36 (job 147559035550) completed SUCCESS:
+934 unit tests in 182 files, 282 focused desktop/mobile Chromium
+cases passed, four skipped; TypeScript, source/artwork/Contacts
+audits and production build passed. The Home ribbon and guarded
+document workflow are verified. Subsequent real shell registration
+and RTF dispatch are included in the next exact-head checkpoint.
+
+Frozen wordpad.js 42b0 (around lines 18920–19100) implements a
+350x400 child Date/Time dialog with eleven ordered date/time
+formats. Ported the exact format inventory, padded numeric fields
+and localized month/weekday names (English default in current
+adapter). All options use one captured local date/time, rather
+than separate clock reads. Select the first format initially
+instead of allowing an empty insertion before a change. The
+dialog locks editing until OK/Cancel; OK restores the editor's
+saved caret and inserts literal text after unlocking, Cancel
+leaves the document unchanged. Native listbox and responsive
+modal CSS remain provisional versus source child-window visuals.
+Added deterministic model test and actual Explorer-to-WordPad
+browser scenario checking format count, cancel, caret insertion,
+close-save and reopen. No extra dependencies. Font sizing,
+custom list types, indent/spacing, picture, toolbar paste and
+paired visual parity remain pending. Start Menu launch still
+requires direct browser coverage. Request focused CI now that
+previous run completed; verify exact head before marking shell
+registration and Date/Time verified. Main and frozen source unchanged.
