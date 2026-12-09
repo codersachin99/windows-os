@@ -3843,3 +3843,60 @@ test("WordPad original paragraph controls preserve indentation spacing and custo
   await expect(list).toHaveCount(0);
   await expect(editor).toHaveText("Alpha Beta");
 });
+
+
+test("WordPad toolbar Paste reads literal text only on request and handles permission denial",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await win.locator('input[aria-label="Upload files"]').setInputFiles({
+    name:"Clipboard.rtf",mimeType:"application/octet-stream",buffer:Buffer.from("<p>Before after</p>")
+  });
+  await win.locator('[data-test-explorer-item="Clipboard.rtf"]').dblclick();
+  const app=page.locator('[data-test-window="wordpad"]');
+  const editor=app.getByRole("textbox",{name:"WordPad document"});
+  await expect(editor).toHaveText("Before after");
+  await page.evaluate(()=>{
+    const state={calls:0,text:"<img src=x> বাংলা",deny:false};
+    Reflect.set(window,"wordpadClipboardProbe",state);
+    Object.defineProperty(navigator,"clipboard",{configurable:true,value:{readText:async()=>{
+      state.calls++;
+      if(state.deny)throw new Error("denied");
+      return state.text;
+    }}});
+  });
+  await editor.evaluate(node=>{
+    node.focus();const range=document.createRange();
+    range.setStart(node.querySelector("p")!.firstChild!,7);range.collapse(true);
+    const selection=window.getSelection()!;selection.removeAllRanges();selection.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+  });
+  const paste=app.getByRole("button",{name:"Paste",exact:true});
+  const calls=()=>page.evaluate(()=>Reflect.get(window,"wordpadClipboardProbe").calls);
+  expect(await calls()).toBe(0);
+  await paste.click();
+  await expect(editor).toHaveText("Before <img src=x> বাংলাafter");
+  await expect(editor.locator("img")).toHaveCount(0);
+  expect(await calls()).toBe(1);
+  await page.evaluate(()=>{Reflect.get(window,"wordpadClipboardProbe").deny=true;});
+  const before=await editor.innerHTML();
+  await paste.click();
+  await expect(app.getByRole("alert")).toContainText("Clipboard access was denied");
+  expect(await editor.innerHTML()).toBe(before);
+  expect(await calls()).toBe(2);
+  await page.evaluate(()=>{const state=Reflect.get(window,"wordpadClipboardProbe");state.deny=false;state.text="";});
+  await paste.click();
+  await expect(paste).toBeEnabled();
+  await expect(app.getByRole("alert")).toHaveCount(0);
+  expect(await editor.innerHTML()).toBe(before);
+  expect(await calls()).toBe(3);
+  await app.locator('[data-source-window-control="close"]').click();
+  await app.getByRole("alertdialog",{name:"Save WordPad changes"}).getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(app).toHaveCount(0);
+  await win.locator('[data-test-explorer-item="Clipboard.rtf"]').dblclick();
+  await expect(editor).toHaveText("Before <img src=x> বাংলাafter");
+  await expect(editor.locator("img")).toHaveCount(0);
+});
