@@ -202,3 +202,32 @@ paired visual parity remain pending. Start Menu launch still
 requires direct browser coverage. Request focused CI now that
 previous run completed; verify exact head before marking shell
 registration and Date/Time verified. Main and frozen source unchanged.
+
+
+## WordPad point-size selector and bounded grow/shrink
+
+CI 48219653006 on 5193252 (job 148016257604) still active
+at inspection. TypeScript, units, source/artwork/Contacts audits,
+production build passed; browser verification remains pending.
+No overlapping CI requested.
+
+Frozen WordPad setFontSize at 24607 uses bb45.b ordered sizes,
+steps one index on +/- and emits font size in pt. The exact bb45
+shared table has not been located. Use a provisional bounded
+8–72 pt table and original stepping algorithm. Native editor
+accepts only listed sizes and an in-editor noncollapsed single
+text-node selection. Insert escaped span with explicit font-size
+through native insertHTML (not approximate 1–7 fontSize scale);
+attempt to restore selection by text offsets when text remains
+identical. Other selections and caret-only changes return false,
+with a clear message in the app. The ribbon updates chosen size
+only on accepted edits; selection-derived size synchronization,
+multi-run and caret-only formatting, native undo fidelity,
+exact original size inventory and visual parity remain pending.
+Unit tests cover size validation and bounds. Browser fixture test
+covers actual CSS sizing, grow/shrink, selection, neighboring text,
+markup omission and rejected collapsed selection. Updated older
+disabled-size assertion. New commits await CI. Next check preceding
+shell/DateTime CI, repair if necessary, then request exact-head
+verification; continue paragraph/list controls and Start Menu
+launch coverage. Frozen source, main and releases unchanged.
