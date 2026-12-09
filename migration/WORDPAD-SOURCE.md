@@ -259,3 +259,28 @@ repair any regressions and request combined CI once complete.
 Remaining WordPad picture insertion, paste, richer selection
 state, Start launch test and paired visual acceptance; PDF
 viewer integration remains pending. Main/frozen reference unchanged.
+
+
+## Shell registration regression repair and combined verification
+
+CI 48219653006 on 5193252 (job 148016257604) completed
+FAILURE: 935 unit tests in 183 files passed, all other
+non-browser gates passed; 284 browser cases passed, four
+skipped and two failed. Both failures were the same obsolete
+Win10 search assertion expecting WordPad disabled in desktop
+and mobile projects. New executable, RTF document/close-save
+and Date/Time tests passed in both projects. Updated Win10
+search to require real WordPad launch, retain disabled source
+catalog coverage with unmigrated Paint, and preserve existing
+Minesweeper launch coverage. Additional audit found the old
+source-programs.spec.ts expecting WordPad.lnk unavailable;
+updated original Accessories Start and Explorer shortcut
+tests to exercise real WordPad. Several other Start tests
+inspected had no WordPad references; not an exhaustive
+repository scan. Added source-programs.spec.ts to the focused
+taskbar program verification list so these launch checks
+are included. Request one exact-head focused CI covering
+registration regression repairs, accumulated font size and
+paragraph/list changes. No clipboard/picture feature added
+in this repair slice; defer to a green checkpoint. Main and
+frozen source unchanged; full-suite and paired visuals pending.
