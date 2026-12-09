@@ -9,3 +9,8 @@
 .wordpad-modal h2 { margin:0 0 10px; font-size:14px; }
 .wordpad-modal section > div { display:flex; justify-content:flex-end; gap:6px; }
 .wordpad-modal button { min-width:65px; padding:4px 8px; }
+
+/* Original Date/Time child window is 350 x 400; clamp to parent workspace. */
+.wordpad-modal .wordpad-datetime { box-sizing:border-box; width:min(350px,94%); max-height:94%; display:flex; flex-direction:column; }
+.wordpad-datetime select { width:100%; min-height:0; margin-bottom:12px; font:inherit; color:#222; background:white; }
+.wordpad-datetime select option { padding:4px 5px; }
