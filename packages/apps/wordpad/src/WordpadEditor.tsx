@@ -3,6 +3,7 @@ import {sourceWordpadMarkup,sourceWordpadStyleAllowed,type SourceWordpadMarkup} 
 import {sourceWordpadPointSize} from "./fontSizes";
 import {sourceWordpadIndent,isWordpadLineHeight,isWordpadListType,SOURCE_WORDPAD_AFTER_SPACE_PX,type WordpadLineHeight,type WordpadListType} from "./paragraph";
 import {validateWordpadClipboardText} from "./clipboard";
+import {sourceWordpadPictureData,type WordpadPicture} from "./picture";
 import "./WordpadEditor.css";
 
 export type WordpadCommand="bold"|"italic"|"underline"|"strikeThrough"|"subscript"|"superscript"|
@@ -13,6 +14,7 @@ export interface WordpadEditorHandle{
   focus():void;
   command(command:WordpadCommand):boolean;
   insertText(text:string):boolean;
+  insertPicture(picture:WordpadPicture):boolean;
   fontFamily(value:string):boolean;
   fontSize(value:number):boolean;
   indent(direction:1|-1):boolean;
@@ -197,6 +199,16 @@ export function WordpadEditor({ref,onChange,onError,readOnly=false}:WordpadEdito
     snapshot,focus,
     command:command=>COMMANDS.has(command)&&run(command),
     insertText:text=>run("insertText",text),
+    insertPicture:picture=>{
+      const checked=sourceWordpadPictureData(picture.src);
+      if(!checked)return false;
+      const image=document.createElement("img");
+      image.setAttribute("src",checked.src);
+      image.setAttribute("width",String(checked.width));
+      image.setAttribute("height",String(checked.height));
+      image.setAttribute("alt","");
+      return run("insertHTML",image.outerHTML);
+    },
     fontFamily:value=>sourceWordpadStyleAllowed("font-family",value)&&run("fontName",value),
     fontSize,indent,lineHeight,toggleAfterSpace,listType,
     textColor:value=>/^#[0-9a-f]{6}$/i.test(value)&&run("foreColor",value),
