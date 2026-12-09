@@ -28,6 +28,7 @@ export function sourceWordpadStyleAllowed(property:string,value:string):boolean{
     case "line-height":return safeNumber(value,/^(|pt|px|%)$/,200);
     case "margin-bottom":case "margin-top":case "margin-left":case "margin-right":case "text-indent":
       return safeNumber(value,/^(pt|px|)$/,200);
+    case "padding-left":return safeNumber(value,/^px$/,224);
     case "list-style-type":return LIST_TYPES.has(value);
     default:return false;
   }
