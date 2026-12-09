@@ -3,12 +3,39 @@ import {normalizeFileUri,SOURCE_SYSTEM_DISK,SOURCE_GUEST_TRASH,type VirtualFileS
 export const WORDPAD_IMAGE_MAX_BYTES=2*1024*1024;
 const MAX_PIXELS=16*1024*1024;
 const MAX_SIDE=4096;
+export const WORDPAD_DOCUMENT_MAX_PICTURES=32;
+export const WORDPAD_DOCUMENT_MAX_IMAGE_PIXELS=32*1024*1024;
 export interface WordpadPicture{src:string;width:number;height:number}
+/** Count every image occurrence, including repeated copies of the same
+ * encoded image, and use intrinsic rather than displayed dimensions. */
+export class WordpadPictureBudget{
+  private count=0;
+  private pixels=0;
+  add(picture:Pick<WordpadPicture,"width"|"height">):boolean{
+    const {width,height}=picture;
+    if(!Number.isInteger(width)||!Number.isInteger(height)||width<1||height<1||width>MAX_SIDE||height>MAX_SIDE)return false;
+    const pixels=width*height;
+    if(this.count>=WORDPAD_DOCUMENT_MAX_PICTURES||this.pixels+pixels>WORDPAD_DOCUMENT_MAX_IMAGE_PIXELS)return false;
+    this.count++;this.pixels+=pixels;return true;
+  }
+}
 function dimensions(bytes:Uint8Array,mime:string):{width:number;height:number}|null{
   const view=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
   if(mime==="image/png"){
     if(bytes.length<33||![137,80,78,71,13,10,26,10].every((n,i)=>bytes[i]===n)||
       view.getUint32(8)!==13||view.getUint32(12)!==0x49484452)return null;
+    // Reject animated PNG and truncated chunk structures. A full browser
+    // decode remains required for a newly selected image.
+    let offset=8,hasData=false,ended=false;
+    while(offset+12<=bytes.length){
+      const length=view.getUint32(offset),type=view.getUint32(offset+4);
+      if(length>bytes.length-offset-12)return null;
+      if(type===0x6163544c||type===0x6663544c||type===0x66644154)return null; // acTL/fcTL/fdAT
+      if(type===0x49444154)hasData=true; // IDAT
+      offset+=length+12;
+      if(type===0x49454e44){ended=length===0&&offset===bytes.length;break;} // IEND
+    }
+    if(!hasData||!ended)return null;
     return {width:view.getUint32(16),height:view.getUint32(20)};
   }
   if(mime==="image/jpeg"){
