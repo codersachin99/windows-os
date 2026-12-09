@@ -3,6 +3,7 @@ import {legacySourceIconArtwork,sourceThemeProgramArt} from "@windows-os/assets"
 import type {ThemeId} from "@windows-os/contracts";
 import type {WordpadEditorHandle,WordpadCommand} from "./WordpadEditor";
 import {WORDPAD_FONT_SIZES,sourceWordpadStepSize} from "./fontSizes";
+import {SOURCE_WORDPAD_LIST_TYPES,SOURCE_WORDPAD_LINE_HEIGHTS,isWordpadListType,isWordpadLineHeight} from "./paragraph";
 import "./WordpadRibbon.css";
 
 export type WordpadFileAction="new"|"open"|"save"|"save-as"|"exit";
@@ -98,11 +99,21 @@ export function WordpadRibbon({theme,editor,disabled=false,onFileAction,onDateTi
       </RibbonGroup>
       <RibbonGroup label="Paragraph">
         <div className="wordpad-ribbon__row">
-          {button("Decrease indent","ribbon-textdedent","←")}
-          {button("Increase indent","ribbon-textindent","→")}
-          {button("Bullet list","ribbon-textlist","•",editor?()=>command("insertUnorderedList"):undefined)}
-          {button("Numbered list","ribbon-textlist","1.",editor?()=>command("insertOrderedList"):undefined)}
-          {button("Line spacing","ribbon-textlineheight","↕")}
+          {button("Decrease indent","ribbon-textdedent","←",editor?()=>action(()=>editor.indent(-1)):undefined)}
+          {button("Increase indent","ribbon-textindent","→",editor?()=>action(()=>editor.indent(1)):undefined)}
+          <select aria-label="List style" value="" disabled={disabled||!editor}
+            onChange={event=>{const value=event.target.value;if(isWordpadListType(value))action(()=>editor?.listType(value)??false);}}>
+            <option value="" disabled>List style</option>
+            {SOURCE_WORDPAD_LIST_TYPES.map(type=><option key={type.value} value={type.value}>{type.label}</option>)}
+          </select>
+          <select aria-label="Line spacing" value="" disabled={disabled||!editor}
+            onChange={event=>{const value=event.target.value;if(isWordpadLineHeight(value))action(()=>editor?.lineHeight(value)??false);}}>
+            <option value="" disabled>Spacing</option>
+            {SOURCE_WORDPAD_LINE_HEIGHTS.map(value=><option key={value}>{value}</option>)}
+          </select>
+          <button type="button" title="Add 10pt space after paragraphs" aria-label="Toggle 10pt space after paragraphs"
+            disabled={disabled||!editor} onMouseDown={event=>event.preventDefault()}
+            onClick={()=>action(()=>editor?.toggleAfterSpace()??false)}>¶</button>
         </div>
         <div className="wordpad-ribbon__row">
           {(["Left","Center","Right","Full"] as const).map((name,index)=><span key={name}>
