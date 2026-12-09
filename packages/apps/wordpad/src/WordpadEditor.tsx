@@ -2,6 +2,7 @@ import {useEffect,useImperativeHandle,useRef,type ClipboardEvent,type DragEvent,
 import {sourceWordpadMarkup,sourceWordpadStyleAllowed,type SourceWordpadMarkup} from "./markup";
 import {sourceWordpadPointSize} from "./fontSizes";
 import {sourceWordpadIndent,isWordpadLineHeight,isWordpadListType,SOURCE_WORDPAD_AFTER_SPACE_PX,type WordpadLineHeight,type WordpadListType} from "./paragraph";
+import {validateWordpadClipboardText} from "./clipboard";
 import "./WordpadEditor.css";
 
 export type WordpadCommand="bold"|"italic"|"underline"|"strikeThrough"|"subscript"|"superscript"|
@@ -26,6 +27,7 @@ interface WordpadEditorProps{
   ref?:Ref<WordpadEditorHandle>;
   onChange(value:SourceWordpadMarkup):void;
   readOnly?:boolean;
+  onError?(message:string):void;
 }
 const COMMANDS=new Set<WordpadCommand>(["bold","italic","underline","strikeThrough","subscript","superscript",
   "justifyLeft","justifyCenter","justifyRight","justifyFull","insertUnorderedList","insertOrderedList","undo","redo"]);
@@ -33,7 +35,7 @@ const COMMANDS=new Set<WordpadCommand>(["bold","italic","underline","strikeThrou
 /** Browser editing adapter for the original Tiptap surface. Keep the DOM
  * uncontrolled during editing so React never resets selection/undo history.
  * External document loads and serialization always cross the markup boundary. */
-export function WordpadEditor({ref,onChange,readOnly=false}:WordpadEditorProps){
+export function WordpadEditor({ref,onChange,onError,readOnly=false}:WordpadEditorProps){
   const host=useRef<HTMLDivElement>(null);
   const savedRange=useRef<Range|null>(null);
   const change=useRef(onChange);
@@ -211,7 +213,11 @@ export function WordpadEditor({ref,onChange,readOnly=false}:WordpadEditorProps){
   }));
   const paste=(event:ClipboardEvent<HTMLDivElement>)=>{
     event.preventDefault();
-    if(!readOnly)run("insertText",event.clipboardData.getData("text/plain"));
+    if(readOnly)return;
+    try{
+      const text=validateWordpadClipboardText(event.clipboardData.getData("text/plain"));
+      if(text)run("insertText",text);
+    }catch(cause){onError?.(cause instanceof Error?cause.message:"Paste failed.");}
   };
   const drop=(event:DragEvent<HTMLDivElement>)=>{event.preventDefault();};
   return <div className="wordpad__editor-scroll">
