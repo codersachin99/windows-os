@@ -3900,3 +3900,61 @@ test("WordPad toolbar Paste reads literal text only on request and handles permi
   await expect(editor).toHaveText("Before <img src=x> বাংলাafter");
   await expect(editor.locator("img")).toHaveCount(0);
 });
+
+
+test("Vista WordPad embeds Guest PNG pictures and preserves original bytes on save and reopen",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  const nav=win.locator(".explorer-navigation");
+  const upload=win.locator('input[aria-label="Upload files"]');
+  const png="iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAFElEQVR4nGM8IWfDwMDAxMDAgKAAFmYBKDyNj44AAAAASUVORK5CYII=";
+  await nav.getByRole("button",{name:"Pictures",exact:true}).click();
+  await upload.setInputFiles([
+    {name:"Embedded.PNG",mimeType:"image/png",buffer:Buffer.from(png,"base64")},
+    {name:"Invalid.png",mimeType:"image/png",buffer:Buffer.from("not a picture")},
+    {name:"Active.svg",mimeType:"image/svg+xml",buffer:Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>')}
+  ]);
+  await expect(win.locator('[data-test-explorer-item="Embedded.PNG"]')).toBeVisible();
+  await nav.getByRole("button",{name:"Documents",exact:true}).click();
+  await upload.setInputFiles({
+    name:"PictureDocument.rtf",mimeType:"application/octet-stream",buffer:Buffer.from("<p>Picture document</p>")
+  });
+  const row=win.locator('[data-test-explorer-item="PictureDocument.rtf"]');
+  await row.dblclick();
+  const app=page.locator('[data-test-window="wordpad"]');
+  const editor=app.getByRole("textbox",{name:"WordPad document"});
+  await expect(editor).toHaveText("Picture document");
+  await editor.evaluate(node=>{
+    node.focus();const range=document.createRange();
+    range.selectNodeContents(node.querySelector("p")!);range.collapse(false);
+    const selection=window.getSelection()!;selection.removeAllRanges();selection.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+  });
+  const button=app.getByRole("button",{name:"Picture",exact:true});
+  await button.click();
+  const dialog=app.getByRole("dialog",{name:"Open",exact:true});
+  await dialog.getByRole("button",{name:"File Invalid.png",exact:true}).dblclick();
+  await expect(dialog.getByRole("alert")).toContainText("Invalid or oversized picture");
+  await dialog.getByRole("button",{name:"File Active.svg",exact:true}).dblclick();
+  await expect(dialog.getByRole("alert")).toContainText("PNG and JPEG");
+  await expect(editor.locator("img")).toHaveCount(0);
+  await dialog.getByRole("button",{name:"File Embedded.PNG",exact:true}).dblclick();
+  await expect(dialog).toHaveCount(0);
+  const image=editor.locator("img");
+  await expect(image).toHaveCount(1);
+  await expect(image).toHaveAttribute("src","data:image/png;base64,"+png);
+  await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).naturalWidth)).toBe(2);
+  await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).naturalHeight)).toBe(3);
+  await expect(app.getByRole("status")).toHaveCount(0);
+  await app.locator('[data-source-window-control="close"]').click();
+  await app.getByRole("alertdialog",{name:"Save WordPad changes"}).getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(app).toHaveCount(0);
+  await row.dblclick();
+  await expect(editor).toContainText("Picture document");
+  await expect(image).toHaveAttribute("src","data:image/png;base64,"+png);
+  await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).naturalWidth)).toBe(2);
+  await expect(app.getByRole("status")).toHaveCount(0);
+});
