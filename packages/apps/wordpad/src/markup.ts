@@ -61,6 +61,19 @@ export function sourceWordpadMarkup(input:string):SourceWordpadMarkup{
       const image=document.createElement("img");
       for(const attr of Array.from(element.attributes)){
         if(attr.name==="src")continue;
+        // Chromium insertHTML carries the current inline font size onto
+        // an inserted IMG when styleWithCSS is enabled. Preserve this
+        // bounded inert property without accepting general image CSS.
+        if(attr.name==="style"){
+          for(let i=0;i<element.style.length;i++){
+            const property=element.style.item(i),value=element.style.getPropertyValue(property).trim();
+            if(property==="font-size"&&sourceWordpadStyleAllowed(property,value)&&!element.style.getPropertyPriority(property))
+              image.style.setProperty(property,value);
+            else omitted=true;
+          }
+          if(attr.value.trim()&&!element.style.length)omitted=true;
+          continue;
+        }
         if((attr.name==="alt"||attr.name==="title")&&attr.value.length<=1024){image.setAttribute(attr.name,attr.value);continue;}
         if((attr.name==="width"||attr.name==="height")&&sourceWordpadPictureDisplayDimension(attr.value)){image.setAttribute(attr.name,attr.value);continue;}
         omitted=true;
