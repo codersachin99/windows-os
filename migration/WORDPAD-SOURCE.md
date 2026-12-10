@@ -419,3 +419,24 @@ complete repair awaits CI. No resize feature yet; prioritize
 green picture persistence, then aspect-ratio sizing and
 resize handles, imported decoder validation and selection
 state. Main, frozen reference and releases unchanged.
+
+
+## Picture verification recovery after expired diagnostics
+
+CI 48302929239 on d92849d (job 148299716964) completed
+FAILURE at focused Chromium step; non-browser gates passed.
+GitHub returns HTTP 410 for job logs and lists no artifacts,
+so failing case and exact test counts cannot be established.
+Attempted failed-job retry; GitHub returned HTTP 403
+"This workflow run cannot be retried". Added diagnostic
+messages containing synthetic fixture editor HTML to the
+existing picture dimension/omission browser assertions
+without weakening their expectations or changing application
+runtime. Request a single fresh focused CI from the same
+application code, with test-only diagnostics and this record.
+Do not infer that picture persistence or aggregate budget
+passed until the new result is inspected. No resize UI added
+while this regression remains unresolved. Next: read new
+job logs promptly, fix identified failure if any, then
+source aspect-ratio resizing. Frozen reference, main,
+release and artifact retention settings unchanged.
