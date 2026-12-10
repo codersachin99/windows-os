@@ -498,3 +498,42 @@ Prior run completed; no overlap. Next inspect promptly,
 verify actual PNG save/reopen and resize model, then
 integrate pointer/touch resize handles. Frozen reference,
 main, releases and artifact retention unchanged.
+
+
+## Verified picture foundation and interactive resize overlay
+
+CI 48621107709 on 9c70d3d (job 149419308348) completed
+SUCCESS: 953 unit tests in 188 files, 308 desktop/mobile
+Chromium tests passed, four skipped; all other gates passed.
+The inherited image font-size regression, actual picture
+save/reopen, image resource budget and standalone eight
+direction geometry model are verified.
+
+Added WordpadPictureResizeOverlay as a React-owned sibling
+of the uncontrolled editable DOM. Clicking an existing decoded
+picture selects it; all eight original direction identifiers
+render as resize handles. Pointer capture supports mouse/touch
+events; preview geometry uses editor-local coordinates via
+paper bounding rect/offset dimensions (including scaled desktop).
+Preview is a separate outline; no document mutation until
+pointer release. Escape, pointercancel and lost capture discard
+the preview. Arrow keys on focused handles adjust relevant
+axes. Resize commits bounded width/height attributes only,
+then reports sanitized markup/dirty state; bytes unchanged.
+ResizeObserver and MutationObserver keep overlay geometry
+aligned with layout and clear stale detached selections.
+Click outside or read-only clears selection. Replaced the
+previous max-width constraint so oversized display dimensions
+scroll rather than distort aspect ratio. The outline preview
+and 8px handle paint are provisional, not paired visual parity;
+source previews live image resize, whereas this adapter delays
+image mutation until commit. Native undo for attribute changes,
+actual touch drag/cancel and keyboard acceptance still pending.
+Added shell browser regression for eight handles, 75% scaled
+desktop, Escape cancellation, committed dimensions/bytes,
+no serialized overlay and save/reopen. Mouse is used in both
+Chromium projects; not claiming genuine touch verification.
+Request exact-head focused CI once; preceding run completed.
+Next verify overlay, fix issues, add actual touch/keyboard and
+undo coverage, then selection-aware ribbon and paired visuals.
+Frozen source, main and releases unchanged.
