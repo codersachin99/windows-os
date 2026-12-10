@@ -440,3 +440,33 @@ while this regression remains unresolved. Next: read new
 job logs promptly, fix identified failure if any, then
 source aspect-ratio resizing. Frozen reference, main,
 release and artifact retention settings unchanged.
+
+
+## Source picture resize geometry foundation
+
+Recovery CI 48582078929 on 46e51a4 (job 149278277068)
+remained active at last inspection. Non-browser gates passed;
+Chromium installation/browser verification pending. The
+prior picture lifecycle failure is not yet resolved by evidence.
+No overlapping CI requested.
+
+Audited frozen wordpad.js sh.handleResizeStart,
+calculateNewDimensions, applyAspectRatio and applyConstraints
+(17090–17212). Source always preserves starting rendered
+aspect ratio for WordPad, with horizontal movement driving
+left/right and corners, vertical movement driving top/bottom.
+Added standalone pictureResize.ts model with all eight
+direction identifiers, original 40px minimum per side and
+bounded 4096px persisted dimension ceiling. If extreme
+aspect ratio makes both minimum sides impossible within
+the ceiling, prioritize the ceiling and ratio (rounded to
+positive whole pixels). Deltas are editor-local CSS pixels.
+Added deterministic unit tests for direction inventory,
+corner axis behavior, ratio, min/max, thin/tiny images and
+invalid inputs. These commits are not part of the active
+CI and have not been verified. No runtime editor mutation,
+pointer capture, resize overlay or persistence integration
+added yet; first inspect recovery CI promptly and repair
+identified failures before integrating resize model. Then
+test drag/cancel, scaled shell, touch, persisted dimensions
+and original bytes. Main/frozen source/release unchanged.
