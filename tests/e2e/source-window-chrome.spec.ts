@@ -3946,21 +3946,21 @@ test("Vista WordPad embeds Guest PNG pictures and preserves original bytes on sa
   const image=editor.locator("img");
   await expect(image).toHaveCount(1);
   await expect(image).toHaveAttribute("src","data:image/png;base64,"+png);
-  await expect(image).toHaveAttribute("width","2");
-  await expect(image).toHaveAttribute("height","3");
+  await expect(image,"Fixture HTML: "+await editor.innerHTML()).toHaveAttribute("width","2");
+  await expect(image,"Fixture HTML: "+await editor.innerHTML()).toHaveAttribute("height","3");
   await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).naturalWidth)).toBe(2);
   await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).naturalHeight)).toBe(3);
-  await expect(app.getByRole("status")).toHaveCount(0);
+  await expect(app.getByRole("status"),"Unexpected omission warning for fixture HTML: "+await editor.innerHTML()).toHaveCount(0);
   await app.locator('[data-source-window-control="close"]').click();
   await app.getByRole("alertdialog",{name:"Save WordPad changes"}).getByRole("button",{name:"Yes",exact:true}).click();
   await expect(app).toHaveCount(0);
   await row.dblclick();
   await expect(editor).toContainText("Picture document");
   await expect(image).toHaveAttribute("src","data:image/png;base64,"+png);
-  await expect(image).toHaveAttribute("width","2");
-  await expect(image).toHaveAttribute("height","3");
+  await expect(image,"Fixture HTML: "+await editor.innerHTML()).toHaveAttribute("width","2");
+  await expect(image,"Fixture HTML: "+await editor.innerHTML()).toHaveAttribute("height","3");
   await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).naturalWidth)).toBe(2);
-  await expect(app.getByRole("status")).toHaveCount(0);
+  await expect(app.getByRole("status"),"Unexpected omission warning for fixture HTML: "+await editor.innerHTML()).toHaveCount(0);
 });
 
 
