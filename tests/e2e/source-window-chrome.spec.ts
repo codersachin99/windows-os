@@ -3990,3 +3990,28 @@ test("WordPad picture reconstruction budgets repeated images and rejects remote 
   await expect(host).toContainText("After");
   expect(requests).toBe(0);
 });
+
+
+test("WordPad picture markup retains Chromium inherited font size without allowing arbitrary image CSS",async({page})=>{
+  await page.goto("/?theme=winvista");
+  const result=await page.evaluate(async modulePath=>{
+    const {sourceWordpadMarkup}=await import(modulePath);
+    const src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAFElEQVR4nGM8IWfDwMDAxMDAgKAAFmYBKDyNj44AAAAASUVORK5CYII=";
+    const image=(style:string)=>'<p>Picture document<img src="'+src+'" width="2" height="3" alt="" style="'+style+'"></p>';
+    const actual=sourceWordpadMarkup(image("font-size: 11pt;"));
+    const mixed=sourceWordpadMarkup(image("font-size: 11pt; position: fixed; background-image: url(https://wordpad-import.invalid/probe.png);"));
+    const oversized=sourceWordpadMarkup(image("font-size: 201pt;"));
+    const important=sourceWordpadMarkup(image("font-size: 11pt !important;"));
+    return {actual,mixed,oversized,important,roundTrip:sourceWordpadMarkup(actual.html)};
+  },"/@fs"+process.cwd().replace(/\\/g,"/")+"/packages/apps/wordpad/src/markup.ts");
+  expect(result.actual.omitted).toBe(false);
+  expect(result.actual.html).toContain('style="font-size: 11pt;"');
+  expect(result.roundTrip).toEqual(result.actual);
+  expect(result.mixed.omitted).toBe(true);
+  expect(result.mixed.html).toBe(result.actual.html);
+  for(const invalid of [result.oversized,result.important]){
+    expect(invalid.omitted).toBe(true);
+    expect(invalid.html).not.toContain("style=");
+    expect(invalid.html).toContain('width="2" height="3"');
+  }
+});
