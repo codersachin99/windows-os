@@ -30,6 +30,31 @@
 .wordpad__editor ul { list-style: disc; }
 .wordpad__editor li p { margin-bottom: 0; }
 
-/* Keep embedded raster pictures inside the document paper. Source resize
- * handles and explicit aspect-ratio editing are a separate migration. */
-.wordpad__editor img { max-width:100%; object-fit:contain; }
+/* A resized picture retains its explicit display dimensions. Oversized
+ * pictures scroll rather than distorting the preserved aspect ratio. */
+.wordpad__editor img { object-fit:contain; }
+.wordpad__paper-host { position:relative; min-height:320px; }
+.wordpad-picture-resize {
+  position:absolute; box-sizing:border-box; outline:1px solid #555;
+  pointer-events:none; z-index:1;
+}
+.wordpad-picture-resize__preview {
+  position:absolute; left:0; top:0; box-sizing:border-box;
+  border:1px dashed #356aa0; background:rgba(100,150,200,.12);
+  pointer-events:none;
+}
+.wordpad-picture-resize__handle {
+  position:absolute; width:8px; height:8px; box-sizing:border-box;
+  padding:0; min-width:0; min-height:0; border:1px solid #555;
+  background:#fff; border-radius:0; pointer-events:auto;
+  touch-action:none; transform:translate(-50%,-50%);
+}
+.wordpad-picture-resize__handle--top { left:50%; top:0; cursor:ns-resize; }
+.wordpad-picture-resize__handle--bottom { left:50%; top:100%; cursor:ns-resize; }
+.wordpad-picture-resize__handle--left { left:0; top:50%; cursor:ew-resize; }
+.wordpad-picture-resize__handle--right { left:100%; top:50%; cursor:ew-resize; }
+.wordpad-picture-resize__handle--top-left { left:0; top:0; cursor:nwse-resize; }
+.wordpad-picture-resize__handle--top-right { left:100%; top:0; cursor:nesw-resize; }
+.wordpad-picture-resize__handle--bottom-left { left:0; top:100%; cursor:nesw-resize; }
+.wordpad-picture-resize__handle--bottom-right { left:100%; top:100%; cursor:nwse-resize; }
+
