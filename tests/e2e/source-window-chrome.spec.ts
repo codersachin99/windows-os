@@ -4015,3 +4015,64 @@ test("WordPad picture markup retains Chromium inherited font size without allowi
     expect(invalid.html).toContain('width="2" height="3"');
   }
 });
+
+
+test("Vista WordPad eight picture resize handles preserve scaled geometry cancellation and saved dimensions",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const win=page.locator('[data-test-window="computer"]');
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  const src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAADCAIAAAA2iEnWAAAAFElEQVR4nGM8IWfDwMDAxMDAgKAAFmYBKDyNj44AAAAASUVORK5CYII=";
+  await win.locator('input[aria-label="Upload files"]').setInputFiles({
+    name:"ResizePicture.rtf",mimeType:"application/octet-stream",
+    buffer:Buffer.from('<p>Resize picture</p><p><img src="'+src+'" width="80" height="120" alt=""></p>')
+  });
+  const row=win.locator('[data-test-explorer-item="ResizePicture.rtf"]');
+  await row.dblclick();
+  const app=page.locator('[data-test-window="wordpad"]');
+  const editor=app.getByRole("textbox",{name:"WordPad document"});
+  const image=editor.locator("img");
+  await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).naturalWidth)).toBe(2);
+  await page.locator(".windows-desktop").evaluate(node=>{
+    node.style.transformOrigin="top left";
+    node.style.transform="translate(20px, 30px) scale(0.75)";
+  });
+  await image.click();
+  const overlay=app.locator("[data-test-wordpad-picture-resize]");
+  await expect(overlay.locator("[data-test-wordpad-resize-handle]")).toHaveCount(8);
+  await expect(editor.locator("button")).toHaveCount(0);
+  const handle=overlay.locator('[data-test-wordpad-resize-handle="bottom-right"]');
+  const drag=async(cancel:boolean)=>{
+    const box=(await handle.boundingBox())!;
+    const x=box.x+box.width/2,y=box.y+box.height/2;
+    await page.mouse.move(x,y);await page.mouse.down();
+    await page.mouse.move(x+30,y+45,{steps:5});
+    await expect(overlay.locator(".wordpad-picture-resize__preview")).toBeVisible();
+    await expect(image).toHaveAttribute("width","80");
+    await expect(image).toHaveAttribute("height","120");
+    if(cancel)await page.keyboard.press("Escape");
+    await page.mouse.up();
+    await expect(overlay.locator(".wordpad-picture-resize__preview")).toHaveCount(0);
+  };
+  await drag(true);
+  await expect(image).toHaveAttribute("width","80");
+  await expect(image).toHaveAttribute("height","120");
+  await drag(false);
+  await expect(image).toHaveAttribute("width","120");
+  await expect(image).toHaveAttribute("height","180");
+  await expect(image).toHaveAttribute("src",src);
+  await expect(app.getByRole("status")).toHaveCount(0);
+  await page.locator(".windows-desktop").evaluate(node=>{node.style.transform="";});
+  await app.locator('[data-source-window-control="close"]').click();
+  await app.getByRole("alertdialog",{name:"Save WordPad changes"}).getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(app).toHaveCount(0);
+  await row.dblclick();
+  await expect(image).toHaveAttribute("width","120");
+  await expect(image).toHaveAttribute("height","180");
+  await expect(image).toHaveAttribute("src",src);
+  await expect(editor).toContainText("Resize picture");
+  await expect(overlay).toHaveCount(0);
+  await expect(app.getByRole("status")).toHaveCount(0);
+});
