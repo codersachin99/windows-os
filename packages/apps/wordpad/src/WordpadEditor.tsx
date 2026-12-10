@@ -4,6 +4,7 @@ import {sourceWordpadPointSize} from "./fontSizes";
 import {sourceWordpadIndent,isWordpadLineHeight,isWordpadListType,SOURCE_WORDPAD_AFTER_SPACE_PX,type WordpadLineHeight,type WordpadListType} from "./paragraph";
 import {validateWordpadClipboardText} from "./clipboard";
 import {sourceWordpadPictureData,WordpadPictureBudget,type WordpadPicture} from "./picture";
+import {WordpadPictureResizeOverlay} from "./WordpadPictureResizeOverlay";
 import "./WordpadEditor.css";
 
 export type WordpadCommand="bold"|"italic"|"underline"|"strikeThrough"|"subscript"|"superscript"|
@@ -39,6 +40,7 @@ const COMMANDS=new Set<WordpadCommand>(["bold","italic","underline","strikeThrou
  * External document loads and serialization always cross the markup boundary. */
 export function WordpadEditor({ref,onChange,onError,readOnly=false}:WordpadEditorProps){
   const host=useRef<HTMLDivElement>(null);
+  const paper=useRef<HTMLDivElement>(null);
   const savedRange=useRef<Range|null>(null);
   const change=useRef(onChange);
   change.current=onChange;
@@ -241,6 +243,7 @@ export function WordpadEditor({ref,onChange,onError,readOnly=false}:WordpadEdito
   };
   const drop=(event:DragEvent<HTMLDivElement>)=>{event.preventDefault();};
   return <div className="wordpad__editor-scroll">
+    <div className="wordpad__paper-host" ref={paper}>
     <div ref={host} className="wordpad__editor" data-test-wordpad-editor=""
       role="textbox" aria-label="WordPad document" aria-multiline="true" aria-readonly={readOnly}
       contentEditable={!readOnly} suppressContentEditableWarning
@@ -250,5 +253,12 @@ export function WordpadEditor({ref,onChange,onError,readOnly=false}:WordpadEdito
         const input=event.nativeEvent as InputEvent;
         if(input.inputType==="insertFromDrop"||input.inputType==="insertFromPaste")event.preventDefault();
       }}/>
+      <WordpadPictureResizeOverlay host={host} paper={paper} readOnly={readOnly} onCommit={(image,size)=>{
+        if(readOnly||!host.current?.contains(image))return;
+        image.setAttribute("width",String(size.width));
+        image.setAttribute("height",String(size.height));
+        report();
+      }}/>
+    </div>
   </div>;
 }
