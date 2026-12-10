@@ -1,0 +1,109 @@
+import {useEffect,useLayoutEffect,useRef,useState,type RefObject,type PointerEvent,type KeyboardEvent} from "react";
+import {sourceWordpadResize,SOURCE_WORDPAD_RESIZE_DIRECTIONS,type WordpadDisplaySize,type WordpadResizeDirection} from "./pictureResize";
+
+interface PictureRect extends WordpadDisplaySize {left:number;top:number;scaleX:number;scaleY:number}
+interface Gesture {id:number;direction:WordpadResizeDirection;x:number;y:number;start:PictureRect;next:WordpadDisplaySize|null}
+interface Props{
+  host:RefObject<HTMLDivElement|null>;
+  paper:RefObject<HTMLDivElement|null>;
+  readOnly:boolean;
+  onCommit(image:HTMLImageElement,size:WordpadDisplaySize):void;
+}
+/** React-owned overlay is a sibling of the uncontrolled editable DOM.
+ * Neither controls nor transient preview styles enter document snapshots. */
+export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit}:Props){
+  const [image,setImage]=useState<HTMLImageElement|null>(null);
+  const [rect,setRect]=useState<PictureRect|null>(null);
+  const [preview,setPreview]=useState<WordpadDisplaySize|null>(null);
+  const gesture=useRef<Gesture|null>(null);
+  const clear=()=>{gesture.current=null;setPreview(null);setImage(null);setRect(null);};
+  const measure=(target:HTMLImageElement):PictureRect|null=>{
+    const root=paper.current;
+    if(!root||!host.current?.contains(target)||!target.complete||!target.naturalWidth)return null;
+    const outer=root.getBoundingClientRect(),inner=target.getBoundingClientRect();
+    const scaleX=outer.width/root.offsetWidth,scaleY=outer.height/root.offsetHeight;
+    if(!Number.isFinite(scaleX)||!Number.isFinite(scaleY)||scaleX<=0||scaleY<=0||inner.width<=0||inner.height<=0)return null;
+    return {left:(inner.left-outer.left)/scaleX,top:(inner.top-outer.top)/scaleY,
+      width:inner.width/scaleX,height:inner.height/scaleY,scaleX,scaleY};
+  };
+  useEffect(()=>{
+    if(readOnly){clear();return;}
+    const select=(event:globalThis.PointerEvent)=>{
+      const target=event.target;
+      if(target instanceof Element&&target.closest("[data-test-wordpad-picture-resize]")&&paper.current?.contains(target))return;
+      if(target instanceof HTMLImageElement&&host.current?.contains(target)){
+        gesture.current=null;setPreview(null);setImage(target);setRect(measure(target));
+      }else clear();
+    };
+    const escape=(event:globalThis.KeyboardEvent)=>{
+      if(event.key==="Escape"&&image){
+        if(gesture.current){gesture.current=null;setPreview(null);}
+        else clear();
+        event.preventDefault();event.stopPropagation();
+      }
+    };
+    document.addEventListener("pointerdown",select,true);
+    document.addEventListener("keydown",escape,true);
+    return()=>{document.removeEventListener("pointerdown",select,true);document.removeEventListener("keydown",escape,true);};
+  },[host,paper,readOnly,image]);
+  useLayoutEffect(()=>{
+    if(!image)return;
+    const refresh=()=>{
+      if(!host.current?.contains(image)){clear();return;}
+      setRect(measure(image));
+    };
+    refresh();
+    const observer=new ResizeObserver(refresh);
+    observer.observe(image);if(paper.current)observer.observe(paper.current);
+    const mutation=new MutationObserver(refresh);
+    if(host.current)mutation.observe(host.current,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["width","height","src","style"]});
+    image.addEventListener("load",refresh);
+    window.addEventListener("resize",refresh);
+    return()=>{observer.disconnect();mutation.disconnect();image.removeEventListener("load",refresh);window.removeEventListener("resize",refresh);};
+  },[image,host,paper]);
+  const begin=(event:PointerEvent<HTMLButtonElement>,direction:WordpadResizeDirection)=>{
+    if(readOnly||!image||!event.isPrimary||event.button!==0||gesture.current)return;
+    const start=measure(image);
+    if(!start)return;
+    event.preventDefault();event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    gesture.current={id:event.pointerId,direction,x:event.clientX,y:event.clientY,start,next:null};
+  };
+  const move=(event:PointerEvent<HTMLButtonElement>)=>{
+    const current=gesture.current;
+    if(!current||current.id!==event.pointerId)return;
+    event.preventDefault();event.stopPropagation();
+    const dx=(event.clientX-current.x)/current.start.scaleX,dy=(event.clientY-current.y)/current.start.scaleY;
+    current.next=dx===0&&dy===0?null:sourceWordpadResize(current.start,current.direction,dx,dy);
+    setPreview(current.next);
+  };
+  const end=(event:PointerEvent<HTMLButtonElement>,commit:boolean)=>{
+    const current=gesture.current;
+    if(!current||current.id!==event.pointerId)return;
+    gesture.current=null;setPreview(null);
+    event.preventDefault();event.stopPropagation();
+    if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
+    if(commit&&!readOnly&&image&&current.next&&host.current?.contains(image))onCommit(image,current.next);
+  };
+  const keyboard=(event:KeyboardEvent<HTMLButtonElement>,direction:WordpadResizeDirection)=>{
+    if(readOnly||!image||!rect||gesture.current)return;
+    const dx=event.key==="ArrowRight"?8:event.key==="ArrowLeft"?-8:0;
+    const dy=event.key==="ArrowDown"?8:event.key==="ArrowUp"?-8:0;
+    if(!dx&&!dy)return;
+    if((direction==="top"||direction==="bottom")?!dy:!dx)return;
+    event.preventDefault();event.stopPropagation();
+    const next=sourceWordpadResize(rect,direction,dx,dy);
+    if(next)onCommit(image,next);
+  };
+  if(readOnly||!image||!rect)return null;
+  return <div className="wordpad-picture-resize" data-test-wordpad-picture-resize=""
+    style={{left:rect.left,top:rect.top,width:rect.width,height:rect.height}}>
+    {preview&&<div className="wordpad-picture-resize__preview" style={{width:preview.width,height:preview.height}}/>}
+    {SOURCE_WORDPAD_RESIZE_DIRECTIONS.map(direction=><button key={direction} type="button"
+      className={"wordpad-picture-resize__handle wordpad-picture-resize__handle--"+direction}
+      aria-label={"Resize picture "+direction} data-test-wordpad-resize-handle={direction}
+      onPointerDown={event=>begin(event,direction)} onPointerMove={move}
+      onPointerUp={event=>end(event,true)} onPointerCancel={event=>end(event,false)}
+      onLostPointerCapture={event=>end(event,false)} onKeyDown={event=>keyboard(event,direction)}/>)}
+  </div>;
+}
