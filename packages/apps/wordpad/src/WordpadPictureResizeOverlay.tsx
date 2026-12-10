@@ -1,4 +1,4 @@
-import {useEffect,useLayoutEffect,useRef,useState,type RefObject,type PointerEvent,type KeyboardEvent} from "react";
+import {useEffect,useLayoutEffect,useRef,useState,type RefObject,type PointerEvent as ReactPointerEvent,type KeyboardEvent as ReactKeyboardEvent} from "react";
 import {sourceWordpadResize,SOURCE_WORDPAD_RESIZE_DIRECTIONS,type WordpadDisplaySize,type WordpadResizeDirection} from "./pictureResize";
 
 interface PictureRect extends WordpadDisplaySize {left:number;top:number;scaleX:number;scaleY:number}
@@ -28,14 +28,14 @@ export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit}:Props
   };
   useEffect(()=>{
     if(readOnly){clear();return;}
-    const select=(event:globalThis.PointerEvent)=>{
+    const select=(event:PointerEvent)=>{
       const target=event.target;
       if(target instanceof Element&&target.closest("[data-test-wordpad-picture-resize]")&&paper.current?.contains(target))return;
       if(target instanceof HTMLImageElement&&host.current?.contains(target)){
         gesture.current=null;setPreview(null);setImage(target);setRect(measure(target));
       }else clear();
     };
-    const escape=(event:globalThis.KeyboardEvent)=>{
+    const escape=(event:KeyboardEvent)=>{
       if(event.key==="Escape"&&image){
         if(gesture.current){gesture.current=null;setPreview(null);}
         else clear();
@@ -61,7 +61,7 @@ export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit}:Props
     window.addEventListener("resize",refresh);
     return()=>{observer.disconnect();mutation.disconnect();image.removeEventListener("load",refresh);window.removeEventListener("resize",refresh);};
   },[image,host,paper]);
-  const begin=(event:PointerEvent<HTMLButtonElement>,direction:WordpadResizeDirection)=>{
+  const begin=(event:ReactPointerEvent<HTMLButtonElement>,direction:WordpadResizeDirection)=>{
     if(readOnly||!image||!event.isPrimary||event.button!==0||gesture.current)return;
     const start=measure(image);
     if(!start)return;
@@ -69,7 +69,7 @@ export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit}:Props
     event.currentTarget.setPointerCapture(event.pointerId);
     gesture.current={id:event.pointerId,direction,x:event.clientX,y:event.clientY,start,next:null};
   };
-  const move=(event:PointerEvent<HTMLButtonElement>)=>{
+  const move=(event:ReactPointerEvent<HTMLButtonElement>)=>{
     const current=gesture.current;
     if(!current||current.id!==event.pointerId)return;
     event.preventDefault();event.stopPropagation();
@@ -77,7 +77,7 @@ export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit}:Props
     current.next=dx===0&&dy===0?null:sourceWordpadResize(current.start,current.direction,dx,dy);
     setPreview(current.next);
   };
-  const end=(event:PointerEvent<HTMLButtonElement>,commit:boolean)=>{
+  const end=(event:ReactPointerEvent<HTMLButtonElement>,commit:boolean)=>{
     const current=gesture.current;
     if(!current||current.id!==event.pointerId)return;
     gesture.current=null;setPreview(null);
@@ -85,7 +85,7 @@ export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit}:Props
     if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
     if(commit&&!readOnly&&image&&current.next&&host.current?.contains(image))onCommit(image,current.next);
   };
-  const keyboard=(event:KeyboardEvent<HTMLButtonElement>,direction:WordpadResizeDirection)=>{
+  const keyboard=(event:ReactKeyboardEvent<HTMLButtonElement>,direction:WordpadResizeDirection)=>{
     if(readOnly||!image||!rect||gesture.current)return;
     const dx=event.key==="ArrowRight"?8:event.key==="ArrowLeft"?-8:0;
     const dy=event.key==="ArrowDown"?8:event.key==="ArrowUp"?-8:0;
