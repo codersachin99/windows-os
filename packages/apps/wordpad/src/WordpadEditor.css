@@ -1,0 +1,60 @@
+/* Interim native editing surface. Original WordPad ribbon, theme-specific
+ * paper geometry and default font are still subject to visual acceptance. */
+.wordpad__editor-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  background: #dce5ee;
+  padding: 16px;
+}
+.wordpad__editor {
+  box-sizing: border-box;
+  width: min(100%, 816px);
+  min-height: 320px;
+  margin: 0 auto;
+  padding: 24px;
+  background: white;
+  color: black;
+  border: 1px solid #a9a9a9;
+  outline: none;
+  font: 11pt/1.15 Calibri, Arial, sans-serif;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.wordpad__editor p { margin: 0 0 10pt; }
+.wordpad__editor ol, .wordpad__editor ul { padding-inline-start: 2em; }
+.wordpad__editor ol { list-style: decimal; }
+.wordpad__editor ul { list-style: disc; }
+.wordpad__editor li p { margin-bottom: 0; }
+
+/* A resized picture retains its explicit display dimensions. Oversized
+ * pictures scroll rather than distorting the preserved aspect ratio. */
+.wordpad__editor img { object-fit:contain; }
+.wordpad__paper-host { position:relative; min-height:320px; }
+.wordpad-picture-resize {
+  position:absolute; box-sizing:border-box; outline:1px solid #555;
+  pointer-events:none; z-index:1;
+}
+.wordpad-picture-resize__preview {
+  position:absolute; left:0; top:0; box-sizing:border-box;
+  border:1px dashed #356aa0; background:rgba(100,150,200,.12);
+  pointer-events:none;
+}
+.wordpad-picture-resize__handle {
+  position:absolute; width:8px; height:8px; box-sizing:border-box;
+  padding:0; min-width:0; min-height:0; border:1px solid #555;
+  background:#fff; border-radius:0; pointer-events:auto;
+  touch-action:none; transform:translate(-50%,-50%);
+}
+.wordpad-picture-resize__handle--top { left:50%; top:0; cursor:ns-resize; }
+.wordpad-picture-resize__handle--bottom { left:50%; top:100%; cursor:ns-resize; }
+.wordpad-picture-resize__handle--left { left:0; top:50%; cursor:ew-resize; }
+.wordpad-picture-resize__handle--right { left:100%; top:50%; cursor:ew-resize; }
+.wordpad-picture-resize__handle--top-left { left:0; top:0; cursor:nwse-resize; }
+.wordpad-picture-resize__handle--top-right { left:100%; top:0; cursor:nesw-resize; }
+.wordpad-picture-resize__handle--bottom-left { left:0; top:100%; cursor:nesw-resize; }
+.wordpad-picture-resize__handle--bottom-right { left:100%; top:100%; cursor:nwse-resize; }
+

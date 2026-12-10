@@ -1,0 +1,1246 @@
+.explorer-stage { position:relative; height:100%; min-height:0; display:flex; flex-direction:column;
+  font:12px/1.4 "Segoe UI",Tahoma,sans-serif; color:#263b4b; }
+.explorer-address { display:flex; gap:4px; flex:0 0 36px; align-items:center; padding:3px 7px; background:#f1f7fb; }
+.explorer-address button,.explorer-command button,.explorer-prompt button {
+  border:1px solid #afc3d4; border-radius:2px; color:#153f63; padding:4px 8px;
+  background:linear-gradient(#fff,#d5e9f6); cursor:pointer; font:inherit; }
+.explorer-address button:disabled,.explorer-command button:disabled { opacity:.5; cursor:default; }
+.explorer-address__location { display:flex; align-items:center; gap:4px; flex:1; min-width:0; }
+.explorer-address input { min-width:0; border:1px solid #b6c8d2; padding:4px; font:inherit; }
+.explorer-address__location-wrapper {
+  position:relative; display:flex; flex:1; min-width:0; height:25px;
+  background:rgba(255,255,255,.67);
+  border:1px solid rgba(0,0,0,.67); border-radius:2px;
+  box-shadow:0 0 0 1px #ffffff77,inset 0 0 0 1px #fff;
+  overflow:hidden;
+}
+.explorer-address__location-wrapper input {
+  position:relative; z-index:1; display:block; flex:1; width:100%; height:100%;
+  box-sizing:border-box; border:0; background:transparent;
+  padding:3px 6px; color:#23394c;
+}
+.explorer-address__location-wrapper input:focus { outline:1px solid #78add2; outline-offset:-1px; }
+.explorer-address__progress {
+  position:absolute; z-index:0; top:0; bottom:0; left:0;
+  pointer-events:none;
+  /* Exact pinned Win7 theme .window__addressbar-progress gradient. */
+  background:linear-gradient(to bottom,#e6fbe8,#bbf9ca 30%,#7ade96 30%,#89f097 100%);
+  transition:width .12s linear;
+}
+@media (prefers-reduced-motion:reduce) {
+  .explorer-address__progress { transition:none; }
+}
+.explorer-address__search { flex:0 1 135px; width:120px; }
+.explorer-command { display:flex; gap:8px; align-items:center; min-height:34px; padding:3px 8px;
+  background:linear-gradient(#fff,#e3edf7); border-top:1px solid #e9f2f8; border-bottom:1px solid #b3c6d8; }
+.explorer-command label { margin-left:auto; white-space:nowrap; }
+.explorer-command select { margin-left:4px; padding:3px; font:inherit; }
+.explorer-workspace { display:flex; min-height:0; flex:1; }
+.explorer-navigation { flex:0 0 170px; padding:14px 10px; background:linear-gradient(#e9f3fb,#d8e9f8); border-right:1px solid #b9cfdf; }
+.explorer-navigation__home { display:flex; align-items:center; gap:7px; padding:6px; border:0;
+  background:transparent; font:inherit; width:100%; text-align:left; color:#16456c; cursor:pointer; }
+.explorer-navigation__home img { width:24px; height:24px; object-fit:contain; }
+.explorer-navigation small { display:block; color:#567; font-size:10px; margin-top:16px; }
+.explorer-content { min-width:0; flex:1; overflow:auto; background:white; }
+.explorer-columns { display:grid; grid-template-columns:minmax(155px,2fr) minmax(100px,1.3fr) minmax(80px,1fr) 65px;
+  border-bottom:1px solid #c0cedb; background:linear-gradient(#f9fbff,#e8f0f8); color:#456477; }
+.explorer-columns .listview__header-column {
+  display:block;min-width:0;padding:5px 9px;border:0;
+  border-right:1px solid #d1dce6;background:transparent;
+  color:inherit;font:inherit;text-align:left;cursor:default;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.explorer-list { display:flex; flex-wrap:wrap; align-content:flex-start; padding:5px; }
+.explorer-item { display:flex; align-items:center; gap:5px; border:1px solid transparent; background:transparent;
+  font:inherit; text-align:left; color:#1e3348; cursor:default; }
+.explorer-item:hover { background:#eaf5ff; border-color:#c3e6fb; }
+.explorer-item.is-selected { background:#c6e5fa; border-color:#86bcd9; }
+.explorer-item .listview__item-iconbox { width:24px; height:24px; flex:0 0 24px; display:flex; align-items:center; justify-content:center; }
+.explorer-item .listview__item-iconbox img { width:100%; height:100%; object-fit:contain; }
+.explorer-list.has-details { display:block; }
+.explorer-list.has-details .explorer-item { display:grid; width:100%; grid-template-columns:minmax(155px,2fr) minmax(100px,1.3fr) minmax(80px,1fr) 65px; padding:2px 8px; }
+.explorer-list.has-details .explorer-item .listview__item-iconbox { grid-column:1; grid-row:1; }
+.explorer-list.has-details .explorer-item .listview__item-label { grid-column:1; grid-row:1; padding-left:29px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.explorer-list.has-details .explorer-item > span:nth-child(n + 3) { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.explorer-list.has-list .explorer-item { width:220px; }
+.explorer-list.has-icons .explorer-item { flex-direction:column; justify-content:flex-start; text-align:center; width:96px; min-height:0; padding:2px 4px 4px; }
+.explorer-list.has-icons.is-small .explorer-item { flex-direction:row; width:30%; min-width:160px; min-height:0; padding:2px; text-align:left; }
+.explorer-list.has-icons.is-small .explorer-item .listview__item-iconbox { width:16px; height:16px; flex-basis:16px; }
+.explorer-list.has-icons.is-medium .explorer-item .listview__item-iconbox { width:88px; height:88px; flex-basis:88px; }
+.explorer-list.has-icons.is-large .explorer-item { width:144px; min-height:0; padding:2px 8px 8px; }
+.explorer-list.has-icons.is-large .explorer-item .listview__item-iconbox { width:128px; height:128px; flex-basis:128px; }
+.explorer-list.has-icons.is-extra .explorer-item { width:212px; min-height:0; padding:2px 8px 8px; }
+.explorer-list.has-icons.is-extra .explorer-item .listview__item-iconbox {
+  width:196px; height:196px; flex-basis:196px;
+}
+/* Pinned legacy src/styles/apps/computer.css: medium/large/extra icon
+ * labels wrap to four lines. Earlier shared Explorer ellipsis clipped them
+ * to one line, making all three original icon views visually shorter. */
+.explorer-list.has-icons.is-medium .explorer-item .listview__item-label,
+.explorer-list.has-icons.is-large .explorer-item .listview__item-label,
+.explorer-list.has-icons.is-extra .explorer-item .listview__item-label {
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;
+  white-space:normal;overflow:hidden;text-align:center;
+}
+.explorer-list.has-tiles .explorer-item {
+  display:grid;grid-template-columns:52px minmax(0,1fr);
+  grid-template-rows:auto auto auto;align-content:center;column-gap:8px;
+  min-width:256px;width:calc(20% - 8px);min-height:0;padding:4px;
+}
+.explorer-list.has-tiles .explorer-item .listview__item-iconbox {
+  grid-column:1;grid-row:1 / span 3;width:48px;height:48px;
+  flex:0 0 48px;align-self:center;
+}
+.explorer-list.has-tiles .explorer-item .listview__item-label {
+  grid-column:2;grid-row:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.explorer-list.has-tiles .explorer-item .listview__item-extra:nth-child(3){grid-column:2;grid-row:2;}
+.explorer-list.has-tiles .explorer-item .listview__item-extra:nth-child(4){grid-column:2;grid-row:3;}
+.explorer-list.has-content .explorer-item { width:100%; min-height:50px; }
+.explorer-empty { flex:1; text-align:center; color:#62788a; padding:24px; }
+.explorer-status { flex:0 0 24px; border-top:1px solid #bfcfdd; padding:3px 9px; background:#edf5fb; color:#46647c; }
+.explorer-error { position:absolute; left:10px; bottom:28px; padding:7px 12px; border:1px solid #a95; background:#fff4df; z-index:5; }
+.explorer-error button { margin-left:15px; }
+.explorer-prompt__backdrop { position:absolute; inset:0; z-index:10; display:grid; place-items:center; background:#1236; }
+.explorer-prompt { display:grid; gap:10px; width:min(330px,95%); padding:18px; background:#f2f7fb; border:1px solid #699bc0; box-shadow:0 5px 17px #0006; }
+.explorer-prompt div { display:flex; gap:8px; justify-content:flex-end; }
+@media (max-width:580px) {
+ .explorer-workspace { flex-direction:column; }
+ .explorer-navigation {
+   display:flex; flex:0 0 48px; flex-wrap:nowrap; gap:3px;
+   max-width:100%; min-width:0; padding:3px; overflow-x:auto; overflow-y:hidden;
+   white-space:nowrap; border-right:0; border-bottom:1px solid #b9cfdf;
+ }
+ .explorer-navigation__home {
+   flex:0 0 auto; width:auto; padding:3px 6px; font-size:11px;
+ }
+ .explorer-navigation__home img { width:18px; height:18px; }
+ .explorer-command { overflow-x:auto; flex-wrap:nowrap; }
+ .explorer-command button, .explorer-command label { flex-shrink:0; }
+ .explorer-address__search { width:80px; flex-basis:80px; }
+ .explorer-command { gap:3px; }
+ .explorer-command button { padding:4px; }
+ .explorer-list.has-details .explorer-item { grid-template-columns:minmax(120px,1fr) 70px; }
+ .explorer-list.has-details .explorer-item > .listview__item-extra:nth-last-child(2),
+ .explorer-list.has-details .explorer-item > .listview__item-extra:nth-last-child(3) { display:none; }
+ .explorer-columns { grid-template-columns:minmax(120px,1fr) 70px; }
+ .explorer-columns > .listview__header-column:nth-child(2),.explorer-columns > .listview__header-column:nth-child(3) { display:none; }
+}
+
+.explorer-search-controls { display:flex; flex-wrap:wrap; align-items:center; gap:12px; min-height:29px;
+  padding:4px 9px; background:#f5f9fd; border-bottom:1px solid #c0d4e3; }
+.explorer-search-controls label { display:flex; align-items:center; gap:5px; }
+.explorer-search-controls input[type="text"],.explorer-search-controls input:not([type]) {
+  max-width:110px; border:1px solid #a7bfd3; padding:3px; }
+.explorer-search-controls button { font:inherit; padding:2px 7px; border:1px solid #9eb8d1; background:#e9f3ff; }
+.explorer-search-controls [role="status"] { color:#4b677a; }
+
+.explorer-navigation__home:disabled { cursor:default; color:#6f8295; opacity:.6; }
+.explorer-context-menu {
+  position:fixed; z-index:80; display:flex; flex-direction:column;
+  width:205px; min-width:155px; max-height:calc(100dvh - 8px);
+  box-sizing:border-box; overflow-y:auto; padding:4px 2px;
+  border:1px solid #759cb9; border-radius:2px; box-shadow:2px 5px 12px #0005;
+  background:linear-gradient(#f8fcff,#eaf2f8);
+  font:12px "Segoe UI",Tahoma,sans-serif;
+}
+.explorer-context-menu button {
+  text-align:left; font:inherit; min-height:25px; padding:4px 22px;
+  border:1px solid transparent; color:#1b3956; background:transparent;
+}
+.explorer-context-menu button:not(:disabled):hover,
+.explorer-context-menu button:not(:disabled):focus {
+  background:linear-gradient(#e7f4fd,#bbddf6); border-color:#75b0db;
+}
+.explorer-context-menu button:disabled { opacity:.5; cursor:default; }
+
+/* Internal Explorer FileCopy/FileMove and source onDrop -> file parser feedback. */
+.explorer-content.is-drop-target { background:#f0f8ff; outline:2px inset #a9ccea; }
+.explorer-item.is-drop-target {
+  border:1px dashed #3987bd !important;
+  background:#c5e7fd !important;
+  outline:2px solid #96c8e5; outline-offset:-3px;
+}
+.explorer-item[draggable=true] { cursor:grab; }
+.explorer-item[draggable=true]:active { cursor:grabbing; }
+
+/* Pointer gestures from the source desktop share Explorer's destination
+   semantics without synthesizing a browser-native drag and drop event. */
+.explorer-content[data-desktop-pointer-hover="true"],
+.explorer-item[data-desktop-pointer-hover="true"] {
+  outline: 2px solid #4c9fdf;
+  outline-offset: -2px;
+  background-color: #c7e7ff77;
+}
+
+/* Frozen 0616 ListviewItem highlight paint in 49e2ebd6.css.
+ * Preserve semantic mark and inherited text styling in the React adapter. */
+.explorer-search-mark { color:inherit; font:inherit; background:#fff38c; padding:0; }
+
+
+/* Shared original Win7 27px history sprites now live in
+ * packages/ui/src/sourceWin7HistoryNav.css and are reused by Control Panel. */
+/* Win7 addressbar path control — pinned theme-win7-scss.js 25px translucent
+   field, 18px icon, 22px breadcrumb text, 25px refresh and hover/press paint.
+   Original 3b99/bd65 uses clickable segments but no editable path input. */
+.explorer-address__location.is-source-win7 .explorer-address__label { display:none; }
+.explorer-address__location.is-source-win7 .explorer-address__location-wrapper {
+  align-items:center;
+}
+.explorer-address__location-wrapper .explorer-address__source-crumbs {
+  display:flex; align-items:center; flex:1; min-width:0; height:100%;
+  overflow-x:auto; overflow-y:hidden; white-space:nowrap; scrollbar-width:none;
+  position:relative; z-index:1; padding:0 4px; box-sizing:border-box;
+}
+.explorer-address__source-crumbs::-webkit-scrollbar { display:none; }
+.explorer-address .explorer-address__source-root-icon {
+  display:flex; align-items:center; justify-content:center;
+  flex:0 0 24px; width:24px; min-width:24px; height:100%;
+  margin:0; padding:0; border:0; border-radius:0;
+  background:transparent; box-shadow:none; cursor:default;
+}
+.explorer-address__source-icon { flex:0 0 18px; width:18px; height:18px;
+  object-fit:contain; }
+.explorer-address__source-item {
+  display:flex; align-items:center; flex:0 0 auto; height:100%;
+}
+.explorer-address .explorer-address__source-dropdown {
+  display:flex; justify-content:center; align-items:center;
+  flex:0 0 16px; width:16px; min-width:16px; height:22px;
+  border:1px solid transparent; border-radius:2px; padding:0;
+  box-shadow:none; background:transparent; cursor:default;
+}
+.explorer-address__source-disclosure {
+  display:block; width:0; height:0;
+  border-top:4px solid transparent; border-bottom:4px solid transparent;
+  border-left:5px solid #65798c;
+}
+.explorer-address .explorer-address__source-dropdown:hover {
+  background:rgba(180,222,248,.35); border-color:rgba(65,140,195,.25);
+}
+
+.explorer-address .explorer-address__source-crumb {
+  display:flex; align-items:center; flex:0 0 auto; height:22px; max-width:180px;
+  background:transparent; border:1px solid transparent; border-radius:2px;
+  color:#19384d; font:inherit; padding:0 2px; box-shadow:none;
+}
+.explorer-address .explorer-address__source-crumb:hover {
+  background:rgba(180,222,248,.45); border-color:rgba(65,140,195,.45);
+}
+.explorer-address .explorer-address__source-crumb:focus-visible {
+  outline:2px solid #2272ad; outline-offset:-2px;
+}
+.explorer-address__source-crumb-text { overflow:hidden; text-overflow:ellipsis; }
+.explorer-address__location-wrapper .explorer-address__source-path-input {
+  position:absolute; inset:0 25px 0 0; z-index:0; width:calc(100% - 25px);
+  opacity:0; pointer-events:none;
+}
+.explorer-address .explorer-address__source-refresh {
+  flex:0 0 25px; width:25px; height:100%; padding:0;
+  background:transparent; border:0; border-left:1px solid rgba(0,0,0,.1333333333);
+  color:#315877; border-radius:0; position:relative; z-index:2;
+  display:grid; place-items:center;
+}
+.explorer-address__source-refresh::before {
+  content:""; position:absolute; inset:0; opacity:0; z-index:-1;
+  background:linear-gradient(#eaf6fd 45%,#bee6fd 45%,#a7d9f5);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.5333333333);
+  transition:opacity .3s linear;
+}
+.explorer-address__source-refresh:hover::before { opacity:1; }
+.explorer-address__source-refresh:active::before {
+  opacity:1; box-shadow:inset 0 1px 2px rgba(0,0,0,.5333333333),inset 0 0 0 1px rgba(255,255,255,.5333333333);
+}
+.explorer-address__source-refresh:active > * { transform:translate(1px,1px); }
+.explorer-address__source-refresh:focus-visible {
+  outline:2px solid #267cae; outline-offset:-2px;
+}
+@media (prefers-reduced-motion:reduce) {
+  .explorer-address__source-refresh::before { transition:none; }
+}
+
+/* Source string-valued Search Results locations are not clickable crumbs. */
+.explorer-address .explorer-address__source-static,
+.explorer-address .explorer-address__source-static:hover {
+  cursor:default; background:transparent; border-color:transparent;
+  max-width:none; color:#19384d;
+}
+
+/* Pinned source 3b99 uses a 16px themeData icon, not an SVG approximation. */
+.explorer-address__source-refresh-icon {
+  display:block; width:16px; height:16px; object-fit:contain;
+}
+
+/* Original Computer window-menubar Organize dropdown: bounded functional
+   reconstruction of source toolbar(), not a claim of pixel-level menu parity. */
+.explorer-organize { position:relative; flex:0 0 auto; }
+.explorer-organize__caret { margin-left:6px; font-size:10px; }
+.explorer-organize__menu {
+  position:fixed; z-index:90; width:223px; max-height:calc(100dvh - 12px);
+  overflow-y:auto; padding:4px 2px; box-sizing:border-box;
+  border:1px solid #759cb9; border-radius:2px;
+  box-shadow:2px 5px 12px #0005;
+  background:linear-gradient(#f8fcff,#eaf2f8);
+  font:12px "Segoe UI",Tahoma,sans-serif;
+}
+.explorer-organize__item { width:100%; }
+.explorer-organize__menu button[role="menuitem"] {
+  display:block; width:100%; min-height:24px;
+  text-align:left; padding:4px 22px; border:1px solid transparent;
+  border-radius:0; color:#1b3956; background:transparent; font:inherit;
+}
+.explorer-organize__menu button[role="menuitem"]:not(:disabled):hover,
+.explorer-organize__menu button[role="menuitem"]:not(:disabled):focus-visible {
+  background:linear-gradient(#e7f4fd,#bbddf6); border-color:#75b0db;
+  outline:none;
+}
+.explorer-organize__menu button[role="menuitem"]:disabled {
+  color:#8799a6; opacity:1; cursor:default;
+}
+.explorer-organize__separator {
+  border-top:1px solid #9db4c6; margin:3px 6px;
+}
+
+/* Original Win7 Computer window-menubar View popup: eight rows with a
+   192px slider and exact pinned view-* WebP icon artwork.
+   Overall menu geometry still requires source screenshot comparison. */
+.explorer-view { position:relative; display:flex; align-items:center; margin-left:auto; flex:0 0 auto; }
+.explorer-command .explorer-view__trigger {
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  min-width:49px; min-height:25px; padding:2px 6px;
+  color:#234962; border-color:transparent; background:transparent;
+}
+.explorer-command .explorer-view__trigger:hover,
+.explorer-command .explorer-view__trigger[aria-expanded="true"] {
+  border-color:#81afd0; background:linear-gradient(#f8fcff,#d7e9f7);
+}
+.explorer-view__icon, .explorer-view__choice-icon {
+  width:16px; height:16px; flex:0 0 16px; object-fit:contain;
+}
+.explorer-view__choice-icon { margin-right:6px; }
+.explorer-view__arrow { font-size:10px; }
+.explorer-view__menu {
+  position:fixed; z-index:80; display:grid; grid-template-columns:28px 1fr;
+  box-sizing:border-box; width:220px; min-height:224px; padding:5px 3px;
+  border:1px solid #7da8c2; border-radius:2px;
+  background:linear-gradient(#fafcff,#eaf2f8); box-shadow:2px 5px 12px #0005;
+}
+.explorer-view__choices { display:flex; flex-direction:column; min-width:0; }
+.explorer-command .explorer-view__choices button {
+  display:flex; align-items:center; text-align:left;
+  width:100%; min-height:26px; padding:4px 8px;
+  border:1px solid transparent; border-radius:0; background:transparent;
+  color:#1b3956; white-space:nowrap;
+}
+.explorer-command .explorer-view__choices button:hover,
+.explorer-command .explorer-view__choices button:focus-visible,
+.explorer-command .explorer-view__choices button.is-selected {
+  background:linear-gradient(#e7f4fd,#bbddf6); border-color:#75b0db;
+}
+.explorer-view__slider-wrap {
+  display:flex; align-items:center; justify-content:center; height:218px;
+}
+.explorer-view__slider-wrap input[type="range"] {
+  width:18px; height:192px; padding:0; margin:0;
+  writing-mode:vertical-lr; direction:rtl; accent-color:#599fcf;
+}
+@media (max-width:580px) {
+  .explorer-view { margin-left:auto; }
+  .explorer-command .explorer-view__trigger { padding:2px 6px; }
+}
+
+/* Original 0616 inline list-item rename input, used in Win7 and Vista. */
+.explorer-item .listview__item-label.is-input {
+  min-width:0;max-width:100%;box-sizing:border-box;
+  padding:0 2px;background:#fff;color:#152535;border:1px solid #699ccd;
+  font:inherit;line-height:20px;text-align:left;
+}
+
+/* Source fa65 checkboxes are shown only for touch multi-selection.
+ * Preserve our responsive Details/Tiles grids when an extra leading span
+ * is inserted ahead of each item icon and label.
+ */
+.explorer-list.has-tiles .explorer-item:has(> .item-checkbox) {
+  grid-template-columns:24px 36px minmax(0,1fr);
+  gap:3px;
+}
+.explorer-list.has-tiles .explorer-item > .item-checkbox {
+  grid-column:1;grid-row:1 / span 3;align-self:center;
+}
+.explorer-list.has-tiles .explorer-item:has(> .item-checkbox) .listview__item-iconbox{
+  grid-column:2;
+}
+.explorer-list.has-tiles .explorer-item:has(> .item-checkbox) .listview__item-label{
+  grid-column:3;
+}
+.explorer-list.has-tiles .explorer-item:has(> .item-checkbox)
+  .listview__item-extra:nth-child(4){grid-column:3;grid-row:2;}
+.explorer-list.has-tiles .explorer-item:has(> .item-checkbox)
+  .listview__item-extra:nth-child(5){grid-column:3;grid-row:3;}
+.explorer-list.has-details .explorer-item > .item-checkbox{
+  grid-column:1;grid-row:1;justify-self:start;z-index:1;
+}
+.explorer-list.has-details .explorer-item:has(> .item-checkbox)
+  .listview__item-iconbox{margin-left:24px;}
+.explorer-list.has-details .explorer-item:has(> .item-checkbox)
+  .listview__item-label{padding-left:53px;}
+
+/* Source 27b9 Content: full-width icon and metadata grid. */
+.explorer-list.has-content .explorer-item {
+  display:flex;align-items:center;gap:8px;width:100%;min-height:56px;padding:4px;
+}
+.explorer-list.has-content .explorer-item .listview__item-iconbox{
+  width:48px;height:48px;flex:0 0 48px;
+}
+.explorer-list.has-content .explorer-item .listview__item-info{
+  display:grid;gap:2px 9px;grid-template-columns:minmax(144px,1fr) minmax(144px,1fr);
+  min-width:0;width:100%;align-items:center;
+}
+.explorer-list.has-content .explorer-item .listview__item-label{
+  min-width:0;grid-column:1 / -1;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;
+}
+.explorer-list.has-content .explorer-item .listview__item-extra:last-child{
+  grid-column:2;
+}
+@media(max-width:580px){
+ .explorer-list.has-content .explorer-item .listview__item-info{
+   grid-template-columns:minmax(0,1fr);
+ }
+ .explorer-list.has-content .explorer-item .listview__item-extra:last-child{
+   grid-column:1;
+ }
+}
+
+/* Exact pinned legacy src/styles/shell/listview-list.css (blob
+ * 4a7dc019cc68fbca6b7429d2dafca100dfffd1c9), scoped to Win7.
+ * Do not force unfinished WinXP/Win31 themes to adopt its geometry. */
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-list .explorer-item{
+  display:flex;align-items:center;min-width:300px;width:25%;padding:2px;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-list .listview__item-iconbox{
+  width:16px;height:16px;flex:0 0 16px;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-list .listview__item-info{
+  padding:0 2px;
+}
+
+/* Pinned legacy src/styles/shell/listview-content.css (blob
+ * 08151a47ee1c05bff6db72c0c38016b91eb88deb).
+ * Label and three source extras naturally occupy the two-column grid;
+ * the prior full-row label and forced last-column overrides were not source. */
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content{
+  min-width:fit-content;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .explorer-item{
+  display:flex;align-items:center;gap:8px;width:100%;padding:4px;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .listview__item-info{
+  display:grid;gap:6px;grid-template-columns:minmax(144px,1fr) minmax(144px,1fr);
+  width:100%;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .listview__item-label,
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .listview__item-extra:last-child{
+  grid-column:auto;
+}
+@media(max-width:580px){
+  /* Responsive adaptation for an actual narrow browser window. */
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-list .explorer-item{
+    width:100%;min-width:0;
+  }
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content{
+    min-width:0;
+  }
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .listview__item-info{
+    grid-template-columns:minmax(0,1fr);
+  }
+}
+
+/* Pinned source Win7 Tiles css, blob 792221cf9f42cfe1579f5860fec0332e727f5381;
+ * original 0616 item-info contains label and the 7662 extra slot. */
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .explorer-item{
+  display:flex;align-items:center;gap:8px;
+  min-width:256px;width:calc(20% - 8px);min-height:0;padding:4px;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .listview__item-iconbox{
+  width:48px;height:48px;flex:0 0 48px;align-self:center;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .listview__item-info{
+  display:flex;flex-direction:column;gap:2px;min-width:0;width:100%;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .listview__item-label{
+  min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+@media(max-width:580px){
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .explorer-item{
+    width:100%;min-width:0;
+  }
+}
+
+/* Pinned src/styles/shell/listview-details.css (Git blob
+ * 2aedda59802d5a36ea0e106ddcdf4a16be4aca52) and original computer.js:
+ * source columns ae=220, icon se=16 and label ne=204 (-24 when
+ * touch-only checkboxes appear). The 32cd extra widths are inline 220px. */
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-columns{
+  display:flex;width:max-content;min-width:880px;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-columns .listview__header-column{
+  box-sizing:border-box;flex:0 0 220px;min-width:220px;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details{
+  display:flex;flex-wrap:wrap;min-width:fit-content;padding:0;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .explorer-item{
+  display:flex;align-items:center;gap:0;width:100%;min-width:880px;
+  padding:2px 0;text-align:left;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-iconbox{
+  width:16px;height:16px;flex:0 0 16px;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-info{
+  display:flex;min-width:0;width:100%;overflow:visible;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-label,
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-extra{
+  box-sizing:border-box;min-width:0;padding:0 4px;
+  border-left:1px solid transparent;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-label{
+  grid-column:auto;grid-row:auto;padding-left:4px;flex:0 0 auto;
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-extra{
+  flex:0 0 220px;overflow:hidden;
+}
+@media(max-width:580px){
+  /* Viewport-adaptive name+size columns, retaining the source semantics
+   * and preserving all three real extras in the DOM. */
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-columns{
+    display:grid;grid-template-columns:minmax(0,1fr) 88px;
+    min-width:0;width:100%;
+  }
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-columns .listview__header-column{
+    flex:initial;min-width:0;width:auto!important;
+  }
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details{
+    min-width:0;
+  }
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .explorer-item{
+    min-width:0;
+  }
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-info{
+    min-width:0;
+  }
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-label{
+    width:0!important;flex:1 1 0;
+  }
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-info
+  > .listview__item-extra:nth-child(2),
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-info
+  > .listview__item-extra:nth-child(3){
+    display:none;
+  }
+  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-info
+  > .listview__item-extra:last-child{
+    width:88px!important;flex:0 0 88px;
+  }
+}
+
+/* Pinned main.js ExplorerItemMenu -> BaseMenu children:
+ * the child popup sits beside the trigger row, NOT in the parent list.
+ * Keep the normal background/Bin context scrolling unchanged. */
+.explorer-context-menu[data-test-explorer-context="item"],
+.explorer-context-menu[data-test-explorer-context="background"] {
+  overflow:visible;
+}
+.explorer-context-menu__submenu {
+  position:absolute; z-index:2; box-sizing:border-box;
+  display:flex; flex-direction:column; width:205px;
+  max-width:calc(100vw - 8px); max-height:calc(100dvh - 8px);
+  overflow-x:hidden; overflow-y:auto;
+  border:1px solid #759cb9; border-radius:2px;
+  box-shadow:2px 5px 12px #0005;
+  background:linear-gradient(#f8fcff,#eaf2f8);
+  padding:4px 2px;
+  left:calc(100% - 2px); top:0;
+}
+.explorer-context-menu__submenu button {
+  width:100%; white-space:normal; overflow-wrap:anywhere;
+}
+
+
+/* Frozen legacy Computer navigation uses computer__pane-navigation and
+   treeview__button, not WindowSidepane (which has unrelated decorative art).
+   Preserve the existing mobile horizontal adapter and real Guest actions. */
+.windows-desktop[data-theme="winvista"] .explorer-navigation{
+  background:#fff;border:0;border-inline-end:1px solid rgba(0,0,0,.1);
+}
+@media(min-width:581px){
+  .windows-desktop[data-theme="winvista"] .explorer-navigation{
+    flex:0 0 200px;min-width:200px;box-sizing:border-box;
+    padding:16px 0 16px 8px;overflow-x:hidden;overflow-y:auto;
+  }
+  .windows-desktop[data-theme="winvista"] .explorer-navigation:dir(rtl){
+    padding:16px 8px 16px 0;
+  }
+}
+.windows-desktop[data-theme="winvista"] .explorer-navigation__home{
+  line-height:1.5;border-radius:3px;border:1px solid transparent;
+  color:#000;text-align:start;
+}
+.windows-desktop[data-theme="winvista"] .explorer-navigation__home:not(:disabled):not([aria-current="location"]):hover{
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6666666667);
+  border-color:#b8d6fc;
+  background:linear-gradient(to top,#f2f7fe,#fcfdfe);
+}
+.windows-desktop[data-theme="winvista"] .explorer-navigation__home[aria-current="location"]{
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6666666667);
+  border-color:#7da2ce;
+  background:linear-gradient(to top,#c1dcfc,#dcebfc);
+}
+.windows-desktop[data-theme="winvista"] .explorer-navigation__home:disabled{
+  color:#6f8295;
+}
+@media(max-width:580px){
+  .windows-desktop[data-theme="winvista"] .explorer-navigation{
+    border:0;border-bottom:1px solid rgba(0,0,0,.1);
+  }
+}
+
+
+/* Vista Computer treeview-collapse: independent caret, separate location
+   button, and source mb-4 group separation. Narrow screens retain the
+   existing horizontal navigation adapter instead of hiding locations. */
+.windows-desktop[data-theme="winvista"] .explorer-vista-group{margin-bottom:16px;min-width:0}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-header{display:flex;align-items:center;min-width:0}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-header>.explorer-navigation__home{flex:1;min-width:0}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-label{
+  display:flex;align-items:center;gap:4px;
+  color:#000;line-height:1.5;padding:6px;white-space:nowrap;
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-label img{
+  width:24px;height:24px;object-fit:contain;flex-shrink:0;
+}
+@media(max-width:580px){
+  .windows-desktop[data-theme="winvista"] .explorer-vista-group-label img{width:18px;height:18px}
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret{
+  display:grid;place-items:center;flex:0 0 16px;width:16px;height:24px;
+  padding:0;border:0;background:transparent;color:#535353;cursor:pointer;
+}
+/* Pinned 6115 BaseDisclosure uses Iconify fa:caret-right (flipped
+   caret-left), with rotate-45 for open on Vista, not a chevron. */
+.windows-desktop[data-theme="winvista"] .explorer-vista-disclosure-glyph{
+  width:.45em;height:1em;display:block;transform-origin:center;
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret:dir(rtl) .explorer-vista-disclosure-glyph{transform:scaleX(-1)}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret[aria-expanded="true"] .explorer-vista-disclosure-glyph{transform:rotate(45deg)}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret:dir(rtl)[aria-expanded="true"] .explorer-vista-disclosure-glyph{transform:scaleX(-1) rotate(45deg)}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret:focus-visible{outline:1px dotted #535353;outline-offset:-2px}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-body{padding-inline-start:16px}
+.windows-desktop[data-theme="winvista"] .explorer-vista-group-body[hidden]{display:none}
+@media(max-width:580px){
+  .windows-desktop[data-theme="winvista"] .explorer-vista-group,
+  .windows-desktop[data-theme="winvista"] .explorer-vista-group-body{
+    display:flex;align-items:center;gap:3px;flex:0 0 auto;padding:0;margin:0;
+  }
+  .windows-desktop[data-theme="winvista"] .explorer-vista-group-header{flex:0 0 auto}
+  .windows-desktop[data-theme="winvista"] .explorer-vista-group-header>.explorer-navigation__home{flex:0 0 auto}
+  .windows-desktop[data-theme="winvista"] .explorer-vista-group-label{font-size:11px;padding:3px 6px}
+  .windows-desktop[data-theme="winvista"] .explorer-vista-group-body[hidden]{display:none}
+}
+
+
+/* Vista WindowAddressbar shares the exact pinned Win7 history sprites
+   and breadcrumb dimensions. Scope inherited field paint to Vista only. */
+.windows-desktop[data-theme="winvista"] .explorer-address{
+  background:transparent;
+}
+.windows-desktop[data-theme="winvista"] .explorer-address :is(.explorer-address__location-wrapper,.explorer-address__search){
+  box-sizing:border-box;height:25px;
+  background-color:rgba(255,255,255,.6666666667);
+  border:1px solid rgba(0,0,0,.6666666667);
+  box-shadow:0 0 0 1px rgba(255,255,255,.4666666667),inset 0 0 0 1px #fff;
+  border-radius:2px;
+}
+.windows-desktop[data-theme="winvista"] .explorer-address :is(.explorer-address__location-wrapper,.explorer-address__search):hover{
+  background-color:rgba(255,255,255,.8666666667);
+}
+.windows-desktop[data-theme="winvista"] .explorer-address .explorer-address__search:focus{background-color:#fff}
+.windows-desktop[data-theme="winvista"] .explorer-address__source-crumb{line-height:22px}
+.windows-desktop[data-theme="winvista"] .explorer-address .explorer-address__source-refresh{
+  border:0;border-inline-start:1px solid #555d63;
+}
+.windows-desktop[data-theme="winvista"] .explorer-address__source-refresh:active > *{transform:none}
+.windows-desktop[data-theme="winvista"]:dir(rtl) .explorer-address__source-disclosure{
+  transform:scaleX(-1);
+}
+
+
+/* Frozen theme-winvista-scss.js: .window__wrapper.is-computer
+   .window__menubar (also inherited by the hoisted Bin Computer).
+   Style only toolbar triggers, never the nested Organize/View popup rows. */
+.windows-desktop[data-theme="winvista"] .explorer-command{
+  background:linear-gradient(#7fa6bf,#39769c 50%,#044975 50%,#4a91aa);
+  border:1px solid rgba(0,0,0,.6666666667);
+  border-top-color:#b0c8d8;border-bottom-color:#022841;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.3333333333);
+  min-width:0;
+}
+.windows-desktop[data-theme="winvista"] .is-maximized .explorer-command{
+  border-inline-width:0;
+}
+.windows-desktop[data-theme="winvista"]
+:is(.explorer-command>button,.explorer-command>.explorer-organize>button,.explorer-command>.explorer-view>button){
+  background:transparent;color:#fff;border:1px solid transparent;
+  box-shadow:none;white-space:nowrap;
+}
+.windows-desktop[data-theme="winvista"]
+:is(.explorer-command>button,.explorer-command>.explorer-organize>button,.explorer-command>.explorer-view>button):not(:disabled):is(:hover,[aria-expanded="true"]){
+  background:transparent;border-color:transparent;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.3333333333);
+}
+.windows-desktop[data-theme="winvista"]
+:is(.explorer-command>button,.explorer-command>.explorer-organize>button,.explorer-command>.explorer-view>button):focus-visible{
+  outline:1px dotted #fff;outline-offset:-3px;
+}
+.windows-desktop[data-theme="winvista"] .explorer-command .explorer-view{
+  margin-left:0;margin-inline-start:auto;
+}
+
+
+/* Vista mounted root disk capacity, only when real quota is available.
+   Keep the VFS row and its existing selection/drop behavior. */
+/* Source base vue-app.css winui-progress + Vista theme winui-progress.
+   The meter deliberately excludes the non-meter track gradients. */
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-meter{
+  display:block;width:100%;max-width:90%;height:15px;overflow:hidden;
+  border:1px solid #8e8f8f;border-radius:3px;box-sizing:border-box;
+  margin:2px 0;background-color:#fff;
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-meter>span{
+  display:block;height:100%;overflow:hidden;
+  background-color:#069eb4;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1215686275);
+  background-image:linear-gradient(to bottom, rgba(243, 243, 243, 0.6862745098), rgba(252, 252, 252, 0.6862745098) 3px, rgba(219, 219, 219, 0.6862745098) 6px, transparent 6px),radial-gradient(circle at 0 50%, rgba(0, 0, 0, 0.1843137255) 10px, transparent 30px),radial-gradient(circle at 100% 50%, rgba(0, 0, 0, 0.1843137255) 10px, transparent 30px),linear-gradient(to bottom, transparent 65%, rgba(255, 255, 255, 0.3333333333)),linear-gradient(to bottom, transparent 6px, rgba(202, 202, 202, 0.2) 6px, rgba(213, 213, 213, 0.2));
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-meter.is-full>span{
+  background-color:#ef0000;
+}
+
+/* Frozen Vista winui-collapse: #039 1.125rem title, source hover paint
+   and 12px body padding. Counts and disclosure state are independent. */
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group{
+  min-width:0;
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-heading{
+  display:flex;align-items:center;gap:4px;width:100%;min-width:0;
+  color:#039;font:inherit;font-size:1.125rem;text-align:start;
+  padding:2px 4px;border:1px solid transparent;border-radius:3px;
+  background:transparent;cursor:pointer;
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-heading:hover{
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6666666667);
+  border-color:#b8d6fc;background:linear-gradient(to top,#f2f7fe,#fcfdfe);
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-heading:focus-visible{
+  outline:1px dotted currentColor;outline-offset:-3px;
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-heading[aria-expanded="true"] .explorer-vista-disclosure-glyph{
+  transform:rotate(45deg);
+}
+.windows-desktop[data-theme="winvista"]:dir(rtl) .explorer-vista-disk-group-heading[aria-expanded="false"] .explorer-vista-disclosure-glyph{
+  transform:scaleX(-1);
+}
+.windows-desktop[data-theme="winvista"]:dir(rtl) .explorer-vista-disk-group-heading[aria-expanded="true"] .explorer-vista-disclosure-glyph{
+  transform:scaleX(-1) rotate(45deg);
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-body{padding:12px}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-body[hidden]{display:none}
+.windows-desktop[data-theme="winvista"] .explorer-vista-dvd:disabled{
+  color:#64748b;cursor:default;opacity:1;background:transparent;border-color:transparent;
+}
+
+
+/* computer.css collapse-title:after extends a hairline to the far edge.
+   The Computer pane overrides generic collapse body padding to zero. */
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-heading::after{
+  content:"";width:100%;flex:1;border-top:1px solid rgba(0,0,0,.2);
+}
+.windows-desktop[data-theme="winvista"] .explorer-vista-disk-group-heading{
+  white-space:nowrap;
+}
+.windows-desktop[data-theme="winvista"] .explorer-content .explorer-vista-disk-group-body{
+  padding:0;
+}
+/* Frozen theme-winvista-scss.js listview paint.
+   Focus and active override hover, as in the original. The disabled
+   optical placeholder is deliberately not presented as actionable. */
+.windows-desktop[data-theme="winvista"] .explorer-columns{
+  background:linear-gradient(#fff 50%,#f7f8fa 0,#f1f2f4);
+  border-color:#d5d5d5;
+}
+.windows-desktop[data-theme="winvista"] .explorer-item{
+  position:relative;border:1px solid transparent;border-radius:3px;
+}
+.windows-desktop[data-theme="winvista"] .explorer-item:not(:disabled):hover{
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6666666667);
+  border-color:#b8d6fc;background:linear-gradient(to top,#f2f7fe,#fcfdfe);
+}
+.windows-desktop[data-theme="winvista"] .explorer-item:not(:disabled):is(:focus,.is-active,.is-selected){
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6666666667);
+  border-color:#7da2ce;background:linear-gradient(to top,#c1dcfc,#dcebfc);
+}
+.windows-desktop[data-theme="winvista"] .explorer-item:focus{
+  outline:none;
+}
+.windows-desktop[data-theme="winvista"] .explorer-list.has-content .explorer-item:not(:last-child)::after{
+  position:absolute;bottom:-1px;left:0;right:0;content:"";height:1px;
+  background:rgba(0,0,0,.1333333333);pointer-events:none;
+}
+
+/* Vista Details mirrors the source logical leading cell borders.
+   The existing narrow viewport adapter keeps name and final column. */
+.explorer-stage.is-source-vista .explorer-list.has-details .explorer-item{
+  text-align:start;
+}
+.explorer-stage.is-source-vista .explorer-list.has-details :is(.listview__item-label,.listview__item-extra){
+  border-left:0;border-inline-start:1px solid transparent;
+}
+.explorer-stage.is-source-vista .explorer-list.has-details .listview__item-label{
+  padding:0 4px;
+}
+@media(min-width:581px){
+  .explorer-stage.is-source-vista .explorer-vista-disk-group:has(.has-details){
+    min-width:880px;
+  }
+}
+
+/* Frozen computer-disk-item slots: label, optional empty Content extra,
+   progress, free-space extra. Use the same flow as ordinary file info. */
+.explorer-stage.is-source-vista .explorer-list.has-content .explorer-item{
+  min-height:0;
+}
+.explorer-stage.is-source-vista .explorer-list.has-tiles .listview__item-info{
+  align-items:stretch;
+}
+.explorer-stage.is-source-vista .explorer-list.has-content .listview__item-info{
+  align-items:center;min-width:0;
+}
+.explorer-stage.is-source-vista .explorer-list.has-content .explorer-vista-disk-meter{
+  min-width:0;
+}
+@media(max-width:580px){
+  /* No empty second-column spacer in the one-column responsive adapter. */
+  .explorer-stage.is-source-vista .explorer-list.has-content
+  [data-test-vista-mounted-disk] .listview__item-info>.listview__item-extra:empty{
+    display:none;
+  }
+}
+
+/* Frozen computer.css icon view info padding and alignment.
+   Icon box and tile widths are already source dimensions in the
+   shared Explorer rules. Keep info shrinkable for long filenames. */
+.explorer-stage.is-source-vista .explorer-list:is(.has-list,.has-icons.is-small) .explorer-item{
+  align-items:center;text-align:start;
+}
+.explorer-stage.is-source-vista .explorer-list:is(.has-list,.has-icons.is-small) .listview__item-info{
+  min-width:0;padding:0 2px;overflow:hidden;
+}
+.explorer-stage.is-source-vista .explorer-list:is(.has-list,.has-icons.is-small) .listview__item-label{
+  display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+}
+.explorer-stage.is-source-vista .explorer-list.has-icons:not(.is-small) .explorer-item{
+  align-items:center;
+}
+.explorer-stage.is-source-vista .explorer-list.has-icons:not(.is-small) .listview__item-info{
+  box-sizing:border-box;width:100%;min-width:0;padding:0 4px;
+}
+
+/* Keep the Vista Details name column aligned while editing. */
+.explorer-stage.is-source-vista .explorer-list.has-details .listview__item-label.is-input{
+  width:204px;flex:0 0 204px;text-align:start;
+}
+.explorer-stage.is-source-vista .explorer-list.has-icons .listview__item-label.is-input{
+  display:block;white-space:nowrap;text-align:start;width:100%;
+}
+@media(max-width:580px){
+  .explorer-stage.is-source-vista .explorer-list.has-details .listview__item-label.is-input{
+    flex:1 1 0;
+  }
+}
+
+/* Sort by source divider between key and direction choices. */
+.explorer-sort-separator{height:0;border-top:1px solid rgba(0,0,0,.2);margin:2px 4px;flex:none;}
+
+/* Frozen computer.css computer__pane-band. */
+/* Frozen computer.css .computer__pane-content suppresses native touch
+   panning so source band gestures receive the full pointer sequence.
+   Limit this to the migrated band surface; overview scrolling remains
+   available until its source touch/scrollbar interactions are ported. */
+.explorer-content[data-source-band-enabled]{position:relative;touch-action:none;}
+.explorer-content .computer__pane-band{position:absolute;pointer-events:none;z-index:2;box-sizing:border-box;border:1px solid #39f;background:rgba(51,153,255,.2);}
+
+/* Frozen Computer pane empty/loading branch: opacity-60 p-3 text-center. */
+.explorer-vista-pane-message{opacity:.6;padding:12px;text-align:center;}
+
+/* Frozen Computer SearchAgain and Vista winui-link paint. */
+.explorer-stage.is-source-vista .computer__search-again{padding:16px 4px;}
+.explorer-stage.is-source-vista .explorer-search-again-heading{opacity:.7;margin-bottom:12px;}
+.explorer-stage.is-source-vista .explorer-search-again-links{display:flex;flex-wrap:wrap;gap:16px;}
+.explorer-stage.is-source-vista .explorer-search-again-links button{
+  display:inline-flex;align-items:center;gap:4px;padding:2px 0;
+  background:none;border:0;color:#06c;cursor:pointer;text-align:start;font:inherit;
+}
+.explorer-stage.is-source-vista .explorer-search-again-links button:hover{color:#39f;text-decoration:underline;}
+.explorer-stage.is-source-vista .explorer-search-again-links img{width:24px;height:24px;object-fit:contain;}
+
+
+/* Frozen Vista winui-menu paint for Computer's Organize and View popups.
+   The View slider occupies the leading lane rather than an icon gutter. */
+.explorer-stage.is-source-vista :is(.explorer-organize__menu,.explorer-view__menu){
+  color:#1b3956;background:#f1f1f1;border:1px solid #979797;border-radius:0;
+  box-shadow:4px 4px 3px -2px rgba(0,0,0,.5019607843),inset 0 0 0 2px #f5f5f5;
+}
+.explorer-stage.is-source-vista :is(.explorer-organize__menu,.explorer-view__menu):dir(rtl){
+  box-shadow:-4px 4px 3px -2px rgba(0,0,0,.5019607843),inset 0 0 0 2px #f5f5f5;
+}
+.explorer-stage.is-source-vista .explorer-organize__menu{
+  --menu-offset:28px;--menu-padding:2px;
+  padding:var(--menu-padding);
+}
+.explorer-stage.is-source-vista .explorer-organize__menu::before{
+  content:"";position:absolute;pointer-events:none;z-index:0;
+  inset-inline-start:calc(var(--menu-offset) + var(--menu-padding));top:2px;bottom:2px;width:2px;
+  box-shadow:inset 1px 0 rgba(0,0,0,.1490196078),inset -1px 0 #fff;
+}
+.explorer-stage.is-source-vista .explorer-organize__menu:dir(rtl)::before{
+  box-shadow:inset -1px 0 rgba(0,0,0,.1490196078),inset 1px 0 #fff;
+}
+.explorer-stage.is-source-vista .explorer-organize__menu button[role="menuitem"]{
+  position:relative;z-index:1;text-align:start;
+  padding-inline-start:calc(var(--menu-offset) + 4px);padding-inline-end:8px;
+  border-radius:3px;
+}
+.explorer-stage.is-source-vista .explorer-command .explorer-view__choices button{
+  text-align:start;border-radius:3px;
+}
+.explorer-stage.is-source-vista :is(.explorer-organize__menu button[role="menuitem"],.explorer-command .explorer-view__choices button):not(:disabled):is(:hover,:focus-visible){
+  border-color:#aaddfa;
+  background:linear-gradient(rgba(255,255,255,.6),rgba(230,236,245,.8) 90%,rgba(255,255,255,.8));
+  outline:none;
+}
+/* Original View items are ordinary commands; the slider indicates the mode.
+   Keep keyboard/hover paint but no persistent radio-like selection paint. */
+.explorer-stage.is-source-vista .explorer-command .explorer-view__choices button.is-selected:not(:hover):not(:focus-visible){
+  border-color:transparent;background:transparent;
+}
+.explorer-stage.is-source-vista .explorer-organize__menu button[role="menuitem"]:disabled{
+  color:#6d6d6d;opacity:1;
+}
+.explorer-stage.is-source-vista .explorer-organize__item:hover button[role="menuitem"]:disabled{
+  border-color:#d4d3d3;
+  background:linear-gradient(rgba(255,255,255,.0705882353),rgba(0,0,0,.0705882353));
+}
+.explorer-stage.is-source-vista .explorer-organize__separator{
+  position:relative;height:1px;border:0;background:none;
+  margin:3px 6px;margin-inline-start:calc(var(--menu-offset) + 2px);
+  box-shadow:inset 0 1px rgba(0,0,0,.1490196078),0 1px #fff;
+}
+.explorer-stage.is-source-vista .explorer-organize__caret{
+  margin-left:0;margin-inline-start:6px;
+}
+.explorer-stage.is-source-vista .explorer-view__choice-icon{
+  margin-right:0;margin-inline-end:6px;
+}
+
+/* Original Organize ribbon artwork, confined to its existing Vista icon lane. */
+.explorer-stage.is-source-vista .explorer-organize__icon{
+  position:absolute;inset-inline-start:calc(var(--menu-offset) / 2 - 8px);top:50%;transform:translateY(-50%);
+  width:16px;height:16px;object-fit:contain;pointer-events:none;
+}
+.explorer-stage.is-source-vista .explorer-organize__menu button:disabled .explorer-organize__icon{
+  filter:grayscale(100%);opacity:1;
+}
+
+/* Frozen computer.css: 28px leading lane, 26px rows and a 192px
+   horizontal WinUI slider rotated so ascending modes run top to bottom.
+   Center-origin rotation adapts the source absolute top-3 placement to
+   the existing grid without changing the source range axis or artwork. */
+.explorer-stage.is-source-vista .explorer-view__choices button{
+  box-sizing:border-box;height:26px;min-height:26px;
+}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap{
+  position:relative;min-width:0;
+}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]{
+  position:absolute;box-sizing:border-box;
+  /* Do not use the flex static position of an oversized absolute range:
+     its unrotated box exceeds the 28px lane and reverses its overflow
+     side in RTL. Place its physical center explicitly before rotation. */
+  left:calc(50% - 96px);top:calc(50% - 11px);
+  appearance:none;writing-mode:horizontal-tb;direction:inherit;
+  width:192px;height:22px;padding:10px 1px;margin:0;
+  background:transparent;border:0;
+  transform:rotate(90deg) scaleY(-1);
+}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]:dir(rtl){transform:rotate(-90deg) scaleY(-1);}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]:focus-visible{outline:1px dotted #000;}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-webkit-slider-runnable-track{
+  width:100%;height:2px;background-color:#f0f0f0;
+  box-shadow:inset 1px 1px 1px #999,inset -1px 0 #999,0 1px #fff;
+}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-moz-range-track{
+  width:100%;height:2px;background-color:#f0f0f0;
+  box-shadow:inset 1px 1px 1px #999,inset -1px 0 #999,0 1px #fff;
+}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]:dir(rtl)::-webkit-slider-runnable-track{
+  box-shadow:inset -1px 1px 1px #999,inset 1px 0 #999,0 1px #fff;
+}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]:dir(rtl)::-moz-range-track{
+  box-shadow:inset -1px 1px 1px #999,inset 1px 0 #999,0 1px #fff;
+}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-webkit-slider-thumb{
+  appearance:none;width:11px;height:19px;border:0;border-radius:0;
+  background-color:transparent;box-shadow:none;
+  filter:drop-shadow(1px 1px 0 rgba(0,0,0,.1333333333));
+  transform:translateY(calc(-50% + 1px));
+}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-moz-range-thumb{
+  appearance:none;width:11px;height:19px;border:0;border-radius:0;
+  background-color:transparent;box-shadow:none;
+  filter:drop-shadow(1px 1px 0 rgba(0,0,0,.1333333333));
+}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-webkit-slider-thumb{
+background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23fff"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23d7d7d7"/><path d="M8.5 2.5h-6v7h6z" fill="%23ebebeb"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%23686868"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%23b4b4b4"/></svg>');
+}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-webkit-slider-thumb:hover{
+background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23f9fdfe"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23b8e3fb"/><path d="M8.5 2.5h-6v7h6z" fill="%23e0f3fc"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%233c7fb1"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2399bfd9"/></svg>');
+}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-webkit-slider-thumb:active{
+background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%233eeffc"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%2386c6e8"/><path d="M8.5 2.5h-6v7h6z" fill="%23cee9f8"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%234a90bc"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2386c6e8"/></svg>');
+}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-moz-range-thumb{
+background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23fff"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23d7d7d7"/><path d="M8.5 2.5h-6v7h6z" fill="%23ebebeb"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%23686868"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%23b4b4b4"/></svg>');
+}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-moz-range-thumb:hover{
+background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23f9fdfe"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23b8e3fb"/><path d="M8.5 2.5h-6v7h6z" fill="%23e0f3fc"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%233c7fb1"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2399bfd9"/></svg>');
+}
+.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-moz-range-thumb:active{
+background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%233eeffc"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%2386c6e8"/><path d="M8.5 2.5h-6v7h6z" fill="%23cee9f8"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%234a90bc"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2386c6e8"/></svg>');
+}
+
+/* Frozen shared vue-app.css toolbar dropdown indicators: 4px borders,
+   currentColor top, 30% vertical translation and 5px logical spacing.
+   Scope to Vista source toolbar triggers; do not change other themes. */
+.explorer-stage.is-source-vista .explorer-organize>button{
+  display:flex;align-items:center;justify-content:center;
+  padding:4px 8px;
+}
+.explorer-stage.is-source-vista .explorer-command .explorer-view__trigger{
+  padding:4px 8px;gap:0;
+}
+.explorer-stage.is-source-vista :is(.explorer-organize__caret,.explorer-view__arrow){
+  display:block;flex:none;width:0;height:0;font-size:0;line-height:0;
+  margin:0;margin-inline-start:5px;
+  border:4px solid transparent;border-top-color:currentColor;
+  transform:translateY(30%);
+}
+.explorer-stage.is-source-vista .explorer-view__icon{
+  margin-inline-end:4px;
+}
+
+/* Frozen window-menubar renders winui-menubar.is-toolbar directly, with
+   no outer gap/padding or artificial minimum height. The shared child
+   buttons carry 4px/8px padding; keep the React focusable border and
+   font inheritance while letting that content determine toolbar height. */
+.windows-desktop[data-theme="winvista"] .explorer-stage.is-source-vista .explorer-command{
+  gap:0;padding:0;min-height:0;flex:0 0 auto;
+  align-items:stretch;
+  border-bottom-width:0;
+}
+.explorer-stage.is-source-vista .explorer-command>:is(.explorer-organize,.explorer-view){
+  display:flex;align-items:stretch;
+}
+.explorer-stage.is-source-vista .explorer-command>:is(.explorer-organize,.explorer-view)>button,
+.explorer-stage.is-source-vista .explorer-command>button{
+  min-width:0;min-height:0;padding:4px 8px;
+  display:flex;align-items:center;white-space:nowrap;
+}
+
+/* Frozen vue-app.css window__addressbar-search caps the slot at 200px
+   and italicizes its placeholder. Flex shrink adapts that slot to the
+   React address row without forcing an overflowing narrow window. */
+.windows-desktop[data-theme="winvista"] .explorer-address__search{
+  flex:0 1 200px;width:100%;max-width:200px;min-width:0;
+}
+.windows-desktop[data-theme="winvista"] .explorer-address__search::placeholder{
+  font-style:italic;
+}
+@media(max-width:580px){
+  .windows-desktop[data-theme="winvista"] .explorer-address__search{
+    flex-basis:80px;
+  }
+}
+
+/* Port-only advanced search disclosure: no permanent extra toolbar row.
+   Keep the controls accessible without affecting the original address/menubar
+   flow; use local absolute coordinates rather than fixed glass offsets. */
+.explorer-stage.is-source-vista .explorer-address .explorer-vista-search-options-trigger{
+  flex:0 0 25px;box-sizing:border-box;height:25px;padding:0;
+  font-size:16px;line-height:1;
+}
+.explorer-stage.is-source-vista .explorer-vista-search-options{
+  position:absolute;inset-inline-end:4px;top:36px;z-index:95;
+  box-sizing:border-box;width:min(320px,calc(100% - 8px));
+  max-height:calc(100% - 40px);overflow:auto;
+  min-height:0;gap:8px;padding:8px;
+  background:#f1f1f1;border:1px solid #979797;
+  box-shadow:2px 3px 5px rgba(0,0,0,.35);
+}
+.explorer-stage.is-source-vista .explorer-vista-search-options[hidden]{display:none;}
+.explorer-stage.is-source-vista .explorer-vista-search-status{
+  position:absolute;width:1px;height:1px;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;pointer-events:none;
+}
+
+
+/* Native Chromium scrollbar adapter for pinned Vista scrollbar paint.
+   Original scrollbar-container is a separate control; preserve native scroll
+   semantics until its track/button repeat and drag implementation is ported. */
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation){
+  --vista-scrollbar-cross:to right;
+  --vista-scrollbar-track:linear-gradient(to right,#e5e5e5,#f0f0f0 20%);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation):dir(rtl){
+  --vista-scrollbar-cross:to left;
+  --vista-scrollbar-track:linear-gradient(to left,#e5e5e5,#f0f0f0 20%);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar{width:18px;height:18px;}
+@media(pointer:coarse){
+  :root:not(.has-touchpad) .windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar{width:22px;height:22px;}
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-track{
+  background:var(--vista-scrollbar-track);border:1px solid #fff;
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-track:horizontal{
+  background:linear-gradient(#e5e5e5,#f0f0f0 20%);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-thumb{
+  border:1px solid #8e8f8f;border-radius:2px;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);
+  background:url("data:image/webp;base64,UklGRlwAAABXRUJQVlA4TE8AAAAvCEACADWwiW2rkS/kJA3UOEACDhgEsG3qdig35zpLiAr+nwACSVvov/734DDcWW3x0XtvFHQZiSZD1NkKXSYyOQA8GYX+RmWLAIjJuSEIAA==") no-repeat center,linear-gradient(var(--vista-scrollbar-cross),#f2f2f2 50%,#ebebeb 50%,#cfcfcf);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-thumb:hover{
+  border-color:#3c7fb1;
+  background:url("data:image/webp;base64,UklGRpgAAABXRUJQVlA4TIsAAAAvCEACAL+gqJEkZQ9e5F/cSWBmsMGgkSRFx3f+ZbGKZ2aeZxRJkqLZJ4N/QWuGme/mP7Td7/0DAJ+2jWNNnyS8932+eZjCfFZ9gCM2xJBRPx9g08nv1sLS3uL/HzowUmpKGAYGjSQpOmZG/2bvQcFNRP97QBnAAUiyR5tYWZBeYrpeib+pwbir7QEJAA==") no-repeat center,linear-gradient(var(--vista-scrollbar-cross),#eaf6fd 50%,#bee6fd 50%,#a7d9f5);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-thumb:active{
+  border-color:#6d91ab;
+  background:url("data:image/webp;base64,UklGRngAAABXRUJQVlA4TGwAAAAvCEACAG+goI0kxb/Cs8D3zKBDbSMpDq7/vqgBEbqM/K2aSJIU/9ZOxaWXMT3Of7Cu/3/NjtIDBYVwsQI7O+uCAe8f45u1W9wECmLbsN6QQIXXRRWyaKGP/dXaBhH97wFA6ptV0hkugNkfpAI=") no-repeat center,linear-gradient(var(--vista-scrollbar-cross),#e5f4fc,#c4e5f6 30% 50%,#98d1ef 50%,#68b3db);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-thumb:horizontal{
+  background:url("data:image/webp;base64,UklGRmYAAABXRUJQVlA4TFoAAAAvCQACAFUwqm1bSa8fB8nAmAZEoMFfBOBNcZu5E0AjXDp8mQACSVvo/v734NEn9Uuw7CC3R7eM/CCevnAKgAh1SkuIOLWZlhChZvMKgSJmG42XAjWMVnnrGhM=") no-repeat center,linear-gradient(#f2f2f2 45%,#ebebeb 45%,#cfcfcf);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-thumb:horizontal:hover{
+  background:url("data:image/webp;base64,UklGRooAAABXRUJQVlA4TH4AAAAvCQACAIegIJJVZejfgGBkgO/uUkNxJEnJITETIKm4vtxREABAkf6f6E1HbLv5D+azNdnM190fOKLRATBQzPbfF8USqhWnUXdiB3f/QYlBRkFB20ZO737v8sfbPwwR/RcSJJq4guh3RAu4Q9SB3UQV3E1UGTaLKJHdRcbMTxk=") no-repeat center,linear-gradient(#eaf6fd 45%,#bee6fd 45%,#a7d9f5);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-thumb:horizontal:active{
+  background:url("data:image/webp;base64,UklGRowAAABXRUJQVlA4TH8AAAAvCQACAIegqJEkxb/M/fLuMZ8NNZEkKSbOv5+zcNFnzMyvqJEkxb/BtbAvhmOY/0BcM21ZTAlQC9PdVzbDf5/z8u7HzKSmyjbjlljk/QsKUChoI0l5ZvKvd/80/N5H9F9IkGjiipE+CzTI3UDVcBZQov0FpBTrGRQtXwB5Ol5SAA==") no-repeat center,linear-gradient(#e5f4fc,#c4e5f6 30% 50%,#98d1ef 50%,#68b3db);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-content,.explorer-navigation)::-webkit-scrollbar-corner{background:#f0f0f0;}
+
+/* Custom scrollbar host reserves layout cells; retain native fallback paint. */
+.windows-desktop[data-theme="winvista"] .source-scrollbar-host.is-custom>.explorer-content::-webkit-scrollbar{display:none;}
+
+
+/* Vista desktop navigation reserves its original 200px including the
+   shared scrollbar and outer divider; the compact strip stays native. */
+@media(min-width:581px){
+  .windows-desktop[data-theme="winvista"] .source-scrollbar-host.is-custom:has(>.explorer-navigation){
+    flex:0 0 200px;min-width:200px;box-sizing:border-box;
+    border-inline-end:1px solid rgba(0,0,0,.1);
+  }
+  .windows-desktop[data-theme="winvista"] .source-scrollbar-host.is-custom>.explorer-navigation{
+    flex:none;min-width:0;border:0;
+  }
+}
+
+
+/* Frozen Vista winui-menu paint (vue-app.css / theme-winvista-scss.js).
+   Source 180px minimum and intrinsic label width; retain placement adapters. */
+.windows-desktop[data-theme="winvista"] .explorer-context-menu,
+.windows-desktop[data-theme="winvista"] .explorer-context-menu__submenu{
+  --menu-offset:28px;--menu-padding:2px;
+  width:max-content;min-width:min(180px,calc(100vw - 8px));max-width:calc(100vw - 8px);
+  padding:var(--menu-padding);border:1px solid #979797;border-radius:0;
+  background:#f1f1f1;color:#000;
+  box-shadow:4px 4px 3px -2px rgba(0,0,0,.5019607843),inset 0 0 0 2px #f5f5f5;
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-context-menu,.explorer-context-menu__submenu)::before{
+  content:"";position:absolute;pointer-events:none;z-index:0;width:2px;height:calc(100% - 4px);
+  top:2px;inset-inline-start:calc(var(--menu-offset) + var(--menu-padding));
+  box-shadow:inset 1px 0 rgba(0,0,0,.1490196078),inset -1px 0 #fff;
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-context-menu,.explorer-context-menu__submenu):dir(rtl){
+  box-shadow:-4px 4px 3px -2px rgba(0,0,0,.5019607843),inset 0 0 0 2px #f5f5f5;
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-context-menu,.explorer-context-menu__submenu):dir(rtl)::before{
+  box-shadow:inset -1px 0 rgba(0,0,0,.1490196078),inset 1px 0 #fff;
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-context-menu,.explorer-context-menu__submenu)>button{
+  position:relative;z-index:1;flex-shrink:0;box-sizing:border-box;text-align:start;
+  color:#000;line-height:1.25rem;min-height:0;white-space:nowrap;
+  padding-block:4px;padding-inline-start:calc(var(--menu-offset) + 4px);padding-inline-end:8px;
+  border:1px solid transparent;border-radius:3px;background:transparent;
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-context-menu,.explorer-context-menu__submenu)>button:not(:disabled):is(:hover,:focus){
+  outline:none;border-color:#aaddfa;
+  background:linear-gradient(rgba(255,255,255,.6),rgba(230,236,245,.8) 90%,rgba(255,255,255,.8));
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-context-menu,.explorer-context-menu__submenu)>button:disabled{
+  opacity:1;color:#6d6d6d;
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-context-menu,.explorer-context-menu__submenu)>button:disabled:hover{
+  border-color:#d4d3d3;background:linear-gradient(rgba(255,255,255,.0705882353),rgba(0,0,0,.0705882353));
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-context-menu,.explorer-context-menu__submenu)>.explorer-context-separator,
+.windows-desktop[data-theme="winvista"] .explorer-context-menu__submenu>.explorer-sort-separator{
+  flex-shrink:0;height:1px;margin:4px 0;margin-inline-start:calc(var(--menu-offset) + 2px);
+  background:none;box-shadow:inset 0 1px rgba(0,0,0,.1490196078),0 1px #fff;
+}
+
+
+/* Frozen Vista checked menu radio and shared submenu triangle.
+   The React button carries aria-checked instead of an input/label pair. */
+.windows-desktop[data-theme="winvista"] .explorer-context-menu__submenu>button[role="menuitemradio"][aria-checked="true"]::before{
+  content:"";position:absolute;pointer-events:none;width:22px;height:22px;top:0;
+  inset-inline-start:0;border-radius:inherit;
+  background:linear-gradient(rgba(255,255,255,.6),rgba(230,236,245,.8) 90%,rgba(255,255,255,.8));
+  box-shadow:0 0 0 1px #b3d3f9;
+}
+.windows-desktop[data-theme="winvista"] .explorer-context-menu__submenu>button[role="menuitemradio"][aria-checked="true"]::after{
+  content:"";position:absolute;pointer-events:none;width:6px;height:6px;box-sizing:border-box;
+  top:calc(50% - 3px);inset-inline-start:8px;border-radius:50%;
+  background:radial-gradient(circle at 75% 25%,#d5d4ea,#333583);
+  border:1px solid #1a1490;
+}
+.windows-desktop[data-theme="winvista"] .explorer-context-menu>button[aria-haspopup="menu"]::after{
+  content:"";position:absolute;pointer-events:none;top:50%;inset-inline-end:2px;
+  width:0;height:0;transform:translateY(-50%);border:4px solid transparent;
+  border-inline-start-color:currentColor;
+}
+
+/* Frozen ExplorerItemMenu marks Open as the default command. */
+.windows-desktop[data-theme="winvista"] .explorer-context-menu>button[data-test-explorer-item-action="open"]{font-weight:bold;}
+
+
+/* Original winui-menu icon: 16px, centered in the 28px logical gutter. */
+.windows-desktop[data-theme="winvista"] :is(.explorer-context-menu,.explorer-context-menu__submenu)>button>.explorer-context-command-icon{
+  position:absolute;pointer-events:none;width:16px;height:16px;
+  object-fit:contain;top:50%;transform:translateY(-50%);
+  inset-inline-start:calc(var(--menu-offset)/2 - 8px);
+}
+.windows-desktop[data-theme="winvista"] :is(.explorer-context-menu,.explorer-context-menu__submenu)>button:disabled>.explorer-context-command-icon{
+  filter:grayscale(100%);opacity:.5;
+}
