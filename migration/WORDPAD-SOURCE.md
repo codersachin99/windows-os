@@ -470,3 +470,31 @@ added yet; first inspect recovery CI promptly and repair
 identified failures before integrating resize model. Then
 test drag/cancel, scaled shell, touch, persisted dimensions
 and original bytes. Main/frozen source/release unchanged.
+
+
+## Chromium inherited picture style regression repair
+
+Recovery CI 48582078929 on 46e51a4 (job 149278277068)
+completed FAILURE: 949 unit tests in 187 files passed;
+all non-browser gates passed; 304 browser tests passed,
+four skipped and two failed. Aggregate picture reconstruction
+budget tests passed on both projects. The exact fixture markup
+diagnostics confirmed that source dimensions width="2"
+height="3" and original data URL survive native insertion;
+Chromium's insertHTML with styleWithCSS additionally emits
+style="font-size: 11pt;" on the IMG. The previous image
+attribute allowlist marked that safe inherited property as
+omitted, triggering save-copy protection incorrectly.
+Fix: preserve only validated, non-important font-size on
+the image using the existing bounded px/pt style validator.
+Other image CSS, remote URLs, srcset, event handlers and
+invalid dimensions still trigger omissions. Added browser
+regression for the exact emitted HTML, round-trip identity,
+mixed safe/unsafe styles, excessive font-size and !important.
+No omission-warning suppression, no runtime resize overlay
+yet. Request one new focused exact-head CI with this fix
+and the preceding eight-direction resize geometry model/tests.
+Prior run completed; no overlap. Next inspect promptly,
+verify actual PNG save/reopen and resize model, then
+integrate pointer/touch resize handles. Frozen reference,
+main, releases and artifact retention unchanged.
