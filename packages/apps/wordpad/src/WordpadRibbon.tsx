@@ -4,6 +4,7 @@ import type {ThemeId} from "@windows-os/contracts";
 import type {WordpadEditorHandle,WordpadCommand} from "./WordpadEditor";
 import {WORDPAD_FONT_SIZES,sourceWordpadStepSize} from "./fontSizes";
 import {SOURCE_WORDPAD_LIST_TYPES,SOURCE_WORDPAD_LINE_HEIGHTS,isWordpadListType,isWordpadLineHeight} from "./paragraph";
+import {DEFAULT_WORDPAD_SELECTION,type WordpadSelectionState,type WordpadToggle} from "./selection";
 import "./WordpadRibbon.css";
 
 export type WordpadFileAction="new"|"open"|"save"|"save-as"|"exit";
@@ -11,6 +12,7 @@ export interface WordpadRibbonProps{
   theme:ThemeId;
   editor:WordpadEditorHandle|null;
   disabled?:boolean;
+  selection?:WordpadSelectionState;
   onFileAction?(action:WordpadFileAction):void;
   onDateTime?():void;
   onPicture?():void;
@@ -30,13 +32,13 @@ function RibbonGroup({label,children}:{label:string;children:ReactNode}){
     <span className="wordpad-ribbon__label">{label}</span>
   </section>;
 }
-export function WordpadRibbon({theme,editor,disabled=false,onFileAction,onDateTime,onPaste,onPicture,onError}:WordpadRibbonProps){
+export function WordpadRibbon({theme,editor,disabled=false,selection=DEFAULT_WORDPAD_SELECTION,onFileAction,onDateTime,onPaste,onPicture,onError}:WordpadRibbonProps){
   const [fileOpen,setFileOpen]=useState(false);
-  const [font,setFont]=useState("Calibri");
-  const [size,setSize]=useState(11);
+  const {fontFamily:font,fontSize:size}=selection;
+  const fonts=font&&!FONTS.includes(font)?[...FONTS,font]:FONTS;
+  const sizes=size!==null&&!WORDPAD_FONT_SIZES.some(value=>value===size)?[...WORDPAD_FONT_SIZES,size].sort((a,b)=>a-b):WORDPAD_FONT_SIZES;
   const changeSize=(next:number)=>{
-    if(editor?.fontSize(next))setSize(next);
-    else onError?.("Select text within a single text run to change its font size.");
+    if(!editor?.fontSize(next))onError?.("Select text within a single text run to change its font size.");
   };
   const [color,setColor]=useState("#000000");
   const [highlight,setHighlight]=useState("#ffff00");
@@ -49,8 +51,8 @@ export function WordpadRibbon({theme,editor,disabled=false,onFileAction,onDateTi
     const path=sourceThemeProgramArt(theme,key)??(original.exactSourceArtwork?original.src:null);
     return path?<img alt="" src={path}/>:<span aria-hidden="true">{fallback}</span>;
   };
-  const button=(label:string,key:string,fallback:string,click?:()=>void)=>(
-    <button type="button" title={label} aria-label={label} disabled={disabled||!click}
+  const button=(label:string,key:string,fallback:string,click?:()=>void,pressed?:WordpadToggle)=>(
+    <button type="button" title={label} aria-label={label} aria-pressed={pressed} disabled={disabled||!click}
       onMouseDown={event=>event.preventDefault()} onClick={click}>{icon(key,fallback)}</button>
   );
   return <div className="wordpad-ribbon" data-test-wordpad-ribbon="">
@@ -72,22 +74,24 @@ export function WordpadRibbon({theme,editor,disabled=false,onFileAction,onDateTi
       </RibbonGroup>
       <RibbonGroup label="Font">
         <div className="wordpad-ribbon__row">
-          <select aria-label="Font family" value={font} disabled={disabled||!editor}
-            onChange={event=>{const value=event.target.value;setFont(value);action(()=>editor?.fontFamily(value)??false);}}>
-            {FONTS.map(value=><option key={value}>{value}</option>)}
+          <select aria-label="Font family" value={font??""} disabled={disabled||!editor}
+            onChange={event=>{const value=event.target.value;action(()=>editor?.fontFamily(value)??false);}}>
+            <option value="" disabled>Mixed / unavailable</option>
+            {fonts.map(value=><option key={value}>{value}</option>)}
           </select>
-          <select aria-label="Font size" value={String(size)} disabled={disabled||!editor}
+          <select aria-label="Font size" value={size===null?"":String(size)} disabled={disabled||!editor}
             onChange={event=>changeSize(Number(event.target.value))}>
-            {WORDPAD_FONT_SIZES.map(value=><option key={value}>{value}</option>)}
+            <option value="" disabled>Mixed / unavailable</option>
+            {sizes.map(value=><option key={value}>{value}</option>)}
           </select>
-          {button("Grow font","ribbon-fontgrow","A+",editor&&sourceWordpadStepSize(size,1)!==size?()=>changeSize(sourceWordpadStepSize(size,1)):undefined)}
-          {button("Shrink font","ribbon-fontshrink","A−",editor&&sourceWordpadStepSize(size,-1)!==size?()=>changeSize(sourceWordpadStepSize(size,-1)):undefined)}
+          {button("Grow font","ribbon-fontgrow","A+",editor&&size!==null&&sourceWordpadStepSize(size,1)!==size?()=>changeSize(sourceWordpadStepSize(size,1)):undefined)}
+          {button("Shrink font","ribbon-fontshrink","A−",editor&&size!==null&&sourceWordpadStepSize(size,-1)!==size?()=>changeSize(sourceWordpadStepSize(size,-1)):undefined)}
         </div>
         <div className="wordpad-ribbon__row">
           {(["bold","italic","underline","strikeThrough","subscript","superscript"] as const).map((name,index)=>
             <span key={name}>{button(["Bold","Italic","Underline","Strikethrough","Subscript","Superscript"][index],
               "ribbon-font"+["bold","italic","underline","strike","sub","super"][index],
-              ["B","I","U","abc","x₂","x²"][index],editor?()=>command(name):undefined)}</span>)}
+              ["B","I","U","abc","x₂","x²"][index],editor?()=>command(name):undefined,selection.marks[name])}</span>)}
           <label title="Highlight color">{icon("ribbon-fonthighlight","Highlight")}
             <input type="color" aria-label="Highlight color" value={highlight} disabled={disabled||!editor}
               onChange={event=>{const value=event.target.value;setHighlight(value);action(()=>editor?.highlightColor(value)??false);}}/>
@@ -102,17 +106,17 @@ export function WordpadRibbon({theme,editor,disabled=false,onFileAction,onDateTi
         <div className="wordpad-ribbon__row">
           {button("Decrease indent","ribbon-textdedent","←",editor?()=>action(()=>editor.indent(-1)):undefined)}
           {button("Increase indent","ribbon-textindent","→",editor?()=>action(()=>editor.indent(1)):undefined)}
-          <select aria-label="List style" value="" disabled={disabled||!editor}
+          <select aria-label="List style" value={selection.listType??""} disabled={disabled||!editor}
             onChange={event=>{const value=event.target.value;if(isWordpadListType(value))action(()=>editor?.listType(value)??false);}}>
             <option value="" disabled>List style</option>
             {SOURCE_WORDPAD_LIST_TYPES.map(type=><option key={type.value} value={type.value}>{type.label}</option>)}
           </select>
-          <select aria-label="Line spacing" value="" disabled={disabled||!editor}
+          <select aria-label="Line spacing" value={selection.lineHeight??""} disabled={disabled||!editor}
             onChange={event=>{const value=event.target.value;if(isWordpadLineHeight(value))action(()=>editor?.lineHeight(value)??false);}}>
             <option value="" disabled>Spacing</option>
             {SOURCE_WORDPAD_LINE_HEIGHTS.map(value=><option key={value}>{value}</option>)}
           </select>
-          <button type="button" title="Add 10pt space after paragraphs" aria-label="Toggle 10pt space after paragraphs"
+          <button type="button" title="Add 10pt space after paragraphs" aria-label="Toggle 10pt space after paragraphs" aria-pressed={selection.afterSpace}
             disabled={disabled||!editor} onMouseDown={event=>event.preventDefault()}
             onClick={()=>action(()=>editor?.toggleAfterSpace()??false)}>¶</button>
         </div>
@@ -120,7 +124,7 @@ export function WordpadRibbon({theme,editor,disabled=false,onFileAction,onDateTi
           {(["Left","Center","Right","Full"] as const).map((name,index)=><span key={name}>
             {button(["Align left","Align center","Align right","Justify"][index],
               "ribbon-text"+["left","center","right","justify"][index],["≡","≡","≡","≡"][index],
-              editor?()=>command(("justify"+name) as WordpadCommand):undefined)}</span>)}
+              editor?()=>command(("justify"+name) as WordpadCommand):undefined,selection.alignment===null?"mixed":selection.alignment===(name==="Full"?"justify":name.toLowerCase()))}</span>)}
           {button("Paragraph dialog","ribbon-textdialog","…")}
         </div>
       </RibbonGroup>
