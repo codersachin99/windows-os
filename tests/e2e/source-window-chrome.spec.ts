@@ -4165,3 +4165,62 @@ test("Vista WordPad eight picture resize handles preserve scaled geometry cancel
   await expect(overlay).toHaveCount(0);
   await expect(app.getByRole("status")).toHaveCount(0);
 });
+
+
+test("WordPad ribbon reflects selected formatting, mixed runs and paragraph state without mutating documents",async({page})=>{
+  await page.goto("/?theme=winvista");
+  await page.evaluate(async modulePath=>{
+    const {mountWordpadEditorFixture}=await import(modulePath);
+    mountWordpadEditorFixture();
+  },"/@fs"+process.cwd().replace(/\\/g,"/")+"/tests/e2e/fixtures/wordpad-editor.tsx");
+  await page.getByRole("button",{name:"Load formatted fixture"}).click();
+  const editor=page.getByRole("textbox",{name:"WordPad document"});
+  const ribbon=page.locator("[data-test-wordpad-ribbon]");
+  const family=ribbon.getByRole("combobox",{name:"Font family"});
+  const size=ribbon.getByRole("combobox",{name:"Font size"});
+  const bold=ribbon.getByRole("button",{name:"Bold",exact:true});
+  const center=ribbon.getByRole("button",{name:"Align center",exact:true});
+  const list=ribbon.getByRole("combobox",{name:"List style"});
+  const spacing=ribbon.getByRole("combobox",{name:"Line spacing"});
+  const after=ribbon.getByRole("button",{name:"Toggle 10pt space after paragraphs"});
+  const original=await editor.innerHTML();
+  const select=async(which:string)=>editor.evaluate((node,which)=>{
+    node.focus();
+    const range=document.createRange();
+    const first=node.querySelector("p")!;
+    if(which==="plain")range.selectNodeContents(first.lastChild!);
+    else if(which==="mixed")range.selectNodeContents(first);
+    else if(which==="list")range.selectNodeContents(node.querySelector("li p")!);
+    else range.selectNodeContents(first.querySelector("span")!);
+    const selection=window.getSelection()!;
+    selection.removeAllRanges();selection.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+  },which);
+  await select("bold");
+  await expect(family).toHaveValue("Arial");
+  await expect(size).toHaveValue("18");
+  await expect(bold).toHaveAttribute("aria-pressed","true");
+  await expect(center).toHaveAttribute("aria-pressed","true");
+  await expect(spacing).toHaveValue("1.5");
+  await expect(after).toHaveAttribute("aria-pressed","false");
+  await expect(list).toHaveValue("none");
+  await select("plain");
+  await expect(family).toHaveValue("Calibri");
+  await expect(size).toHaveValue("11");
+  await expect(bold).toHaveAttribute("aria-pressed","false");
+  await select("mixed");
+  await expect(family).toHaveValue("");
+  await expect(size).toHaveValue("");
+  await expect(bold).toHaveAttribute("aria-pressed","mixed");
+  await expect(center).toHaveAttribute("aria-pressed","true");
+  await expect(ribbon.getByRole("button",{name:"Grow font",exact:true})).toBeDisabled();
+  await select("list");
+  await expect(list).toHaveValue("upper-roman");
+  await expect(spacing).toHaveValue("1.15");
+  await expect(after).toHaveAttribute("aria-pressed","true");
+  await expect(bold).toHaveAttribute("aria-pressed","false");
+  expect(await editor.innerHTML()).toBe(original);
+  await page.getByRole("button",{name:"Load fixture",exact:true}).click();
+  await expect(list).toHaveValue("none");
+  await expect(size).toHaveValue("11");
+});
