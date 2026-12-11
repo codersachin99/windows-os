@@ -4110,9 +4110,22 @@ test("Vista WordPad eight picture resize handles preserve scaled geometry cancel
   await right.press("ArrowUp");
   await expect(image).toHaveAttribute("width","128");
   await expect(image).toHaveAttribute("height","192");
+  await expect(right,"Resize handle must survive native image replacement").toBeVisible();
+  await expect(right).toBeFocused();
+  await right.press("ArrowRight");
+  await expect(image).toHaveAttribute("width","136");
+  await expect(image).toHaveAttribute("height","204");
+  await expect(right).toBeVisible();
+  await expect(right).toBeFocused();
+  await right.press("ArrowLeft");
+  await expect(image).toHaveAttribute("width","128");
+  await expect(image).toHaveAttribute("height","192");
+  await expect(right).toBeVisible();
+  await expect(right).toBeFocused();
+
   await right.press("Control+z");
-  await expect(image).toHaveAttribute("width","120");
-  await expect(image).toHaveAttribute("height","180");
+  await expect(image).toHaveAttribute("width","136");
+  await expect(image).toHaveAttribute("height","204");
   await expect(overlay).toHaveCount(0);
   await page.keyboard.press("Control+y");
   await expect(image).toHaveAttribute("width","128");
