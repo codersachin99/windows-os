@@ -14,6 +14,10 @@ interface Props{
  * Neither controls nor transient preview styles enter document snapshots. */
 export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit,onHistory}:Props){
   const [image,setImage]=useState<HTMLImageElement|null>(null);
+  // DOM observers can run before React commits the new image state.
+  // Keep the authoritative selection synchronous across node replacement.
+  const selectedImage=useRef<HTMLImageElement|null>(null);
+  const selectImage=(target:HTMLImageElement|null)=>{selectedImage.current=target;setImage(target);};
   const [rect,setRect]=useState<PictureRect|null>(null);
   const [preview,setPreview]=useState<WordpadDisplaySize|null>(null);
   const gesture=useRef<Gesture|null>(null);
@@ -21,10 +25,13 @@ export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit,onHist
     const current=gesture.current;gesture.current=null;setPreview(null);
     if(current?.target.hasPointerCapture(current.id))current.target.releasePointerCapture(current.id);
   };
-  const clear=()=>{cancelGesture();setImage(null);setRect(null);};
+  const clear=()=>{cancelGesture();selectImage(null);setRect(null);};
   const measure=(target:HTMLImageElement):PictureRect|null=>{
     const root=paper.current;
-    if(!root||!host.current?.contains(target)||!target.complete||!target.naturalWidth)return null;
+    if(!root||!host.current?.contains(target)||(target.complete&&!target.naturalWidth))return null;
+    // A validated replacement may still be decoding. Explicit dimensions
+    // already provide layout geometry, so do not unmount its focused handles.
+    if(!target.complete&&(!target.hasAttribute("width")||!target.hasAttribute("height")))return null;
     const outer=root.getBoundingClientRect(),inner=target.getBoundingClientRect();
     const scaleX=outer.width/root.offsetWidth,scaleY=outer.height/root.offsetHeight;
     if(!Number.isFinite(scaleX)||!Number.isFinite(scaleY)||scaleX<=0||scaleY<=0||inner.width<=0||inner.height<=0)return null;
@@ -38,7 +45,7 @@ export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit,onHist
       const target=event.target;
       if(target instanceof Element&&target.closest("[data-test-wordpad-picture-resize]")&&paper.current?.contains(target))return;
       if(target instanceof HTMLImageElement&&host.current?.contains(target)){
-        cancelGesture();setImage(target);setRect(measure(target));
+        cancelGesture();selectImage(target);setRect(measure(target));
       }else clear();
     };
     const escape=(event:KeyboardEvent)=>{
@@ -57,7 +64,8 @@ export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit,onHist
   useLayoutEffect(()=>{
     if(!image)return;
     const refresh=()=>{
-      if(!host.current?.contains(image)){clear();return;}
+      if(selectedImage.current!==image)return;
+      if(!host.current?.contains(image)||(image.complete&&!image.naturalWidth)){clear();return;}
       setRect(measure(image));
     };
     refresh();
@@ -66,8 +74,9 @@ export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit,onHist
     const mutation=new MutationObserver(refresh);
     if(host.current)mutation.observe(host.current,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["width","height","src","style"]});
     image.addEventListener("load",refresh);
+    image.addEventListener("error",refresh);
     window.addEventListener("resize",refresh);
-    return()=>{observer.disconnect();mutation.disconnect();image.removeEventListener("load",refresh);window.removeEventListener("resize",refresh);};
+    return()=>{observer.disconnect();mutation.disconnect();image.removeEventListener("load",refresh);image.removeEventListener("error",refresh);window.removeEventListener("resize",refresh);};
   },[image,host,paper]);
   const begin=(event:ReactPointerEvent<HTMLButtonElement>,direction:WordpadResizeDirection)=>{
     if(readOnly||!image||!event.isPrimary||event.button!==0||gesture.current)return;
@@ -96,7 +105,7 @@ export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit,onHist
   const commitResize=(target:HTMLImageElement,size:WordpadDisplaySize)=>{
     const replacement=onCommit(target,size);
     if(replacement&&host.current?.contains(replacement)){
-      setImage(replacement);setRect(measure(replacement));
+      selectImage(replacement);setRect(measure(replacement));
     }else clear();
   };
   const keyboard=(event:ReactKeyboardEvent<HTMLButtonElement>,direction:WordpadResizeDirection)=>{
