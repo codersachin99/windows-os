@@ -7,7 +7,7 @@ interface Props{
   host:RefObject<HTMLDivElement|null>;
   paper:RefObject<HTMLDivElement|null>;
   readOnly:boolean;
-  onCommit(image:HTMLImageElement,size:WordpadDisplaySize):void;
+  onCommit(image:HTMLImageElement,size:WordpadDisplaySize):HTMLImageElement|null;
 }
 /** React-owned overlay is a sibling of the uncontrolled editable DOM.
  * Neither controls nor transient preview styles enter document snapshots. */
@@ -90,7 +90,13 @@ export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit}:Props
     gesture.current=null;setPreview(null);
     event.preventDefault();event.stopPropagation();
     if(event.currentTarget.hasPointerCapture(event.pointerId))event.currentTarget.releasePointerCapture(event.pointerId);
-    if(commit&&!readOnly&&image&&current.next&&host.current?.contains(image))onCommit(image,current.next);
+    if(commit&&!readOnly&&image&&current.next&&host.current?.contains(image))commitResize(image,current.next);
+  };
+  const commitResize=(target:HTMLImageElement,size:WordpadDisplaySize)=>{
+    const replacement=onCommit(target,size);
+    if(replacement&&host.current?.contains(replacement)){
+      setImage(replacement);setRect(measure(replacement));
+    }else clear();
   };
   const keyboard=(event:ReactKeyboardEvent<HTMLButtonElement>,direction:WordpadResizeDirection)=>{
     if(readOnly||!image||!rect||gesture.current)return;
@@ -100,7 +106,7 @@ export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit}:Props
     if((direction==="top"||direction==="bottom")?!dy:!dx)return;
     event.preventDefault();event.stopPropagation();
     const next=sourceWordpadResize(rect,direction,dx,dy);
-    if(next)onCommit(image,next);
+    if(next){commitResize(image,next);event.currentTarget.focus({preventScroll:true});}
   };
   if(readOnly||!image||!rect)return null;
   return <div className="wordpad-picture-resize" data-test-wordpad-picture-resize=""
