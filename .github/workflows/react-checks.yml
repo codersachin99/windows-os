@@ -25,7 +25,7 @@ jobs:
     # Push checks are opt-in; the triggering commit must contain [run-ci].
     # Explicit manual workflow dispatch also runs checks when requested.
     if: contains(github.event.head_commit.message, '[run-ci]') || (github.event_name == 'workflow_dispatch' && inputs.capture_visual != true)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     # Allow time for the full browser step and failure artifact collection.
     timeout-minutes: 70
     steps:
@@ -124,7 +124,7 @@ jobs:
     # Neither ordinary pushes nor [run-ci] commits capture screenshots.
     # Opt in with [capture-visual] in a commit, or manual dispatch input.
     if: contains(github.event.head_commit.message, '[capture-visual]') || (github.event_name == 'workflow_dispatch' && inputs.capture_visual == true)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
