@@ -4110,6 +4110,15 @@ test("Vista WordPad eight picture resize handles preserve scaled geometry cancel
   await right.press("ArrowUp");
   await expect(image).toHaveAttribute("width","128");
   await expect(image).toHaveAttribute("height","192");
+  await right.press("Control+z");
+  await expect(image).toHaveAttribute("width","120");
+  await expect(image).toHaveAttribute("height","180");
+  await expect(overlay).toHaveCount(0);
+  await page.keyboard.press("Control+y");
+  await expect(image).toHaveAttribute("width","128");
+  await expect(image).toHaveAttribute("height","192");
+  await image.click();
+  await expect(right).toBeVisible();
   // Exercise trusted touch pointer events on the touch-enabled project,
   // rather than counting the mobile project's mouse gesture as touch.
   if(info.project.name==="chromium-mobile"){
