@@ -595,3 +595,33 @@ and source Tiptap history parity remain pending. Request one
 focused CI after previous run completed. Next inspect result,
 repair if necessary, then selection-aware ribbon states and
 original visual parity. Frozen reference/main/releases unchanged.
+
+
+## Native resize history selection continuity repair
+
+CI 48749810192 on 2c4c490 (job 149862477364) completed
+FAILURE: 953 unit tests in 188 files passed, other non-browser
+gates passed; 308 browser tests passed, four skipped, two
+failed. Both desktop/mobile resize lifecycle tests reached
+line 4110 (right handle ArrowUp after first keyboard resize).
+Earlier mixed resize/text undo and redo, save/reopen and
+first keyboard resize dimensions passed. The handle locator
+disappeared after native image replacement, so focused
+handle undo and subsequent touch gestures were not reached.
+
+Likely cause from overlay source audit: previous image
+MutationObserver can clear selection after DOM replacement
+but before React commits new selected image; measurement
+also rejected replacement while its image decode was pending,
+unmounting focused handles. Added synchronous selectedImage
+ref updated alongside state, stale observer callback guard,
+and pending-decode measurement from explicit image dimensions.
+Decode error listener clears failed selection; detached
+current nodes still clear. No history semantics changed.
+Extended keyboard regression to assert continuous visibility
+and focus, successive right/left steps and focused undo/redo
+of latest resize. Exact cause and repair require new browser
+verification; do not claim green yet. One focused exact-head
+CI requested after prior run completed. Next inspect result,
+fix any remaining issues, then selection-aware ribbon state.
+Main, pinned legacy reference and releases unchanged.
