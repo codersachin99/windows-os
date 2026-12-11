@@ -8,10 +8,11 @@ interface Props{
   paper:RefObject<HTMLDivElement|null>;
   readOnly:boolean;
   onCommit(image:HTMLImageElement,size:WordpadDisplaySize):HTMLImageElement|null;
+  onHistory(command:"undo"|"redo"):boolean;
 }
 /** React-owned overlay is a sibling of the uncontrolled editable DOM.
  * Neither controls nor transient preview styles enter document snapshots. */
-export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit}:Props){
+export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit,onHistory}:Props){
   const [image,setImage]=useState<HTMLImageElement|null>(null);
   const [rect,setRect]=useState<PictureRect|null>(null);
   const [preview,setPreview]=useState<WordpadDisplaySize|null>(null);
@@ -100,6 +101,15 @@ export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit}:Props
   };
   const keyboard=(event:ReactKeyboardEvent<HTMLButtonElement>,direction:WordpadResizeDirection)=>{
     if(readOnly||!image||!rect||gesture.current)return;
+    if((event.ctrlKey||event.metaKey)&&!event.altKey){
+      const key=event.key.toLowerCase();
+      const command=key==="z"?(event.shiftKey?"redo":"undo"):key==="y"?"redo":null;
+      if(command){
+        event.preventDefault();event.stopPropagation();
+        if(onHistory(command))clear();
+      }
+      return;
+    }
     const dx=event.key==="ArrowRight"?8:event.key==="ArrowLeft"?-8:0;
     const dy=event.key==="ArrowDown"?8:event.key==="ArrowUp"?-8:0;
     if(!dx&&!dy)return;
