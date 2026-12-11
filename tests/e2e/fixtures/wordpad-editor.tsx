@@ -24,7 +24,7 @@ export function mountWordpadEditorFixture(){
           setLoaded(true);
         }}>Load fixture</button>
         <button onClick={()=>{
-          const result=editor.current?.load('<p style="text-align: center; line-height: 1.5; margin-bottom: 0px"><strong><span style="font-family: Arial; font-size: 18pt">Alpha</span></strong> Beta</p><ol class="wordpad__editor-list" style="list-style-type: upper-roman"><li><p>Gamma</p></li></ol>');
+          const result=editor.current?.load('<p style="text-align: center; line-height: 1.5; margin-bottom: 0px"><strong><span style="font-family: Arial; font-size: 18pt">Alpha</span></strong> Beta</p><ol class="wordpad__editor-list" style="list-style-type: upper-roman"><li><p style="margin-bottom: 13px">Gamma</p></li></ol>');
           if(result)setValue(result);
           setLoaded(true);
         }}>Load formatted fixture</button>
