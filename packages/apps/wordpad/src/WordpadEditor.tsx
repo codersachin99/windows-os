@@ -6,6 +6,7 @@ import {validateWordpadClipboardText} from "./clipboard";
 import {sourceWordpadPictureData,WordpadPictureBudget,type WordpadPicture} from "./picture";
 import {WordpadPictureResizeOverlay} from "./WordpadPictureResizeOverlay";
 import type {WordpadDisplaySize} from "./pictureResize";
+import {DEFAULT_WORDPAD_SELECTION,readWordpadSelection,type WordpadSelectionState} from "./selection";
 import "./WordpadEditor.css";
 
 export type WordpadCommand="bold"|"italic"|"underline"|"strikeThrough"|"subscript"|"superscript"|
@@ -32,6 +33,7 @@ interface WordpadEditorProps{
   onChange(value:SourceWordpadMarkup):void;
   readOnly?:boolean;
   onError?(message:string):void;
+  onSelectionChange?(state:WordpadSelectionState):void;
 }
 const COMMANDS=new Set<WordpadCommand>(["bold","italic","underline","strikeThrough","subscript","superscript",
   "justifyLeft","justifyCenter","justifyRight","justifyFull","insertUnorderedList","insertOrderedList","undo","redo"]);
@@ -39,18 +41,28 @@ const COMMANDS=new Set<WordpadCommand>(["bold","italic","underline","strikeThrou
 /** Browser editing adapter for the original Tiptap surface. Keep the DOM
  * uncontrolled during editing so React never resets selection/undo history.
  * External document loads and serialization always cross the markup boundary. */
-export function WordpadEditor({ref,onChange,onError,readOnly=false}:WordpadEditorProps){
+export function WordpadEditor({ref,onChange,onError,onSelectionChange,readOnly=false}:WordpadEditorProps){
   const host=useRef<HTMLDivElement>(null);
   const paper=useRef<HTMLDivElement>(null);
   const savedRange=useRef<Range|null>(null);
   const change=useRef(onChange);
   change.current=onChange;
+  const selectionCallback=useRef(onSelectionChange);selectionCallback.current=onSelectionChange;
+  const lastSelection=useRef("");
+  const publishSelection=(state:WordpadSelectionState)=>{
+    const key=JSON.stringify(state);
+    if(key!==lastSelection.current){lastSelection.current=key;selectionCallback.current?.(state);}
+  };
   const belongs=(range:Range)=>Boolean(host.current?.contains(range.startContainer)&&host.current?.contains(range.endContainer));
   const remember=()=>{
     const selection=window.getSelection();
     if(selection?.rangeCount){
       const range=selection.getRangeAt(0);
-      if(belongs(range))savedRange.current=range.cloneRange();
+      if(belongs(range)){
+        savedRange.current=range.cloneRange();
+        const state=host.current&&readWordpadSelection(host.current,range);
+        if(state)publishSelection(state);
+      }
     }
   };
   useEffect(()=>{
@@ -225,6 +237,7 @@ export function WordpadEditor({ref,onChange,onError,readOnly=false}:WordpadEdito
       const result=sourceWordpadMarkup(html);
       if(host.current)host.current.innerHTML=result.html||"<p><br></p>";
       savedRange.current=null;
+      publishSelection(DEFAULT_WORDPAD_SELECTION);
       return result;
     },
     snapshot,focus,
