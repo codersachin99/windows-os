@@ -23,6 +23,11 @@ export function mountWordpadEditorFixture(){
           if(result)setValue(result);
           setLoaded(true);
         }}>Load fixture</button>
+        <button onClick={()=>{
+          const result=editor.current?.load('<p style="text-align: center; line-height: 1.5; margin-bottom: 0px"><strong><span style="font-family: Arial; font-size: 18pt">Alpha</span></strong> Beta</p><ol class="wordpad__editor-list" style="list-style-type: upper-roman"><li><p>Gamma</p></li></ol>');
+          if(result)setValue(result);
+          setLoaded(true);
+        }}>Load formatted fixture</button>
         <button onClick={()=>editor.current?.command("bold")}>Bold selection</button>
         <button onClick={()=>editor.current?.command("italic")}>Italic selection</button>
         <button onClick={()=>editor.current?.insertText(" inserted")}>Insert text</button>
