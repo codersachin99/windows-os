@@ -4,6 +4,7 @@ import {getParentDirectory,SOURCE_GUEST_PROFILE} from "@windows-os/filesystem";
 import {VirtualFileDialog} from "@windows-os/apps/shared";
 import type {ThemeId} from "@windows-os/contracts";
 import {WordpadEditor,type WordpadEditorHandle} from "./WordpadEditor";
+import {DEFAULT_WORDPAD_SELECTION} from "./selection";
 import {WordpadRibbon,type WordpadFileAction} from "./WordpadRibbon";
 import {sourceWordpadPlainTextMarkup,type SourceWordpadMarkup} from "./markup";
 import {SOURCE_WORDPAD_INITIAL,SOURCE_WORDPAD_FILE_TYPES,readSourceWordpadDocument,
@@ -28,6 +29,7 @@ const BLANK="<p><br></p>";
  * flag until a safe copy is saved; edits alone never clear that protection. */
 export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegisterClose}:WordpadAppProps){
   const editor=useRef<WordpadEditorHandle>(null);
+  const [selection,setSelection]=useState(DEFAULT_WORDPAD_SELECTION);
   const stage=useRef<HTMLDivElement>(null);
   const clipboardEpoch=useRef(0);
   const [pendingPaste,setPendingPaste]=useState<string|null>(null);
@@ -193,12 +195,12 @@ export function WordpadApp({theme,initialFilePath,onClose,onTitleChange,onRegist
     if(action){event.preventDefault();event.stopPropagation();fileAction(action);}
   };
   return <div ref={stage} className="wordpad-stage" data-test-wordpad="" onKeyDown={key}>
-    <WordpadRibbon theme={theme} editor={ready?editor.current:null} disabled={working||!!dialog}
+    <WordpadRibbon selection={selection} theme={theme} editor={ready?editor.current:null} disabled={working||!!dialog}
       onFileAction={fileAction} onError={setError} onPaste={()=>void paste()} onPicture={()=>{if(!busy.current&&!dialog){setError("");setDialog("picture");}}} onDateTime={()=>{
         if(busy.current||dialog)return;
         setDateOptions(sourceWordpadDateTimeOptions(new Date()));setDateIndex(0);setDialog("datetime");
       }}/>
-    <WordpadEditor ref={editor} readOnly={working||!!dialog} onChange={edit} onError={setError}/>
+    <WordpadEditor onSelectionChange={setSelection} ref={editor} readOnly={working||!!dialog} onChange={edit} onError={setError}/>
     {(protectedPath||omitted)&&<div role="status" className="wordpad-warning">
       Some document content could not be preserved. Save a copy under a different name to keep the original intact.
     </div>}
