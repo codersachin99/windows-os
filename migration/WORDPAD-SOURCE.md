@@ -625,3 +625,42 @@ verification; do not claim green yet. One focused exact-head
 CI requested after prior run completed. Next inspect result,
 fix any remaining issues, then selection-aware ribbon state.
 Main, pinned legacy reference and releases unchanged.
+
+
+## Verified resize history and selection-aware Home ribbon
+
+CI 48751573290 on ab4f543 (job 149868366582) completed
+SUCCESS: 953 unit tests in 188 files, 310 desktop/mobile
+Chromium tests passed, four skipped; non-browser gates passed.
+Continuous resize handle selection, focused history shortcuts,
+mixed native text/resize history and touch verified.
+
+Frozen WordPad Xg.handleSelectionUpdate (24502–24655)
+refreshes textStyle fontSize/fontFamily and custom orderedList
+listType on selectionUpdate; line spacing menu uses isActive
+for lineHeight and afterSpace, and original mark/alignment
+controls also reflect editor state. New selection.ts reads
+scoped selected text runs via DOM Range and computed styles,
+with a 512 selected-run bound and explicit mixed/unknown
+state. Derives font family/point size, six text marks, block
+alignment, list type, supported line height, after-spacing.
+Editor emits deduplicated state from remembered selection,
+reports after editing and resets on document load; per-window
+App and test fixture pass state to Ribbon. Ribbon shows
+current family/size, selected list/spacing, aria-pressed
+true/false/mixed mark/alignment/spacing states, and disables
+grow/shrink for mixed or unsupported sizes. Unknown existing
+font/size is displayed, not added to supported command table.
+Added provisional active/mixed paint and a browser regression
+for formatted/plain/mixed/list selections, no document
+mutation and reset on load. Exact font inventory and palettes
+remain provisional; color pickers retain last chosen color
+as in source. DOM computed state is not exact Tiptap stored
+mark semantics (e.g. collapsed pending typing marks,
+non-text/empty ranges, unusual mixed selections); further
+acceptance and cross-window isolation tests pending. New
+selection integration awaits CI. One focused exact-head
+run requested after previous success. Next verify selection
+state and existing formatting regressions, then refine
+caret marks, source font inventory/palettes and ribbon art.
+Main, frozen reference and releases unchanged.
