@@ -22,3 +22,7 @@
 .wordpad-ribbon__file button { display:flex; justify-content:space-between; gap:12px; padding:5px 8px; color:inherit; background:transparent; border:0; }
 .wordpad-ribbon__file button:hover:not(:disabled) { background:#dbeaff; }
 .wordpad-ribbon__file section { padding:8px; }
+
+/* Provisional active/mixed formatting paint; source visual comparison pending. */
+.wordpad-ribbon__commands button[aria-pressed="true"]:not(:disabled) { background:#c7dcf7; border-color:#779bc6; }
+.wordpad-ribbon__commands button[aria-pressed="mixed"]:not(:disabled) { border-color:#779bc6; border-style:dashed; }
