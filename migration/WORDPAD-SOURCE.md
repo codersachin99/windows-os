@@ -537,3 +537,28 @@ Request exact-head focused CI once; preceding run completed.
 Next verify overlay, fix issues, add actual touch/keyboard and
 undo coverage, then selection-aware ribbon and paired visuals.
 Frozen source, main and releases unchanged.
+
+
+## Interactive resize verification infrastructure repair and input coverage
+
+CI 48627250984 on 577342d (job 149441217927) failed at
+Install Chromium, before browser tests. TypeScript, 953 unit
+tests in 188 files, pinned source/artwork/Contacts audits and
+production build passed. Runner apt output identifies Ubuntu
+26.04 (resolute) and missing Playwright font dependencies
+(fonts-freefont-ttf, fonts-unifont, xfonts-cyrillic and others).
+No application browser failure was observed in this run.
+Pinned both verification and visual-capture jobs to
+ubuntu-24.04 rather than moving ubuntu-latest. No change to
+artifact retention or source reference. Added keyboard
+right-arrow resize and irrelevant-axis checks after original
+save/reopen regression, plus mobile-only trusted Chromium
+CDP touchStart/touchMove/touchCancel/touchEnd coverage with
+cancelled and committed sizes and unchanged bytes. Selection
+dismissal is checked. Hardened overlay cancellation to release
+pointer capture on Escape/clear/blur and ignore secondary
+touch pointers. New test and cancellation changes remain
+unverified. Request one exact-head focused CI after previous
+run completed. Next inspect new run, fix observed browser
+failures, then image resize undo and selection-aware ribbon.
+Main, frozen source and releases unchanged.
