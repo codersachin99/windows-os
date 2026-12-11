@@ -282,7 +282,7 @@ export function WordpadEditor({ref,onChange,onError,readOnly=false}:WordpadEdito
         const input=event.nativeEvent as InputEvent;
         if(input.inputType==="insertFromDrop"||input.inputType==="insertFromPaste")event.preventDefault();
       }}/>
-      <WordpadPictureResizeOverlay host={host} paper={paper} readOnly={readOnly} onCommit={resizePicture}/>
+      <WordpadPictureResizeOverlay host={host} paper={paper} readOnly={readOnly} onCommit={resizePicture} onHistory={command=>run(command)}/>
     </div>
   </div>;
 }
