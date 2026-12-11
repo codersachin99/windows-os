@@ -4017,7 +4017,7 @@ test("WordPad picture markup retains Chromium inherited font size without allowi
 });
 
 
-test("Vista WordPad eight picture resize handles preserve scaled geometry cancellation and saved dimensions",async({page})=>{
+test("Vista WordPad eight picture resize handles preserve scaled geometry cancellation and saved dimensions",async({page},info)=>{
   await page.setViewportSize({width:1280,height:900});
   await page.goto("/?theme=winvista");
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
@@ -4073,6 +4073,48 @@ test("Vista WordPad eight picture resize handles preserve scaled geometry cancel
   await expect(image).toHaveAttribute("height","180");
   await expect(image).toHaveAttribute("src",src);
   await expect(editor).toContainText("Resize picture");
+  await expect(overlay).toHaveCount(0);
+  await expect(app.getByRole("status")).toHaveCount(0);
+
+  // Keyboard resizing uses the same geometry after reopening the document.
+  await image.click();
+  const right=overlay.locator('[data-test-wordpad-resize-handle="right"]');
+  await right.press("ArrowRight");
+  await expect(image).toHaveAttribute("width","128");
+  await expect(image).toHaveAttribute("height","192");
+  await right.press("ArrowUp");
+  await expect(image).toHaveAttribute("width","128");
+  await expect(image).toHaveAttribute("height","192");
+  // Exercise trusted touch pointer events on the touch-enabled project,
+  // rather than counting the mobile project's mouse gesture as touch.
+  if(info.project.name==="chromium-mobile"){
+    const client=await page.context().newCDPSession(page);
+    const preview=overlay.locator(".wordpad-picture-resize__preview");
+    const touchDrag=async(cancel:boolean)=>{
+      const box=(await right.boundingBox())!;
+      const x=box.x+box.width/2,y=box.y+box.height/2;
+      await client.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+      await client.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x:x+20,y}]});
+      await expect(preview).toBeVisible();
+      await expect(image).toHaveAttribute("width","128");
+      await expect(image).toHaveAttribute("height","192");
+      await client.send("Input.dispatchTouchEvent",{type:cancel?"touchCancel":"touchEnd",touchPoints:[]});
+      await expect(preview).toHaveCount(0);
+    };
+    try{
+      await touchDrag(true);
+      await expect(image).toHaveAttribute("width","128");
+      await expect(image).toHaveAttribute("height","192");
+      await touchDrag(false);
+      await expect(image).toHaveAttribute("width","148");
+      await expect(image).toHaveAttribute("height","222");
+      await expect(image).toHaveAttribute("src",src);
+    }finally{
+      await client.send("Input.dispatchTouchEvent",{type:"touchCancel",touchPoints:[]}).catch(()=>{});
+      await client.detach();
+    }
+  }
+  await editor.click({position:{x:20,y:20}});
   await expect(overlay).toHaveCount(0);
   await expect(app.getByRole("status")).toHaveCount(0);
 });
