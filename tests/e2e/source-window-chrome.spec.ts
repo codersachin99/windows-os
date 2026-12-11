@@ -4064,6 +4064,31 @@ test("Vista WordPad eight picture resize handles preserve scaled geometry cancel
   await expect(image).toHaveAttribute("height","180");
   await expect(image).toHaveAttribute("src",src);
   await expect(app.getByRole("status")).toHaveCount(0);
+  // Resize and subsequent text edits share the native history order.
+  await editor.evaluate(node=>{
+    node.focus();
+    const range=document.createRange();range.selectNodeContents(node.querySelector("p")!);range.collapse(false);
+    const selection=window.getSelection()!;selection.removeAllRanges();selection.addRange(range);
+  });
+  await page.keyboard.insertText(" edited");
+  await expect(editor.locator("p").first()).toHaveText("Resize picture edited");
+  await page.keyboard.press("Control+z");
+  await expect(editor.locator("p").first()).toHaveText("Resize picture");
+  await expect(image).toHaveAttribute("width","120");
+  await page.keyboard.press("Control+z");
+  await expect(image).toHaveAttribute("width","80");
+  await expect(image).toHaveAttribute("height","120");
+  await expect(image).toHaveAttribute("src",src);
+  await page.keyboard.press("Control+y");
+  await expect(image).toHaveAttribute("width","120");
+  await expect(image).toHaveAttribute("height","180");
+  await page.keyboard.press("Control+y");
+  await expect(editor.locator("p").first()).toHaveText("Resize picture edited");
+  await page.keyboard.press("Control+z");
+  await expect(editor.locator("p").first()).toHaveText("Resize picture");
+  await expect(image).toHaveCount(1);
+  await expect(image).toHaveAttribute("src",src);
+  await expect(app.getByRole("status")).toHaveCount(0);
   await page.locator(".windows-desktop").evaluate(node=>{node.style.transform="";});
   await app.locator('[data-source-window-control="close"]').click();
   await app.getByRole("alertdialog",{name:"Save WordPad changes"}).getByRole("button",{name:"Yes",exact:true}).click();
