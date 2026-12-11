@@ -562,3 +562,36 @@ unverified. Request one exact-head focused CI after previous
 run completed. Next inspect new run, fix observed browser
 failures, then image resize undo and selection-aware ribbon.
 Main, frozen source and releases unchanged.
+
+
+## Verified interactive resize and native history transaction
+
+CI 48739782799 on 9e0f09d (job 149828900546) completed
+SUCCESS: 953 unit tests in 188 files, 310 desktop/mobile
+Chromium tests passed, four skipped; all non-browser gates
+passed. Ubuntu 24.04 runner pin resolved dependency failure.
+Eight resize handles, scaled mouse drag, Escape cancellation,
+keyboard step and trusted touch cancellation/commit, saved
+dimensions and unchanged image bytes verified.
+
+Replaced direct dimension attribute mutation at resize commit
+with a sanitized clone of the selected image inserted via the
+native editor insertHTML transaction. Select exactly the image,
+retain safe attributes and bytes, check replacement dimensions
+and image count, and reselect the resulting image. Overlay
+follows replacement node rather than stale detached node.
+Handle keyboard focus is restored after keyboard resize;
+Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z and Ctrl/Cmd+Y on focused handles
+forward to the existing native editor history command and clear
+overlay after success. No parallel resize-only history stack.
+Extended shell regression to check resize/text-edit undo and
+redo ordering, image count/source/dimensions, keyboard-handle
+undo and editor redo before existing touch verification.
+New native transactions and history tests await exact-head
+CI; browser insertHTML normalization and history grouping may
+need follow-up. Undo across external loads or save reload
+remains outside this slice; direct paragraph attribute undo
+and source Tiptap history parity remain pending. Request one
+focused CI after previous run completed. Next inspect result,
+repair if necessary, then selection-aware ribbon states and
+original visual parity. Frozen reference/main/releases unchanged.
