@@ -5,6 +5,7 @@ import {sourceWordpadIndent,isWordpadLineHeight,isWordpadListType,SOURCE_WORDPAD
 import {validateWordpadClipboardText} from "./clipboard";
 import {sourceWordpadPictureData,WordpadPictureBudget,type WordpadPicture} from "./picture";
 import {WordpadPictureResizeOverlay} from "./WordpadPictureResizeOverlay";
+import type {WordpadDisplaySize} from "./pictureResize";
 import "./WordpadEditor.css";
 
 export type WordpadCommand="bold"|"italic"|"underline"|"strikeThrough"|"subscript"|"superscript"|
@@ -191,6 +192,34 @@ export function WordpadEditor({ref,onChange,onError,readOnly=false}:WordpadEdito
     list.className="wordpad__editor-list";
     report();return true;
   };
+  /** Replace exactly the selected image through the native editing
+   * transaction, so resize is ordered with text edits in browser history.
+   * The replacement retains the sanitized source and all safe attributes. */
+  const resizePicture=(image:HTMLImageElement,size:WordpadDisplaySize):HTMLImageElement|null=>{
+    const editor=host.current;
+    if(readOnly||!editor?.contains(image))return null;
+    if(image.getAttribute("width")===String(size.width)&&image.getAttribute("height")===String(size.height))return image;
+    const clone=image.cloneNode(false) as HTMLImageElement;
+    clone.setAttribute("width",String(size.width));clone.setAttribute("height",String(size.height));
+    const clean=sourceWordpadMarkup(clone.outerHTML);
+    if(clean.omitted||!clean.html)return null;
+    const before=Array.from(editor.querySelectorAll("img")),index=before.indexOf(image);
+    editor.focus({preventScroll:true});
+    const selection=window.getSelection();
+    if(!selection||!editor.contains(image)||index<0)return null;
+    const range=document.createRange();range.selectNode(image);
+    selection.removeAllRanges();selection.addRange(range);savedRange.current=range.cloneRange();
+    if(!document.execCommand("insertHTML",false,clean.html))return null;
+    const after=Array.from(editor.querySelectorAll("img"));
+    const replacement=after[index];
+    if(after.length!==before.length||!replacement||replacement.getAttribute("src")!==clone.getAttribute("src")||
+      replacement.getAttribute("width")!==String(size.width)||replacement.getAttribute("height")!==String(size.height)){
+      report();onError?.("Picture resize could not be confirmed. Use Undo to restore the previous edit.");return null;
+    }
+    const selected=document.createRange();selected.selectNode(replacement);
+    selection.removeAllRanges();selection.addRange(selected);
+    report();return replacement;
+  };
   useImperativeHandle(ref,()=>({
     load(html){
       const result=sourceWordpadMarkup(html);
@@ -253,12 +282,7 @@ export function WordpadEditor({ref,onChange,onError,readOnly=false}:WordpadEdito
         const input=event.nativeEvent as InputEvent;
         if(input.inputType==="insertFromDrop"||input.inputType==="insertFromPaste")event.preventDefault();
       }}/>
-      <WordpadPictureResizeOverlay host={host} paper={paper} readOnly={readOnly} onCommit={(image,size)=>{
-        if(readOnly||!host.current?.contains(image))return;
-        image.setAttribute("width",String(size.width));
-        image.setAttribute("height",String(size.height));
-        report();
-      }}/>
+      <WordpadPictureResizeOverlay host={host} paper={paper} readOnly={readOnly} onCommit={resizePicture}/>
     </div>
   </div>;
 }
