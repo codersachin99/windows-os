@@ -1,6 +1,7 @@
 import {createRoot} from "react-dom/client";
 import {useRef,useState} from "react";
 import {WordpadEditor,type WordpadEditorHandle} from "../../../packages/apps/wordpad/src/WordpadEditor";
+import {DEFAULT_WORDPAD_SELECTION} from "../../../packages/apps/wordpad/src/selection";
 import {WordpadRibbon} from "../../../packages/apps/wordpad/src/WordpadRibbon";
 import type {SourceWordpadMarkup} from "../../../packages/apps/wordpad/src/markup";
 
@@ -11,6 +12,7 @@ export function mountWordpadEditorFixture(){
   document.body.append(host);
   function Fixture(){
     const editor=useRef<WordpadEditorHandle>(null);
+  const [selection,setSelection]=useState(DEFAULT_WORDPAD_SELECTION);
     const [value,setValue]=useState<SourceWordpadMarkup>({html:"",omitted:false});
     const [loaded,setLoaded]=useState(false);
     const [readOnly,setReadOnly]=useState(false);
@@ -27,8 +29,8 @@ export function mountWordpadEditorFixture(){
         <button onClick={()=>setReadOnly(value=>!value)}>Toggle read only</button>
         <span data-test-wordpad-loaded={loaded?"yes":"no"} />
       </div>
-      <WordpadRibbon theme="winvista" editor={editor.current} disabled={readOnly}/>
-      <WordpadEditor ref={editor} readOnly={readOnly} onChange={setValue}/>
+      <WordpadRibbon selection={selection} theme="winvista" editor={editor.current} disabled={readOnly}/>
+      <WordpadEditor onSelectionChange={setSelection} ref={editor} readOnly={readOnly} onChange={setValue}/>
       <output data-test-wordpad-snapshot="" data-omitted={String(value.omitted)}>{value.html}</output>
     </>;
   }
