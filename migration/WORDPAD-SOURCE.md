@@ -833,3 +833,26 @@ paper geometry CI and any failures, then verify current
 head with resize styling; continue palette module 2299
 recovery and paired source visual comparison. Main, frozen
 source, draft PR and releases unchanged.
+
+
+## Verified source paper geometry; resize styling verification
+
+CI 48921381360 on ff22692 (job 150461169239) completed
+SUCCESS: 955 unit tests across 189 files, 318 Chromium
+browser passes, four skips; all non-browser gates passed.
+Source paper geometry wide/narrow sizing, shadow/padding,
+short document fill and long document scroll verified.
+Reviewed pending resize mark/hit target model and browser
+assertions at 9c7e3a4. Request one exact-head focused CI
+including these commits (previous run completed).
+Additional palette search inspected all 26 numbered pinned
+src/modules/chunks/chunk-*.js files, original runtime vendor
+bundles, ThemeStudio, archived app/main/vendor bundles;
+no 2299 definition found. No substitute palette introduced.
+Frozen WordPad 23940–24488 confirms Insert Picture and
+Date/time use large ribbon items, and original paragraph
+menu icons ribbon-textlist and ribbon-textlineheight.
+Next check resize styling CI, then audit actual ribbon
+artwork and layout, continue palette recovery and paired
+visual comparison. Main, pinned reference, draft PR
+and releases unchanged.
