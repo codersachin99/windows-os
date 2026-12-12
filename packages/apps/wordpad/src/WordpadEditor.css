@@ -2,8 +2,8 @@
 @font-face { font-family:"dos-vga"; src:url("/assets/fonts/dos-vga.ttf") format("truetype"); font-display:swap; }
 @font-face { font-family:"lucidacons"; src:url("/assets/fonts/lucidacons.ttf") format("truetype"); font-display:swap; }
 @font-face { font-family:"segoepr"; src:url("/assets/fonts/segoepr.ttf") format("truetype"); font-display:swap; }
-/* Interim native editing surface. Original WordPad ribbon, theme-specific
- * paper geometry and default font are still subject to visual acceptance. */
+/* Frozen src/styles/apps/wordpad.css paper geometry. Scroll backdrop and
+ * outer gutter remain adapter styling pending paired theme comparison. */
 .wordpad__editor-scroll {
   flex: 1 1 auto;
   min-height: 0;
@@ -15,12 +15,12 @@
 .wordpad__editor {
   box-sizing: border-box;
   width: min(100%, 816px);
-  min-height: 320px;
-  margin: 0 auto;
-  padding: 24px;
+  min-height: 100%;
+  margin: auto;
+  padding: 12px 16px;
   background: white;
   color: black;
-  border: 1px solid #a9a9a9;
+  box-shadow: 0 0 4px rgba(0,0,0,.2);
   outline: none;
   font: 11pt/1.15 Arial, sans-serif;
   overflow-wrap: anywhere;
@@ -37,7 +37,12 @@
 /* A resized picture retains its explicit display dimensions. Oversized
  * pictures scroll rather than distorting the preserved aspect ratio. */
 .wordpad__editor img { object-fit:contain; }
-.wordpad__paper-host { position:relative; min-height:320px; }
+.wordpad__paper-host { position:relative; min-height:100%; }
+/* Grid stretches a short document to the available paper height while
+ * keeping its source maximum width and allowing long documents to grow. */
+.wordpad__paper-host { display:grid; grid-template-columns:minmax(0,1fr); }
+.wordpad__editor { align-self:stretch; margin-block:0; }
+.wordpad__editor .wordpad__editor-list { padding-inline-start:32px; }
 .wordpad-picture-resize {
   position:absolute; box-sizing:border-box; outline:1px solid #555;
   pointer-events:none; z-index:1;
