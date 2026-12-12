@@ -4227,3 +4227,49 @@ test("WordPad ribbon reflects selected formatting, mixed runs and paragraph stat
   await expect(list).toHaveValue("none");
   await expect(size).toHaveValue("11");
 });
+
+
+test("WordPad collapsed caret reflects pending typing marks without changing existing text",async({page})=>{
+  await page.goto("/?theme=winvista");
+  await page.evaluate(async modulePath=>{
+    const {mountWordpadEditorFixture}=await import(modulePath);
+    mountWordpadEditorFixture();
+  },"/@fs"+process.cwd().replace(/\\/g,"/")+"/tests/e2e/fixtures/wordpad-editor.tsx");
+  await page.getByRole("button",{name:"Load fixture",exact:true}).click();
+  const editor=page.getByRole("textbox",{name:"WordPad document"});
+  const ribbon=page.locator("[data-test-wordpad-ribbon]");
+  const bold=ribbon.getByRole("button",{name:"Bold",exact:true});
+  const italic=ribbon.getByRole("button",{name:"Italic",exact:true});
+  const caret=async(atEnd:boolean)=>editor.evaluate((node,end)=>{
+    node.focus();const range=document.createRange();
+    range.selectNodeContents(node.querySelector("p")!);range.collapse(!end);
+    const selection=window.getSelection()!;selection.removeAllRanges();selection.addRange(range);
+    document.dispatchEvent(new Event("selectionchange"));
+  },atEnd);
+  await caret(true);
+  const original=await editor.innerHTML();
+  await expect(bold).toHaveAttribute("aria-pressed","false");
+  await bold.click();
+  await expect(bold).toHaveAttribute("aria-pressed","true");
+  await italic.click();
+  await expect(bold).toHaveAttribute("aria-pressed","true");
+  await expect(italic).toHaveAttribute("aria-pressed","true");
+  expect(await editor.innerHTML()).toBe(original);
+  await page.keyboard.insertText(" Styled");
+  await expect(editor).toHaveText("Alpha Beta Styled");
+  const marks=await editor.evaluate(node=>{
+    const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+    const result:{text:string;bold:boolean;italic:boolean}[]=[];
+    for(let text=walker.nextNode();text;text=walker.nextNode()){
+      const css=getComputedStyle(text.parentElement!);
+      result.push({text:text.textContent??"",bold:Number(css.fontWeight)>=600,italic:css.fontStyle==="italic"});
+    }
+    return result;
+  });
+  expect(marks.filter(run=>run.bold&&run.italic).map(run=>run.text).join("")).toBe(" Styled");
+  expect(marks.filter(run=>!run.bold&&!run.italic).map(run=>run.text).join("")).toBe("Alpha Beta");
+  await caret(false);
+  await expect(bold).toHaveAttribute("aria-pressed","false");
+  await expect(italic).toHaveAttribute("aria-pressed","false");
+  await expect(page.locator("[data-test-wordpad-snapshot]")).toHaveAttribute("data-omitted","false");
+});
