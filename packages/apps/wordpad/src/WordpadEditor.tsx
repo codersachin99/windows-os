@@ -6,7 +6,7 @@ import {validateWordpadClipboardText} from "./clipboard";
 import {sourceWordpadPictureData,WordpadPictureBudget,type WordpadPicture} from "./picture";
 import {WordpadPictureResizeOverlay} from "./WordpadPictureResizeOverlay";
 import type {WordpadDisplaySize} from "./pictureResize";
-import {DEFAULT_WORDPAD_SELECTION,readWordpadSelection,type WordpadSelectionState} from "./selection";
+import {DEFAULT_WORDPAD_SELECTION,readWordpadSelection,readWordpadCaretMarks,type WordpadSelectionState} from "./selection";
 import "./WordpadEditor.css";
 
 export type WordpadCommand="bold"|"italic"|"underline"|"strikeThrough"|"subscript"|"superscript"|
@@ -61,7 +61,7 @@ export function WordpadEditor({ref,onChange,onError,onSelectionChange,readOnly=f
       if(belongs(range)){
         savedRange.current=range.cloneRange();
         const state=host.current&&readWordpadSelection(host.current,range);
-        if(state)publishSelection(state);
+        if(state&&host.current)publishSelection(readWordpadCaretMarks(host.current,range,state));
       }
     }
   };
@@ -74,6 +74,10 @@ export function WordpadEditor({ref,onChange,onError,onSelectionChange,readOnly=f
   const focus=()=>{
     const editor=host.current;
     if(!editor)return;
+    const live=window.getSelection();
+    // Reapplying a live caret can discard Chromium pending typing marks.
+    // Keep the current range when the editor already owns focus.
+    if(document.activeElement===editor&&live?.rangeCount&&belongs(live.getRangeAt(0)))return;
     editor.focus({preventScroll:true});
     const selection=window.getSelection();
     if(!selection)return;
