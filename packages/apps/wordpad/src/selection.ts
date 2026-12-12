@@ -82,3 +82,19 @@ export function readWordpadSelection(host:HTMLElement,range:Range):WordpadSelect
     alignment:common(entries.map(entry=>entry.alignment)),listType:common(entries.map(entry=>entry.listType)),
     lineHeight:common(entries.map(entry=>entry.lineHeight)),afterSpace:toggle(entries.map(entry=>entry.afterSpace))};
 }
+
+/** Native pending typing marks are not necessarily represented by a DOM
+ * element yet. Consult command state only for this editor's live caret,
+ * never for a remembered range or a selection in another window. */
+export function readWordpadCaretMarks(host:HTMLElement,range:Range,state:WordpadSelectionState):WordpadSelectionState{
+  const doc=host.ownerDocument,selection=doc.getSelection();
+  if(!range.collapsed||doc.activeElement!==host||!selection?.rangeCount)return state;
+  const current=selection.getRangeAt(0);
+  if(!current.collapsed||!host.contains(current.startContainer)||
+    current.startContainer!==range.startContainer||current.startOffset!==range.startOffset)return state;
+  const marks={...state.marks};
+  for(const mark of WORDPAD_MARKS){
+    if(doc.queryCommandSupported(mark))marks[mark]=doc.queryCommandState(mark);
+  }
+  return {...state,marks};
+}
