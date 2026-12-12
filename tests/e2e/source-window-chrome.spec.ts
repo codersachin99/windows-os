@@ -3791,9 +3791,12 @@ test("WordPad exact point sizing grows and shrinks a selected text run without c
     selection.removeAllRanges();selection.addRange(range);
     document.dispatchEvent(new Event("selectionchange"));
   });
+  // The caret is now at the plain end of the document, not the earlier
+  // 14pt selection. The ribbon follows the actual caret formatting.
+  await expect(size).toHaveValue("11");
   const before=await editor.innerHTML();
   await size.selectOption("24");
-  await expect(size).toHaveValue("14");
+  await expect(size).toHaveValue("11");
   expect(await editor.innerHTML()).toBe(before);
 });
 
