@@ -736,3 +736,39 @@ aliases and Arial default with asset audit, verify old
 documents and selected font behavior; then palette recovery.
 New model/tests are not included in active CI. Main,
 frozen source, draft PR and releases unchanged.
+
+
+## Verified caret marks and original font picker integration
+
+CI 48917240270 on 529f4f5 (job 150447188224) completed
+SUCCESS: 953 unit tests in 188 files, 314 browser tests
+passed, four skipped; non-browser gates passed. Corrected
+selection-aware point size expectation and native pending
+caret Bold/Italic typing marks verified.
+
+Recovered all three bundled face files from pinned legacy
+repository via base64 file retrieval and Git blob creation.
+Each target blob SHA matched source inventory exactly:
+dos-vga.ttf f5cbfc06fd489f01566cfaa1a41f5c260368d7b9,
+lucidacons.ttf 2885d7e1e058b29c07189dfa9d40e856e2a4d581,
+segoepr.ttf 5951172fee39913c6facc34c240004b6f32bd524.
+Committed atomically in assets commit 5b347f1, no new
+font files sourced externally. Added pinned inventory byte
+audit for those three paths. WordPad CSS declares original
+bundled family aliases; system faces use readable CSS
+family names (platform availability and font fallback may
+differ). Default selection and editor CSS now Arial 11pt.
+Ribbon enables exact ordered bb45 twelve-font inventory;
+imported outside-inventory face is displayed as disabled
+option, source aliases map to readable labels, commands
+use bundled alias or system name as appropriate.
+Updated contrasting font tests from Arial/Calibri to
+Georgia/Arial to retain actual selection checks, and added
+exact picker order/default plus document.fonts.load browser
+checks and sanitized serialized alias assertions for three
+bundled faces. Font asset SHA match verified at transfer;
+new runtime/audit/tests await CI. System font availability,
+legacy system alias rendering, source palette module 2299,
+exact source paper/resize styling and paired visual acceptance
+remain pending. One focused exact-head CI requested after
+previous success. Main, pinned reference and releases unchanged.
