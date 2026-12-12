@@ -664,3 +664,35 @@ run requested after previous success. Next verify selection
 state and existing formatting regressions, then refine
 caret marks, source font inventory/palettes and ribbon art.
 Main, frozen reference and releases unchanged.
+
+
+## Selection-aware ribbon regression expectation and caret marks
+
+CI 48754577466 on de3b196 (job 149878632550) completed
+FAILURE: 953 unit tests in 188 files, 310 Chromium passes,
+four skips, two failures. All non-browser gates passed.
+New formatted/plain/mixed/list selection-state test passed
+both projects. The older exact point-size test failed only
+at its final collapsed-caret assertion: expected the old
+last-chosen 14pt but now correctly reports 11pt at the plain
+document end. Earlier 14/16/14 selected-run edits and preserved
+neighboring font passed. Updated the test to require 11pt
+before and after the unsupported collapsed 24pt command;
+retained byte-for-byte editor markup nonmutation assertion.
+
+Added native caret typing-mark readback (six supported
+marks) only for a live collapsed selection in the focused
+editor, not remembered or foreign-window selections.
+Preserve existing live editor range rather than reapply it
+when already focused, to avoid clearing browser pending
+typing marks on successive ribbon commands. Expanded browser
+coverage for Bold then Italic at a plain caret, no pretyping
+markup changes, typed text with both marks, unchanged original
+run and moving caret back to plain text. Exact collapsed
+point-size typing, cross-window acceptance, native stored
+font/color behavior, source font inventory/palettes and
+visual comparison remain pending. New changes unverified.
+Request one focused exact-head CI; prior run completed.
+Next inspect result, repair observed failures if any, then
+continue original font/palette discovery. Frozen reference,
+main, draft PR and releases unchanged.
