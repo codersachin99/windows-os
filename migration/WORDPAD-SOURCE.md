@@ -696,3 +696,43 @@ Request one focused exact-head CI; prior run completed.
 Next inspect result, repair observed failures if any, then
 continue original font/palette discovery. Frozen reference,
 main, draft PR and releases unchanged.
+
+
+## Exact frozen font inventory recovered
+
+CI 48917240270 on 529f4f5 (job 150447188224) is still
+in progress at focused Chromium browser step; do not
+claim caret mark acceptance yet. No overlapping CI requested.
+
+Recovered bb45.a/b in pinned
+src/modules/chunks/shared~paint~themestudio~wordpad.js
+(lines 1265–1288; inventory Git blob
+981c5ec4c1f09f38d737d40c630c8c1ea33bb751).
+Exact ordered font IDs/labels:
+arial/Arial, burshmt/Brush Script MT (source spelling),
+courier/Courier New, dos-vga/DOS VGA, garamond/Garamond,
+georgia/Georgia, lucidacons/Lucida Console, segoepr/Segoe Print,
+tahoma/Tahoma, times/Times New Roman, trebuchet/Trebuchet MS,
+verdana/Verdana. bb45.b confirms the current 16 size values
+8,9,10,11,12,14,16,18,20,22,24,26,28,36,48,72 exactly.
+0c65.d at lines 417–425 specifies arial, 11pt (not Calibri).
+Added fonts.ts and deterministic inventory/alias tests;
+system-family CSS mapping is an adapter choice, bundled
+face aliases retained. Current ribbon/default remain unchanged
+until active CI completes and asset mapping is verified.
+Pinned src/styles/global.css declares dos-vga, lucidacons
+and segoepr via /assets/fonts/*.ttf. The target public
+assets/fonts directory lookup returned 404; bundled face
+availability elsewhere not established. No font binaries
+copied, no claim of glyph parity. Original 2299 palette
+module not found in inspected shared chunks, wordpad,
+plugin-tiptap, main/app or shared notepad chunk; continue
+searching other pinned files. Source wordpad.css also
+confirms paper max-width816, padding12px 16px, min-height100%,
+shadow and image resize marks 4px with 36px hit targets.
+Record for later visual parity, no runtime CSS changes here.
+Next inspect current CI, integrate exact font inventory,
+aliases and Arial default with asset audit, verify old
+documents and selected font behavior; then palette recovery.
+New model/tests are not included in active CI. Main,
+frozen source, draft PR and releases unchanged.
