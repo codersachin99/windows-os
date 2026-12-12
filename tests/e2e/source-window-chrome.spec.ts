@@ -3964,6 +3964,20 @@ test("Vista WordPad embeds Guest PNG pictures and preserves original bytes on sa
   await expect(image,"Fixture HTML: "+await editor.innerHTML()).toHaveAttribute("height","3");
   await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).naturalWidth)).toBe(2);
   await expect(app.getByRole("status"),"Unexpected omission warning for fixture HTML: "+await editor.innerHTML()).toHaveCount(0);
+  // A 2x3 picture still has eight distinct pointer targets, with no
+  // changes to persisted dimensions when merely selected.
+  await image.click();
+  const handles=app.locator("[data-test-wordpad-resize-handle]");
+  await expect(handles).toHaveCount(8);
+  const targets=await handles.evaluateAll(nodes=>nodes.map(node=>{
+    const box=node.getBoundingClientRect(),mark=node.querySelector(".wordpad-picture-resize__mark") as HTMLElement;
+    return {width:(node as HTMLElement).offsetWidth,height:(node as HTMLElement).offsetHeight,
+      markWidth:mark.offsetWidth,markHeight:mark.offsetHeight,
+      hittable:document.elementFromPoint(box.x+box.width/2,box.y+box.height/2)===node};
+  }));
+  expect(targets).toEqual(Array.from({length:8},()=>({width:12,height:12,markWidth:4,markHeight:4,hittable:true})));
+  await expect(image).toHaveAttribute("width","2");
+  await expect(image).toHaveAttribute("height","3");
 });
 
 
@@ -4045,6 +4059,11 @@ test("Vista WordPad eight picture resize handles preserve scaled geometry cancel
   await image.click();
   const overlay=app.locator("[data-test-wordpad-picture-resize]");
   await expect(overlay.locator("[data-test-wordpad-resize-handle]")).toHaveCount(8);
+  const hitSizes=await overlay.locator("[data-test-wordpad-resize-handle]").evaluateAll(nodes=>nodes.map(node=>{
+    const handle=node as HTMLElement,mark=handle.querySelector(".wordpad-picture-resize__mark") as HTMLElement;
+    return [handle.offsetWidth,handle.offsetHeight,mark.offsetWidth,mark.offsetHeight];
+  }));
+  expect(hitSizes).toEqual(Array.from({length:8},()=>[36,36,4,4]));
   await expect(editor.locator("button")).toHaveCount(0);
   const handle=overlay.locator('[data-test-wordpad-resize-handle="bottom-right"]');
   const drag=async(cancel:boolean)=>{
