@@ -5,6 +5,7 @@ import type {WordpadEditorHandle,WordpadCommand} from "./WordpadEditor";
 import {WORDPAD_FONT_SIZES,sourceWordpadStepSize} from "./fontSizes";
 import {SOURCE_WORDPAD_LIST_TYPES,SOURCE_WORDPAD_LINE_HEIGHTS,isWordpadListType,isWordpadLineHeight} from "./paragraph";
 import {DEFAULT_WORDPAD_SELECTION,type WordpadSelectionState,type WordpadToggle} from "./selection";
+import {SOURCE_WORDPAD_FONTS,sourceWordpadFontCss} from "./fonts";
 import "./WordpadRibbon.css";
 
 export type WordpadFileAction="new"|"open"|"save"|"save-as"|"exit";
@@ -19,9 +20,8 @@ export interface WordpadRibbonProps{
   onPaste?():void;
   onError?(message:string):void;
 }
-// Frozen 42b0 Home only; font inventory/palettes still need the shared
-// bb45/2299 module audit. Use a bounded provisional system-font subset.
-const FONTS=["Calibri","Arial","Cambria","Courier New","Georgia","Lucida Console","Segoe UI","Times New Roman","Verdana"];
+// Exact bb45 font order; imported non-inventory fonts are display-only.
+const FONTS:readonly string[]=SOURCE_WORDPAD_FONTS.map(font=>font.label);
 const FILE_ACTIONS:[WordpadFileAction,string,string][]=[
   ["new","New","Alt+N"],["open","Open","Alt+O"],["save","Save","Alt+S"],
   ["save-as","Save as","Alt+Shift+S"],["exit","Exit","Alt+4"]
@@ -75,9 +75,9 @@ export function WordpadRibbon({theme,editor,disabled=false,selection=DEFAULT_WOR
       <RibbonGroup label="Font">
         <div className="wordpad-ribbon__row">
           <select aria-label="Font family" value={font??""} disabled={disabled||!editor}
-            onChange={event=>{const value=event.target.value;action(()=>editor?.fontFamily(value)??false);}}>
+            onChange={event=>{const value=event.target.value;action(()=>editor?.fontFamily(sourceWordpadFontCss(value))??false);}}>
             <option value="" disabled>Mixed / unavailable</option>
-            {fonts.map(value=><option key={value}>{value}</option>)}
+            {fonts.map(value=><option key={value} disabled={!FONTS.includes(value)}>{value}</option>)}
           </select>
           <select aria-label="Font size" value={size===null?"":String(size)} disabled={disabled||!editor}
             onChange={event=>changeSize(Number(event.target.value))}>
