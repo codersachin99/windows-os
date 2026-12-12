@@ -4311,3 +4311,40 @@ test("WordPad original font inventory and bundled faces load with selection-awar
     await expect(editor).toHaveText("Alpha Beta");
   }
 });
+
+
+test("WordPad source paper geometry fills short documents and scrolls long documents",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  await page.goto("/?theme=winvista");
+  await page.evaluate(async modulePath=>{
+    const {mountWordpadEditorFixture}=await import(modulePath);
+    mountWordpadEditorFixture();
+  },"/@fs"+process.cwd().replace(/\\/g,"/")+"/tests/e2e/fixtures/wordpad-editor.tsx");
+  await page.getByRole("button",{name:"Load fixture",exact:true}).click();
+  const editor=page.getByRole("textbox",{name:"WordPad document"});
+  const measure=()=>editor.evaluate(node=>{
+    const paper=node as HTMLElement,scroll=paper.closest(".wordpad__editor-scroll") as HTMLElement;
+    const css=getComputedStyle(paper),outer=getComputedStyle(scroll);
+    return {width:paper.offsetWidth,height:paper.offsetHeight,
+      availableWidth:scroll.clientWidth-parseFloat(outer.paddingLeft)-parseFloat(outer.paddingRight),
+      availableHeight:scroll.clientHeight-parseFloat(outer.paddingTop)-parseFloat(outer.paddingBottom),
+      padding:[css.paddingTop,css.paddingRight,css.paddingBottom,css.paddingLeft],
+      shadow:css.boxShadow,scrollHeight:scroll.scrollHeight,clientHeight:scroll.clientHeight};
+  });
+  const wide=await measure();
+  expect(wide.padding).toEqual(["12px","16px","12px","16px"]);
+  expect(wide.shadow).toContain("0px 0px 4px");
+  expect(wide.width).toBe(816);
+  expect(wide.height).toBeGreaterThanOrEqual(wide.availableHeight-1);
+  await page.setViewportSize({width:640,height:640});
+  await expect.poll(async()=>{const m=await measure();return Math.abs(m.width-m.availableWidth);}).toBeLessThanOrEqual(1);
+  const narrow=await measure();
+  expect(narrow.height).toBeGreaterThanOrEqual(narrow.availableHeight-1);
+  await editor.evaluate(node=>{
+    for(let index=0;index<80;index++){
+      const p=document.createElement("p");p.textContent="Paragraph "+index;node.append(p);
+    }
+  });
+  await expect.poll(async()=>{const m=await measure();return m.scrollHeight-m.clientHeight;}).toBeGreaterThan(300);
+  await expect(editor).toContainText("Paragraph 79");
+});
