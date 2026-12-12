@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {sourceWordpadResize,SOURCE_WORDPAD_RESIZE_DIRECTIONS} from "./pictureResize";
+import {sourceWordpadResize,wordpadResizeHandleLayout,SOURCE_WORDPAD_RESIZE_DIRECTIONS,SOURCE_WORDPAD_RESIZE_MARK} from "./pictureResize";
 describe("original WordPad picture resize geometry",()=>{
   const start={width:120,height:80};
   it("preserves the original direction inventory and aspect ratio",()=>{
@@ -26,5 +26,17 @@ describe("original WordPad picture resize geometry",()=>{
     expect(sourceWordpadResize({width:0,height:10},"right",20,0)).toBeNull();
     expect(sourceWordpadResize(start,"right",NaN,0)).toBeNull();
     expect(sourceWordpadResize(start,"right",0.5,0)).toEqual({width:121,height:80});
+  });
+});
+
+describe("WordPad resize control geometry",()=>{
+  it("uses the original 36px targets and 4px marks when they fit",()=>{
+    expect(SOURCE_WORDPAD_RESIZE_MARK).toBe(4);
+    expect(wordpadResizeHandleLayout({width:80,height:120})).toEqual({width:80,height:120,left:0,top:0,hitWidth:36,hitHeight:36});
+  });
+  it("separates eight targets around tiny pictures without changing image geometry",()=>{
+    expect(wordpadResizeHandleLayout({width:2,height:3})).toEqual({width:24,height:24,left:-11,top:-10.5,hitWidth:12,hitHeight:12});
+    expect(wordpadResizeHandleLayout({width:40,height:60})).toEqual({width:40,height:60,left:0,top:0,hitWidth:20,hitHeight:30});
+    expect(wordpadResizeHandleLayout({width:1,height:4096})).toEqual({width:24,height:4096,left:-11.5,top:0,hitWidth:12,hitHeight:36});
   });
 });
