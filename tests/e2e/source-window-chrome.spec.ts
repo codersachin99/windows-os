@@ -3571,8 +3571,8 @@ test("WordPad Home ribbon connects supported formatting to the editor",async({pa
   await ribbon.getByRole("button",{name:"Bold",exact:true}).click();
   await expect(snapshot).toContainText(/font-weight|<b>|<strong>/);
   await selectAll();
-  await ribbon.getByRole("combobox",{name:"Font family"}).selectOption("Arial");
-  await expect(snapshot).toContainText(/font-family:\s*Arial/i);
+  await ribbon.getByRole("combobox",{name:"Font family"}).selectOption("Georgia");
+  await expect(snapshot).toContainText(/font-family:\s*Georgia/i);
   await selectAll();
   await ribbon.getByLabel("Text color",{exact:true}).fill("#ff0000");
   await expect(snapshot).toContainText(/color:\s*(rgb\(255, 0, 0\)|#ff0000)/i);
@@ -4200,7 +4200,7 @@ test("WordPad ribbon reflects selected formatting, mixed runs and paragraph stat
     document.dispatchEvent(new Event("selectionchange"));
   },which);
   await select("bold");
-  await expect(family).toHaveValue("Arial");
+  await expect(family).toHaveValue("Georgia");
   await expect(size).toHaveValue("18");
   await expect(bold).toHaveAttribute("aria-pressed","true");
   await expect(center).toHaveAttribute("aria-pressed","true");
@@ -4208,7 +4208,7 @@ test("WordPad ribbon reflects selected formatting, mixed runs and paragraph stat
   await expect(after).toHaveAttribute("aria-pressed","false");
   await expect(list).toHaveValue("none");
   await select("plain");
-  await expect(family).toHaveValue("Calibri");
+  await expect(family).toHaveValue("Arial");
   await expect(size).toHaveValue("11");
   await expect(bold).toHaveAttribute("aria-pressed","false");
   await select("mixed");
