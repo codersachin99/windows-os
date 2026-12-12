@@ -1,3 +1,7 @@
+/* Exact pinned legacy font blobs; system families still depend on platform. */
+@font-face { font-family:"dos-vga"; src:url("/assets/fonts/dos-vga.ttf") format("truetype"); font-display:swap; }
+@font-face { font-family:"lucidacons"; src:url("/assets/fonts/lucidacons.ttf") format("truetype"); font-display:swap; }
+@font-face { font-family:"segoepr"; src:url("/assets/fonts/segoepr.ttf") format("truetype"); font-display:swap; }
 /* Interim native editing surface. Original WordPad ribbon, theme-specific
  * paper geometry and default font are still subject to visual acceptance. */
 .wordpad__editor-scroll {
@@ -18,7 +22,7 @@
   color: black;
   border: 1px solid #a9a9a9;
   outline: none;
-  font: 11pt/1.15 Calibri, Arial, sans-serif;
+  font: 11pt/1.15 Arial, sans-serif;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
   user-select: text;
