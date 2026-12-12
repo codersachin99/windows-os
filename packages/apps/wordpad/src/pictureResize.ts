@@ -36,3 +36,16 @@ export function sourceWordpadResize(
   return {width:Math.max(1,Math.min(WORDPAD_RESIZE_MAX,Math.round(w))),
     height:Math.max(1,Math.min(WORDPAD_RESIZE_MAX,Math.round(h)))};
 }
+
+/** Frozen src/styles/apps/wordpad.css uses 36px hit targets and 4px marks.
+ * Keep those dimensions when adjacent handles fit. For tiny images, expand
+ * the control frame (not the image or its outline) and reduce hit targets
+ * to avoid overlapping directions. This is an adapter accessibility guard. */
+export const SOURCE_WORDPAD_RESIZE_HIT=36;
+export const SOURCE_WORDPAD_RESIZE_MARK=4;
+export function wordpadResizeHandleLayout(size:WordpadDisplaySize){
+  const width=Math.max(24,size.width),height=Math.max(24,size.height);
+  return {width,height,left:(size.width-width)/2,top:(size.height-height)/2,
+    hitWidth:Math.min(SOURCE_WORDPAD_RESIZE_HIT,width/2),
+    hitHeight:Math.min(SOURCE_WORDPAD_RESIZE_HIT,height/2)};
+}
