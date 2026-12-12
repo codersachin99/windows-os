@@ -91,6 +91,19 @@ for (const name of importedAudio) {
     failures.push(`Source audio bytes changed: ${name}`);
 }
 
+// WordPad's bundled legacy font faces must also remain byte-identical.
+for (const name of ["dos-vga.ttf", "lucidacons.ttf", "segoepr.ttf"]) {
+  const original = inventory.find(x => x.path === "assets/fonts/" + name);
+  try {
+    const bytes = await readFile(resolve(root, "apps/web/public/assets/fonts", name));
+    const sha = createHash("sha1").update(`blob ${bytes.length}\0`).update(bytes).digest("hex");
+    if (!original || original.bytes !== bytes.length || original.sha !== sha)
+      failures.push(`Source font bytes changed: ${name}`);
+  } catch {
+    failures.push(`Missing imported source font: ${name}`);
+  }
+}
+
 // Preserve the untouched original 245c stylesheet as visual evidence.
 const mineSourceCss = inventory.find(x =>
   x.path === "src/styles/games/minesweeper.css");
