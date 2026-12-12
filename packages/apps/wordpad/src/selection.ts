@@ -1,4 +1,5 @@
 import {isWordpadListType,isWordpadLineHeight,type WordpadListType,type WordpadLineHeight} from "./paragraph";
+import {SOURCE_WORDPAD_DEFAULT_FONT,sourceWordpadFontLabel} from "./fonts";
 export const WORDPAD_MARKS=["bold","italic","underline","strikeThrough","subscript","superscript"] as const;
 export type WordpadMark=typeof WORDPAD_MARKS[number];
 export type WordpadToggle=boolean|"mixed";
@@ -13,7 +14,7 @@ export interface WordpadSelectionState{
   afterSpace:WordpadToggle;
 }
 export const DEFAULT_WORDPAD_SELECTION:WordpadSelectionState={
-  fontFamily:"Calibri",fontSize:11,
+  fontFamily:SOURCE_WORDPAD_DEFAULT_FONT,fontSize:11,
   marks:{bold:false,italic:false,underline:false,strikeThrough:false,subscript:false,superscript:false},
   alignment:"left",listType:"none",lineHeight:"1.15",afterSpace:true
 };
@@ -23,7 +24,7 @@ function common<T>(values:T[]):T|null{
 function toggle(values:boolean[]):WordpadToggle{return common(values)??"mixed";}
 function family(value:string):string|null{
   const first=value.split(",")[0]?.trim().replace(/^["']|["']$/g,"");
-  return first||null;
+  return first?sourceWordpadFontLabel(first):null;
 }
 function points(value:string):number|null{
   const px=parseFloat(value);
