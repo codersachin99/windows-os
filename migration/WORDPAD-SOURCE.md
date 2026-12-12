@@ -772,3 +772,36 @@ legacy system alias rendering, source palette module 2299,
 exact source paper/resize styling and paired visual acceptance
 remain pending. One focused exact-head CI requested after
 previous success. Main, pinned reference and releases unchanged.
+
+
+## Verified original fonts and source paper geometry
+
+CI 48918810606 on ebd0d7b (job 150452509850) completed
+SUCCESS: 955 unit tests in 189 files, 316 desktop/mobile
+Chromium tests passed, four skipped; non-browser gates
+passed, including pinned font byte audit. Exact 12-font
+picker, Arial 11pt default, bundled font load/readback and
+serialization verified.
+
+Searched additional pinned shared chunks, runtime vue-app,
+vue-store, app-legacy, and Paint for 2299 module definition;
+no match in inspected files (one guessed truncated chunk
+path returned 404). Palette inventory remains unresolved;
+do not substitute an invented palette. Continued independent
+source visual slice using src/styles/apps/wordpad.css (blob
+96907088a64f49397748a9339f66158000cd53e0). Paper retains
+816px maximum width, replaces provisional 24px padding
+with original 12px 16px, removes provisional border in
+favor of original 0 0 4px rgba(0,0,0,.2) shadow, and uses
+100% minimum height with a grid wrapper for available-height
+stretch while retaining separate resize overlay coordinates.
+Custom list indent now 32px logical start as in source.
+Outer scroll gutter/backdrop remain provisional, and paper
+box sizing is an adapter decision. Added browser regression
+for wide/narrow viewport paper sizing, shadow/padding, minimum
+height and long-document scrolling. New geometry awaits
+CI; request one focused exact-head run, prior run completed.
+Next verify geometry and existing picture tests, implement
+source resize mark/hit-target paint with tiny-image overlap
+handling, continue 2299 recovery and paired visuals. Main,
+pinned reference, draft PR and releases unchanged.
