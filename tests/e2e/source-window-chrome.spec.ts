@@ -4273,3 +4273,41 @@ test("WordPad collapsed caret reflects pending typing marks without changing exi
   await expect(italic).toHaveAttribute("aria-pressed","false");
   await expect(page.locator("[data-test-wordpad-snapshot]")).toHaveAttribute("data-omitted","false");
 });
+
+
+test("WordPad original font inventory and bundled faces load with selection-aware labels",async({page})=>{
+  await page.goto("/?theme=winvista");
+  await page.evaluate(async modulePath=>{
+    const {mountWordpadEditorFixture}=await import(modulePath);
+    mountWordpadEditorFixture();
+  },"/@fs"+process.cwd().replace(/\\/g,"/")+"/tests/e2e/fixtures/wordpad-editor.tsx");
+  await page.getByRole("button",{name:"Load fixture",exact:true}).click();
+  const editor=page.getByRole("textbox",{name:"WordPad document"});
+  const ribbon=page.locator("[data-test-wordpad-ribbon]");
+  const family=ribbon.getByRole("combobox",{name:"Font family"});
+  const snapshot=page.locator("[data-test-wordpad-snapshot]");
+  await expect(family).toHaveValue("Arial");
+  await expect(ribbon.getByRole("combobox",{name:"Font size"})).toHaveValue("11");
+  await expect(family.locator("option:not(:disabled)")).toHaveText([
+    "Arial","Brush Script MT","Courier New","DOS VGA","Garamond","Georgia",
+    "Lucida Console","Segoe Print","Tahoma","Times New Roman","Trebuchet MS","Verdana"
+  ]);
+  for(const [label,alias] of [["DOS VGA","dos-vga"],["Lucida Console","lucidacons"],["Segoe Print","segoepr"]]){
+    await editor.evaluate(node=>{
+      node.focus();
+      const range=document.createRange();range.selectNodeContents(node.querySelector("p")!);
+      const selection=window.getSelection()!;selection.removeAllRanges();selection.addRange(range);
+      document.dispatchEvent(new Event("selectionchange"));
+    });
+    await family.selectOption(label);
+    await expect(family).toHaveValue(label);
+    await expect(snapshot).toContainText(new RegExp("font-family:\\s*[\"']?"+alias,"i"));
+    const loaded=await page.evaluate(async name=>{
+      const faces=await document.fonts.load('11pt "'+name+'"',"Alpha Beta");
+      return faces.some(face=>face.status==="loaded"&&face.family.replace(/["']/g,"")===name);
+    },alias);
+    expect(loaded).toBe(true);
+    await expect(snapshot).toHaveAttribute("data-omitted","false");
+    await expect(editor).toHaveText("Alpha Beta");
+  }
+});
