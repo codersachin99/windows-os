@@ -1,5 +1,5 @@
 import {useEffect,useLayoutEffect,useRef,useState,type RefObject,type PointerEvent as ReactPointerEvent,type KeyboardEvent as ReactKeyboardEvent} from "react";
-import {sourceWordpadResize,SOURCE_WORDPAD_RESIZE_DIRECTIONS,type WordpadDisplaySize,type WordpadResizeDirection} from "./pictureResize";
+import {sourceWordpadResize,wordpadResizeHandleLayout,SOURCE_WORDPAD_RESIZE_MARK,SOURCE_WORDPAD_RESIZE_DIRECTIONS,type WordpadDisplaySize,type WordpadResizeDirection} from "./pictureResize";
 
 interface PictureRect extends WordpadDisplaySize {left:number;top:number;scaleX:number;scaleY:number}
 interface Gesture {target:HTMLButtonElement;id:number;direction:WordpadResizeDirection;x:number;y:number;start:PictureRect;next:WordpadDisplaySize|null}
@@ -128,14 +128,18 @@ export function WordpadPictureResizeOverlay({host,paper,readOnly,onCommit,onHist
     if(next){commitResize(image,next);event.currentTarget.focus({preventScroll:true});}
   };
   if(readOnly||!image||!rect)return null;
+  const handles=wordpadResizeHandleLayout(rect);
   return <div className="wordpad-picture-resize" data-test-wordpad-picture-resize=""
     style={{left:rect.left,top:rect.top,width:rect.width,height:rect.height}}>
     {preview&&<div className="wordpad-picture-resize__preview" style={{width:preview.width,height:preview.height}}/>}
+    <div className="wordpad-picture-resize__controls" style={{left:handles.left,top:handles.top,width:handles.width,height:handles.height}}>
     {SOURCE_WORDPAD_RESIZE_DIRECTIONS.map(direction=><button key={direction} type="button"
       className={"wordpad-picture-resize__handle wordpad-picture-resize__handle--"+direction}
+      style={{width:handles.hitWidth,height:handles.hitHeight}}
       aria-label={"Resize picture "+direction} data-test-wordpad-resize-handle={direction}
       onPointerDown={event=>begin(event,direction)} onPointerMove={move}
       onPointerUp={event=>end(event,true)} onPointerCancel={event=>end(event,false)}
-      onLostPointerCapture={event=>end(event,false)} onKeyDown={event=>keyboard(event,direction)}/>)}
+      onLostPointerCapture={event=>end(event,false)} onKeyDown={event=>keyboard(event,direction)}><span aria-hidden="true" className="wordpad-picture-resize__mark" style={{width:SOURCE_WORDPAD_RESIZE_MARK,height:SOURCE_WORDPAD_RESIZE_MARK}}/></button>)}
+    </div>
   </div>;
 }
