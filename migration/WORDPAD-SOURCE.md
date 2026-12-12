@@ -805,3 +805,31 @@ Next verify geometry and existing picture tests, implement
 source resize mark/hit-target paint with tiny-image overlap
 handling, continue 2299 recovery and paired visuals. Main,
 pinned reference, draft PR and releases unchanged.
+
+
+## Original resize handle paint and adaptive pointer targets
+
+Paper geometry CI 48921381360 on ff22692 (job 150461169239)
+remains in progress; no new overlapping CI requested.
+New commits are outside that checkpoint.
+Frozen src/styles/apps/wordpad.css sets black selection
+border, transparent 36px resize hit areas and white 4px
+marks with black border. Added exact constants and separate
+overlay controls from image outline. Normal dimensions
+at least 72px along an axis use 36px targets on that axis.
+For smaller images, cap targets at half control-frame size;
+for dimensions below 24px expand control frame to 24px
+centered on image without altering the displayed image or
+stored dimensions. This is an adapter usability decision,
+not exact legacy tiny-image behavior. Focus-visible outline
+is retained for keyboard access. Drag preview remains an
+outline, not live source image resizing.
+Unit tests cover exact and adaptive hit geometry; browser
+regressions assert 36px/4px normal targets and eight distinct
+12px targets with 4px marks around an actual 2x3 image,
+using elementFromPoint for target centers and unchanged
+image dimensions. New changes unverified. Next inspect
+paper geometry CI and any failures, then verify current
+head with resize styling; continue palette module 2299
+recovery and paired source visual comparison. Main, frozen
+source, draft PR and releases unchanged.
