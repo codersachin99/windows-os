@@ -1,3 +1,25 @@
+## 13 December 2026 — Basic/Longhorn/Whistler treeview paint; test parsing repair
+
+CI 49136469966 at a305170 failed before browser execution: malformed
+XP gradient assertion in source-window-chrome.spec.ts 4541 (replacement
+string interpolation corrupted escaping). TypeScript, 977 units in 193
+files, source gates and Vite build passed. 430d70c replaces the malformed
+regex with a literal computed backgroundImage containment assertion;
+no assertion weakened. Vista scrollbar repair still requires actual
+browser verification. 7c00f14 ports frozen theme-win7-classic-scss.js
+1175–1183,3693–3723,3749 for Basic2–4 selection colors, contrast and
+Basic4 weight; Basic3/4 pane surface adaptation uses source body palette.
+Longhorn Plex/Slate source 1519–1526,3661–3671 and palette 289–291,
+1935–1937; Whistler 1599–1610 active border and background. Existing
+non-Basic historical pane geometry remains provisional. e318f54 adds
+computed selection checks to six existing theme scenarios. Initial
+navigation paint 27/37 including Vista, not visual parity. Request
+one combined exact-head Explorer CI. Next inspect actual browser
+results, fix regressions, then modern/custom treeview styles and
+favorites audit. No assets, main, frozen source or release changes.
+
+---
+
 ## 13 December 2026 — Narrow Vista layout regression repair
 
 Shared navigation CI 49134566426 at 50e645b failed two browser cases
