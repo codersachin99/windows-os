@@ -4538,7 +4538,7 @@ async function verifySharedComputerNavigation(page:Page){
     await expect(label).toHaveCSS("color",selected);
     await expect(docs).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
     await expect(quick.locator(".treeview__collapse-body")).toHaveCSS("background-color",body);
-    await expect(quick.locator(".treeview__collapse-header")).toHaveCSS("background-image",new RegExp(header.replace(/[()]/g,"\\  }else if(theme&&["win31","win95","win98","win2k"].includes(theme)){")));
+    await expect.poll(()=>quick.locator(".treeview__collapse-header").evaluate(el=>getComputedStyle(el).backgroundImage)).toContain(header);
     await expect(q).toHaveCSS("border-top-left-radius","50%");
     await expect(q).toHaveCSS("transform","matrix(1, 0, 0, -1, 0, 0)");
     await expect(q).toHaveCSS("position","absolute");
