@@ -6,6 +6,7 @@ import {WORDPAD_FONT_SIZES,sourceWordpadStepSize} from "./fontSizes";
 import {SOURCE_WORDPAD_LIST_TYPES,SOURCE_WORDPAD_LINE_HEIGHTS,isWordpadListType,isWordpadLineHeight} from "./paragraph";
 import {DEFAULT_WORDPAD_SELECTION,type WordpadSelectionState,type WordpadToggle} from "./selection";
 import {SOURCE_WORDPAD_FONTS,sourceWordpadFontCss} from "./fonts";
+import {sourceWordpadRibbonArtwork} from "./ribbonArtwork";
 import "./WordpadRibbon.css";
 
 export type WordpadFileAction="new"|"open"|"save"|"save-as"|"exit";
@@ -48,7 +49,7 @@ export function WordpadRibbon({theme,editor,disabled=false,selection=DEFAULT_WOR
   const command=(name:WordpadCommand)=>action(()=>editor?.command(name)??false);
   const icon=(key:string,fallback:string)=>{
     const original=legacySourceIconArtwork(key);
-    const path=sourceThemeProgramArt(theme,key)??(original.exactSourceArtwork?original.src:null);
+    const path=sourceWordpadRibbonArtwork(theme,key)??sourceThemeProgramArt(theme,key)??(original.exactSourceArtwork?original.src:null);
     return path?<img alt="" src={path}/>:<span aria-hidden="true">{fallback}</span>;
   };
   const button=(label:string,key:string,fallback:string,click?:()=>void,pressed?:WordpadToggle)=>(
@@ -113,16 +114,18 @@ export function WordpadRibbon({theme,editor,disabled=false,selection=DEFAULT_WOR
         <div className="wordpad-ribbon__row">
           {button("Decrease indent","ribbon-textdedent","←",editor?()=>action(()=>editor.indent(-1)):undefined)}
           {button("Increase indent","ribbon-textindent","→",editor?()=>action(()=>editor.indent(1)):undefined)}
+          <label className="wordpad-ribbon__paragraph-picker" title="List style">{icon("ribbon-textlist","List")}
           <select aria-label="List style" value={selection.listType??""} disabled={disabled||!editor}
             onChange={event=>{const value=event.target.value;if(isWordpadListType(value))action(()=>editor?.listType(value)??false);}}>
             <option value="" disabled>List style</option>
             {SOURCE_WORDPAD_LIST_TYPES.map(type=><option key={type.value} value={type.value}>{type.label}</option>)}
-          </select>
+          </select></label>
+          <label className="wordpad-ribbon__paragraph-picker" title="Line spacing">{icon("ribbon-textlineheight","Spacing")}
           <select aria-label="Line spacing" value={selection.lineHeight??""} disabled={disabled||!editor}
             onChange={event=>{const value=event.target.value;if(isWordpadLineHeight(value))action(()=>editor?.lineHeight(value)??false);}}>
             <option value="" disabled>Spacing</option>
             {SOURCE_WORDPAD_LINE_HEIGHTS.map(value=><option key={value}>{value}</option>)}
-          </select>
+          </select></label>
           <button type="button" title="Add 10pt space after paragraphs" aria-label="Toggle 10pt space after paragraphs" aria-pressed={selection.afterSpace}
             disabled={disabled||!editor} onMouseDown={event=>event.preventDefault()}
             onClick={()=>action(()=>editor?.toggleAfterSpace()??false)}>¶</button>

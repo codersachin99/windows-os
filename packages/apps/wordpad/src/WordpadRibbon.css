@@ -35,3 +35,7 @@
 .wordpad-ribbon__commands button.wordpad-ribbon__large-button { flex-direction:column; justify-content:center; gap:4px; min-width:56px; min-height:64px; padding:3px 5px; white-space:nowrap; }
 .wordpad-ribbon__large-art { display:flex; align-items:center; justify-content:center; width:32px; height:32px; font-size:24px; }
 .wordpad-ribbon__commands .wordpad-ribbon__large-art img { width:32px; height:32px; }
+
+/* Keep native selects until the source split/dropdown menu is ported. */
+.wordpad-ribbon__commands .wordpad-ribbon__paragraph-picker { flex:0 0 auto; gap:2px; }
+.wordpad-ribbon__paragraph-picker img { flex:0 0 16px; }
