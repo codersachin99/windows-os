@@ -50,3 +50,14 @@ it("limits the overview rollout and resolves modern disk artwork without inventi
   expect(sourceComputerOverviewTheme("win7")).toBe(false);
   expect(sourceComputerOverviewTheme("winxp")).toBe(false);
 });
+
+
+it("enables all eight original Win7 variants with inherited disk artwork",()=>{
+  const config={root,drives:[{letter:"C",path:"drive0",label:"System",size:1000,used:500}]};
+  for(const theme of ["aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4"]){
+    expect(sourceComputerOverviewTheme(theme)).toBe(true);
+    expect(sourceMountedComputerDisk(theme,entry,config)).toMatchObject({
+      src:"/assets/images/disk-os.1f1c9bad.webp",exactSourceArtwork:true,capacity:{percent:50}
+    });
+  }
+});

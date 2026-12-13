@@ -1262,3 +1262,79 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
 .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter.is-full>span{background:#ef0000}
 .windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading{color:inherit}
 .windows-desktop[data-theme="win11dark"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter{background:#383838;border-color:#777}
+
+/* Aero 1–4 and Basic 1 share the original .win7 collapse and progress
+ * paint with Vista. Copy the verified source declarations, not modern paint. */
+/* Vista mounted root disk capacity, only when real quota is available.
+   Keep the VFS row and its existing selection/drop behavior. */
+/* Source base vue-app.css winui-progress + Vista theme winui-progress.
+   The meter deliberately excludes the non-meter track gradients. */
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter{
+  display:block;width:100%;max-width:90%;height:15px;overflow:hidden;
+  border:1px solid #8e8f8f;border-radius:3px;box-sizing:border-box;
+  margin:2px 0;background-color:#fff;
+}
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter>span{
+  display:block;height:100%;overflow:hidden;
+  background-color:#069eb4;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.1215686275);
+  background-image:linear-gradient(to bottom, rgba(243, 243, 243, 0.6862745098), rgba(252, 252, 252, 0.6862745098) 3px, rgba(219, 219, 219, 0.6862745098) 6px, transparent 6px),radial-gradient(circle at 0 50%, rgba(0, 0, 0, 0.1843137255) 10px, transparent 30px),radial-gradient(circle at 100% 50%, rgba(0, 0, 0, 0.1843137255) 10px, transparent 30px),linear-gradient(to bottom, transparent 65%, rgba(255, 255, 255, 0.3333333333)),linear-gradient(to bottom, transparent 6px, rgba(202, 202, 202, 0.2) 6px, rgba(213, 213, 213, 0.2));
+}
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter.is-full>span{
+  background-color:#ef0000;
+}
+
+/* Frozen Vista winui-collapse: #039 1.125rem title, source hover paint
+   and 12px body padding. Counts and disclosure state are independent. */
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group{
+  min-width:0;
+}
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading{
+  display:flex;align-items:center;gap:4px;width:100%;min-width:0;
+  color:#039;font:inherit;font-size:1.125rem;text-align:start;
+  padding:2px 4px;border:1px solid transparent;border-radius:3px;
+  background:transparent;cursor:pointer;
+}
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading:hover{
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.6666666667);
+  border-color:#b8d6fc;background:linear-gradient(to top,#f2f7fe,#fcfdfe);
+}
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading:focus-visible{
+  outline:1px dotted currentColor;outline-offset:-3px;
+}
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading[aria-expanded="true"] .explorer-vista-disclosure-glyph{
+  transform:rotate(45deg);
+}
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview:dir(rtl) .explorer-vista-disk-group-heading[aria-expanded="false"] .explorer-vista-disclosure-glyph{
+  transform:scaleX(-1);
+}
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview:dir(rtl) .explorer-vista-disk-group-heading[aria-expanded="true"] .explorer-vista-disclosure-glyph{
+  transform:scaleX(-1) rotate(45deg);
+}
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-body{padding:12px}
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-body[hidden]{display:none}
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview .explorer-vista-dvd:disabled{
+  color:#64748b;cursor:default;opacity:1;background:transparent;border-color:transparent;
+}
+
+
+/* computer.css collapse-title:after extends a hairline to the far edge.
+   The Computer pane overrides generic collapse body padding to zero. */
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading::after{
+  content:"";width:100%;flex:1;border-top:1px solid rgba(0,0,0,.2);
+}
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading{
+  white-space:nowrap;
+}
+.windows-desktop:is([data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage.is-source-modern-overview .explorer-content .explorer-vista-disk-group-body{
+  padding:0;
+}
+
+/* Basic 2–4 use the original .win7-classic meter height, flat fill and
+ * inherited title color; high contrast color adaptation remains provisional. */
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading{color:inherit;font-size:1.125rem}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter{height:16px;border:1px solid currentColor;border-radius:0;background:transparent;box-shadow:none}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter>span{background:currentColor;box-shadow:none}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter.is-full>span{background:currentColor}
+.windows-desktop:is([data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading::after{border-color:#fff;opacity:1}
+.windows-desktop[data-theme="basic-4"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading{font-weight:600}

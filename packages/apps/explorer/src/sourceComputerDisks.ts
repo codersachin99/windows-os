@@ -7,7 +7,8 @@ import {sourceSizeFromBytes,sourceDriveIconKey,type LegacyPathConfig,type FileEn
  * for untyped adapter configurations. Unknown capacity is not a zero-sized disk. */
 /** Scope the overview rollout independently of the theme's address bar. */
 export function sourceComputerOverviewTheme(theme:string):boolean{
-  return ["winvista","win10","win11","win11dark"].includes(theme);
+  return ["winvista","win10","win11","win11dark",
+    "aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4"].includes(theme);
 }
 export function sourceMountedComputerDisk(
   theme:string,
