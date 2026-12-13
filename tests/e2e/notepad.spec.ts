@@ -77,3 +77,35 @@ test("Notepad preserves unsaved work when the window close is cancelled and supp
   expect(saved).toContain('"uri":"/EXTERNAL/computer/drive0/Users/Guest/Documents/final.txt"');
   expect(saved).toContain("Save on close");
 });
+
+
+test("Notepad can open an earlier root file and Save As retains its actual parent",async({page})=>{
+  await page.addInitScript(()=>{
+    const key="windows-os:vfs:guest:v1";
+    if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({
+      version:1,entries:[{uri:"/Earlier.txt",type:"file",mtime:1,content:"Earlier document"}]
+    }));
+  });
+  await page.reload();
+  const win=await openNotepad(page);
+  await win.getByRole("button",{name:"File",exact:true}).click();
+  await win.getByRole("button",{name:/^Open/}).click();
+  const open=win.locator('[data-test-file-dialog="open"]');
+  await expect(open.getByRole("textbox",{name:"Current folder"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents");
+  await open.getByRole("button",{name:"Earlier saved files",exact:true}).click();
+  await expect(open.getByRole("textbox",{name:"Current folder"})).toHaveValue("/");
+  await open.getByRole("button",{name:"File Earlier.txt",exact:true}).click();
+  await open.getByRole("button",{name:"Open",exact:true}).click();
+  await expect(win.locator(".cm-content")).toContainText("Earlier document");
+  await win.getByRole("button",{name:"File",exact:true}).click();
+  await win.getByRole("button",{name:/^Save As/}).click();
+  const save=win.locator('[data-test-file-dialog="save"]');
+  await expect(save.getByRole("textbox",{name:"Current folder"})).toHaveValue("/");
+  await save.getByRole("button",{name:"Documents",exact:true}).click();
+  await save.getByRole("textbox",{name:"File name:"}).fill("Earlier copy");
+  await save.getByRole("button",{name:"Save",exact:true}).click();
+  await expect(save).toHaveCount(0);
+  const entries=await page.evaluate(()=>JSON.parse(localStorage.getItem("windows-os:vfs:guest:v1")!).entries as {uri:string;content?:string}[]);
+  expect(entries.find(entry=>entry.uri==="/Earlier.txt")?.content).toBe("Earlier document");
+  expect(entries.find(entry=>entry.uri==="/EXTERNAL/computer/drive0/Users/Guest/Documents/Earlier copy.txt")?.content).toBe("Earlier document");
+});

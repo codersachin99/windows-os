@@ -183,3 +183,28 @@ Next: trace the original shared dialog module, finish mounted save
 locations and remaining canonical Win7 fixtures, then enable its
 overview. Explorer first; no main, frozen source or release changes.
 
+
+## 13 December 2026 — Mounted Notepad document locations and Explorer verification
+
+Previous focused CI 49070237402 at 81a2d22 completed SUCCESS. This
+covers only the prior focused taskbar/window/program browser subset,
+not later Base/Win8 changes or the earlier-files regression.
+Frozen notepad.js imports d917 (Open) and 9d9e (Save); definitions
+remain unlocated in the examined split source files. Commit 3576468
+implements an explicit compatibility default for the known seeded
+Guest volume: new Notepad Open and Save As use mounted Documents;
+existing-file Save As keeps its actual parent. Custom or absent
+mounts retain existing behavior. Optional shared dialog locations
+provide direct Documents and Earlier saved files access. No persisted
+data moved. Other document apps retain their existing defaults.
+Unit coverage for mount recognition and browser coverage for new saves,
+legacy open, existing-parent Save As and non-destructive copy. Updated
+Explorer, clipboard, Notepad and search fixtures to mounted paths.
+Added opt-in [explorer-check] browser subset including new earlier-file
+tests and affected prior fixtures; all ordinary build/source gates
+remain intact. Requested exact-head CI. Runtime outcome pending.
+Canonical Win7 remains deferred pending remaining root-based fixtures
+and other app dialog audit. This default is a compatibility decision,
+not proven original d917/9d9e behavior. Explorer first; main, source
+pin and releases unchanged.
+
