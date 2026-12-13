@@ -4546,6 +4546,23 @@ async function verifySharedComputerNavigation(page:Page){
     await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
     await expect(q).toHaveCSS("left","8px");
     await page.locator("html").evaluate(el=>el.setAttribute("dir","ltr"));
+  }else if(theme&&["basic-2","basic-3","basic-4"].includes(theme)){
+    const basicAccent:Record<string,string>={"basic-2":"rgb(10, 36, 106)","basic-3":"rgb(128, 0, 128)","basic-4":"rgb(0, 0, 0)"};
+    await expect(docs).toHaveCSS("background-color",basicAccent[theme]);
+    await expect(docs).toHaveCSS("color","rgb(255, 255, 255)");
+    await expect(docs).toHaveCSS("outline-style","dotted");
+    await expect(docs).toHaveCSS("outline-color","rgb(255, 255, 51)");
+    if(theme==="basic-3"){
+      await expect(nav).toHaveCSS("background-color","rgb(0, 0, 0)");
+      await expect(q).toHaveCSS("color","rgb(255, 255, 255)");
+    }
+    if(theme==="basic-4")await expect(docs).toHaveCSS("font-weight","600");
+  }else if(theme==="winLP"||theme==="winLS"||theme==="winW"){
+    const historicalPaint={winLP:["rgb(132, 185, 236)","rgb(255, 255, 255)"],winLS:["rgb(241, 193, 138)","rgb(0, 0, 0)"],winW:["rgb(205, 211, 225)","rgb(0, 0, 0)"]};
+    const [background,textColor]=historicalPaint[theme];
+    await expect(docs).toHaveCSS("background-color",background);
+    await expect(docs).toHaveCSS("color",textColor);
+    if(theme==="winW")await expect(docs).toHaveCSS("border-top-color","rgb(56, 101, 154)");
   }else if(theme&&["win31","win95","win98","win2k"].includes(theme)){
     const classicAccent:Record<string,string>={win31:"rgb(8, 10, 189)",win95:"rgb(0, 0, 123)",win98:"rgb(6, 8, 166)",win2k:"rgb(8, 39, 103)"};
     await expect(docs).toHaveCSS("background-color",classicAccent[theme]);
