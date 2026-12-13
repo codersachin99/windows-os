@@ -7,7 +7,9 @@ async function desktop(page: import("@playwright/test").Page) {
 async function computer(page: import("@playwright/test").Page) {
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const windows = page.locator('[data-test-window="computer"]');
-  return windows.last();
+  const win=windows.last();
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  return win;
 }
 async function folder(win: import("@playwright/test").Locator, name: string) {
   await win.getByRole("button", { name: "New folder" }).click();

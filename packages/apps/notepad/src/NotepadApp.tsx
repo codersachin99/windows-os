@@ -3,8 +3,8 @@ import {
   type FormEvent
 } from "react";
 import type { KeyBinding } from "@codemirror/view";
-import { fileStore } from "@windows-os/sdk";
-import { VirtualFileDialog } from "@windows-os/apps/shared";
+import { fileStore,sourceFilesystemRuntime } from "@windows-os/sdk";
+import { VirtualFileDialog,sourceGuestDocumentPlaces } from "@windows-os/apps/shared";
 import { NotepadDocument, formatNotepadDateTime, type NotepadFont } from "./document";
 import { NotepadEditor, type NotepadEditorHandle } from "./NotepadEditor";
 import "./NotepadApp.css";
@@ -31,6 +31,7 @@ export function NotepadApp({ initialFilePath, onClose, onTitleChange, onRegister
   const [fontDraft, setFontDraft] = useState<NotepadFont>(snapshot.font);
   const editor = useRef<NotepadEditorHandle>(null);
   const pending = useRef<(() => void) | null>(null);
+  const documentPlaces=sourceGuestDocumentPlaces(sourceFilesystemRuntime.snapshot());
 
   useEffect(() => document.subscribe(setSnapshot), [document]);
   useEffect(() => {
@@ -168,7 +169,8 @@ export function NotepadApp({ initialFilePath, onClose, onTitleChange, onRegister
     {error && <div className="notepad-error" role="alert">{error}</div>}
     {(dialog === "open" || dialog === "save") && <VirtualFileDialog
       fileStore={fileStore} mode={dialog}
-      initialDirectory={dialog === "save" ? document.saveAsLocation() : "/"}
+      initialDirectory={(dialog === "save" ? document.saveAsLocation() : null)??documentPlaces?.defaultDirectory??"/"}
+      places={documentPlaces?.places}
       suggestedName={dialog === "save" ? snapshot.fileName : ""}
       onCancel={cancelDialog} onSelected={onFileSelected} />}
     {dialog === "confirm" && <div className="notepad-modal__backdrop">

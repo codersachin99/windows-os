@@ -5,6 +5,7 @@ test("Explorer recursively finds real documents from Notepad with source-style f
   await page.locator('[data-test-avatar="win7"]').click({ timeout: 12000 });
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer = page.locator('[data-test-window="computer"]');
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await explorer.getByRole("button", { name: "New folder" }).click();
   const folder = explorer.getByRole("dialog", { name: "New folder" });
   await folder.getByRole("textbox", { name: "New folder name" }).fill("Documents");
@@ -18,7 +19,8 @@ test("Explorer recursively finds real documents from Notepad with source-style f
   await note.getByRole("button", { name: "File", exact: true }).click();
   await note.getByRole("button", { name: /^Save Alt/ }).click();
   const dialog = note.locator('[data-test-file-dialog="save"]');
-  await dialog.getByRole("button", { name: "Folder Documents" }).dblclick();
+  await expect(dialog.getByRole("textbox",{name:"Current folder"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents");
+  await dialog.getByRole("button", { name: "Folder Documents" }).click();
   await dialog.getByRole("textbox", { name: "File name:" }).fill("Report");
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(dialog).toHaveCount(0);

@@ -39,6 +39,7 @@ test("Notepad saves and reopens a shared virtual file without host-disk access",
   await win.getByRole("button", { name: /^Save Alt/ }).click();
   const dialog = win.locator('[data-test-file-dialog="save"]');
   await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("textbox",{name:"Current folder"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents");
   await dialog.getByRole("textbox", { name: "File name:" }).fill("notes");
   await dialog.getByRole("button", { name: "Save", exact: true }).click();
   await expect(dialog).toHaveCount(0);
@@ -73,6 +74,6 @@ test("Notepad preserves unsaved work when the window close is cancelled and supp
   await saveAs.getByRole("button", { name: "Save", exact: true }).click();
   await expect(win).toHaveCount(0);
   const saved = await page.evaluate(() => localStorage.getItem("windows-os:vfs:guest:v1"));
-  expect(saved).toContain('"uri":"/final.txt"');
+  expect(saved).toContain('"uri":"/EXTERNAL/computer/drive0/Users/Guest/Documents/final.txt"');
   expect(saved).toContain("Save on close");
 });

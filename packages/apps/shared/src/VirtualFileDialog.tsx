@@ -7,6 +7,8 @@ export interface VirtualFileDialogProps {
   mode: "open" | "save";
   initialDirectory?: string | null;
   suggestedName?: string;
+  /** Optional real VFS places supplied by the caller; no host filesystem. */
+  places?: ReadonlyArray<{label:string;path:string}>;
   /** Original source dialog-save accepts an app-specific extension map. */
   fileTypes?: ReadonlyArray<{ extension: string; label: string }>;
   onCancel(): void;
@@ -20,7 +22,7 @@ const DEFAULT_SAVE_TYPES = [
 ] as const;
 
 export function VirtualFileDialog({ fileStore, mode, initialDirectory,
-  suggestedName = "", fileTypes = DEFAULT_SAVE_TYPES,
+  suggestedName = "", fileTypes = DEFAULT_SAVE_TYPES, places = [],
   onCancel, onSelected }: VirtualFileDialogProps) {
   const [directory, setDirectory] = useState(initialDirectory || "/");
   const [items, setItems] = useState<FileEntry[]>([]);
@@ -100,6 +102,11 @@ export function VirtualFileDialog({ fileStore, mode, initialDirectory,
         <label>Look in: <input aria-label="Current folder" value={directory} readOnly /></label>
         <button onClick={() => setFolderPrompt(true)} disabled={busy}>New folder</button>
       </div>
+      {places.length>0&&<nav className="vfs-dialog__places" aria-label="File locations">
+        {places.map(place=><button type="button" key={place.path} disabled={busy}
+          aria-current={directory===place.path?"location":undefined}
+          onClick={()=>navigate(place.path)}>{place.label}</button>)}
+      </nav>}
       <div className="vfs-dialog__files" aria-label="Files and folders">
         {items.map(item => <button type="button" key={item.uri} className="vfs-dialog__file"
           aria-label={(item.type === "directory" ? "Folder " : "File ") + item.name}

@@ -18,6 +18,7 @@ test("Computer and Notepad share persistent files and original TXT association",
 
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer = page.locator('[data-test-window="computer"]');
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await expect(explorer.locator('[data-test-explorer-item="shared.txt"]')).toBeVisible();
   await explorer.locator('[data-test-explorer-item="shared.txt"]').dblclick();
   const reopened = page.locator('[data-test-window="notepad"]');
@@ -31,15 +32,16 @@ test("Computer creates folders and maintains navigation history", async ({ page 
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer = page.locator('[data-test-window="computer"]');
   await expect(explorer.locator('[data-test-explorer]')).toBeVisible();
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await explorer.getByRole("button", { name: "New folder" }).click();
   const modal = explorer.getByRole("dialog", { name: "New folder" });
   await modal.getByRole("textbox", { name: "New folder name" }).fill("Documents");
   await modal.getByRole("button", { name: "OK" }).click();
   await expect(explorer.locator('[data-test-explorer-item="Documents"]')).toBeVisible();
   await explorer.locator('[data-test-explorer-item="Documents"]').dblclick();
-  await expect(explorer.getByRole("textbox", { name: "Folder address" })).toHaveValue("/Documents");
+  await expect(explorer.getByRole("textbox", { name: "Folder address" })).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents/Documents");
   await explorer.getByRole("button", { name: "Back" }).click();
-  await expect(explorer.getByRole("textbox", { name: "Folder address" })).toHaveValue("Computer");
+  await expect(explorer.getByRole("textbox", { name: "Folder address" })).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents");
   await explorer.getByRole("button", { name: "Forward" }).click();
-  await expect(explorer.getByRole("textbox", { name: "Folder address" })).toHaveValue("/Documents");
+  await expect(explorer.getByRole("textbox", { name: "Folder address" })).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents/Documents");
 });

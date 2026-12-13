@@ -22,3 +22,6 @@
 .vfs-dialog__confirm { position:absolute; inset:25% 13% auto; border:1px solid #6b8ba4; padding:15px;
   background:#f2f6fb; box-shadow:0 4px 13px #0006; }
 .vfs-dialog__confirm button { margin-right:8px; }
+
+.vfs-dialog__places { display:flex; flex-wrap:wrap; gap:5px; padding:0 9px 7px; }
+.vfs-dialog__places button[aria-current="location"] { background:#d8eaff; border-color:#507c9f; }
