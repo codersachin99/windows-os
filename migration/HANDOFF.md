@@ -1,3 +1,32 @@
+## 13 December 2026 — Longhorn/Whistler overview and exact-head verification
+
+Combined CI 49104740577 on 134e962 succeeded (job 151050656459):
+972 unit tests across 193 files, 524 browser passes, 4 skips; optional
+visual capture skipped. Canonical Win7, XP and classic overview
+regressions passed; corrected text icon assertion passed.
+
+Enabled winLS, winLP, winW overview at bc11fbb. Existing XP-derived
+disk/navigation artwork is reused, matching frozen winLP and winW
+registry overrides and the existing Slate inheritance adapter.
+Source system/vue-app.css shared progress track: 15px, rgba(0,0,0,.2666666667)
+border, #08f meter and #d00 error. Source computer.css max-width 90%.
+theme-winlonghorn-scss.js 3087–3113 supplies Slate gradient header,
+6px radius, expanded top-only radius, #e2e2e2 border and #52667b
+disclosure color; theme-winW-scss.js 782–784 supplies black group
+separator. Shared heading/disclosure geometry and Slate inherited
+registry provenance remain adaptations; no paired screenshot claim.
+Added three desktop/mobile scenarios, unit disk identity tests
+and registry assertions. No assets needed. Existing toolbar and
+address behavior retained pending later migration. Exact-head
+Explorer CI requested; no overlapping run. Corrected catalog count:
+36 configured IDs plus canonical win7 = 37, of which 30 have
+overview implementation. Seven remaining: macos, chromeos, ubuntu,
+kubuntu, aeroNoir, oxygen, onebit. Next audit these, then shared
+collapsible navigation and toolbar/address parity. Explorer first;
+main, frozen source and releases unchanged.
+
+---
+
 ## 13 December 2026 — Classic Computer overview and combined verification
 
 Canonical CI 49100488786 on e6bf010 completed FAILURE with 444 browser
