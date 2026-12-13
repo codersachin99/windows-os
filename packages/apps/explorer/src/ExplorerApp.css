@@ -1379,3 +1379,21 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
 .windows-desktop[data-theme="win31"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter>span,.windows-desktop[data-theme="win31"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter.is-full>span{background:#000}
 .windows-desktop[data-theme="win31"] .explorer-stage.is-source-modern-overview .explorer-item:is(:focus,.is-active) .explorer-vista-disk-meter{border-color:#fff}
 .windows-desktop[data-theme="win31"] .explorer-stage.is-source-modern-overview .explorer-item:is(:focus,.is-active) .explorer-vista-disk-meter>span{background:#fff}
+
+/* Frozen shared vue-app.css collapse/progress rules and computer.css
+ * disk meter width; Longhorn and Whistler use the shared meter colors. */
+.windows-desktop:is([data-theme="winLS"],[data-theme="winLP"],[data-theme="winW"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading{position:relative;color:inherit;padding:.5rem;padding-inline-start:20px;border:0;background:transparent}
+.windows-desktop:is([data-theme="winLS"],[data-theme="winLP"],[data-theme="winW"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading:hover{background-color:rgba(0,0,0,.0666666667)}
+.windows-desktop:is([data-theme="winLS"],[data-theme="winLP"],[data-theme="winW"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading::after{border-top:1px solid rgba(0,0,0,.2);opacity:1}
+.windows-desktop:is([data-theme="winLS"],[data-theme="winLP"],[data-theme="winW"]) .explorer-stage.is-source-modern-overview .explorer-vista-disclosure-glyph{position:absolute;inset-inline-start:10px}
+.windows-desktop:is([data-theme="winLS"],[data-theme="winLP"],[data-theme="winW"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter{height:15px;max-width:90%;border:1px solid rgba(0,0,0,.2666666667);background:transparent;border-radius:0;box-shadow:none;padding:0}
+.windows-desktop:is([data-theme="winLS"],[data-theme="winLP"],[data-theme="winW"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter>span{background:#08f;box-shadow:none}
+.windows-desktop:is([data-theme="winLS"],[data-theme="winLP"],[data-theme="winW"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter.is-full>span{background:#d00}
+/* theme-winlonghorn-scss.js 3087–3113: Slate's own summary. */
+.windows-desktop[data-theme="winLS"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading{border:1px solid #e2e2e2;border-radius:6px;background:linear-gradient(#e6e6e6,transparent);box-shadow:inset 0 0 0 1px #fff}
+.windows-desktop[data-theme="winLS"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading:hover{background:linear-gradient(#e6e6e6,transparent);filter:brightness(1.03)}
+.windows-desktop[data-theme="winLS"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading[aria-expanded="true"]{border-radius:6px 6px 0 0;border-bottom:none}
+.windows-desktop[data-theme="winLS"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading::after{content:none}
+.windows-desktop[data-theme="winLS"] .explorer-stage.is-source-modern-overview .explorer-vista-disclosure-glyph{color:#52667b}
+/* theme-winW-scss.js 782–784. */
+.windows-desktop[data-theme="winW"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading::after{border-color:#000}

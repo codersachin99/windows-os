@@ -69,3 +69,13 @@ it("preserves classic source disk and special folder aliases",()=>{
     expect(art(theme,"disk-cd")).toBe("/assets/images/"+(is31?"disk-cd-win31.49fe82f6.webp":"disk-cd-win2k.b57c2ace.webp"));
   }
 });
+
+
+it("uses original inherited XP navigation art for Longhorn and Whistler",()=>{
+  for(const theme of ["winLS","winLP","winW"]){
+    expect(art(theme,"disk-os")).toBe("/assets/images/disk-os-winxp.e3c2a016.webp");
+    expect(art(theme,"disk-cd")).toBe("/assets/images/disk-cd-winxp.83ac2166.webp");
+    expect(library(theme,"Downloads")).toBe("/assets/images/folder-winxp.ff1b00c5.webp");
+    expect(library(theme,"Documents")).toBe("/assets/images/folder-docs-winxp.a303ce2a.webp");
+  }
+});

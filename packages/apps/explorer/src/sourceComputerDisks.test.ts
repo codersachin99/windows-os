@@ -92,3 +92,12 @@ it("enables classic overview with original classic disk aliases",()=>{
     expect(sourceMountedComputerDisk(theme,entry,{root,drives:[{letter:"C",path:"drive0",label:"System",size:1000,used:250}]})).toMatchObject({src:"/assets/images/"+(theme==="win31"?"disk-data-win31.ceda1377.webp":"disk-os-win2k.95d46e4b.webp"),exactSourceArtwork:true,capacity:{percent:25}});
   }
 });
+
+
+it("keeps Longhorn and Whistler mounted drive identity with the inherited XP artwork",()=>{
+  const config={root,drives:[{letter:"C",path:"drive0",label:"System",size:1000,used:250}]};
+  for(const theme of ["winLS","winLP","winW"]){
+    expect(sourceComputerOverviewTheme(theme)).toBe(true);
+    expect(sourceMountedComputerDisk(theme,entry,config)).toMatchObject({label:"System (C:)",src:"/assets/images/disk-os-winxp.e3c2a016.webp",exactSourceArtwork:true,capacity:{percent:25,free:750}});
+  }
+});
