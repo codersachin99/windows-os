@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
-import {sourceOrganizeArtwork,legacyArt,sourceShellAsset,sourceNavigationArtwork,sourceExplorerNavigationArtwork,sourceExplorerLibraryArtwork,sourceVistaExplorerMenuArtwork,sourceRecycleBinArtwork} from "@windows-os/assets";
+import {sourceOrganizeArtwork,legacyArt,sourceShellAsset,sourceExplorerNavigationArtwork,sourceExplorerLibraryArtwork,sourceVistaExplorerMenuArtwork,sourceRecycleBinArtwork} from "@windows-os/assets";
 import {
   searchFiles, SourceSearchIndex, decodeSourceFindPath, decodeSourceSearchPath, sourceFindSearchRequest,
   sourceMountedSearchRoots,
@@ -40,7 +40,7 @@ import {
   SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH
 } from "./sourceComputerExtras";
 import {sourceComputerIconArtwork,sourceShortcutCustomIconURL} from "./sourceComputerIcons";
-import {sourceVistaMountedDisk} from "./sourceComputerDisks";
+import {sourceMountedComputerDisk,sourceComputerOverviewTheme} from "./sourceComputerDisks";
 import {sourceReadStorageQuota,sourceGuestQuotaConfig,type SourceStorageQuota} from "./sourceStorageQuota";
 import {sourceBinItemMenu,type SourceBinItemAction} from "./sourceBinItemMenu";
 import {sourceBinSelectedPaths,sourceBinCanRestore,sourceEachInBin,sourceBinCanDelete,sourceBinDisplayEntry} from "./sourceBinOperations";
@@ -157,6 +157,7 @@ export function ExplorerApp({
 }: ExplorerAppProps) {
   const classicSearchStyle = sourceExplorerSearchStyle(theme);
   const isBin = Boolean(recycleBinPath);
+  const overviewTheme=sourceComputerOverviewTheme(theme);
   const instantSearch = sourceWin7InstantSearch(theme, isBin);
   const initialFind = useMemo(() => decodeSourceFindPath(initialPath), [initialPath]);
   const initialSourceSearch = useMemo(() => decodeSourceSearchPath(initialPath), [initialPath]);
@@ -171,7 +172,7 @@ export function ExplorerApp({
   // Source Computer's empty location represents its disk overview, not the
   // adapter's virtual filesystem "/" directory. Resolve only the default
   // Vista launch; preserve explicit folder/search and Bin destinations.
-  const initialComputerPath=theme==="winvista"&&!isBin&&!initialFind&&!initialSourceSearch&&
+  const initialComputerPath=overviewTheme&&!isBin&&!initialArchive&&!startWithCompanion&&!initialFind&&!initialSourceSearch&&
     (!startPath||startPath==="/")
       ? sourceFilesystemRuntime.snapshot()?.pathConfig.root??startPath
       : startPath;
@@ -488,7 +489,7 @@ export function ExplorerApp({
   const binRestoreAvailable=binDeleteAvailable&&sourceBinCanRestore(binSelection.map(path=>visible.find(item=>item.uri===path)??{}));
   // Vista uses the mounted Computer container as its virtual overview;
   // neither that container nor shell:search is a source write destination.
-  const vistaOverview=theme==="winvista"&&!isBin&&state.virtualSearchScope===undefined&&
+  const vistaOverview=overviewTheme&&!isBin&&!inArchive&&state.virtualSearchScope===undefined&&
     state.path===(volume?.pathConfig.root??"/");
   const vistaVirtualSearch=theme==="winvista"&&!isBin&&
     (showSourceSearchLocation||Boolean(state.search.trim()));
@@ -497,8 +498,7 @@ export function ExplorerApp({
   const band=useSourceExplorerBand(bandEnabled,state.path,state.selected,paths=>session.selectPaths(paths));
   useSourceExplorerLongPress(contentRef,theme==="winvista",state.path);
   const canWriteDropDirectory=(directory:string)=>!inArchive&&!isBin&&
-    !(theme==="winvista"&&(vistaVirtualSearch||
-      directory===(volume?.pathConfig.root??"/")));
+    !vistaVirtualSearch&&!(overviewTheme&&directory===(volume?.pathConfig.root??"/"));
 
   const submitPrompt = (event: FormEvent) => {
     event.preventDefault();
@@ -1026,10 +1026,10 @@ export function ExplorerApp({
       case "send-to":case "properties":break;
     }
   };
-  const sourceDetails=theme==="win7"||theme==="winvista";
+  const sourceDetails=theme==="win7"||theme==="winvista"||vistaOverview;
   const vistaPlainInfo=theme==="winvista"&&(state.viewMode==="list"||state.viewMode.includes("icons"));
   const detailsSourceWidth=sourceDetails?SOURCE_COMPUTER_DETAILS_COLUMN_WIDTH:undefined;
-  const computerHomePath=theme==="winvista"?volume?.pathConfig.root??"/":"/";
+  const computerHomePath=overviewTheme?volume?.pathConfig.root??"/":"/";
   const navigationHome = <button className="explorer-navigation__home"
           aria-current={state.path===(recycleBinPath??computerHomePath)?"location":undefined}
           onClick={() => void execute(() => session.open(recycleBinPath ?? computerHomePath))}>
@@ -1071,7 +1071,7 @@ export function ExplorerApp({
             alt="" /> DVD RW Drive (Z:)
         </button>}</>;
   const sourceAddressBar=theme==="win7"||theme==="winvista";
-  const vistaDiskRoot=theme==="winvista"&&!isBin&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation&&state.virtualSearchScope===undefined;
+  const vistaDiskRoot=vistaOverview&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation;
   const vistaFolderPane=theme==="winvista"&&!vistaDiskRoot;
   const vistaPane=sourceVistaPaneState({folderBusy:state.busy,searchBusy,
     virtualSearch:state.virtualSearchScope!==undefined,hasResults:found!==null,
@@ -1106,14 +1106,14 @@ export function ExplorerApp({
     vistaQuota&&vistaQuota.volume===volume?vistaQuota.quota:null);
 
   const vistaSystemEntries=vistaDiskRoot?visible.filter(item=>
-    sourceVistaMountedDisk(item,vistaDiskConfig)?.iconType==="disk-os"):[];
+    sourceMountedComputerDisk(theme,item,vistaDiskConfig)?.iconType==="disk-os"):[];
   const vistaOtherDisks=vistaDiskRoot?visible.filter(item=>{
-    const disk=sourceVistaMountedDisk(item,vistaDiskConfig);
+    const disk=sourceMountedComputerDisk(theme,item,vistaDiskConfig);
     return disk!==null&&disk.iconType!=="disk-os";
   }):[];
   // Keep adapter-created root files visible rather than silently removing them.
   const vistaOtherEntries=vistaDiskRoot?visible.filter(item=>
-    !sourceVistaMountedDisk(item,vistaDiskConfig)):[];
+    !sourceMountedComputerDisk(theme,item,vistaDiskConfig)):[];
   const renderFileList=(entries:readonly FileEntry[],includeDvd=false,showEmpty=true)=>(
     <SourceListView
           variant={state.viewMode === "details" ? "details" :
@@ -1123,8 +1123,8 @@ export function ExplorerApp({
           className={"explorer-list " +
           (state.viewMode.includes("icons") ? "has-icons is-" + state.viewMode.split("-")[0] : "")}>
           {entries.map(item => {
-            const disk=vistaDiskRoot?sourceVistaMountedDisk(item,vistaDiskConfig):null;
-            const icon=disk?{sourceType:disk.iconType,src:disk.src,exactSourceArtwork:true}:
+            const disk=vistaDiskRoot?sourceMountedComputerDisk(theme,item,vistaDiskConfig):null;
+            const icon=disk?{sourceType:disk.iconType,src:disk.src,exactSourceArtwork:disk.exactSourceArtwork}:
               sourceComputerIconArtwork(item,shortcutIcons[item.uri],theme);
             const displayName=disk?.label??item.name;
             const diskInfo=disk?<>
@@ -1159,7 +1159,8 @@ export function ExplorerApp({
               (state.selected.includes(item.uri) ? "is-selected " : "") +
               (dropTarget === item.uri ? "is-drop-target" : "")}
             data-test-explorer-item={isBin?getFileName(item.uri):item.name}
-            data-test-vista-mounted-disk={disk?item.uri:undefined}
+            data-test-vista-mounted-disk={theme==="winvista"&&disk?item.uri:undefined}
+            data-test-computer-mounted-disk={disk?item.uri:undefined}
             data-source-icon-type={icon?.sourceType}
             data-source-icon-override={sourceIsShortcutEntry(item)
               ?shortcutIcons[item.uri]:undefined}
@@ -1173,7 +1174,7 @@ export function ExplorerApp({
                 toggle:!vistaOverview&&(event.ctrlKey||event.metaKey),
                 range:!vistaOverview&&event.shiftKey,order:visible.map(entry=>entry.uri)
               });
-              else session.select(item.uri,event.ctrlKey||event.metaKey);
+              else session.select(item.uri,!vistaOverview&&(event.ctrlKey||event.metaKey));
             }}
             onContextMenu={event => showContext(event, "item", item.uri)}
             onClickOutside={context?.kind === "item" && context.uri === item.uri
@@ -1261,9 +1262,9 @@ export function ExplorerApp({
           </SourceListViewItem>;
           })}
           {includeDvd&&<button type="button" disabled className="explorer-item explorer-vista-dvd"
-            data-test-vista-optical-device="" aria-label="DVD RW Drive (Z:)"
+            data-test-vista-optical-device={theme==="winvista"?"":undefined} data-test-computer-optical-device="" aria-label="DVD RW Drive (Z:)"
             title="The source Z: DVD device is not writable or mounted">
-            <span className="listview__item-iconbox"><img src={sourceNavigationArtwork("winvista","disk-cd")!} alt=""/></span>
+            <span className="listview__item-iconbox"><img src={sourceExplorerNavigationArtwork(theme,"disk-cd")??legacyArt.computer} alt=""/></span>
             {state.viewMode==="details"
               ? <span className="listview__item-info" data-test-source-details-info="">
                   <span className="listview__item-label" style={{width:sourceComputerDetailsLabelWidth(false)}}>DVD RW Drive (Z:)</span>
@@ -1280,7 +1281,7 @@ export function ExplorerApp({
           </p>}
         </SourceListView>
   );
-  return <div className={"windows-explorer explorer-stage"+(theme==="win7"?" is-source-win7":theme==="winvista"?" is-source-vista":theme==="win10"?" is-source-win10":(theme==="win8"||theme==="win81")?" is-source-win8":"")} data-test-explorer="" data-source-archive-root={state.archiveRoot} onKeyDown={handleKeys}>
+  return <div className={"windows-explorer explorer-stage"+(theme==="win7"?" is-source-win7":theme==="winvista"?" is-source-vista":theme==="win10"?" is-source-win10":(theme==="win8"||theme==="win81")?" is-source-win8":"")+(vistaDiskRoot&&theme!=="winvista"?" is-source-modern-overview":"")} data-test-explorer="" data-source-computer-overview={vistaDiskRoot?"":undefined} data-source-archive-root={state.archiveRoot} onKeyDown={handleKeys}>
     <div className="explorer-address">
       {sourceAddressBar
         ? <SourceWin7Navigation

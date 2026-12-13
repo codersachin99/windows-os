@@ -415,13 +415,13 @@
 /* Exact pinned legacy src/styles/shell/listview-list.css (blob
  * 4a7dc019cc68fbca6b7429d2dafca100dfffd1c9), scoped to Win7.
  * Do not force unfinished WinXP/Win31 themes to adopt its geometry. */
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-list .explorer-item{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-list .explorer-item{
   display:flex;align-items:center;min-width:300px;width:25%;padding:2px;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-list .listview__item-iconbox{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-list .listview__item-iconbox{
   width:16px;height:16px;flex:0 0 16px;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-list .listview__item-info{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-list .listview__item-info{
   padding:0 2px;
 }
 
@@ -429,50 +429,50 @@
  * 08151a47ee1c05bff6db72c0c38016b91eb88deb).
  * Label and three source extras naturally occupy the two-column grid;
  * the prior full-row label and forced last-column overrides were not source. */
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-content{
   min-width:fit-content;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .explorer-item{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-content .explorer-item{
   display:flex;align-items:center;gap:8px;width:100%;padding:4px;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .listview__item-info{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-content .listview__item-info{
   display:grid;gap:6px;grid-template-columns:minmax(144px,1fr) minmax(144px,1fr);
   width:100%;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .listview__item-label,
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .listview__item-extra:last-child{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-content .listview__item-label,
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-content .listview__item-extra:last-child{
   grid-column:auto;
 }
 @media(max-width:580px){
   /* Responsive adaptation for an actual narrow browser window. */
-  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-list .explorer-item{
+  .explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-list .explorer-item{
     width:100%;min-width:0;
   }
-  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content{
+  .explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-content{
     min-width:0;
   }
-  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-content .listview__item-info{
+  .explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-content .listview__item-info{
     grid-template-columns:minmax(0,1fr);
   }
 }
 
 /* Pinned source Win7 Tiles css, blob 792221cf9f42cfe1579f5860fec0332e727f5381;
  * original 0616 item-info contains label and the 7662 extra slot. */
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .explorer-item{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-tiles .explorer-item{
   display:flex;align-items:center;gap:8px;
   min-width:256px;width:calc(20% - 8px);min-height:0;padding:4px;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .listview__item-iconbox{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-tiles .listview__item-iconbox{
   width:48px;height:48px;flex:0 0 48px;align-self:center;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .listview__item-info{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-tiles .listview__item-info{
   display:flex;flex-direction:column;gap:2px;min-width:0;width:100%;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .listview__item-label{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-tiles .listview__item-label{
   min-width:0;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
 }
 @media(max-width:580px){
-  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-tiles .explorer-item{
+  .explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-tiles .explorer-item{
     width:100%;min-width:0;
   }
 }
@@ -481,66 +481,66 @@
  * 2aedda59802d5a36ea0e106ddcdf4a16be4aca52) and original computer.js:
  * source columns ae=220, icon se=16 and label ne=204 (-24 when
  * touch-only checkboxes appear). The 32cd extra widths are inline 220px. */
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-columns{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-columns{
   display:flex;width:max-content;min-width:880px;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-columns .listview__header-column{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-columns .listview__header-column{
   box-sizing:border-box;flex:0 0 220px;min-width:220px;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details{
   display:flex;flex-wrap:wrap;min-width:fit-content;padding:0;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .explorer-item{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details .explorer-item{
   display:flex;align-items:center;gap:0;width:100%;min-width:880px;
   padding:2px 0;text-align:left;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-iconbox{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details .listview__item-iconbox{
   width:16px;height:16px;flex:0 0 16px;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-info{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details .listview__item-info{
   display:flex;min-width:0;width:100%;overflow:visible;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-label,
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-extra{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details .listview__item-label,
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details .listview__item-extra{
   box-sizing:border-box;min-width:0;padding:0 4px;
   border-left:1px solid transparent;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-label{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details .listview__item-label{
   grid-column:auto;grid-row:auto;padding-left:4px;flex:0 0 auto;
   overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
 }
-.explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-extra{
+.explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details .listview__item-extra{
   flex:0 0 220px;overflow:hidden;
 }
 @media(max-width:580px){
   /* Viewport-adaptive name+size columns, retaining the source semantics
    * and preserving all three real extras in the DOM. */
-  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-columns{
+  .explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-columns{
     display:grid;grid-template-columns:minmax(0,1fr) 88px;
     min-width:0;width:100%;
   }
-  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-columns .listview__header-column{
+  .explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-columns .listview__header-column{
     flex:initial;min-width:0;width:auto!important;
   }
-  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details{
+  .explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details{
     min-width:0;
   }
-  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .explorer-item{
+  .explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details .explorer-item{
     min-width:0;
   }
-  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-info{
+  .explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details .listview__item-info{
     min-width:0;
   }
-  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-label{
+  .explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details .listview__item-label{
     width:0!important;flex:1 1 0;
   }
-  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-info
+  .explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details .listview__item-info
   > .listview__item-extra:nth-child(2),
-  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-info
+  .explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details .listview__item-info
   > .listview__item-extra:nth-child(3){
     display:none;
   }
-  .explorer-stage:is(.is-source-win7,.is-source-vista) .explorer-list.has-details .listview__item-info
+  .explorer-stage:is(.is-source-win7,.is-source-vista,.is-source-modern-overview) .explorer-list.has-details .listview__item-info
   > .listview__item-extra:last-child{
     width:88px!important;flex:0 0 88px;
   }
@@ -1244,3 +1244,21 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
 .windows-desktop[data-theme="winvista"] :is(.explorer-context-menu,.explorer-context-menu__submenu)>button:disabled>.explorer-context-command-icon{
   filter:grayscale(100%);opacity:.5;
 }
+
+/* Shared Computer overview layout; source modern progress track and collapse
+ * title colors from theme-win10/11-scss.js. Dark paint remains provisional. */
+.explorer-stage.is-source-modern-overview .explorer-vista-disk-group{min-width:0}
+.explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading{display:flex;align-items:center;gap:4px;width:100%;min-width:0;padding:2px 4px;border:1px solid transparent;background:transparent;color:#1e3287;font:inherit;font-size:1.125rem;text-align:start;white-space:nowrap;cursor:pointer}
+.explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading::after{content:"";flex:1;border-top:1px solid currentColor;opacity:.2}
+.explorer-stage.is-source-modern-overview .explorer-vista-disclosure-glyph{width:8px;height:12px;flex:0 0 8px}
+.explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading[aria-expanded="true"] .explorer-vista-disclosure-glyph{transform:rotate(45deg)}
+.explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading:dir(rtl) .explorer-vista-disclosure-glyph{transform:scaleX(-1)}
+.explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading:dir(rtl)[aria-expanded="true"] .explorer-vista-disclosure-glyph{transform:scaleX(-1) rotate(45deg)}
+.explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading:hover{background:rgba(127,127,127,.12)}
+.explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading:focus-visible{outline:1px dotted currentColor;outline-offset:-2px}
+.explorer-stage.is-source-modern-overview .explorer-vista-disk-group-body[hidden]{display:none}
+.explorer-stage.is-source-modern-overview .explorer-vista-disk-meter{display:block;width:100%;max-width:90%;height:15px;overflow:hidden;border:1px solid #acacac;box-sizing:border-box;margin:2px 0;background:#e6e6e6}
+.explorer-stage.is-source-modern-overview .explorer-vista-disk-meter>span{display:block;height:100%;background:#06a9dd}
+.explorer-stage.is-source-modern-overview .explorer-vista-disk-meter.is-full>span{background:#ef0000}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading{color:inherit}
+.windows-desktop[data-theme="win11dark"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter{background:#383838;border-color:#777}
