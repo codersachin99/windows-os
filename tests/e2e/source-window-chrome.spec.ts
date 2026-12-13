@@ -4502,6 +4502,22 @@ async function verifySharedComputerNavigation(page:Page){
   await expect(computer.getByRole("button",{name:"DVD RW Drive (Z:)",exact:true})).toBeDisabled();
   await docs.click();
   await expect(docs).toHaveAttribute("aria-current","location");
+  const theme=await page.locator("[data-test-main-screen]").getAttribute("data-theme");
+  if(theme&&["win7","base","aero-1","aero-2","aero-3","aero-4","basic-1"].includes(theme)){
+    await expect(docs).toHaveCSS("border-top-color","rgb(125, 162, 206)");
+    await expect(docs).toHaveCSS("border-top-left-radius","3px");
+    await expect(docs).toHaveCSS("background-image",/rgb\(193, 220, 252\)/);
+  }else if(theme==="win8"||theme==="win81"){
+    await expect(docs).toHaveCSS("background-color","rgba(146, 200, 253, 0.4)");
+    await expect(docs).toHaveCSS("box-shadow",/rgb\(88, 177, 252\)/);
+    await expect(docs).toHaveCSS("margin-bottom","1px");
+  }else if(theme&&["win31","win95","win98","win2k"].includes(theme)){
+    const classicAccent:Record<string,string>={win31:"rgb(8, 10, 189)",win95:"rgb(0, 0, 123)",win98:"rgb(6, 8, 166)",win2k:"rgb(8, 39, 103)"};
+    await expect(docs).toHaveCSS("background-color",classicAccent[theme]);
+    await expect(docs).toHaveCSS("color","rgb(255, 255, 255)");
+    await expect(docs).toHaveCSS("outline-style","dotted");
+    await expect(docs).toHaveCSS("outline-color","rgb(255, 255, 51)");
+  }
   await q.click();
   await expect(q).toHaveAttribute("aria-expanded","false");
   await expect(quick.locator(".treeview__collapse-body")).toBeHidden();
