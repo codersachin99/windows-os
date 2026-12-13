@@ -3,9 +3,10 @@
 Suspend nonessential WordPad ribbon work; resume only after Explorer
 and its shared Recycle Bin surfaces receive source-backed cross-theme
 functional and visual acceptance. Source remains locked at 26b9f0ce7.
-Prior WordPad CI 49068425044 on 7cb3be3 remained active at inspection;
-do not overlap it or infer a pass. WordPad artwork changes through
-b5fe01b remain committed and need later combined verification.
+Prior WordPad CI 49068425044 on 7cb3be3 completed SUCCESS
+(job 150936108546); optional visual capture skipped. WordPad artwork
+through b5fe01b and the Explorer changes through c9bc2ef are included
+in a new focused exact-head CI request; do not infer a pass yet.
 
 New Explorer checkpoint: recovered five missing default library
 images at 06d72be; pinned Git source and target blob SHAs match.
@@ -19,7 +20,7 @@ Explicit missing historical/modern override paths remain unresolved.
 Added unit and four desktop/mobile browser scenarios for artwork
 and actual folder selection; not run yet. See
 [Explorer all-themes plan](EXPLORER-ALL-THEMES.md).
-Next: inspect active CI, verify accumulated exact head, recover
+Next: inspect the new focused CI, then recover
 Win10/Win11 and historical navigation overrides, then port shared
 Computer overview/navigation/toolbar/address/listview behavior
 and theme-specific styling. No release or main changes.
