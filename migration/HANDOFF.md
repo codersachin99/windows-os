@@ -1,3 +1,9 @@
+## 13 December 2026 — Verify all-theme mounted Computer overview
+
+Focused CI 49123360232 on 718b257 completed SUCCESS (job 151109477681): TypeScript, units, frozen source inventory, byte-identical artwork, Contacts checks, Vite build and focused Explorer browser regressions passed. Optional visual job skipped. Request one exact-head [explorer-check] run for the subsequent seven-theme rollout at 3269122; no full visual parity claim. Next inspect this run, then port shared collapsible navigation from the frozen source, retaining mounted paths and compatibility access. Main, source pin and releases unchanged.
+
+---
+
 ## 13 December 2026 — Complete mounted Computer overview rollout
 
 Imported missing macOS Desktop artwork at 15cc4d5; original and target
