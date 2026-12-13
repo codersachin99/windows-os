@@ -2842,6 +2842,17 @@ test("Vista narrow Explorer cascades preserve command inventory and stacked trav
     const root=win.locator('[data-test-explorer-context="background"]');
     const child=root.locator("[data-test-explorer-background-submenu]");
     const background=async()=>{
+      // A scrollbar reservation must settle before opening the real menu;
+      // sample consecutive frames to catch cross-axis layout oscillation.
+      await expect.poll(()=>content.evaluate(async el=>{
+        const sizes:string[]=[];
+        for(let frame=0;frame<8;frame++){
+          await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+          const rect=el.getBoundingClientRect();
+          sizes.push([rect.x,rect.y,rect.width,rect.height].join(","));
+        }
+        return new Set(sizes).size;
+      })).toBe(1);
       const bounds=(await content.boundingBox())!;
       await content.click({button:"right",position:{x:Math.max(10,bounds.width-12),y:Math.max(10,bounds.height-12)}});
       await expect(root).toBeVisible();
