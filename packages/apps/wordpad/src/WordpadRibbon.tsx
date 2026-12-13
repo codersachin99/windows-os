@@ -26,9 +26,9 @@ const FILE_ACTIONS:[WordpadFileAction,string,string][]=[
   ["new","New","Alt+N"],["open","Open","Alt+O"],["save","Save","Alt+S"],
   ["save-as","Save as","Alt+Shift+S"],["exit","Exit","Alt+4"]
 ];
-function RibbonGroup({label,children}:{label:string;children:ReactNode}){
+function RibbonGroup({label,children,horizontal=false}:{label:string;children:ReactNode;horizontal?:boolean}){
   return <section className="wordpad-ribbon__group" aria-label={label}>
-    <div className="wordpad-ribbon__commands">{children}</div>
+    <div className={"wordpad-ribbon__commands"+(horizontal?" wordpad-ribbon__commands--horizontal":"")}>{children}</div>
     <span className="wordpad-ribbon__label">{label}</span>
   </section>;
 }
@@ -55,6 +55,13 @@ export function WordpadRibbon({theme,editor,disabled=false,selection=DEFAULT_WOR
     <button type="button" title={label} aria-label={label} aria-pressed={pressed} disabled={disabled||!click}
       onMouseDown={event=>event.preventDefault()} onClick={click}>{icon(key,fallback)}</button>
   );
+  const largeButton=(label:string,key:string,fallback:string,click?:()=>void)=>(
+    <button type="button" className="wordpad-ribbon__large-button" title={label} aria-label={label}
+      disabled={disabled||!click} onMouseDown={event=>event.preventDefault()} onClick={click}>
+      <span className="wordpad-ribbon__large-art" aria-hidden="true">{icon(key,fallback)}</span>
+      <span>{label}</span>
+    </button>
+  );
   return <div className="wordpad-ribbon" data-test-wordpad-ribbon="">
     <nav className="wordpad-ribbon__tabs" aria-label="WordPad ribbon tabs">
       <button type="button" aria-expanded={fileOpen} disabled={disabled}
@@ -74,12 +81,12 @@ export function WordpadRibbon({theme,editor,disabled=false,selection=DEFAULT_WOR
       </RibbonGroup>
       <RibbonGroup label="Font">
         <div className="wordpad-ribbon__row">
-          <select aria-label="Font family" value={font??""} disabled={disabled||!editor}
+          <select className="wordpad-ribbon__font-family" aria-label="Font family" value={font??""} disabled={disabled||!editor}
             onChange={event=>{const value=event.target.value;action(()=>editor?.fontFamily(sourceWordpadFontCss(value))??false);}}>
             <option value="" disabled>Mixed / unavailable</option>
             {fonts.map(value=><option key={value} disabled={!FONTS.includes(value)}>{value}</option>)}
           </select>
-          <select aria-label="Font size" value={size===null?"":String(size)} disabled={disabled||!editor}
+          <select className="wordpad-ribbon__font-size" aria-label="Font size" value={size===null?"":String(size)} disabled={disabled||!editor}
             onChange={event=>changeSize(Number(event.target.value))}>
             <option value="" disabled>Mixed / unavailable</option>
             {sizes.map(value=><option key={value}>{value}</option>)}
@@ -128,9 +135,9 @@ export function WordpadRibbon({theme,editor,disabled=false,selection=DEFAULT_WOR
           {button("Paragraph dialog","ribbon-textdialog","…")}
         </div>
       </RibbonGroup>
-      <RibbonGroup label="Insert">
-        {button("Picture","photo","Picture",onPicture)}
-        {button("Date and time","ribbon-datetime","Date",onDateTime)}
+      <RibbonGroup label="Insert" horizontal>
+        {largeButton("Picture","photo","▧",onPicture)}
+        {largeButton("Date and time","ribbon-datetime","◷",onDateTime)}
       </RibbonGroup>
     </div>}
   </div>;
