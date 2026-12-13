@@ -156,3 +156,30 @@ is outside that run. No overlapping CI requested.
 Explorer remains first; paired visual evidence and runtime checks for
 this slice are pending. Main, source pin and releases unchanged.
 
+
+## 13 December 2026 — Preserve earlier adapter-root files
+
+Added a conditional Earlier saved files navigation entry to mounted
+Computer themes at 1183420. It detects actual existing top-level VFS
+entries outside the mount infrastructure and opens their original
+adapter root, without changing persisted paths or synthesizing a disk.
+The old root and mount ancestors cannot be used as new Explorer write
+destinations or renamed/deleted/copied as mount entries; ordinary
+earlier files can still be copied into mounted Documents and nested
+folders can be opened. The route is explicitly a React compatibility
+adaptation, not a source Windows navigation item. Added unit tests
+for detection and mount ancestry plus desktop/mobile browser cases
+for old snapshot preservation, copying, nested access and clean boot.
+
+Frozen notepad.js 212–240 and 882–890 pass null location for a new
+Save As dialog and the actual parent for an existing file. Exact
+shared dialog default location not established in this audit; no
+speculative default change or automatic migration of saved files.
+Canonical Win7 remains deferred while its older save/search and
+clipboard fixtures and shared dialog locations are reconciled.
+Prior CI 49070237402 on 81a2d22 is in_progress at inspection; latest
+changes are not covered by that run. No overlapping CI requested.
+Next: trace the original shared dialog module, finish mounted save
+locations and remaining canonical Win7 fixtures, then enable its
+overview. Explorer first; no main, frozen source or release changes.
+
