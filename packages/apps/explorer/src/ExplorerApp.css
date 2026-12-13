@@ -1449,3 +1449,26 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
 .windows-desktop[data-theme="onebit"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter>span,.windows-desktop[data-theme="onebit"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter.is-full>span{background:#e6d4bf}
 .windows-desktop[data-theme="onebit"] .explorer-stage.is-source-modern-overview .explorer-item:is(:focus,.is-active) .explorer-vista-disk-meter{border-color:#352b30}
 .windows-desktop[data-theme="onebit"] .explorer-stage.is-source-modern-overview .explorer-item:is(:focus,.is-active) .explorer-vista-disk-meter>span{background:#352b30}
+
+/* Frozen Win7 treeview paint (3310–3329,4079–4097), Win8
+   (1672–1684), Win31 (1517–1525) and Win9x (1969–1977,2478).
+   Scope to Computer groups; Bin/compatibility buttons remain unchanged. */
+.windows-desktop:is([data-theme="win7"],[data-theme="base"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home{line-height:1.5;border:1px solid transparent;border-radius:3px;color:#000}
+.windows-desktop:is([data-theme="win7"],[data-theme="base"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home:not(:disabled):not([aria-current="location"]):hover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.6666666667);border-color:#b8d6fc;background:linear-gradient(to top,#f2f7fe,#fcfdfe)}
+.windows-desktop:is([data-theme="win7"],[data-theme="base"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{box-shadow:inset 0 0 0 1px rgba(255,255,255,.6666666667);border-color:#7da2ce;background:linear-gradient(to top,#c1dcfc,#dcebfc)}
+.windows-desktop:is([data-theme="win7"],[data-theme="base"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home:disabled{color:#6f8295}
+@media(min-width:581px) and (hover:hover) and (pointer:fine){
+  .windows-desktop:is([data-theme="win7"],[data-theme="base"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-caret{opacity:0;transition:opacity 1s}
+  .windows-desktop:is([data-theme="win7"],[data-theme="base"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-navigation:has(>.treeview__collapse-wrapper):is(:hover,:focus-within) .treeview__collapse-caret{opacity:1;transition-duration:.2s}
+}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home{margin-bottom:1px}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home:not(:disabled):not([aria-current="location"]):hover{background-color:rgba(146,200,253,.2);box-shadow:0 0 0 1px #8acfff}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{background-color:rgba(146,200,253,.4);box-shadow:0 0 0 1px #58b1fc}
+.windows-desktop[data-theme="win31"] .explorer-navigation{--source-tree-accent:#080abd}
+.windows-desktop[data-theme="win95"] .explorer-navigation{--source-tree-accent:#00007b}
+.windows-desktop[data-theme="win98"] .explorer-navigation{--source-tree-accent:#0608a6}
+.windows-desktop[data-theme="win2k"] .explorer-navigation{--source-tree-accent:#082767}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-navigation:has(>.treeview__collapse-wrapper){background:#fff}
+.windows-desktop:is([data-theme="win31"],[data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home{color:#000}
+.windows-desktop:is([data-theme="win31"],[data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home:disabled{color:#6f8295}
+.windows-desktop:is([data-theme="win31"],[data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{color:#fff;outline:1px dotted #ff3;outline-offset:-1px;background:var(--source-tree-accent)}
