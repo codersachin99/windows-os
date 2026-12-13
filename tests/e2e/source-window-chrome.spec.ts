@@ -4483,7 +4483,7 @@ for(const theme of ["win31","win95","win98","win2k"] as const){
 }
 
 
-for(const theme of ["win10","win11","win11dark"] as const){
+for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4"] as const){
   test(theme+" Computer overview groups actual mounted disks and guards the virtual root",async({page})=>{
     await page.setViewportSize({width:1280,height:900});
     await page.addInitScript(()=>{
@@ -4501,13 +4501,21 @@ for(const theme of ["win10","win11","win11dark"] as const){
     await expect(explorer).toHaveAttribute("data-source-computer-overview","");
     await expect(home).toHaveAttribute("aria-current","location");
     await expect(disk).toHaveAttribute("aria-label","System (C:)");
-    await expect(disk.locator("img")).toHaveAttribute("src","/assets/images/"+(theme==="win10"?"disk-os-win10.48489358.webp":"disk-os-win11.4aee0d0a.webp"));
+    const modern=theme==="win10"||theme==="win11"||theme==="win11dark";
+    await expect(disk.locator("img")).toHaveAttribute("src","/assets/images/"+(theme==="win10"?"disk-os-win10.48489358.webp":modern?"disk-os-win11.4aee0d0a.webp":"disk-os.1f1c9bad.webp"));
     await expect(disk.getByRole("meter")).toHaveAttribute("aria-valuenow","25");
     await expect(disk.getByRole("meter")).toHaveAttribute("title",/not physical disk capacity/);
     await expect(disk).toContainText("3.0 KB free of 4.0 KB");
     await expect(optical).toBeDisabled();
     await expect(optical.getByRole("meter")).toHaveCount(0);
-    await expect(optical.locator("img")).toHaveAttribute("src","/assets/images/"+(theme==="win10"?"disk-cd-win10.f9648f3c.webp":"disk-cd-win11.84d9e496.webp"));
+    await expect(optical.locator("img")).toHaveAttribute("src","/assets/images/"+(theme==="win10"?"disk-cd-win10.f9648f3c.webp":modern?"disk-cd-win11.84d9e496.webp":"disk-cd.4027c51c.webp"));
+    if(theme.startsWith("aero-")||theme==="basic-1"){
+      await expect(disk.getByRole("meter")).toHaveCSS("border-top-left-radius","3px");
+      await expect(disk.getByRole("meter")).toHaveCSS("background-color","rgb(255, 255, 255)");
+    }else if(theme.startsWith("basic-")){
+      await expect(disk.getByRole("meter")).toHaveCSS("height","16px");
+      await expect(disk.getByRole("meter")).toHaveCSS("border-top-left-radius","0px");
+    }
     await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
     await expect(toolbar.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
     await expect(win.locator(".explorer-content")).not.toHaveAttribute("data-windows-os-drop-directory",/.+/);

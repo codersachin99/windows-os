@@ -1,3 +1,27 @@
+## 13 December 2026 — Win7 variant overview rollout and combined CI
+
+Previous focused CI 49069216169 on 4000bb5 completed SUCCESS
+(job 150938624739); optional visual capture skipped. Modern/classic
+navigation and modern overview commits after 4000bb5 require verification.
+
+Enabled mounted Computer overview for Aero 1–4 and Basic 1–4 at
+c8dd9c5. Win7-family default registry artwork, real Guest disk groups,
+quota and virtual-root write guards reuse the shared model. Aero and
+Basic 1 use pinned .win7 collapse/meter paint (identical relevant
+declarations to Vista); Basic 2–4 use the original classic 16px
+meter and flat fill, with provisional currentColor adaptation.
+Extended real browser overview regression to all eight variants;
+updated Win10 toolbar assertions for grouped lists and root write
+protection while preserving writable Documents behavior.
+Canonical Win7/base rollout deferred: old migration tests and app
+save dialogs assume writable "/" root. Audit and move those fixtures
+to actual mounted Guest folders before enabling canonical Win7.
+Request one focused exact-head CI for accumulated work. Full suite
+and paired visual evidence remain outstanding. Explorer stays first.
+Main, legacy pin and releases unchanged.
+
+---
+
 ## 13 December 2026 — User priority: Explorer across all themes
 
 Suspend nonessential WordPad ribbon work; resume only after Explorer

@@ -52,7 +52,7 @@ async function expectMenuSourceSkin(win:Locator,page:Page){
   await details.hover();
   await expect(details).toHaveCSS("background-color","rgb(144, 200, 246)");
   await details.click();
-  await expect(win.locator(".explorer-list")).toHaveClass(/has-details/);
+  await expect.poll(()=>win.locator(".explorer-list").evaluateAll(lists=>lists.length>0&&lists.every(list=>list.classList.contains("has-details")))).toBe(true);
   await expect(popup).toHaveCount(0);
   await view.click();
   await expect(popup.getByRole("menuitemradio",{name:"Details"}))
@@ -73,6 +73,8 @@ test("Win10 Computer has original Organize / icon View toolbar and functional ch
   const computer=await openExplorer(page,"computer");
   await expect(computer.locator(".explorer-stage")).toHaveClass(/is-source-win10/);
   await expectMenuSourceSkin(computer,page);
+  await expect(computer.getByRole("button",{name:"New folder"})).toHaveCount(0);
+  await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await expect(computer.getByRole("button",{name:"New folder"})).toBeEnabled();
 });
 
