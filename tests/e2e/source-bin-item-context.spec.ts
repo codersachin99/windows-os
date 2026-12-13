@@ -4,6 +4,7 @@ async function makeDeletedFolder(page:Page,theme:"win7"|"winxp"|"win11"){
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const computer=page.locator('[data-test-window="computer"]');
+  await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await computer.getByRole("button",{name:"New folder"}).click();
   const dialog=computer.getByRole("dialog",{name:"New folder"});
   await dialog.getByRole("textbox",{name:"New folder name"})
@@ -33,7 +34,9 @@ test("source Bin context has exactly Restore, Delete and disabled Properties",as
   await menu.getByRole("menuitem",{name:"Restore"}).click();
   await expect(recycled).toHaveCount(0);
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
-  await expect(page.locator('[data-test-window="computer"]')
+  const restoredComputer=page.locator('[data-test-window="computer"]');
+  await restoredComputer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await expect(restoredComputer
     .locator('[data-test-explorer-item="Bin Source Context win7"]')).toBeVisible();
 });
 test("source Bin item Delete uses real permanent-confirmation lifecycle",async({page})=>{

@@ -5,7 +5,7 @@ test("ordinary Computer search uses original static Search Results in scoped dis
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer=page.locator('[data-test-window="computer"]');
-  await explorer.getByRole("button",{name:"System (C:)",exact:true}).click();
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"System (C:)",exact:true}).click();
   await expect(explorer.getByRole("navigation",{name:"Folder path"})
     .getByRole("button",{name:"System (C:)",exact:true})).toBeVisible();
   await explorer.getByRole("searchbox",{name:"Search files"}).fill("Program");

@@ -31,14 +31,14 @@ test("Win7 Computer uses source View popup with eight modes and 0-7 slider", asy
   await expect(popup.getByRole("menuitemradio",{name:"Tiles"}))
     .toHaveAttribute("aria-checked","true");
   await popup.getByRole("menuitemradio",{name:"Extra large icons"}).click();
-  await expect(computer.locator(".explorer-list")).toHaveClass(/is-extra/);
+  await expect.poll(()=>computer.locator(".explorer-list").evaluateAll(lists=>lists.length>0&&lists.every(list=>list.classList.contains("is-extra")))).toBe(true);
   await expect(view.locator("img")).toHaveAttribute("src",/view-xl-icons\.98501d90\.webp$/);
   await expect(popup).toHaveCount(0);
   await view.click();
   await expect(slider).toHaveValue("0");
   await slider.press("End");
   await expect(slider).toHaveValue("7");
-  await expect(computer.locator(".explorer-list")).toHaveClass(/has-content/);
+  await expect.poll(()=>computer.locator(".explorer-list").evaluateAll(lists=>lists.length>0&&lists.every(list=>list.classList.contains("has-content")))).toBe(true);
   await page.keyboard.press("Escape");
   await expect(popup).toHaveCount(0);
   await expect(view).toBeFocused();

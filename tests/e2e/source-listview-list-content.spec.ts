@@ -6,6 +6,7 @@ async function openComputer(page:Page){
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const win=page.locator('[data-test-window="computer"]');
   await expect(win).toBeVisible();
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   return win;
 }
 async function setSourceView(win:ReturnType<Page["locator"]>,name:"List"|"Content"){
@@ -35,7 +36,7 @@ test("pinned source 00d7 List and 27b9 Content use shared layouts and live VFS e
   await expect(info.locator(".listview__item-extra").first()).toContainText("/");
   await expect(item).toHaveClass(/is-selected/);
   await item.dblclick();
-  await expect(win.getByRole("textbox",{name:"Folder address"})).toHaveValue("/SourceContentProbe");
+  await expect(win.getByRole("textbox",{name:"Folder address"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents/SourceContentProbe");
 });
 
 test("pinned Computer Content file extras use source date/type/size order",async({page})=>{
@@ -61,7 +62,7 @@ test("pinned Computer Content file extras use source date/type/size order",async
 
 test("source search Content location resolves actual mounted C: rather than internal Guest URI",async({page})=>{
   const win=await openComputer(page);
-  await win.getByRole("button",{name:"System (C:)",exact:true}).click();
+  await win.locator(".explorer-navigation").getByRole("button",{name:"System (C:)",exact:true}).click();
   await win.locator('input[aria-label="Upload files"]').setInputFiles({
     name:"SourceLocationCheck.txt",mimeType:"text/plain",buffer:Buffer.from("location")
   });

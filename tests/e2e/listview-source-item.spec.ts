@@ -6,6 +6,7 @@ test("source listview-item 0616 preserves item type/key, active selection and sa
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const win=page.locator('[data-test-window="computer"]');
   await expect(win).toBeVisible();
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await win.getByRole("button",{name:"New folder"}).click();
   const prompt=win.getByRole("dialog",{name:"New folder"});
   await prompt.getByRole("textbox",{name:"New folder name"}).fill("SourceListItem");
@@ -25,5 +26,5 @@ test("source listview-item 0616 preserves item type/key, active selection and sa
   await expect(item.locator(".explorer-search-mark")).toHaveCount(1);
   await search.fill("");
   await item.dblclick();
-  await expect(win.getByRole("textbox",{name:"Folder address"})).toHaveValue("/SourceListItem");
+  await expect(win.getByRole("textbox",{name:"Folder address"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents/SourceListItem");
 });

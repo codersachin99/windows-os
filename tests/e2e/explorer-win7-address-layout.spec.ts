@@ -19,7 +19,7 @@ test("source Win7 Computer addressbar has only 2 history buttons and no Up", asy
   await expect(address.getByRole("button",{name:"Up",exact:true})).toHaveCount(0);
   // Do not remove the underlying parent navigation: original Computer
   // exposes the hierarchy through clickable addressbar breadcrumbs.
-  await explorer.getByRole("button",{name:"System (C:)",exact:true}).click();
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"System (C:)",exact:true}).click();
   await expect(address.getByRole("button",{name:"Up",exact:true})).toHaveCount(0);
   await expect(history.getByRole("button",{name:"Back"})).toBeEnabled();
   await explorer.getByRole("navigation",{name:"Folder path"})

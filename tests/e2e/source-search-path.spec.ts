@@ -5,6 +5,7 @@ test("source Find file-kind search opens Computer through shell:search and retur
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const original=page.locator('[data-test-window="computer"]').first();
+  await original.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await original.getByRole("button",{name:"New folder"}).click();
   const folder=original.getByRole("dialog",{name:"New folder"});
   await folder.getByRole("textbox",{name:"New folder name"}).fill("SourcePathKindCheck");

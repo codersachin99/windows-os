@@ -26,6 +26,9 @@ test("Bin shares source-provided trashPath with Computer and restores files with
   await note.getByRole("button", { name: "File", exact: true }).click();
   await note.getByRole("button", { name: /^Save Alt/ }).click();
   const save = note.locator('[data-test-file-dialog="save"]');
+  for(const folder of ["source","system","disk-1"])
+    await save.getByRole("button",{name:"Folder "+folder,exact:true}).click();
+  await expect(save.getByRole("textbox",{name:"Current folder"})).toHaveValue("/source/system/disk-1");
   await save.getByRole("textbox", { name: "File name:" }).fill("recoverable");
   await save.getByRole("button", { name: "Save", exact: true }).click();
   await expect(save).toHaveCount(0);
@@ -33,6 +36,7 @@ test("Bin shares source-provided trashPath with Computer and restores files with
 
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer = page.locator('[data-test-window="computer"]');
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"System (C:)",exact:true}).click();
   const item = explorer.locator('[data-test-explorer-item="recoverable.txt"]');
   await expect(item).toBeVisible();
   await item.click();
@@ -55,7 +59,9 @@ test("Bin shares source-provided trashPath with Computer and restores files with
   await page.reload();
   await page.locator('[data-test-avatar="win7"]').click({ timeout: 12000 });
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
-  await expect(page.locator('[data-test-window="computer"] [data-test-explorer-item="recoverable.txt"]')).toBeVisible();
+  const reopened=page.locator('[data-test-window="computer"]');
+  await reopened.locator(".explorer-navigation").getByRole("button",{name:"System (C:)",exact:true}).click();
+  await expect(reopened.locator('[data-test-explorer-item="recoverable.txt"]')).toBeVisible();
 });
 
 test("first Guest login creates the actual source drive0 and Recycle Bin paths", async ({ page }) => {

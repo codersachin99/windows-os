@@ -71,13 +71,10 @@ for(const theme of ["win7","winxp"] as const){
 }
 
 test("virtual Computer root never offers an unbacked Desktop shortcut",async({page})=>{
+  // Seed a real older adapter-root entry rather than writing to the mounted Computer overview.
+  await page.addInitScript(()=>localStorage.setItem("windows-os:vfs:guest:v1",JSON.stringify({version:1,entries:[{uri:"/Virtual Root Guard.txt",type:"file",content:"root",mtime:1}]})));
   const window=await explorer(page,"win7","computer");
-  // Computer '/' can display a file, but it is a virtual shell root,
-  // not a path under /EXTERNAL/computer. Creating a path shortcut here
-  // must remain unavailable rather than emitting an unsafe host path.
-  await window.locator('input[type="file"][aria-label="Upload files"]').setInputFiles({
-    name:"Virtual Root Guard.txt",mimeType:"text/plain",buffer:Buffer.from("root")
-  });
+  await window.locator(".explorer-navigation").getByRole("button",{name:"Earlier saved files",exact:true}).click();
   const item=window.locator('[data-test-explorer-item="Virtual Root Guard.txt"]');
   await expect(item).toBeVisible();
   await item.click({button:"right"});
@@ -137,6 +134,7 @@ test("Computer file context focuses Open, opens Send to child, and Escape focuse
 
 test("Recycle Bin item right-click navigation skips disabled Properties and restores row",async({page})=>{
   const computer=await explorer(page,"win7","computer");
+  await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await computer.getByRole("button",{name:"New folder"}).click();
   const create=computer.getByRole("dialog",{name:"New folder"});
   await create.getByRole("textbox",{name:"New folder name"}).fill("Keyboard Bin Folder");

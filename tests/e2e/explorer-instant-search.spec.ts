@@ -8,6 +8,8 @@ test("Win7 source search types directly into scoped results without Find button"
   const search=explorer.getByRole("searchbox",{name:"Search files"});
   await expect(explorer.getByRole("button",{name:"Find files"})).toHaveCount(0);
   await expect(search).toHaveAttribute("placeholder","Search Computer");
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await expect(search).toHaveAttribute("placeholder","Search Documents");
   await explorer.getByRole("button",{name:"New folder"}).click();
   const dialog=explorer.getByRole("dialog",{name:"New folder"});
   await dialog.getByRole("textbox",{name:"New folder name"}).fill("InstantSearchProbe");
@@ -16,12 +18,12 @@ test("Win7 source search types directly into scoped results without Find button"
   await search.fill("InstantSearchProbe");
   await expect(explorer.getByText("1 found",{exact:true})).toBeVisible();
   await expect(explorer.getByRole("navigation",{name:"Folder path"})
-    .getByText("Search Results in Computer",{exact:true})).toBeVisible();
+    .getByText("Search Results in Documents",{exact:true})).toBeVisible();
   await expect(explorer.locator('[data-test-explorer-item="InstantSearchProbe"]')).toBeVisible();
   await search.fill("");
   await expect(explorer.getByText("1 found",{exact:true})).toHaveCount(0);
   await expect(explorer.getByRole("navigation",{name:"Folder path"})
-    .getByRole("button",{name:"Computer",exact:true})).toBeVisible();
+    .getByRole("button",{name:"Documents",exact:true})).toBeVisible();
   await expect(explorer.locator('[data-test-explorer-item="InstantSearchProbe"]')).toBeVisible();
 });
 
@@ -30,7 +32,7 @@ test("Win7 source instant search debounces typing and follows current folder sco
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer=page.locator('[data-test-window="computer"]');
-  await explorer.getByRole("button",{name:"System (C:)",exact:true}).click();
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"System (C:)",exact:true}).click();
   const search=explorer.getByRole("searchbox",{name:"Search files"});
   await expect(search).toHaveAttribute("placeholder","Search System (C:)");
   await search.fill("usr");

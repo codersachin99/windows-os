@@ -11,6 +11,7 @@ async function makeRecycledTree(page:Page,theme:"win7"|"winxp"|"win11"){
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const computer=page.locator('[data-test-window="computer"]');
+  await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await expect(computer).toBeVisible();
   async function createFolder(folder:string){
     await computer.getByRole("button",{name:"New folder"}).click();
@@ -63,6 +64,7 @@ for(const theme of ["win7","winxp","win11"] as const){
     await bin.getByRole("button",{name:/^Close /}).click();
     await page.locator('[data-test-desktop-icon="computer"]').dblclick();
     const computer=page.locator('[data-test-window="computer"]');
+  await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
     const restored=computer.locator('[data-test-explorer-item="Source Locked Bin Folder"]');
     await expect(restored).toBeVisible();
     await restored.dblclick();

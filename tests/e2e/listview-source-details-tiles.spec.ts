@@ -6,6 +6,7 @@ async function openComputer(page:Page){
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const win=page.locator('[data-test-window="computer"]');
   await expect(win).toBeVisible();
+  await win.locator(".explorer-navigation").getByRole("button",{name:"System (C:)",exact:true}).click();
   return win;
 }
 async function setView(win:ReturnType<Page["locator"]>,value:"Details"|"Tiles"){
@@ -27,7 +28,7 @@ test("source listview-tiles inherits file row with actual source extra and navig
   await row.click();
   await expect(row).toHaveClass(/is-selected/);
   await row.dblclick();
-  await expect(win.getByRole("textbox",{name:"Folder address"})).toHaveValue("/TilesLegacy");
+  await expect(win.getByRole("textbox",{name:"Folder address"})).toHaveValue("/EXTERNAL/computer/drive0/TilesLegacy");
 });
 test("source Details and Tiles share extra component while preserving selection and file operations",async({page})=>{
   const win=await openComputer(page);

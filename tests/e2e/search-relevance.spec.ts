@@ -5,6 +5,7 @@ test("pinned Computer relevance order, token boundary and filename highlight", a
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer=page.locator('[data-test-window="computer"]');
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   const create=async (name:string)=>{
     await explorer.getByRole("button",{name:"New folder"}).click();
     const dialog=explorer.getByRole("dialog",{name:"New folder"});

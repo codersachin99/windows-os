@@ -5,6 +5,7 @@ test("Computer search index revalidates results after Guest folder creation", as
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer=page.locator('[data-test-window="computer"]');
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
 
   await explorer.getByRole("searchbox",{name:"Search files"}).fill("IndexRefreshProbe");
   await expect(explorer.getByText("0 found",{exact:true})).toBeVisible();
