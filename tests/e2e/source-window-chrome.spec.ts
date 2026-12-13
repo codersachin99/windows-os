@@ -4450,3 +4450,34 @@ for(const theme of ["win7","basic-1","win10","win11","win11dark"] as const){
     await expect(documents).not.toHaveAttribute("aria-current","location");
   });
 }
+
+
+for(const theme of ["win31","win95","win98","win2k"] as const){
+  test(theme+" Explorer navigation uses classic source artwork and real folders",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const nav=page.locator('[data-test-window="computer"] .explorer-navigation');
+    await expect(nav).toBeVisible();
+    const is31=theme==="win31";
+    const docs=is31?"folder-docs-win31.c67d23c2.webp":"folder-docs-win2k.45d68887.webp";
+    const downloads=is31?"folder-win31.b89c5077.webp":theme==="win2k"?"folder-win2k.6bea372b.webp":"folder-win95.dde31877.webp";
+    const icons={Desktop:is31?"desktop-win31.6a532fb7.webp":"desktop-win2k.fc71d2d0.webp",Documents:docs,Downloads:downloads,Music:docs,Pictures:docs,Videos:docs};
+    for(const [label,file] of Object.entries(icons)){
+      const img=nav.getByRole("button",{name:label,exact:true}).locator("img");
+      await expect(img).toHaveAttribute("src","/assets/images/"+file);
+      await expect.poll(()=>img.evaluate(node=>(node as HTMLImageElement).complete&&(node as HTMLImageElement).naturalWidth>0)).toBe(true);
+    }
+    const disk=nav.getByRole("button",{name:/\(C:\)/}).locator("img");
+    await expect(disk).toHaveAttribute("src","/assets/images/"+(is31?"disk-data-win31.ceda1377.webp":"disk-os-win2k.95d46e4b.webp"));
+    await expect.poll(()=>disk.evaluate(node=>(node as HTMLImageElement).complete&&(node as HTMLImageElement).naturalWidth>0)).toBe(true);
+    const downloadsButton=nav.getByRole("button",{name:"Downloads",exact:true});
+    const documentsButton=nav.getByRole("button",{name:"Documents",exact:true});
+    await downloadsButton.click();
+    await expect(downloadsButton).toHaveAttribute("aria-current","location");
+    await documentsButton.click();
+    await expect(documentsButton).toHaveAttribute("aria-current","location");
+    await expect(downloadsButton).not.toHaveAttribute("aria-current","location");
+  });
+}

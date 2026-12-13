@@ -62,3 +62,18 @@ historical Win31/95/98/2000 navigation overrides, then shared
 Computer overview, collapsible navigation, toolbar and address
 layout. No full visual parity claim. Explorer-first priority,
 main, frozen source and releases unchanged.
+
+## Classic navigation artwork checkpoint
+Fourteen referenced classic image blobs match the frozen source inventory
+(6113c2d), including three generic folder images that may already be
+present. Explicit Win31, Win95 and Win2k registry aliases are now mapped
+in the scoped Explorer resolver (f5b6d53). Win98 uses the existing Win95
+shell-family adapter; the exact original theme alias is not yet traced.
+Tests cover every mapped library and disk variant and real desktop/mobile
+Explorer navigation for all four themes. Prior combined CI 49069216169
+on 4000bb5 was still running at inspection, so these tests remain unrun.
+Do not overlap CI; inspect that result before verifying accumulated head.
+Next audit and migrate shared Computer overview and collapsible navigation,
+including actual mounted disk data, toolbar and address behavior. Theme
+paint and paired source screenshots are outstanding. No full parity claim.
+Explorer-first priority, source lock, main and releases unchanged.
