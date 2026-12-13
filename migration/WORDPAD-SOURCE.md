@@ -856,3 +856,37 @@ Next check resize styling CI, then audit actual ribbon
 artwork and layout, continue palette recovery and paired
 visual comparison. Main, pinned reference, draft PR
 and releases unchanged.
+
+
+## Verified resize marks and original large Insert controls
+
+CI 48934643391 on 562d969 (job 150504904462) completed
+SUCCESS: 957 unit tests across 189 files, 318 desktop/mobile
+Chromium tests passed, four skipped; all non-browser gates
+passed. Original normal and adaptive tiny-image resize mark
+and hit-target acceptance is verified. Visual capture skipped.
+
+Frozen WordPad render 23940–24488 (blob
+1d78f0f5b37b2f6b47b494a8f9c371126c6ac2f8) explicitly sets
+font family width 128px, font size width 48px and horizontal
+Insert group with two size:large items, photo and
+ribbon-datetime, with visible labels. Ported fixed combo
+widths, horizontal Picture and Date and time controls, and
+separate artwork/label layout using the existing original
+artwork resolver. Preserved existing insertion callbacks,
+selection retention, accessible names and disabled semantics.
+The 32px artwork box, 64px minimum height and native select
+styling are provisional React layout decisions, not verified
+source CSS values. Exact large-item CSS/asset paths and
+paragraph list/line-height icon artwork remain unresolved;
+textual glyph fallback remains where artwork is unavailable.
+Extended the existing font inventory browser regression to
+assert exact combo widths, horizontal nonoverlap, large
+artwork box, visible labels and callback-disabled state.
+Existing shell picture/date-time action tests remain intact.
+Request one focused exact-head CI after previous success.
+Next inspect CI and repair observed regressions, locate
+shared ribbon CSS and original paragraph/menu artwork,
+continue palette module 2299 recovery and paired visual
+acceptance. Main, frozen reference, draft PR and releases
+unchanged.
