@@ -1,3 +1,34 @@
+## 13 December 2026 — Base/Win8 overview and canonical Win7 preparation
+
+Base, Win8 and Win8.1 enabled in shared overview model at c8f12e4.
+Actual mounted Guest disk rows, groups, capacity, optical stub and
+root write guards reuse the earlier implementation. Win8/8.1 use
+pinned theme-win8-scss.js #039 collapse title, source hover and
+#e6e6e6/#acacac progress track. Fill remains provisional.
+Base inherits Win7 gradient meter paint. Added six desktop/mobile
+overview scenarios and adjusted Win8 toolbar assertions for grouped
+lists and non-writable Computer root.
+
+Canonical Win7 still intentionally deferred. Audit found VirtualFileDialog
+defaults to "/", Notepad explicitly uses "/" for Open and its unsaved
+Save As location, and older tests expect persisted files at that root.
+Simply changing default Computer would make those files harder to
+discover. No persisted user files moved or deleted. First fixture batch
+e35deeb migrates ten test files (atomic import, drag, Organize, Bin,
+context, selection/rename, breadcrumb/history) to mounted Documents
+and adjusts exact URI assertions. Next audit app dialog source defaults,
+provide a safe route for preexisting adapter-root files without data loss,
+migrate remaining clipboard/save/search/other fixtures, and enable
+canonical Win7 only after those dependencies are addressed. Do not use
+synthetic disks or silently change expected file-operation semantics.
+
+Prior CI 49070237402 on 81a2d22 is in_progress at inspection; this slice
+is outside that run. No overlapping CI requested.
+Explorer remains first; paired visual evidence and runtime checks for
+this slice are pending. Main, source pin and releases unchanged.
+
+---
+
 ## 13 December 2026 — Win7 variant overview rollout and combined CI
 
 Previous focused CI 49069216169 on 4000bb5 completed SUCCESS
