@@ -4550,3 +4550,45 @@ for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero
     await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
   });
 }
+
+
+for(const [theme,accent] of [["winxp","#3d95ff"],["winxpE","#70b1eb"],["winxpG","#c6d2a2"],["winxpN","#70b1eb"],["winxpR","#70b1eb"],["winxpS","#cdcdcd"],["winxpZ","#747474"]] as const){
+  test(theme+" Computer retains XP disk artwork, collapse paint and text-only capacity",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    await page.addInitScript(()=>Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>({quota:4096,usage:1024})}));
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const win=page.locator('[data-test-window="computer"]');
+    const stage=win.locator("[data-test-explorer]");
+    const disk=win.locator('[data-test-computer-mounted-disk="/EXTERNAL/computer/drive0"]');
+    const group=win.locator('[data-test-vista-disk-group="Hard Disk Drives"]').getByRole("button",{name:/Hard Disk Drives/});
+    const optical=win.locator("[data-test-computer-optical-device]");
+    await expect(stage).toHaveAttribute("data-source-computer-overview","");
+    await expect(disk).toHaveAttribute("aria-label","System (C:)");
+    await expect(disk.locator("img")).toHaveAttribute("src","/assets/images/disk-os-winxp.e3c2a016.webp");
+    await expect(disk).toContainText("3.0 KB free of 4.0 KB");
+    await expect(disk.locator(".explorer-vista-disk-meter")).toHaveCSS("display","none");
+    await expect(group).toHaveCSS("font-weight","700");
+    await expect(stage).toHaveCSS("--xp-computer-collapse-title",accent);
+    expect(await group.evaluate(el=>getComputedStyle(el,"::after").height)).toBe("2px");
+    await expect(optical).toBeDisabled();
+    await expect(optical.locator("img")).toHaveAttribute("src","/assets/images/disk-cd-winxp.83ac2166.webp");
+    await expect(win.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
+    await expect(win.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+    await group.click();
+    await expect(disk).not.toBeVisible();
+    await expect(optical).toBeVisible();
+    await group.click();
+    await expect(disk).toBeVisible();
+    await win.getByRole("combobox",{name:"Explorer view"}).selectOption("details");
+    await expect(win.locator(".explorer-columns")).toContainText("Free space");
+    await expect(disk).toContainText("4.0 KB");
+    await expect(disk).toContainText("3.0 KB");
+    await disk.dblclick();
+    await expect(win.locator('[data-test-explorer-item="Users"]')).toBeVisible();
+    await expect(win.getByRole("button",{name:"New folder",exact:true})).toBeVisible();
+    await win.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).click();
+    await expect(disk).toBeVisible();
+  });
+}

@@ -37,12 +37,13 @@ test("other migration theme retains functional Up while Win7 hides it", async ({
   const up=address.getByRole("button",{name:"Up",exact:true});
   await expect(up).toBeVisible();
   await expect(explorer.getByRole("navigation",{name:"Folder history"})).toHaveCount(0);
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await explorer.getByRole("button",{name:"New folder"}).click();
   const prompt=explorer.getByRole("dialog",{name:"New folder"});
   await prompt.getByRole("textbox",{name:"New folder name"}).fill("UpCompatibilityProbe");
   await prompt.getByRole("button",{name:"OK"}).click();
   await explorer.locator('[data-test-explorer-item="UpCompatibilityProbe"]').dblclick();
-  await expect(explorer.getByRole("textbox",{name:"Folder address"})).toHaveValue("/UpCompatibilityProbe");
+  await expect(explorer.getByRole("textbox",{name:"Folder address"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents/UpCompatibilityProbe");
   await up.click();
-  await expect(explorer.getByRole("textbox",{name:"Folder address"})).toHaveValue("Computer");
+  await expect(explorer.getByRole("textbox",{name:"Folder address"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents");
 });

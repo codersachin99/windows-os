@@ -37,6 +37,7 @@ test("original child Search Dialog searches parent Computer without another wind
 
 test("original Search Companion sidebar replaces navigation and searches same Computer", async ({ page }) => {
   const explorer = await desktop(page, "winxp");
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await newFolder(explorer, "CompanionOnlyTarget");
   await explorer.getByRole("button", { name: "Search Companion" }).click();
   const companion = explorer.locator('[data-test-search-companion]');

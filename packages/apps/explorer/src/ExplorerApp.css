@@ -1343,3 +1343,20 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
  * the existing modern track geometry; the fill remains provisional. */
 .windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading{color:#039}
 .windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading:hover{background:rgba(146,200,253,.2);box-shadow:0 0 0 1px #8acfff}
+
+/* Frozen theme-winxp-scss.js 758–789, 2888–2898 and each XP palette's
+ * --collapse-title. Computer hides the graphical meter but retains capacity
+ * text. Keep the actual disk metadata and the existing XP folder paint. */
+.windows-desktop[data-theme="winxp"] .explorer-stage.is-source-modern-overview { --xp-computer-collapse-title:#3d95ff; }
+.windows-desktop[data-theme="winxpE"] .explorer-stage.is-source-modern-overview { --xp-computer-collapse-title:#70b1eb; }
+.windows-desktop[data-theme="winxpG"] .explorer-stage.is-source-modern-overview { --xp-computer-collapse-title:#c6d2a2; }
+.windows-desktop[data-theme="winxpN"] .explorer-stage.is-source-modern-overview { --xp-computer-collapse-title:#70b1eb; }
+.windows-desktop[data-theme="winxpR"] .explorer-stage.is-source-modern-overview { --xp-computer-collapse-title:#70b1eb; }
+.windows-desktop[data-theme="winxpS"] .explorer-stage.is-source-modern-overview { --xp-computer-collapse-title:#cdcdcd; }
+.windows-desktop[data-theme="winxpZ"] .explorer-stage.is-source-modern-overview { --xp-computer-collapse-title:#747474; }
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading{position:relative;font-weight:bold;color:inherit;border-color:transparent;background:none;box-shadow:none}
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading:hover{background:none;box-shadow:none}
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading::after{position:absolute;bottom:0;inset-inline-start:0;width:min(350px,100%);height:2px;flex:none;border:0;opacity:1;background:linear-gradient(to right,var(--xp-computer-collapse-title),rgba(255,255,255,0))}
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-stage.is-source-modern-overview:dir(rtl) .explorer-vista-disk-group-heading::after{background:linear-gradient(to left,var(--xp-computer-collapse-title),rgba(255,255,255,0))}
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-body{padding:4px}
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter{display:none}

@@ -68,5 +68,5 @@ test("other migrated themes retain prior functional select during separate sourc
   await expect(select).toBeVisible();
   await expect(computer.getByRole("button",{name:"View",exact:true})).toHaveCount(0);
   await select.selectOption("tiles");
-  await expect(computer.locator(".explorer-list")).toHaveClass(/has-tiles/);
+  await expect.poll(()=>computer.locator(".explorer-list").evaluateAll(lists=>lists.length>0&&lists.every(list=>list.classList.contains("has-tiles")))).toBe(true);
 });

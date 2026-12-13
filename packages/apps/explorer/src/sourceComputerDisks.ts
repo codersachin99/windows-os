@@ -8,7 +8,8 @@ import {sourceSizeFromBytes,sourceDriveIconKey,type LegacyPathConfig,type FileEn
 /** Scope the overview rollout independently of the theme's address bar. */
 export function sourceComputerOverviewTheme(theme:string):boolean{
   return ["win7","winvista","win10","win11","win11dark","base","win8","win81",
-    "aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4"].includes(theme);
+    "aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4",
+    "winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ"].includes(theme);
 }
 export function sourceMountedComputerDisk(
   theme:string,

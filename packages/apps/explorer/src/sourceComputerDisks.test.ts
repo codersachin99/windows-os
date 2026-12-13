@@ -48,7 +48,8 @@ it("limits the overview rollout and resolves modern disk artwork without inventi
   }
   expect(sourceComputerOverviewTheme("winvista")).toBe(true);
   expect(sourceComputerOverviewTheme("win7")).toBe(true);
-  expect(sourceComputerOverviewTheme("winxp")).toBe(false);
+  expect(sourceComputerOverviewTheme("winxp")).toBe(true);
+  expect(sourceComputerOverviewTheme("win31")).toBe(false);
 });
 
 
@@ -69,6 +70,16 @@ it("enables Base and both Win8 variants with exact inherited mounted disk artwor
     expect(sourceComputerOverviewTheme(theme)).toBe(true);
     expect(sourceMountedComputerDisk(theme,entry,config)).toMatchObject({
       label:"System (C:)",src:"/assets/images/disk-os.1f1c9bad.webp",exactSourceArtwork:true,capacity:null
+    });
+  }
+});
+
+
+it("uses the original XP disk artwork across all seven variants",()=>{
+  for(const theme of ["winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ"]){
+    expect(sourceComputerOverviewTheme(theme)).toBe(true);
+    expect(sourceMountedComputerDisk(theme,entry,{root,drives:[{letter:"C",path:"drive0",label:"System",size:1000,used:250}]})).toMatchObject({
+      src:"/assets/images/disk-os-winxp.e3c2a016.webp",exactSourceArtwork:true,capacity:{percent:25}
     });
   }
 });
