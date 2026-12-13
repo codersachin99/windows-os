@@ -721,8 +721,8 @@ export const sourceVistaExplorerMenuArtwork=Object.freeze({
   "text-s":"/assets/images/text-s.3a41b2f4.webp",
   "bin":"/assets/images/bin.7193a1d7.webp"
 });
-/** Pinned icons.registry.json default keys inherited by Vista. Keep these
- * separate from the eleven actual themes.winvista overrides. */
+/** Pinned icons.registry.json default navigation keys. Keep inherited
+ * artwork separate from actual theme override registries. */
 export const sourceDefaultNavigationArtwork=Object.freeze({
   "desktop": "/assets/images/desktop.96562ad8.webp",
   "favorite": "/assets/images/favorites.dd995bcb.webp",
@@ -751,6 +751,7 @@ const sourceInheritedExplorerThemes=new Set([
   "basic-1","basic-2","basic-3","basic-4","win8","win81","winvista"
 ]);
 export function sourceExplorerNavigationArtwork(theme:string,key:string):string|null{
+  if(!Object.prototype.hasOwnProperty.call(sourceDefaultNavigationArtwork,key))return null;
   // Frozen Win10/11 library overrides intentionally reuse the generic folder.
   if(["win10","win11","win11dark"].includes(theme)&&
     ["folder-music","folder-pics","folder-videos"].includes(key))

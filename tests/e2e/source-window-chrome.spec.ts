@@ -4403,3 +4403,47 @@ test("WordPad source paper geometry fills short documents and scrolls long docum
   await expect.poll(async()=>{const m=await measure();return m.scrollHeight-m.clientHeight;}).toBeGreaterThan(300);
   await expect(editor).toContainText("Paragraph 79");
 });
+
+
+for(const theme of ["win7","basic-1","win10","win11"] as const){
+  test(theme+" Explorer navigation uses frozen inherited and theme-specific library artwork",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const nav=page.locator('[data-test-window="computer"] .explorer-navigation');
+    await expect(nav).toBeVisible();
+    const inherited=theme==="win7"||theme==="basic-1";
+    const generic=theme==="win10"?"folder-win10.294665f0.webp":"folder-win11.49360b7d.webp";
+    const icons:Record<string,string>={
+      Desktop:"desktop.96562ad8.webp",
+      Music:inherited?"folder-music.13dae089.webp":generic,
+      Pictures:inherited?"folder-pics.eb5e2e2d.webp":generic,
+      Videos:inherited?"folder-videos.000240aa.webp":generic
+    };
+    if(inherited){
+      icons.Documents="folder-docs.8b560e2f.webp";
+      icons.Downloads="folder-downloads.330f8485.webp";
+    }else if(theme==="win11"){
+      icons.Documents="folder-docs-win11.18b5729b.webp";
+      icons.Downloads="folder-downloads-win11.f675795b.webp";
+    }
+    for(const [label,file] of Object.entries(icons)){
+      const button=nav.getByRole("button",{name:label,exact:true});
+      const image=button.locator("img");
+      await expect(image).toHaveAttribute("src","/assets/images/"+file);
+      await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).complete&&(node as HTMLImageElement).naturalWidth>0)).toBe(true);
+    }
+    if(inherited||theme==="win11"){
+      const disk=nav.getByRole("button",{name:/\(C:\)/});
+      await expect(disk.locator("img")).toHaveAttribute("src","/assets/images/"+(inherited?"disk-os.1f1c9bad.webp":"disk-os-win11.4aee0d0a.webp"));
+    }
+    const documents=nav.getByRole("button",{name:"Documents",exact:true});
+    await documents.click();
+    await expect(documents).toHaveAttribute("aria-current","location");
+    const music=nav.getByRole("button",{name:"Music",exact:true});
+    await music.click();
+    await expect(music).toHaveAttribute("aria-current","location");
+    await expect(documents).not.toHaveAttribute("aria-current","location");
+  });
+}

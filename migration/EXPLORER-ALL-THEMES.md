@@ -1,0 +1,48 @@
+# Explorer — all-theme source parity
+
+Priority changed by user on 13 December 2026. Explorer/Computer and
+the Recycle Bin share the original Computer implementation; do not
+finish independent applications before addressing these shell surfaces.
+
+## Immutable source
+legacy-win7@26b9f0ce7a1665dee89a7c81824bec09e2c75776
+- src/modules/apps/computer.js (aa24d001770ffb3dc20e98486980385772eccd60)
+- src/config/icons.registry.json (21db2d896ba9c1477f67239795c0991f0df7fbc7)
+- src/styles/apps/computer.css and shared ListView styles
+- Actual theme SCSS modules, not one uniform Win7 appearance.
+
+## Audit findings and next implementation sequence
+The frozen Computer module shares its navigation, file operations,
+toolbar, item view and address/search behavior. Current React retains
+many Vista-only or Win7-only gates. Do not assume every visual theme
+is complete merely because it launches Explorer. All families require
+source comparison, with source-defined differences preserved.
+
+| Family | Next verification focus |
+| --- | --- |
+| Win7 / Base / Aero 1–4 / Basic 1–4 | Inherited navigation artwork, common Details/Tiles, Computer overview, original toolbar and search |
+| Vista | Preserve existing tested behavior; verify paired original visuals and any shared changes |
+| Win31 / Win95 / Win98 / Win2k | Original disk/library overrides, classic controls, companion/search and list paint |
+| XP variants / Whistler / Longhorn | Original icon registry inheritance, source-specific side pane, address/search and selection |
+| Win8 / 8.1 | Inherited artwork, original toolbar and view menu |
+| Win10 / Win11 / Win11 dark | Restore missing explicit disk/library icon overrides, original command/toolbar layout, dark paint |
+| macOS / ChromeOS / Ubuntu / Kubuntu / Aero Noir / Oxygen / Onebit | Audit actual source treeview and list paint, artwork, navigation, responsive/RTL behavior |
+
+Acceptance per family: real Guest volume/Computer root and disk rows,
+Desktop and all mounted library paths, all eight source views, original
+toolbar and search controls, selection/rename/clipboard/context menus,
+submenus at viewport edges, Bin restoration/deletion, desktop/mobile
+browser contracts and paired screenshots. No synthetic host disks or
+unsupported capability claims. Keep theme CSS and original registry
+aliases distinct; do not mark a family complete based on test presence.
+
+## First cross-theme correction
+Five original inherited library icons imported with source=target Git
+blob SHA. Explorer now uses imported default registry art for verified
+inherited keys rather than generic folder/Computer artwork, keeps
+existing imported overrides, corrects Win10/11 generic library aliases,
+and selects disk art using the actual drive metadata. Existing explicit
+overrides missing in target are still pending; fallback remains visible
+rather than referencing a broken asset URL. This is an artwork/dispatch
+slice, not a full visual port. Unit/browser regressions authored; exact
+head CI not yet run. Previous WordPad CI still active at inspection.
