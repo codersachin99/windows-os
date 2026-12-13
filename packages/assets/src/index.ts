@@ -759,8 +759,42 @@ const sourceInheritedExplorerThemes=new Set([
   "win7","base","aero-1","aero-2","aero-3","aero-4",
   "basic-1","basic-2","basic-3","basic-4","win8","win81","winvista"
 ]);
+/** Original classic navigation overrides. Win98 follows the existing Win95
+ * shell-family adapter; the separate source theme alias still needs tracing. */
+const classicExplorer31:Readonly<Record<string,string>>=Object.freeze({
+  desktop:"desktop-win31.6a532fb7.webp",
+  "folder-docs":"folder-docs-win31.c67d23c2.webp",
+  "folder-downloads":"folder-win31.b89c5077.webp",
+  "folder-music":"folder-docs-win31.c67d23c2.webp",
+  "folder-pics":"folder-docs-win31.c67d23c2.webp",
+  "folder-videos":"folder-docs-win31.c67d23c2.webp",
+  "disk-os":"disk-data-win31.ceda1377.webp",
+  "disk-data":"disk-data-win31.ceda1377.webp",
+  "disk-connected":"disk-data-win31.ceda1377.webp",
+  "disk-disconnected":"disk-data-win31.ceda1377.webp",
+  "disk-cd":"disk-cd-win31.49fe82f6.webp"
+});
+const classicExplorer2k:Readonly<Record<string,string>>=Object.freeze({
+  desktop:"desktop-win2k.fc71d2d0.webp",
+  "folder-docs":"folder-docs-win2k.45d68887.webp",
+  "folder-downloads":"folder-win2k.6bea372b.webp",
+  "folder-music":"folder-docs-win2k.45d68887.webp",
+  "folder-pics":"folder-docs-win2k.45d68887.webp",
+  "folder-videos":"folder-docs-win2k.45d68887.webp",
+  "disk-os":"disk-os-win2k.95d46e4b.webp",
+  "disk-data":"disk-data-win2k.f9c09529.webp",
+  "disk-connected":"disk-connected-win2k.5da947ee.webp",
+  "disk-disconnected":"disk-disconnected-win2k.bb8c1d70.webp",
+  "disk-cd":"disk-cd-win2k.b57c2ace.webp"
+});
+const classicExplorer95:Readonly<Record<string,string>>=Object.freeze({
+  ...classicExplorer2k,"folder-downloads":"folder-win95.dde31877.webp"
+});
 export function sourceExplorerNavigationArtwork(theme:string,key:string):string|null{
   if(!Object.prototype.hasOwnProperty.call(sourceDefaultNavigationArtwork,key))return null;
+  const classic=theme==="win31"?classicExplorer31:theme==="win2k"?classicExplorer2k:
+    theme==="win95"||theme==="win98"?classicExplorer95:null;
+  if(classic&&Object.prototype.hasOwnProperty.call(classic,key))return "/assets/images/"+classic[key];
   // Frozen Win10/11 library overrides intentionally reuse the generic folder.
   if(["win10","win11","win11dark"].includes(theme)&&
     ["folder-music","folder-pics","folder-videos"].includes(key))

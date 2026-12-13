@@ -47,3 +47,25 @@ it("uses the exact original modern disk icons and Win11 shared removable variant
     for(const key of ["disk-connected","disk-disconnected"] as const)expect(art(theme,key)).toBe("/assets/images/"+expected[key]);
   }
 });
+
+
+it("preserves classic source disk and special folder aliases",()=>{
+  for(const theme of ["win31","win95","win98","win2k"]){
+    const is31=theme==="win31";
+    const doc=is31?"folder-docs-win31.c67d23c2.webp":"folder-docs-win2k.45d68887.webp";
+    for(const label of ["Documents","Music","Pictures","Videos"])
+      expect(library(theme,label)).toBe("/assets/images/"+doc);
+    const downloads=is31?"folder-win31.b89c5077.webp":theme==="win2k"?"folder-win2k.6bea372b.webp":"folder-win95.dde31877.webp";
+    expect(library(theme,"Downloads")).toBe("/assets/images/"+downloads);
+    expect(art(theme,"desktop")).toBe("/assets/images/"+(is31?"desktop-win31.6a532fb7.webp":"desktop-win2k.fc71d2d0.webp"));
+    const disks={
+      "disk-os":"disk-os-win2k.95d46e4b.webp",
+      "disk-data":"disk-data-win2k.f9c09529.webp",
+      "disk-connected":"disk-connected-win2k.5da947ee.webp",
+      "disk-disconnected":"disk-disconnected-win2k.bb8c1d70.webp"
+    };
+    for(const [key,file] of Object.entries(disks))
+      expect(art(theme,key)).toBe("/assets/images/"+(is31?"disk-data-win31.ceda1377.webp":file));
+    expect(art(theme,"disk-cd")).toBe("/assets/images/"+(is31?"disk-cd-win31.49fe82f6.webp":"disk-cd-win2k.b57c2ace.webp"));
+  }
+});
