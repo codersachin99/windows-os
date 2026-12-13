@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
-import {sourceOrganizeArtwork,legacyArt,sourceShellAsset,sourceThemeProgramArt,sourceThemeSpecialFolderArt,sourceNavigationArtwork,sourceVistaExplorerMenuArtwork,sourceRecycleBinArtwork} from "@windows-os/assets";
+import {sourceOrganizeArtwork,legacyArt,sourceShellAsset,sourceNavigationArtwork,sourceExplorerNavigationArtwork,sourceExplorerLibraryArtwork,sourceVistaExplorerMenuArtwork,sourceRecycleBinArtwork} from "@windows-os/assets";
 import {
   searchFiles, SourceSearchIndex, decodeSourceFindPath, decodeSourceSearchPath, sourceFindSearchRequest,
   sourceMountedSearchRoots,
@@ -1038,17 +1038,15 @@ export function ExplorerApp({
             : sourceShellAsset(theme,"computer") ?? legacyArt.computer} alt="" />
           {isBin ? "Recycle Bin" : "Computer"}
         </button>;
-  // Vista inherits the default disk and Desktop registry keys. Other
-  // themes keep their pre-existing artwork while their parity is audited.
-  const navigationArtwork=(key:string)=>theme==="winvista"
-    ?sourceNavigationArtwork(theme,key):sourceThemeProgramArt(theme,key);
+  // Shared source navigation resolves exact theme overrides before inherited art.
+  const navigationArtwork=(key:string)=>sourceExplorerNavigationArtwork(theme,key);
   const navigationDrives = <>{!isBin && volume?.pathConfig.drives.map(drive =>
           <button key={drive.letter} className="explorer-navigation__home"
             aria-current={state.path===volume.pathConfig.root+"/"+drive.path?"location":undefined}
             onClick={() => void execute(() => session.open(
               volume.pathConfig.root + "/" + drive.path
             ))} title={drive.label + " (" + drive.letter + ":)"}>
-            <img src={navigationArtwork(theme==="winvista"?sourceDriveIconKey(drive):drive.letter==="C"?"disk-os":"disk-data")
+            <img src={navigationArtwork(sourceDriveIconKey(drive))
               ?? sourceShellAsset(theme,"computer") ?? legacyArt.computer} alt="" />
             {drive.label} ({drive.letter}:)
           </button>
@@ -1062,7 +1060,7 @@ export function ExplorerApp({
           <button key={shortcut.label} className="explorer-navigation__home"
             aria-current={state.path===shortcut.path?"location":undefined}
             onClick={() => void execute(() => session.open(shortcut.path))}>
-            <img src={sourceThemeSpecialFolderArt(theme,shortcut.label)
+            <img src={sourceExplorerLibraryArtwork(theme,shortcut.label)
               ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> {shortcut.label}
           </button>
         )}</>;
@@ -1532,7 +1530,7 @@ export function ExplorerApp({
             <div className="explorer-search-again-links">
               {sourceGuest&&<button type="button" data-test-search-again="user"
                 onClick={()=>searchAgain(SOURCE_GUEST_PROFILE)}>
-                <img src={sourceThemeSpecialFolderArt(theme,"Documents")??legacyArt.folder} alt=""/>
+                <img src={sourceExplorerLibraryArtwork(theme,"Documents")??legacyArt.folder} alt=""/>
                 {volume.pathConfig.user?.name??"Guest"}
               </button>}
               <button type="button" data-test-search-again="computer" onClick={()=>searchAgain(null)}>

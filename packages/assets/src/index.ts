@@ -726,6 +726,11 @@ export const sourceVistaExplorerMenuArtwork=Object.freeze({
 export const sourceDefaultNavigationArtwork=Object.freeze({
   "desktop": "/assets/images/desktop.96562ad8.webp",
   "favorite": "/assets/images/favorites.dd995bcb.webp",
+  "folder-docs": "/assets/images/folder-docs.8b560e2f.webp",
+  "folder-downloads": "/assets/images/folder-downloads.330f8485.webp",
+  "folder-music": "/assets/images/folder-music.13dae089.webp",
+  "folder-pics": "/assets/images/folder-pics.eb5e2e2d.webp",
+  "folder-videos": "/assets/images/folder-videos.000240aa.webp",
   "disk-cd": "/assets/images/disk-cd.4027c51c.webp",
   "disk-connected": "/assets/images/disk-connected.429ce7d2.webp",
   "disk-data": "/assets/images/disk-data.592813cc.webp",
@@ -738,6 +743,35 @@ export function sourceNavigationArtwork(theme:string,key:string):string|null{
   return Object.prototype.hasOwnProperty.call(sourceDefaultNavigationArtwork,key)
     ?sourceDefaultNavigationArtwork[key as keyof typeof sourceDefaultNavigationArtwork]:null;
 }
+/** Computer navigation inherits base registry art where the frozen theme has
+ * no override. Explicit but not-yet-imported overrides still return null rather
+ * than silently presenting inherited Win7 artwork as source-exact. */
+const sourceInheritedExplorerThemes=new Set([
+  "win7","base","aero-1","aero-2","aero-3","aero-4",
+  "basic-1","basic-2","basic-3","basic-4","win8","win81","winvista"
+]);
+export function sourceExplorerNavigationArtwork(theme:string,key:string):string|null{
+  // Frozen Win10/11 library overrides intentionally reuse the generic folder.
+  if(["win10","win11","win11dark"].includes(theme)&&
+    ["folder-music","folder-pics","folder-videos"].includes(key))
+    return theme==="win10"?"/assets/images/folder-win10.294665f0.webp":"/assets/images/folder-win11.49360b7d.webp";
+  const themed=sourceThemeProgramArt(theme,key);
+  if(themed)return themed;
+  if(sourceInheritedExplorerThemes.has(theme)||
+    (["win10","win11","win11dark"].includes(theme)&&key==="desktop")||
+    (theme==="oxygen"&&key==="folder-videos"))
+    return sourceNavigationArtwork(theme,key);
+  return null;
+}
+export function sourceExplorerLibraryArtwork(theme:string,label:string):string|null{
+  const keys:Readonly<Record<string,string>>=Object.freeze({
+    Documents:"folder-docs",Downloads:"folder-downloads",
+    Pictures:"folder-pics",Music:"folder-music",Videos:"folder-videos"
+  });
+  return Object.prototype.hasOwnProperty.call(keys,label)
+    ?sourceExplorerNavigationArtwork(theme,keys[label]):null;
+}
+
 function sourceVistaIcon(key:string):string|null{
   return Object.prototype.hasOwnProperty.call(sourceVistaIconArtwork,key)
     ?sourceVistaIconArtwork[key as keyof typeof sourceVistaIconArtwork]:null;
