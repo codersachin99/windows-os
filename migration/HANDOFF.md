@@ -1,3 +1,29 @@
+## 13 December 2026 — Shared Computer navigation disclosure rollout
+
+Frozen computer.js 1903–2193 defines initially open Quick access and
+Computer groups, separate caret/location actions, source special-folder
+order, mounted disk rows and optional mapped Network. Frozen
+computer.css defines 16px caret and 2px/4px row padding. Commits
+316668b and 332f223 share the existing Vista group implementation across
+all 37 Computer themes with neutral locators/source class names, preserve
+Vista paint and mobile horizontal adapter, and keep existing non-Vista
+pane width/colors until theme-specific paint audit. The old non-Vista
+Programs shortcut remains outside Quick access as a compatibility route;
+Earlier saved files remains reachable. Bin navigation is unchanged.
+Games and optional Network source entries remain pending, not simulated.
+Commit 6863637 extends existing 36 non-Vista overview scenarios with
+independent disclosure, selection retention, actual mounted navigation
+and narrow-screen assertions; Vista keeps its existing coverage.
+CI 49132490140 on 917d25f remains in progress at focused browser stage
+(job 151138607380); new navigation code is outside that tested SHA.
+Do not overlap CI. Next inspect outcome, verify accumulated navigation
+head and repair failures, then audit each family's treeview paint,
+disclosure geometry and registry favorites before toolbar/address.
+Full paired visual parity and Bin parity remain pending. Main, frozen
+source and releases untouched.
+
+---
+
 ## 13 December 2026 — Verify all-theme mounted Computer overview
 
 Focused CI 49123360232 on 718b257 completed SUCCESS (job 151109477681): TypeScript, units, frozen source inventory, byte-identical artwork, Contacts checks, Vite build and focused Explorer browser regressions passed. Optional visual job skipped. Request one exact-head [explorer-check] run for the subsequent seven-theme rollout at 3269122; no full visual parity claim. Next inspect this run, then port shared collapsible navigation from the frozen source, retaining mounted paths and compatibility access. Main, source pin and releases unchanged.
