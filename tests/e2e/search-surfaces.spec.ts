@@ -16,6 +16,7 @@ async function newFolder(explorer: import("@playwright/test").Locator, label: st
 
 test("original child Search Dialog searches parent Computer without another window", async ({ page }) => {
   const explorer = await desktop(page, "win31");
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await newFolder(explorer, "DialogOnlyTarget");
   await explorer.getByRole("button", { name: "Search dialog" }).click();
   const search = explorer.locator('[data-test-search-dialog]');

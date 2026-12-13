@@ -1360,3 +1360,22 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
 .windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-stage.is-source-modern-overview:dir(rtl) .explorer-vista-disk-group-heading::after{background:linear-gradient(to left,var(--xp-computer-collapse-title),rgba(255,255,255,0))}
 .windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-body{padding:4px}
 .windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter{display:none}
+
+/* Pinned theme-win9x-scss.js 555–561, 1141–1157: no title rule,
+ * 16px inset meter, directional padding and flat theme accent. */
+.windows-desktop[data-theme="win95"] .explorer-stage.is-source-modern-overview{--classic-disk-fill:#00007b}
+.windows-desktop[data-theme="win98"] .explorer-stage.is-source-modern-overview{--classic-disk-fill:#0608a6}
+.windows-desktop[data-theme="win2k"] .explorer-stage.is-source-modern-overview{--classic-disk-fill:#082767}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading{font-weight:bold;color:inherit}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading::after,.windows-desktop[data-theme="win31"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading::after{content:none}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter{height:16px;border:0;border-radius:0;background:transparent;box-shadow:inset 1px 1px #393c39,inset -1px -1px #fff,inset 2px 2px #7b7b7b;padding:3px 2px 2px 3px}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage.is-source-modern-overview:dir(rtl) .explorer-vista-disk-meter{box-shadow:inset -1px 1px #393c39,inset 1px -1px #fff,inset -2px 2px #7b7b7b;padding:3px 3px 2px 2px}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter>span,.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter.is-full>span{background:var(--classic-disk-fill);box-shadow:none}
+/* Pinned theme-win31-scss.js 434–440, 649–655, 1018–1020.
+ * Shared track geometry is provisional; preserve selection contrast. */
+.windows-desktop[data-theme="win31"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading{color:inherit}
+.windows-desktop[data-theme="win31"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-group-heading:hover{background:none}
+.windows-desktop[data-theme="win31"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter{border:1px solid #000;border-radius:0;background:transparent}
+.windows-desktop[data-theme="win31"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter>span,.windows-desktop[data-theme="win31"] .explorer-stage.is-source-modern-overview .explorer-vista-disk-meter.is-full>span{background:#000}
+.windows-desktop[data-theme="win31"] .explorer-stage.is-source-modern-overview .explorer-item:is(:focus,.is-active) .explorer-vista-disk-meter{border-color:#fff}
+.windows-desktop[data-theme="win31"] .explorer-stage.is-source-modern-overview .explorer-item:is(:focus,.is-active) .explorer-vista-disk-meter>span{background:#fff}

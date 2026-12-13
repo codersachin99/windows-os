@@ -49,7 +49,8 @@ it("limits the overview rollout and resolves modern disk artwork without inventi
   expect(sourceComputerOverviewTheme("winvista")).toBe(true);
   expect(sourceComputerOverviewTheme("win7")).toBe(true);
   expect(sourceComputerOverviewTheme("winxp")).toBe(true);
-  expect(sourceComputerOverviewTheme("win31")).toBe(false);
+  expect(sourceComputerOverviewTheme("win31")).toBe(true);
+  expect(sourceComputerOverviewTheme("onebit")).toBe(false);
 });
 
 
@@ -81,5 +82,13 @@ it("uses the original XP disk artwork across all seven variants",()=>{
     expect(sourceMountedComputerDisk(theme,entry,{root,drives:[{letter:"C",path:"drive0",label:"System",size:1000,used:250}]})).toMatchObject({
       src:"/assets/images/disk-os-winxp.e3c2a016.webp",exactSourceArtwork:true,capacity:{percent:25}
     });
+  }
+});
+
+
+it("enables classic overview with original classic disk aliases",()=>{
+  for(const theme of ["win31","win95","win98","win2k"]){
+    expect(sourceComputerOverviewTheme(theme)).toBe(true);
+    expect(sourceMountedComputerDisk(theme,entry,{root,drives:[{letter:"C",path:"drive0",label:"System",size:1000,used:250}]})).toMatchObject({src:"/assets/images/"+(theme==="win31"?"disk-data-win31.ceda1377.webp":"disk-os-win2k.95d46e4b.webp"),exactSourceArtwork:true,capacity:{percent:25}});
   }
 });

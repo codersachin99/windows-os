@@ -4592,3 +4592,54 @@ for(const [theme,accent] of [["winxp","#3d95ff"],["winxpE","#70b1eb"],["winxpG",
     await expect(disk).toBeVisible();
   });
 }
+
+
+for(const [theme,fill] of [["win31","rgb(0, 0, 0)"],["win95","rgb(0, 0, 123)"],["win98","rgb(6, 8, 166)"],["win2k","rgb(8, 39, 103)"]] as const){
+  test(theme+" Computer uses classic disk groups, capacity and protected root",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    await page.addInitScript(()=>Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>({quota:4096,usage:1024})}));
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const win=page.locator('[data-test-window="computer"]');
+    const disk=win.locator('[data-test-computer-mounted-disk="/EXTERNAL/computer/drive0"]');
+    const optical=win.locator("[data-test-computer-optical-device]");
+    const group=win.locator('[data-test-vista-disk-group="Hard Disk Drives"]').getByRole("button",{name:/Hard Disk Drives/});
+    await expect(win.locator("[data-test-explorer]")).toHaveAttribute("data-source-computer-overview","");
+    await expect(disk.locator("img")).toHaveAttribute("src","/assets/images/"+(theme==="win31"?"disk-data-win31.ceda1377.webp":"disk-os-win2k.95d46e4b.webp"));
+    await expect(optical.locator("img")).toHaveAttribute("src","/assets/images/"+(theme==="win31"?"disk-cd-win31.49fe82f6.webp":"disk-cd-win2k.b57c2ace.webp"));
+    await expect(optical).toBeDisabled();
+    await expect(disk.getByRole("meter")).toHaveAttribute("aria-valuenow","25");
+    await expect(disk.getByRole("meter").locator("span")).toHaveCSS("background-color",fill);
+    await expect(disk).toContainText("3.0 KB free of 4.0 KB");
+    expect(await group.evaluate(el=>getComputedStyle(el,"::after").content)).toBe("none");
+    if(theme==="win31"){
+      await expect(disk.getByRole("meter")).toHaveCSS("border-top-color","rgb(0, 0, 0)");
+      await disk.click();
+      await expect(disk.getByRole("meter")).toHaveCSS("border-top-color","rgb(255, 255, 255)");
+      await expect(disk.getByRole("meter").locator("span")).toHaveCSS("background-color","rgb(255, 255, 255)");
+    }else{
+      await expect(disk.getByRole("meter")).toHaveCSS("height","16px");
+      await expect(disk.getByRole("meter")).toHaveCSS("padding-left","3px");
+      await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+      await expect(disk.getByRole("meter")).toHaveCSS("padding-right","3px");
+      await expect(disk.getByRole("meter")).toHaveCSS("padding-left","2px");
+      await page.locator("html").evaluate(el=>el.setAttribute("dir","ltr"));
+    }
+    await expect(win.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
+    await expect(win.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+    await group.click();
+    await expect(disk).not.toBeVisible();
+    await expect(optical).toBeVisible();
+    await group.click();
+    await expect(disk).toBeVisible();
+    await win.getByRole("combobox",{name:"Explorer view"}).selectOption("details");
+    await expect(win.locator(".explorer-columns")).toContainText("Free space");
+    await expect(disk).toContainText("4.0 KB");
+    await disk.dblclick();
+    await expect(win.locator('[data-test-explorer-item="Users"]')).toBeVisible();
+    await expect(win.getByRole("button",{name:"New folder",exact:true})).toBeVisible();
+    await win.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).click();
+    await expect(disk).toBeVisible();
+  });
+}

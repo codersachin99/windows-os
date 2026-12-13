@@ -9,7 +9,7 @@ import {sourceSizeFromBytes,sourceDriveIconKey,type LegacyPathConfig,type FileEn
 export function sourceComputerOverviewTheme(theme:string):boolean{
   return ["win7","winvista","win10","win11","win11dark","base","win8","win81",
     "aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4",
-    "winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ"].includes(theme);
+    "winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ","win31","win95","win98","win2k"].includes(theme);
 }
 export function sourceMountedComputerDisk(
   theme:string,
