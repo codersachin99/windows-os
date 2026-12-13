@@ -47,7 +47,7 @@ it("limits the overview rollout and resolves modern disk artwork without inventi
     expect(sourceMountedComputerDisk(theme,{...entry,uri:root+"/missing"},config)).toBeNull();
   }
   expect(sourceComputerOverviewTheme("winvista")).toBe(true);
-  expect(sourceComputerOverviewTheme("win7")).toBe(false);
+  expect(sourceComputerOverviewTheme("win7")).toBe(true);
   expect(sourceComputerOverviewTheme("winxp")).toBe(false);
 });
 
@@ -65,7 +65,7 @@ it("enables all eight original Win7 variants with inherited disk artwork",()=>{
 
 it("enables Base and both Win8 variants with exact inherited mounted disk artwork",()=>{
   const config={root,drives:[{letter:"C",path:"drive0",label:"System"}]};
-  for(const theme of ["base","win8","win81"]){
+  for(const theme of ["win7","base","win8","win81"]){
     expect(sourceComputerOverviewTheme(theme)).toBe(true);
     expect(sourceMountedComputerDisk(theme,entry,config)).toMatchObject({
       label:"System (C:)",src:"/assets/images/disk-os.1f1c9bad.webp",exactSourceArtwork:true,capacity:null
