@@ -41,6 +41,7 @@ import {
 } from "./sourceComputerExtras";
 import {sourceComputerIconArtwork,sourceShortcutCustomIconURL} from "./sourceComputerIcons";
 import {sourceMountedComputerDisk,sourceComputerOverviewTheme} from "./sourceComputerDisks";
+import {sourceAdapterMountAncestors,sourceHasEarlierRootEntries} from "./sourceEarlierFiles";
 import {sourceReadStorageQuota,sourceGuestQuotaConfig,type SourceStorageQuota} from "./sourceStorageQuota";
 import {sourceBinItemMenu,type SourceBinItemAction} from "./sourceBinItemMenu";
 import {sourceBinSelectedPaths,sourceBinCanRestore,sourceEachInBin,sourceBinCanDelete,sourceBinDisplayEntry} from "./sourceBinOperations";
@@ -397,6 +398,29 @@ export function ExplorerApp({
   const selected = state.items.find(item => item.uri === state.selected[0])
     ?? found?.find(item => item.uri === state.selected[0]);
   const sourceGuest = !isBin && volume?.pathConfig.root === SOURCE_COMPUTER_ROOT;
+  // Adapter-root files from earlier builds stay at their original URIs.
+  // Only expose the compatibility route when there are actual saved entries.
+  const earlierRoot=overviewTheme&&!isBin&&volume?.pathConfig.root!=="/"
+    ?volume?.pathConfig.root:undefined;
+  const [hasEarlierFiles,setHasEarlierFiles]=useState(false);
+  useEffect(()=>{
+    if(!earlierRoot){setHasEarlierFiles(false);return;}
+    let active=true,revision=0;
+    const refresh=async()=>{
+      const current=++revision;
+      try{
+        const entries=await fileStore.list("/");
+        if(active&&current===revision)setHasEarlierFiles(sourceHasEarlierRootEntries(entries,earlierRoot));
+      }catch{
+        if(active&&current===revision)setHasEarlierFiles(false);
+      }
+    };
+    const unsubscribe=fileStore.subscribe(()=>{void refresh();});
+    void refresh();
+    return ()=>{active=false;unsubscribe();};
+  },[earlierRoot]);
+  const earlierFilesView=Boolean(earlierRoot&&state.path==="/"&&!inArchive);
+  const earlierMountAncestors=sourceAdapterMountAncestors(earlierRoot);
   const shortcuts = sourceGuest ? [
     { label: "Programs", path: SOURCE_START_MENU_PROGRAMS },
     { label: "Documents", path: SOURCE_GUEST_PROFILE + "/Documents" },
@@ -478,7 +502,7 @@ export function ExplorerApp({
   };
 
   const protectedRoots = [
-    "/", ...(volume ? [volume.pathConfig.root, ...volume.pathConfig.drives.map(
+    "/", ...earlierMountAncestors, ...(volume ? [volume.pathConfig.root, ...volume.pathConfig.drives.map(
       drive => volume.pathConfig.root.replace(/\/$/, "") + "/" + drive.path
     )] : [])
   ];
@@ -493,12 +517,12 @@ export function ExplorerApp({
     state.path===(volume?.pathConfig.root??"/");
   const vistaVirtualSearch=theme==="winvista"&&!isBin&&
     (showSourceSearchLocation||Boolean(state.search.trim()));
-  const canWriteCurrentFolder=!inArchive&&!isBin&&!vistaOverview&&!vistaVirtualSearch;
+  const canWriteCurrentFolder=!inArchive&&!isBin&&!vistaOverview&&!vistaVirtualSearch&&!earlierMountAncestors.includes(state.path);
   const bandEnabled=theme==="winvista"&&!vistaOverview;
   const band=useSourceExplorerBand(bandEnabled,state.path,state.selected,paths=>session.selectPaths(paths));
   useSourceExplorerLongPress(contentRef,theme==="winvista",state.path);
   const canWriteDropDirectory=(directory:string)=>!inArchive&&!isBin&&
-    !vistaVirtualSearch&&!(overviewTheme&&directory===(volume?.pathConfig.root??"/"));
+    !vistaVirtualSearch&&!earlierMountAncestors.includes(directory)&&!(overviewTheme&&directory===(volume?.pathConfig.root??"/"));
 
   const submitPrompt = (event: FormEvent) => {
     event.preventDefault();
@@ -1064,6 +1088,14 @@ export function ExplorerApp({
               ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> {shortcut.label}
           </button>
         )}</>;
+  const navigationEarlierFiles=earlierRoot&&(hasEarlierFiles||earlierFilesView)
+    ?<button className="explorer-navigation__home"
+      data-test-explorer-earlier-files=""
+      title="Files saved before mounted Computer was introduced"
+      aria-current={earlierFilesView?"location":undefined}
+      onClick={()=>void execute(()=>session.open("/"))}>
+      <img src={sourceShellAsset(theme,"folder")??legacyArt.folder} alt=""/> Earlier saved files
+    </button>:null;
   const navigationDvd = <>{sourceGuest && <button className="explorer-navigation__home" disabled
           title="The source Z: DVD device is not writable or mounted">
           <img src={navigationArtwork("disk-cd")
@@ -1304,11 +1336,11 @@ export function ExplorerApp({
           <input aria-label="Folder address" readOnly
             tabIndex={sourceAddressBar ? -1 : undefined}
             className={sourceAddressBar ? "explorer-address__source-path-input" : undefined}
-            value={isBin && state.path === recycleBinPath ? "Recycle Bin" : state.path === "/" ? "Computer" : state.path} />
+            value={isBin && state.path === recycleBinPath ? "Recycle Bin" : earlierFilesView ? "Earlier saved files" : state.path === "/" ? "Computer" : state.path} />
           <SourceAddressProgress fraction={searchBusy ? searchFraction : null} />
           {sourceAddressBar && <>
             <SourceWin7Breadcrumbs
-              items={sourceExplorerAddressBreadcrumbs(showSourceSearchLocation?searchDisplayPath:state.path, volume?.pathConfig,
+              items={earlierFilesView&&!showSourceSearchLocation?[{label:"Earlier saved files",path:"/"}]:sourceExplorerAddressBreadcrumbs(showSourceSearchLocation?searchDisplayPath:state.path, volume?.pathConfig,
                 trashPath, showSourceSearchLocation, classicSourceSearch)}
               icon={showSourceSearchLocation ? legacyArt.search :
                 isBin ? sourceRecycleBinArtwork(theme,state.items.length>0) : legacyArt.computer}
@@ -1324,7 +1356,7 @@ export function ExplorerApp({
       </div>
       <input className="explorer-address__search" type="search"
         placeholder={instantSearch
-          ? sourceExplorerSearchPlaceholder(showSourceSearchLocation?searchDisplayPath:state.path, volume?.pathConfig, trashPath)
+          ? earlierFilesView&&!showSourceSearchLocation?"Search Earlier saved files":sourceExplorerSearchPlaceholder(showSourceSearchLocation?searchDisplayPath:state.path, volume?.pathConfig, trashPath)
           : "Search"}
         aria-label="Search files" value={state.search} disabled={inArchive}
         onChange={event => changeSearchText(event.target.value)} />
@@ -1463,6 +1495,7 @@ export function ExplorerApp({
           {navigationQuick}
           {navigationDvd}
         </>}
+        {navigationEarlierFiles}
       </aside>
       </SourceScrollbarHost>}
       <SourceScrollbarHost enabled={theme==="winvista"} pane={contentRef} controlsId={contentId}>
