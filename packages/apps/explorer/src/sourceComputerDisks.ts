@@ -1,11 +1,16 @@
-import {sourceNavigationArtwork} from "@windows-os/assets";
+import {sourceExplorerNavigationArtwork,sourceNavigationArtwork,legacyArt} from "@windows-os/assets";
 import {sourceSizeFromBytes,sourceDriveIconKey,type LegacyPathConfig,type FileEntry} from "@windows-os/filesystem";
 
 /** Pinned Computer.listDisks/toDiskItem and 4cca disk icon dispatch.
  * Resolve only actual mounted root entries; never relabel a nested folder.
  * Use source drive type and mount status, with the old letter fallback only
  * for untyped adapter configurations. Unknown capacity is not a zero-sized disk. */
-export function sourceVistaMountedDisk(
+/** Scope the overview rollout independently of the theme's address bar. */
+export function sourceComputerOverviewTheme(theme:string):boolean{
+  return ["winvista","win10","win11","win11dark"].includes(theme);
+}
+export function sourceMountedComputerDisk(
+  theme:string,
   entry:Pick<FileEntry,"uri"|"type">,config:LegacyPathConfig|null|undefined
 ){
   if(!config||entry.type!=="directory")return null;
@@ -20,6 +25,13 @@ export function sourceVistaMountedDisk(
     ?{size,used,free:size-used,percent:used/size*100,full:used/size>=.9,
       text:sourceSizeFromBytes(size-used)+" free of "+sourceSizeFromBytes(size)}
     :null;
-  return {label:label.trim(),iconType,src:sourceNavigationArtwork("winvista",iconType)!,
+  const artwork=sourceExplorerNavigationArtwork(theme,iconType);
+  return {label:label.trim(),iconType,src:artwork??sourceNavigationArtwork("winvista",iconType)??legacyArt.computer,
+    exactSourceArtwork:artwork!==null,
     typeLabel:system?"System":"Removable Disk",capacity};
+}
+
+/** Compatibility for previously verified Vista callers. */
+export function sourceVistaMountedDisk(entry:Pick<FileEntry,"uri"|"type">,config:LegacyPathConfig|null|undefined){
+  return sourceMountedComputerDisk("winvista",entry,config);
 }

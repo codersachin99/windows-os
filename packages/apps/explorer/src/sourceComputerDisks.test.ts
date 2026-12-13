@@ -1,5 +1,5 @@
 import {describe,it,expect} from "vitest";
-import {sourceVistaMountedDisk} from "./sourceComputerDisks";
+import {sourceVistaMountedDisk,sourceMountedComputerDisk,sourceComputerOverviewTheme} from "./sourceComputerDisks";
 
 const root="/EXTERNAL/computer";
 const entry={uri:root+"/drive0",type:"directory" as const};
@@ -33,4 +33,20 @@ describe("Vista Computer mounted disk metadata",()=>{
     expect(sourceVistaMountedDisk(entry,{root,drives:[{...config.drives[0],used:0}]})?.capacity?.percent).toBe(0);
     expect(sourceVistaMountedDisk(entry,{root,drives:[{...config.drives[0],used:10241}]})?.capacity).toBeNull();
   });
+});
+
+
+it("limits the overview rollout and resolves modern disk artwork without inventing devices",()=>{
+  const config={root,drives:[{letter:"C",path:"drive0",label:"System",size:1000,used:500}]};
+  for(const theme of ["win10","win11","win11dark"]){
+    expect(sourceComputerOverviewTheme(theme)).toBe(true);
+    expect(sourceMountedComputerDisk(theme,entry,config)).toMatchObject({
+      label:"System (C:)",src:theme==="win10"?"/assets/images/disk-os-win10.48489358.webp":"/assets/images/disk-os-win11.4aee0d0a.webp",
+      exactSourceArtwork:true,capacity:{percent:50,free:500}
+    });
+    expect(sourceMountedComputerDisk(theme,{...entry,uri:root+"/missing"},config)).toBeNull();
+  }
+  expect(sourceComputerOverviewTheme("winvista")).toBe(true);
+  expect(sourceComputerOverviewTheme("win7")).toBe(false);
+  expect(sourceComputerOverviewTheme("winxp")).toBe(false);
 });
