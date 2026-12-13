@@ -1,3 +1,28 @@
+## 13 December 2026 — XP family source navigation paint
+
+5b6733c adds explicit source treeview label spans to Computer navigation;
+403cb7b ports frozen theme-winxp-scss.js 2200–2218,2800–2886,
+3339–3351,3901–3917,4162–4178,4696–4712 plus all seven variants'
+link/pane/accent tokens. XP pane uses gradient background, 12px wide
+layout padding, 200px pane, source header/body gradients and shadows,
+label-only active selection, original inline double-chevron SVG and
+16px circular caret with directional positioning. Narrow navigation
+retains horizontal React adapter; wider caret clearance is deliberate.
+Unused inherited header fallback tokens on metallic variants do not
+replace their explicit gradients. Existing favorite art fallback,
+exact icon geometry and paired source screenshots remain pending.
+3918a8c adds real selected-label/pane/header/caret and RTL assertions
+to seven existing overview scenarios; not yet executed. CI 49134566426
+on 50e645b remains in progress at browser stage (job 151145211402);
+no overlapping run. New paint commits are outside that tested SHA.
+Next inspect CI result, repair regressions, then verify accumulated
+Win7/Win8/classic/XP paint before Basic 2–4, Longhorn/Whistler and
+modern/custom treeview paint. Initial paint coverage 21/37 including
+Vista; not complete Explorer or visual parity. Main, frozen source and
+releases unchanged.
+
+---
+
 ## 13 December 2026 — Source treeview paint first family batch
 
 Commit 8ae869a ports frozen Win7 treeview 3310–3329,4079–4097
