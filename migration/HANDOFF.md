@@ -1,3 +1,31 @@
+## 13 December 2026 — XP-family Computer overview
+
+Canonical Win7 verification requested at e6bf010 (prior CI 49071341693
+on 6d0864b succeeded: 970 unit tests, 364 browser tests passed and
+4 skipped). Canonical run 49100488786 is in_progress
+at inspection. New XP changes are outside that checkpoint.
+
+Enabled all seven XP variants (winxp, E/G/N/R/S/Z) at 29ebfa9.
+Existing original XP registry supplies disk and optical artwork.
+Frozen theme-winxp-scss.js lines 758–789 and 2888–2898 show
+bold collapse titles, directional 2px gradient underline, 4px
+group padding and intentionally hidden Computer capacity meter.
+Imported exact seven --collapse-title colors from lines
+3357,3451,3534,3694,3968,4225,4495; keep capacity text and Details
+metadata. Adapted gradient underline width to available pane space,
+and retained shared disclosure and original XP folder/navigation
+paint. Added seven theme browser scenarios (two browser projects)
+and model regression; moved older XP Up and Search Companion
+fixtures into mounted Documents, and adapted View test to grouped
+lists. Included Search Companion spec in next focused CI subset.
+Runtime and paired screenshots for this checkpoint remain pending.
+Do not infer success or overlap CI. Next verify canonical run and
+repair observed issues; audit classic Win31/95/98/2000 overview paint
+and explicit classic root-dependent fixtures before enabling them.
+Explorer first; main, frozen source and releases unchanged.
+
+---
+
 ## 13 December 2026 — Verify canonical Win7 before further rollout
 
 Explorer CI 49071341693 on 6d0864b completed SUCCESS (job
