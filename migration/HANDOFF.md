@@ -1,3 +1,26 @@
+## 13 December 2026 — Narrow Vista layout regression repair
+
+Shared navigation CI 49134566426 at 50e645b failed two browser cases
+(the same Vista narrow Explorer cascades test on desktop and mobile),
+542 passed, 4 skipped. Both right-click attempts timed out because
+Explorer content repeatedly failed Playwright's stability check.
+No other focused browser failures. The source scrollbar host's
+previous-layout-dependent visibility is a plausible cross-axis feedback
+cause; not yet confirmed by a passing reproduction. 478bee0 and
+efcc1cc resolve all four track reservations in synchronous probes,
+prefer the smallest self-consistent layout, separate visibility from
+native scroll offset updates, and restore offsets after probing. If
+no layout is self-consistent the conservative fallback reserves both
+tracks. c66fba5 requires eight stable animation-frame rectangles in
+the original narrow cascade scenario; actual click and menu inventory
+assertions retained. Request combined exact-head Explorer CI including
+these changes and accumulated Win7/Win8/classic/XP treeview paint.
+No visual parity claim. Next inspect result, repair actual failures,
+then resume Basic 2–4 and Longhorn/Whistler treeview paint. Main,
+source pin and releases unchanged.
+
+---
+
 ## 13 December 2026 — XP family source navigation paint
 
 5b6733c adds explicit source treeview label spans to Computer navigation;
