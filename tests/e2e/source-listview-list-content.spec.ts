@@ -124,9 +124,10 @@ test("pinned 4cca icon type and verified original artwork follow uploaded VFS ex
   await expect(image.locator(".listview__item-iconbox img"))
     .toHaveAttribute("src",/\/photo\.db6c5f81\.webp$/);
   await expect(text).toHaveAttribute("data-source-icon-type","text");
-  await expect(text).toHaveAttribute("data-source-icon-artwork","fallback");
+  await expect(text).toHaveAttribute("data-source-icon-artwork","original");
   await expect(text.locator(".listview__item-iconbox img"))
-    .toHaveAttribute("src",/\/file\.73b2d097\.webp$/);
+    .toHaveAttribute("src",/\/text\.76e36c46\.webp$/);
+  await expect.poll(()=>text.locator("img").evaluate(el=>(el as HTMLImageElement).complete&&(el as HTMLImageElement).naturalWidth>0)).toBe(true);
   await setSourceView(win,"List");
   await expect(image).toHaveAttribute("data-source-icon-type","photo");
   await setSourceView(win,"Content");
