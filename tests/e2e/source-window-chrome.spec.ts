@@ -4511,6 +4511,30 @@ async function verifySharedComputerNavigation(page:Page){
     await expect(docs).toHaveCSS("background-color","rgba(146, 200, 253, 0.4)");
     await expect(docs).toHaveCSS("box-shadow",/rgb\(88, 177, 252\)/);
     await expect(docs).toHaveCSS("margin-bottom","1px");
+  }else if(theme&&["winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ"].includes(theme)){
+    const xpPaint:Record<string,[string,string,string,string]> = {
+      winxp:["rgb(49, 106, 197)","rgb(255, 255, 255)","rgb(214, 223, 247)","rgb(192, 211, 247)"],
+      winxpE:["rgb(62, 157, 232)","rgb(255, 255, 255)","rgb(235, 239, 242)","rgb(77, 148, 204)"],
+      winxpG:["rgb(147, 160, 112)","rgb(255, 255, 255)","rgb(246, 246, 236)","rgb(224, 231, 184)"],
+      winxpN:["rgb(94, 129, 188)","rgb(255, 255, 255)","rgb(255, 255, 255)","rgb(125, 137, 147)"],
+      winxpR:["rgb(51, 94, 168)","rgb(255, 255, 255)","rgb(255, 255, 255)","rgb(128, 191, 237)"],
+      winxpS:["rgb(187, 183, 199)","rgb(0, 0, 0)","rgb(240, 241, 245)","rgb(214, 215, 224)"],
+      winxpZ:["rgb(190, 190, 190)","rgb(0, 0, 0)","rgb(241, 238, 233)","rgb(255, 166, 104)"]
+    };
+    const [accent,selected,body,header]=xpPaint[theme];
+    const label=docs.locator(".treeview__button-label");
+    await expect(label).toHaveCSS("background-color",accent);
+    await expect(label).toHaveCSS("color",selected);
+    await expect(docs).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+    await expect(quick.locator(".treeview__collapse-body")).toHaveCSS("background-color",body);
+    await expect(quick.locator(".treeview__collapse-header")).toHaveCSS("background-image",new RegExp(header.replace(/[()]/g,"\\  }else if(theme&&["win31","win95","win98","win2k"].includes(theme)){")));
+    await expect(q).toHaveCSS("border-top-left-radius","50%");
+    await expect(q).toHaveCSS("transform","matrix(1, 0, 0, -1, 0, 0)");
+    await expect(q).toHaveCSS("position","absolute");
+    await expect(q).toHaveCSS("right","8px");
+    await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+    await expect(q).toHaveCSS("left","8px");
+    await page.locator("html").evaluate(el=>el.setAttribute("dir","ltr"));
   }else if(theme&&["win31","win95","win98","win2k"].includes(theme)){
     const classicAccent:Record<string,string>={win31:"rgb(8, 10, 189)",win95:"rgb(0, 0, 123)",win98:"rgb(6, 8, 166)",win2k:"rgb(8, 39, 103)"};
     await expect(docs).toHaveCSS("background-color",classicAccent[theme]);
