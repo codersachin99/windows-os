@@ -4307,6 +4307,29 @@ test("WordPad original font inventory and bundled faces load with selection-awar
   const snapshot=page.locator("[data-test-wordpad-snapshot]");
   await expect(family).toHaveValue("Arial");
   await expect(ribbon.getByRole("combobox",{name:"Font size"})).toHaveValue("11");
+  // The frozen Home render sets explicit combobox widths and horizontal large Insert controls.
+  const geometry=await ribbon.evaluate(node=>{
+    const family=node.querySelector('[aria-label="Font family"]')!.getBoundingClientRect();
+    const size=node.querySelector('[aria-label="Font size"]')!.getBoundingClientRect();
+    const picture=node.querySelector('[aria-label="Picture"]')!.getBoundingClientRect();
+    const date=node.querySelector('[aria-label="Date and time"]')!.getBoundingClientRect();
+    const art=node.querySelector('[aria-label="Picture"] .wordpad-ribbon__large-art')!.getBoundingClientRect();
+    return {family:family.width,size:size.width,pictureTop:picture.top,dateTop:date.top,
+      pictureLeft:picture.left,pictureRight:picture.right,dateLeft:date.left,dateRight:date.right,
+      artWidth:art.width,artHeight:art.height,pictureHeight:picture.height};
+  });
+  expect(geometry.family).toBe(128);
+  expect(geometry.size).toBe(48);
+  expect(geometry.pictureTop).toBe(geometry.dateTop);
+  expect(geometry.pictureRight<=geometry.dateLeft||geometry.dateRight<=geometry.pictureLeft).toBe(true);
+  expect(geometry.artWidth).toBe(32);
+  expect(geometry.artHeight).toBe(32);
+  expect(geometry.pictureHeight).toBeGreaterThanOrEqual(64);
+  for(const label of ["Picture","Date and time"]){
+    const control=ribbon.getByRole("button",{name:label,exact:true});
+    await expect(control.locator(":scope > span:last-child")).toHaveText(label);
+    await expect(control).toBeDisabled(); // This editor-only fixture deliberately has no insertion callbacks.
+  }
   await expect(family.locator("option:not(:disabled)")).toHaveText([
     "Arial","Brush Script MT","Courier New","DOS VGA","Garamond","Georgia",
     "Lucida Console","Segoe Print","Tahoma","Times New Roman","Trebuchet MS","Verdana"
