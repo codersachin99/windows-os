@@ -608,47 +608,59 @@
 }
 
 
-/* Vista Computer treeview-collapse: independent caret, separate location
+/* Shared Computer treeview-collapse: independent caret, separate location
    button, and source mb-4 group separation. Narrow screens retain the
    existing horizontal navigation adapter instead of hiding locations. */
-.windows-desktop[data-theme="winvista"] .explorer-vista-group{margin-bottom:16px;min-width:0}
-.windows-desktop[data-theme="winvista"] .explorer-vista-group-header{display:flex;align-items:center;min-width:0}
-.windows-desktop[data-theme="winvista"] .explorer-vista-group-header>.explorer-navigation__home{flex:1;min-width:0}
-.windows-desktop[data-theme="winvista"] .explorer-vista-group-label{
+.explorer-navigation .explorer-vista-group{margin-bottom:16px;min-width:0}
+.explorer-navigation .explorer-vista-group-header{display:flex;align-items:center;min-width:0}
+.explorer-navigation .explorer-vista-group-header>.explorer-navigation__home{flex:1;min-width:0}
+.explorer-navigation .explorer-vista-group-label{
   display:flex;align-items:center;gap:4px;
   color:#000;line-height:1.5;padding:6px;white-space:nowrap;
 }
-.windows-desktop[data-theme="winvista"] .explorer-vista-group-label img{
+.explorer-navigation .explorer-vista-group-label img{
   width:24px;height:24px;object-fit:contain;flex-shrink:0;
 }
 @media(max-width:580px){
-  .windows-desktop[data-theme="winvista"] .explorer-vista-group-label img{width:18px;height:18px}
+  .explorer-navigation .explorer-vista-group-label img{width:18px;height:18px}
 }
-.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret{
+.explorer-navigation .explorer-vista-group-caret{
   display:grid;place-items:center;flex:0 0 16px;width:16px;height:24px;
   padding:0;border:0;background:transparent;color:#535353;cursor:pointer;
 }
 /* Pinned 6115 BaseDisclosure uses Iconify fa:caret-right (flipped
    caret-left), with rotate-45 for open on Vista, not a chevron. */
-.windows-desktop[data-theme="winvista"] .explorer-vista-disclosure-glyph{
+.explorer-navigation .explorer-vista-disclosure-glyph{
   width:.45em;height:1em;display:block;transform-origin:center;
 }
-.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret:dir(rtl) .explorer-vista-disclosure-glyph{transform:scaleX(-1)}
-.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret[aria-expanded="true"] .explorer-vista-disclosure-glyph{transform:rotate(45deg)}
-.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret:dir(rtl)[aria-expanded="true"] .explorer-vista-disclosure-glyph{transform:scaleX(-1) rotate(45deg)}
-.windows-desktop[data-theme="winvista"] .explorer-vista-group-caret:focus-visible{outline:1px dotted #535353;outline-offset:-2px}
-.windows-desktop[data-theme="winvista"] .explorer-vista-group-body{padding-inline-start:16px}
-.windows-desktop[data-theme="winvista"] .explorer-vista-group-body[hidden]{display:none}
+.explorer-navigation .explorer-vista-group-caret:dir(rtl) .explorer-vista-disclosure-glyph{transform:scaleX(-1)}
+.explorer-navigation .explorer-vista-group-caret[aria-expanded="true"] .explorer-vista-disclosure-glyph{transform:rotate(45deg)}
+.explorer-navigation .explorer-vista-group-caret:dir(rtl)[aria-expanded="true"] .explorer-vista-disclosure-glyph{transform:scaleX(-1) rotate(45deg)}
+.explorer-navigation .explorer-vista-group-caret:focus-visible{outline:1px dotted #535353;outline-offset:-2px}
+.explorer-navigation .explorer-vista-group-body{padding-inline-start:16px}
+.explorer-navigation .explorer-vista-group-body[hidden]{display:none}
 @media(max-width:580px){
-  .windows-desktop[data-theme="winvista"] .explorer-vista-group,
-  .windows-desktop[data-theme="winvista"] .explorer-vista-group-body{
+  .explorer-navigation .explorer-vista-group,
+  .explorer-navigation .explorer-vista-group-body{
     display:flex;align-items:center;gap:3px;flex:0 0 auto;padding:0;margin:0;
   }
-  .windows-desktop[data-theme="winvista"] .explorer-vista-group-header{flex:0 0 auto}
-  .windows-desktop[data-theme="winvista"] .explorer-vista-group-header>.explorer-navigation__home{flex:0 0 auto}
-  .windows-desktop[data-theme="winvista"] .explorer-vista-group-label{font-size:11px;padding:3px 6px}
-  .windows-desktop[data-theme="winvista"] .explorer-vista-group-body[hidden]{display:none}
+  .explorer-navigation .explorer-vista-group-header{flex:0 0 auto}
+  .explorer-navigation .explorer-vista-group-header>.explorer-navigation__home{flex:0 0 auto}
+  .explorer-navigation .explorer-vista-group-label{font-size:11px;padding:3px 6px}
+  .explorer-navigation .explorer-vista-group-body[hidden]{display:none}
 }
+/* Non-Vista panes retain their existing family colors and width until the
+   per-theme source treeview paint audit; only structure/overflow is shared. */
+.windows-desktop:not([data-theme="winvista"]) .explorer-navigation .explorer-vista-group-label,
+.windows-desktop:not([data-theme="winvista"]) .explorer-navigation .explorer-vista-group-caret{color:inherit}
+.windows-desktop:not([data-theme="winvista"]) .explorer-navigation .explorer-vista-group-caret{height:16px}
+@media(min-width:581px){
+  .windows-desktop:not([data-theme="winvista"]) .explorer-navigation:has(>.treeview__collapse-wrapper){overflow-y:auto;overflow-x:hidden;min-height:0;box-sizing:border-box}
+  .windows-desktop:not([data-theme="winvista"]) .explorer-navigation .treeview__collapse-body>.explorer-navigation__home,
+  .windows-desktop:not([data-theme="winvista"]) .explorer-navigation .treeview__collapse-header>.explorer-navigation__home{padding:2px 4px;text-align:start}
+}
+.explorer-navigation .treeview__collapse-wrapper .explorer-navigation__home img{flex-shrink:0}
+
 
 
 /* Vista WindowAddressbar shares the exact pinned Win7 history sprites
