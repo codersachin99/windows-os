@@ -1516,3 +1516,19 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
 .windows-desktop[data-theme="winxpZ"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-header,.windows-desktop[data-theme="winxpZ"] .explorer-navigation:has(>.treeview__collapse-wrapper):dir(rtl) .treeview__collapse-header{background:linear-gradient(#ffa668,#f05a1a 50%,#b94c09 50%,#c95c19 100%);border-color:#be510e}
 .windows-desktop[data-theme="winxpZ"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-header .treeview__button-label{color:#ffedc8}
 .windows-desktop[data-theme="winxpZ"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-header .explorer-navigation__home[aria-current="location"] .treeview__button-label{color:#000}
+
+/* Frozen win7-classic treeview 1175–1183, Basic3/4 tokens 3693–3723,
+   Basic4 weight 3749; Longhorn treeview 1519–1526,3661–3671;
+   Whistler treeview 1599–1610. Pane paint uses explicit contrast
+   adapters for high-contrast Basic variants, not full shell parity. */
+.windows-desktop[data-theme="basic-2"] .explorer-navigation:has(>.treeview__collapse-wrapper){--basic-tree-accent:#0a246a;--basic-tree-text:#000;background:#fff}
+.windows-desktop[data-theme="basic-3"] .explorer-navigation:has(>.treeview__collapse-wrapper){--basic-tree-accent:#800080;--basic-tree-text:#fff;background:#000;border-color:#fff;color:#fff}
+.windows-desktop[data-theme="basic-4"] .explorer-navigation:has(>.treeview__collapse-wrapper){--basic-tree-accent:#000;--basic-tree-text:#000;background:#fff;border-color:#000;color:#000}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home,.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .explorer-vista-group-label,.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-caret{color:var(--basic-tree-text)}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{color:#fff;outline:1px dotted #ff3;outline-offset:-1px;background:var(--basic-tree-accent)}
+.windows-desktop[data-theme="basic-4"] .explorer-navigation:has(>.treeview__collapse-wrapper) :is(.treeview__collapse-wrapper .explorer-navigation__home,.explorer-vista-group-label){font-weight:600}
+.windows-desktop[data-theme="winLP"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{color:#fff;background:#84b9ec}
+.windows-desktop[data-theme="winLS"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home:not(:disabled):hover{background:#f1c18a}
+.windows-desktop[data-theme="winLS"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{color:#000;background:#f1c18a}
+.windows-desktop[data-theme="winW"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home{border:1px solid transparent}
+.windows-desktop[data-theme="winW"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{color:#000;border-color:#38659a;background:#cdd3e1}
