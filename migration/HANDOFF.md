@@ -1,3 +1,14 @@
+## 13 December 2026 — All-theme overview green; verify shared navigation
+
+CI 49132490140 on 917d25f completed SUCCESS (job 151138607380);
+optional visual job skipped. All-theme mounted Computer overview
+checkpoint verified by focused CI, not paired screenshots. Request
+one exact-head Explorer run for shared navigation through 60ef0d3.
+Next audit source treeview geometry/paint and favorites registry per
+family; do not overlap CI. Main, source lock and releases unchanged.
+
+---
+
 ## 13 December 2026 — Shared Computer navigation disclosure rollout
 
 Frozen computer.js 1903–2193 defines initially open Quick access and
