@@ -4405,7 +4405,7 @@ test("WordPad source paper geometry fills short documents and scrolls long docum
 });
 
 
-for(const theme of ["win7","basic-1","win10","win11"] as const){
+for(const theme of ["win7","basic-1","win10","win11","win11dark"] as const){
   test(theme+" Explorer navigation uses frozen inherited and theme-specific library artwork",async({page})=>{
     await page.setViewportSize({width:1280,height:900});
     await page.goto("/?theme="+theme);
@@ -4424,7 +4424,10 @@ for(const theme of ["win7","basic-1","win10","win11"] as const){
     if(inherited){
       icons.Documents="folder-docs.8b560e2f.webp";
       icons.Downloads="folder-downloads.330f8485.webp";
-    }else if(theme==="win11"){
+    }else if(theme==="win10"){
+      icons.Documents="folder-docs-win10.945f0032.webp";
+      icons.Downloads="folder-downloads-win10.edfd2047.webp";
+    }else{
       icons.Documents="folder-docs-win11.18b5729b.webp";
       icons.Downloads="folder-downloads-win11.f675795b.webp";
     }
@@ -4434,10 +4437,10 @@ for(const theme of ["win7","basic-1","win10","win11"] as const){
       await expect(image).toHaveAttribute("src","/assets/images/"+file);
       await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).complete&&(node as HTMLImageElement).naturalWidth>0)).toBe(true);
     }
-    if(inherited||theme==="win11"){
-      const disk=nav.getByRole("button",{name:/\(C:\)/});
-      await expect(disk.locator("img")).toHaveAttribute("src","/assets/images/"+(inherited?"disk-os.1f1c9bad.webp":"disk-os-win11.4aee0d0a.webp"));
-    }
+    const disk=nav.getByRole("button",{name:/\(C:\)/});
+    const diskArt=disk.locator("img");
+    await expect(diskArt).toHaveAttribute("src","/assets/images/"+(inherited?"disk-os.1f1c9bad.webp":theme==="win10"?"disk-os-win10.48489358.webp":"disk-os-win11.4aee0d0a.webp"));
+    await expect.poll(()=>diskArt.evaluate(node=>(node as HTMLImageElement).complete&&(node as HTMLImageElement).naturalWidth>0)).toBe(true);
     const documents=nav.getByRole("button",{name:"Documents",exact:true});
     await documents.click();
     await expect(documents).toHaveAttribute("aria-current","location");

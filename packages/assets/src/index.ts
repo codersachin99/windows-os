@@ -379,7 +379,14 @@ export const legacyThemeProgramArtwork=Object.freeze({
     computer:"/assets/images/computer-win10.2212df79.webp",
     bin:"/assets/images/bin-win10.e0f739cc.webp",
     games:"/assets/images/games-win10.63f82076.webp",
-    cpanel:"/assets/images/cpanel-win10.d3d1d446.webp"
+    cpanel:"/assets/images/cpanel-win10.d3d1d446.webp",
+    "folder-docs":"/assets/images/folder-docs-win10.945f0032.webp",
+    "folder-downloads":"/assets/images/folder-downloads-win10.edfd2047.webp",
+    "disk-os":"/assets/images/disk-os-win10.48489358.webp",
+    "disk-data":"/assets/images/disk-data-win10.4692038d.webp",
+    "disk-connected":"/assets/images/disk-connected-win10.16663dbf.webp",
+    "disk-disconnected":"/assets/images/disk-disconnected-win10.642042cb.webp",
+    "disk-cd":"/assets/images/disk-cd-win10.f9648f3c.webp"
   }),
   win11:Object.freeze({
     // Frozen Win11 registry inherits the base Desktop icon (no override).
@@ -400,6 +407,8 @@ export const legacyThemeProgramArtwork=Object.freeze({
     "disk-os":"/assets/images/disk-os-win11.4aee0d0a.webp",
     "disk-cd":"/assets/images/disk-cd-win11.84d9e496.webp",
     "disk-data":"/assets/images/disk-data-win11.a389fbb1.webp",
+    "disk-connected":"/assets/images/disk-connected-win10.16663dbf.webp",
+    "disk-disconnected":"/assets/images/disk-disconnected-win10.642042cb.webp",
     "default":"/assets/images/default-win11.fdf9b988.webp"
   })
 } as const);

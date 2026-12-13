@@ -24,7 +24,26 @@ it("retains imported theme overrides and intentional modern generic folder alias
     for(const label of ["Music","Pictures","Videos"])expect(library(theme,label)).toBe("/assets/images/"+folder);
     expect(art(theme,"desktop")).toBe("/assets/images/desktop.96562ad8.webp");
   }
-  expect(library("win10","Documents")).toBeNull();
+  expect(library("win10","Documents")).toBe("/assets/images/folder-docs-win10.945f0032.webp");
+  expect(library("win10","Downloads")).toBe("/assets/images/folder-downloads-win10.edfd2047.webp");
   expect(library("win7","Programs")).toBeNull();
   expect(library("win7","constructor")).toBeNull();
+});
+
+
+it("uses the exact original modern disk icons and Win11 shared removable variants",()=>{
+  const expected={
+    "disk-os":"disk-os-win10.48489358.webp",
+    "disk-data":"disk-data-win10.4692038d.webp",
+    "disk-cd":"disk-cd-win10.f9648f3c.webp",
+    "disk-connected":"disk-connected-win10.16663dbf.webp",
+    "disk-disconnected":"disk-disconnected-win10.642042cb.webp"
+  };
+  for(const [key,file] of Object.entries(expected))expect(art("win10",key)).toBe("/assets/images/"+file);
+  for(const theme of ["win11","win11dark"]){
+    expect(art(theme,"disk-os")).toBe("/assets/images/disk-os-win11.4aee0d0a.webp");
+    expect(art(theme,"disk-data")).toBe("/assets/images/disk-data-win11.a389fbb1.webp");
+    expect(art(theme,"disk-cd")).toBe("/assets/images/disk-cd-win11.84d9e496.webp");
+    for(const key of ["disk-connected","disk-disconnected"] as const)expect(art(theme,key)).toBe("/assets/images/"+expected[key]);
+  }
 });
