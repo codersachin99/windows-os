@@ -1,3 +1,18 @@
+## 13 December 2026 — Verify canonical Win7 before further rollout
+
+Explorer CI 49071341693 on 6d0864b completed SUCCESS (job
+150945390534): 970 unit tests in 193 files, 364 browser tests passed,
+4 skipped; optional visual capture skipped. This validates the
+Base/Win8 and earlier-file/Notepad checkpoint, not later canonical
+Win7 commits. Request one exact-head [explorer-check] CI covering
+the expanded subset and canonical Win7 mounted overview/search.
+Do not launch overlapping verification. Next audit XP and classic
+source disk artwork and per-theme collapse/progress paint; preserve
+their existing address/search and toolbar behavior. No release,
+main or frozen reference changes.
+
+---
+
 ## 13 December 2026 — Canonical Win7 mounted Computer overview
 
 Canonical Win7 now opts into the real mounted Computer overview
