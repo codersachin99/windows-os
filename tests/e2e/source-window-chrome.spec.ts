@@ -4305,6 +4305,19 @@ test("WordPad original font inventory and bundled faces load with selection-awar
   const ribbon=page.locator("[data-test-wordpad-ribbon]");
   const family=ribbon.getByRole("combobox",{name:"Font family"});
   const snapshot=page.locator("[data-test-wordpad-snapshot]");
+  // Exact frozen Vista inherited artwork; native selects retain their semantics.
+  for(const [selector,src] of [
+    ['label[title="List style"] img',"/assets/images/ribbon-text-list.09baadd4.webp"],
+    ['label[title="Line spacing"] img',"/assets/images/ribbon-text-lineheight.98e1e288.webp"],
+    ['button[aria-label="Date and time"] img',"/assets/images/ribbon-datetime.70cd13e3.webp"]
+  ]){
+    const image=ribbon.locator(selector);
+    await expect(image).toHaveCount(1);
+    await expect(image).toHaveAttribute("src",src);
+    await expect.poll(()=>image.evaluate(node=>(node as HTMLImageElement).complete&&(node as HTMLImageElement).naturalWidth>0)).toBe(true);
+  }
+  await expect(ribbon.getByRole("combobox",{name:"List style"})).toBeEnabled();
+  await expect(ribbon.getByRole("combobox",{name:"Line spacing"})).toBeEnabled();
   await expect(family).toHaveValue("Arial");
   await expect(ribbon.getByRole("combobox",{name:"Font size"})).toHaveValue("11");
   // The frozen Home render sets explicit combobox widths and horizontal large Insert controls.

@@ -890,3 +890,35 @@ shared ribbon CSS and original paragraph/menu artwork,
 continue palette module 2299 recovery and paired visual
 acceptance. Main, frozen reference, draft PR and releases
 unchanged.
+
+
+## Frozen ribbon registry and first paragraph artwork restoration
+
+Prior layout CI 49068425044 on 7cb3be3 remains active at
+inspection. No overlapping focused CI requested; new changes
+are outside that exact checkpoint.
+
+Located pinned src/config/icons.registry.json (Git blob
+21db2d896ba9c1477f67239795c0991f0df7fbc7) via legacy-files.tsv.
+Original registry keys map List to ribbon-text-list.09baadd4.webp,
+Line spacing to ribbon-text-lineheight.98e1e288.webp and Date/time
+to ribbon-datetime.70cd13e3.webp. Onebit explicitly overrides List
+and Date/time but inherits default Line spacing; ChromeOS overrides
+Date/time only. Imported all six relevant source assets at ff050ca;
+each source SHA matched immutable inventory and the target Git blob
+SHA exactly. Existing audit verifies all imported image bytes.
+Scoped ribbonArtwork resolver uses exact override/default mapping,
+returns null for missing keys, and rejects inherited object keys.
+Connected original artwork to native List/Spacing labels and the
+existing Date/time button without changing formatting commands,
+selection or dialog callbacks. Unit coverage includes inheritance,
+Onebit/ChromeOS overrides and missing keys. Extended existing Vista
+font inventory browser test to verify served image URLs and decoding,
+plus native select availability. New tests not executed yet.
+The native select layout is intentionally retained until the original
+split/dropdown list gallery and spacing menu are migrated; exact
+shared ribbon CSS, font/other paragraph and clipboard artwork,
+color palette 2299 and paired visual evidence remain outstanding.
+Next inspect 49068425044, repair actual failures if any, verify this
+slice with focused CI, and continue original paragraph/ribbon art.
+Main, frozen reference, draft PR and releases unchanged.
