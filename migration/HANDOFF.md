@@ -1,3 +1,27 @@
+## 13 December 2026 — Source treeview paint first family batch
+
+Commit 8ae869a ports frozen Win7 treeview 3310–3329,4079–4097
+to Win7/Base/Aero1–4/Basic1: gradient hover and selection, border,
+radius, line height and desktop fine-pointer caret fade. Focus and
+touch/narrow-screen caret visibility are deliberate usability
+adaptations. Win8/8.1 use original 1672–1684 translucent blue
+selection/hover, shadow and 1px spacing. Win31/95/98/2k use original
+white selected text, dotted yellow outline and exact accent tokens
+(Win31 235,1517–1525; Win9x 1969–1977,2758–2807); Win9x pane is white
+as at 2478. Scoped to the grouped Computer rows; Bin and compatibility
+links unchanged. Vista existing paint preserved. Pane widths and
+remaining palette/geometry are not claimed complete. c57603f adds
+computed selected-row CSS assertions in the existing 13 theme
+scenarios. No new assets. Shared navigation CI at 50e645b:
+49134566426: in_progress. These later styling commits are outside that tested SHA.
+Do not overlap CI. Next inspect shared navigation result, repair
+regressions, then port XP variants' source label-only selection,
+header gradients, right/left positioned double-chevron caret and
+body tokens; audit modern/custom families and favorites afterward.
+No paired visual parity claim; main, frozen source and releases untouched.
+
+---
+
 ## 13 December 2026 — All-theme overview green; verify shared navigation
 
 CI 49132490140 on 917d25f completed SUCCESS (job 151138607380);
