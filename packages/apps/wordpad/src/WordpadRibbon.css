@@ -26,3 +26,12 @@
 /* Provisional active/mixed formatting paint; source visual comparison pending. */
 .wordpad-ribbon__commands button[aria-pressed="true"]:not(:disabled) { background:#c7dcf7; border-color:#779bc6; }
 .wordpad-ribbon__commands button[aria-pressed="mixed"]:not(:disabled) { border-color:#779bc6; border-style:dashed; }
+
+/* Frozen WordPad Home render: 128/48px comboboxes and horizontal large Insert items.
+   Native select styling and large item dimensions are responsive React adapters. */
+.wordpad-ribbon__commands select.wordpad-ribbon__font-family { box-sizing:border-box; flex:0 0 128px; width:128px; min-width:128px; max-width:128px; }
+.wordpad-ribbon__commands select.wordpad-ribbon__font-size { box-sizing:border-box; flex:0 0 48px; width:48px; min-width:48px; max-width:48px; }
+.wordpad-ribbon__commands--horizontal { flex-direction:row; align-items:stretch; gap:2px; }
+.wordpad-ribbon__commands button.wordpad-ribbon__large-button { flex-direction:column; justify-content:center; gap:4px; min-width:56px; min-height:64px; padding:3px 5px; white-space:nowrap; }
+.wordpad-ribbon__large-art { display:flex; align-items:center; justify-content:center; width:32px; height:32px; font-size:24px; }
+.wordpad-ribbon__commands .wordpad-ribbon__large-art img { width:32px; height:32px; }
