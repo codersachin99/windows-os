@@ -77,3 +77,29 @@ Next audit and migrate shared Computer overview and collapsible navigation,
 including actual mounted disk data, toolbar and address behavior. Theme
 paint and paired source screenshots are outstanding. No full parity claim.
 Explorer-first priority, source lock, main and releases unchanged.
+
+
+## Modern Computer overview rollout
+Shared sourceMountedComputerDisk resolves actual root drive metadata,
+theme artwork, validated capacity and explicit fallback provenance;
+existing Vista model callers retain their compatibility wrapper.
+Win10/11/11dark now start default Computer windows at the mounted Guest
+Computer root rather than the adapter's "/" directory. Explicit folder,
+archive, Find and Bin launches keep their existing routes. The shared
+overview renders mounted disk groups, disabled source optical device,
+Details disk columns, Tiles/Content capacity and estimated browser
+storage quota (not physical disk capacity). Virtual root writes and
+drop targets are guarded; opening a mounted drive restores ordinary
+folder operations. Modern overview only uses shared list geometry;
+source Win10/11 collapse and progress track values inform the paint.
+Exact dark palette, progress fill, toolbar/address layout and paired
+screenshots are provisional or pending. Existing Vista test locators
+are retained; neutral mounted disk/overview locators added.
+Model commit b977829, implementation c252590. New browser tests exercise
+all three modern themes and real Guest folder transitions, independent
+groups, optical disabled state, quota and root write protection.
+Prior CI 49069216169 remains in progress at inspection; no overlap.
+New commits are not covered by that run. Next inspect prior results
+and verify the accumulated head, then extend overview to Win7/Aero/
+Basic and remaining themes after auditing their old root assumptions.
+Explorer-first priority, main, source lock and releases unchanged.

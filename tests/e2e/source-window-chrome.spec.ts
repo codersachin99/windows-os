@@ -4481,3 +4481,59 @@ for(const theme of ["win31","win95","win98","win2k"] as const){
     await expect(downloadsButton).not.toHaveAttribute("aria-current","location");
   });
 }
+
+
+for(const theme of ["win10","win11","win11dark"] as const){
+  test(theme+" Computer overview groups actual mounted disks and guards the virtual root",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    await page.addInitScript(()=>{
+      Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>({quota:4096,usage:1024})});
+    });
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const win=page.locator('[data-test-window="computer"]');
+    const explorer=win.locator("[data-test-explorer]");
+    const disk=win.locator('[data-test-computer-mounted-disk="/EXTERNAL/computer/drive0"]');
+    const optical=win.locator("[data-test-computer-optical-device]");
+    const toolbar=win.locator(".explorer-command");
+    const home=win.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true});
+    await expect(explorer).toHaveAttribute("data-source-computer-overview","");
+    await expect(home).toHaveAttribute("aria-current","location");
+    await expect(disk).toHaveAttribute("aria-label","System (C:)");
+    await expect(disk.locator("img")).toHaveAttribute("src","/assets/images/"+(theme==="win10"?"disk-os-win10.48489358.webp":"disk-os-win11.4aee0d0a.webp"));
+    await expect(disk.getByRole("meter")).toHaveAttribute("aria-valuenow","25");
+    await expect(disk.getByRole("meter")).toHaveAttribute("title",/not physical disk capacity/);
+    await expect(disk).toContainText("3.0 KB free of 4.0 KB");
+    await expect(optical).toBeDisabled();
+    await expect(optical.getByRole("meter")).toHaveCount(0);
+    await expect(optical.locator("img")).toHaveAttribute("src","/assets/images/"+(theme==="win10"?"disk-cd-win10.f9648f3c.webp":"disk-cd-win11.84d9e496.webp"));
+    await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
+    await expect(toolbar.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+    await expect(win.locator(".explorer-content")).not.toHaveAttribute("data-windows-os-drop-directory",/.+/);
+    const group=win.locator('[data-test-vista-disk-group="Hard Disk Drives"]').getByRole("button",{name:/Hard Disk Drives/});
+    await group.click();
+    await expect(group).toHaveAttribute("aria-expanded","false");
+    await expect(disk).not.toBeVisible();
+    await expect(optical).toBeVisible();
+    await group.click();
+    await expect(disk).toBeVisible();
+    if(theme==="win10"){
+      await toolbar.getByRole("button",{name:"View",exact:true}).click();
+      await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+    }else{
+      await toolbar.getByRole("combobox",{name:"Explorer view"}).selectOption("details");
+    }
+    await expect(win.locator(".explorer-columns")).toContainText("Total size");
+    await expect(win.locator(".explorer-columns")).toContainText("Free space");
+    await expect(disk).toContainText("4.0 KB");
+    await expect(disk).toContainText("3.0 KB");
+    await disk.dblclick();
+    await expect(win.locator('[data-test-explorer-item="Users"]')).toBeVisible();
+    await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toBeVisible();
+    await expect(disk).toHaveCount(0);
+    await home.click();
+    await expect(disk).toBeVisible();
+    await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
+  });
+}
