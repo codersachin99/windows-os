@@ -4483,6 +4483,49 @@ for(const theme of ["win31","win95","win98","win2k"] as const){
 }
 
 
+// Exercise the same source navigation contract in every mounted Computer
+// overview scenario, without adding another Guest boot for each theme.
+async function verifySharedComputerNavigation(page:Page){
+  const nav=page.locator('[data-test-window="computer"] .explorer-navigation');
+  const quick=nav.locator('[data-test-explorer-navigation-group="Quick access"]');
+  const computer=nav.locator('[data-test-explorer-navigation-group="Computer"]');
+  const q=quick.getByRole("button",{name:"Toggle Quick access treeview"});
+  const d=computer.getByRole("button",{name:"Toggle Computer treeview"});
+  const docs=quick.getByRole("button",{name:"Documents",exact:true});
+  const drive=computer.getByRole("button",{name:"System (C:)",exact:true});
+  const home=computer.getByRole("button",{name:"Computer",exact:true});
+  await expect(quick.locator(".treeview__collapse-body button")).toHaveText([
+    "Desktop","Downloads","Documents","Music","Pictures","Videos"
+  ]);
+  await expect(q).toHaveAttribute("aria-expanded","true");
+  await expect(d).toHaveAttribute("aria-expanded","true");
+  await expect(computer.getByRole("button",{name:"DVD RW Drive (Z:)",exact:true})).toBeDisabled();
+  await docs.click();
+  await expect(docs).toHaveAttribute("aria-current","location");
+  await q.click();
+  await expect(q).toHaveAttribute("aria-expanded","false");
+  await expect(quick.locator(".treeview__collapse-body")).toBeHidden();
+  await expect(quick.locator('button[aria-current="location"]')).toHaveCount(1);
+  await expect(drive).toBeVisible();
+  await d.click();
+  await expect(computer.locator(".treeview__collapse-body")).toBeHidden();
+  await q.click();
+  await expect(docs).toHaveAttribute("aria-current","location");
+  await home.click();
+  await expect(home).toHaveAttribute("aria-current","location");
+  await expect(d).toHaveAttribute("aria-expanded","false");
+  await d.click();
+  await drive.click();
+  await expect(drive).toHaveAttribute("aria-current","location");
+  await page.setViewportSize({width:390,height:844});
+  await expect(nav).toHaveCSS("overflow-x","auto");
+  await d.click();
+  await expect(computer.locator(".treeview__collapse-body")).toBeHidden();
+  await expect(computer.locator('button[aria-current="location"]')).toHaveCount(1);
+  await d.click();
+  await expect(drive).toHaveAttribute("aria-current","location");
+}
+
 for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4","base","win7","win8","win81"] as const){
   test(theme+" Computer overview groups actual mounted disks and guards the virtual root",async({page})=>{
     await page.setViewportSize({width:1280,height:900});
@@ -4548,6 +4591,7 @@ for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero
     await home.click();
     await expect(disk).toBeVisible();
     await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
+    await verifySharedComputerNavigation(page);
   });
 }
 
@@ -4590,6 +4634,7 @@ for(const [theme,accent] of [["winxp","#3d95ff"],["winxpE","#70b1eb"],["winxpG",
     await expect(win.getByRole("button",{name:"New folder",exact:true})).toBeVisible();
     await win.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).click();
     await expect(disk).toBeVisible();
+    await verifySharedComputerNavigation(page);
   });
 }
 
@@ -4641,6 +4686,7 @@ for(const [theme,fill] of [["win31","rgb(0, 0, 0)"],["win95","rgb(0, 0, 123)"],[
     await expect(win.getByRole("button",{name:"New folder",exact:true})).toBeVisible();
     await win.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).click();
     await expect(disk).toBeVisible();
+    await verifySharedComputerNavigation(page);
   });
 }
 
@@ -4688,6 +4734,7 @@ for(const theme of ["winLS","winLP","winW"] as const){
     await expect(win.getByRole("button",{name:"New folder",exact:true})).toBeVisible();
     await win.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).click();
     await expect(disk).toBeVisible();
+    await verifySharedComputerNavigation(page);
   });
 }
 
@@ -4736,5 +4783,6 @@ for(const [theme,systemArt,opticalArt,desktopArt,docsArt,height,fill] of [["maco
     await expect(win.getByRole("button",{name:"New folder",exact:true})).toBeVisible();
     await nav.getByRole("button",{name:"Computer",exact:true}).click();
     await expect(disk).toBeVisible();
+    await verifySharedComputerNavigation(page);
   });
 }
