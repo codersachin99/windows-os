@@ -274,3 +274,32 @@ repair observed issues; audit classic Win31/95/98/2000 overview paint
 and explicit classic root-dependent fixtures before enabling them.
 Explorer first; main, frozen source and releases unchanged.
 
+
+## 13 December 2026 — Classic Computer overview and combined verification
+
+Canonical CI 49100488786 on e6bf010 completed FAILURE with 444 browser
+passes, 4 skips and 2 failures (same stale original-text-icon assertion
+in both browser projects). Source icons.registry.json text points to
+text.76e36c46.webp; target Git blob 9cd50f2d07b27c2fc70f9a417953ca0dd3981ff8
+matches frozen inventory. Commit a382865 corrects that expectation
+and asserts decoded image bytes; no application behavior weakened.
+
+Enabled Win31/95/98/2k Computer overview at da6e9d1. Frozen
+theme-win9x-scss.js 555–561, 1141–1157 supplies bold headings without
+separator, 16px inset meter, directional padding and flat accent colors
+#00007b/#0608a6/#082767. Win31 source 434–440,649–655,1018–1020
+supplies no heading separator, black border and white selected meter.
+Win31 shared track geometry and common disclosure remain adaptations.
+Win98 still uses provisional Win95 registry family mapping. Actual
+mounted metadata, capacity, Details columns and virtual root guards
+are retained. Added four theme scenarios (eight browser project cases)
+including directional paint and selection contrast; updated Win31
+Search Dialog fixture to mounted Documents. Expand focused CI to include
+existing classic/XP context and classic file-list regressions.
+Request one combined exact-head run for correction, XP and classic
+changes. Runtime and paired screenshots pending. 27/36 theme IDs now
+have shared overview implementation, not complete Explorer parity.
+Next: remaining nine custom/Longhorn/Whistler overview IDs, then
+shared collapsible navigation and address/toolbar. Explorer first;
+main, frozen source and releases unchanged.
+
