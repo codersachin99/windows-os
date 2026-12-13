@@ -114,14 +114,14 @@ const viewOptions: { value: ExplorerViewMode; label: string }[] = [
  */
 /** Frozen Computer TreeviewCollapse: independently open by default;
  * disclosure changes only visibility, not the active filesystem path. */
-function VistaNavigationGroup({name,header,children}:{
+function SourceNavigationGroup({name,header,children}:{
   name:string;header:ReactNode;children:ReactNode;
 }){
   const [open,setOpen]=useState(true);
   const id=useId();
-  return <div className="explorer-vista-group" data-test-vista-navigation-group={name}>
-    <div className="explorer-vista-group-header">
-      <button type="button" className="explorer-vista-group-caret"
+  return <div className="treeview__collapse-wrapper explorer-vista-group" data-test-explorer-navigation-group={name} data-test-vista-navigation-group={name}>
+    <div className="treeview__collapse-header explorer-vista-group-header">
+      <button type="button" className="treeview__collapse-caret explorer-vista-group-caret"
         aria-label={"Toggle "+name+" treeview"} aria-expanded={open} aria-controls={id}
         onClick={()=>setOpen(value=>!value)}>
         <svg aria-hidden="true" viewBox="0 0 576 1280" className="explorer-vista-disclosure-glyph">
@@ -131,7 +131,7 @@ function VistaNavigationGroup({name,header,children}:{
       </button>
       {header}
     </div>
-    <div id={id} className="explorer-vista-group-body" hidden={!open}>{children}</div>
+    <div id={id} className="treeview__collapse-body explorer-vista-group-body" hidden={!open}>{children}</div>
   </div>;
 }
 
@@ -432,7 +432,7 @@ export function ExplorerApp({
 
   // Pinned filesystem specialFolders order; Programs is a separate
   // Start Menu path, not a Quick access library in the original Computer.
-  const navigationShortcuts=theme==="winvista" && !isBin
+  const navigationShortcuts=!isBin
     ? ["Downloads","Documents","Music","Pictures","Videos"].flatMap(label =>
       shortcuts.filter(shortcut=>shortcut.label===label))
     : shortcuts;
@@ -1090,6 +1090,8 @@ export function ExplorerApp({
               ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> {shortcut.label}
           </button>
         )}</>;
+  // Keep the preexisting non-Vista Programs shortcut outside the source Quick access group.
+  const navigationPrograms=!isBin&&theme!=="winvista"&&shortcuts.find(shortcut=>shortcut.label==="Programs");
   const navigationEarlierFiles=earlierRoot&&(hasEarlierFiles||earlierFilesView)
     ?<button className="explorer-navigation__home"
       data-test-explorer-earlier-files=""
@@ -1483,20 +1485,26 @@ export function ExplorerApp({
         onSearch={searchInComputer} onClose={() => setShowCompanion(false)} /> :
       <SourceScrollbarHost enabled={theme==="winvista"&&wideNavigation} pane={navigationRef} controlsId={navigationId}>
       <aside id={navigationId} ref={navigationRef} className="explorer-navigation">
-        {theme==="winvista" && !isBin ? <>
-          <VistaNavigationGroup name="Quick access" header={<span className="explorer-vista-group-label"><img src={navigationArtwork("favorite")??legacyArt.favorite} alt=""/>Quick access</span>}>
+        {!isBin ? <>
+          <SourceNavigationGroup name="Quick access" header={<span className="explorer-vista-group-label"><img src={navigationArtwork("favorite")??legacyArt.favorite} alt=""/>Quick access</span>}>
             {navigationQuick}
-          </VistaNavigationGroup>
-          <VistaNavigationGroup name="Computer" header={navigationHome}>
+          </SourceNavigationGroup>
+          <SourceNavigationGroup name="Computer" header={navigationHome}>
             {navigationDrives}
             {navigationDvd}
-          </VistaNavigationGroup>
+          </SourceNavigationGroup>
         </> : <>
           {navigationHome}
           {navigationDrives}
           {navigationQuick}
           {navigationDvd}
         </>}
+        {navigationPrograms&&<button className="explorer-navigation__home"
+          aria-current={state.path===navigationPrograms.path?"location":undefined}
+          onClick={()=>void execute(()=>session.open(navigationPrograms.path))}>
+          <img src={sourceExplorerLibraryArtwork(theme,navigationPrograms.label)
+            ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt=""/> {navigationPrograms.label}
+        </button>}
         {navigationEarlierFiles}
       </aside>
       </SourceScrollbarHost>}
