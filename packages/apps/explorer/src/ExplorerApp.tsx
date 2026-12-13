@@ -689,7 +689,9 @@ export function ExplorerApp({
     // /EXTERNAL/computer container (which may hold non-disk virtual entries).
     const broaderScope=!query?state.virtualSearchScope:undefined;
     const allMountedDisks = broaderScope===null || (broaderScope===undefined&&
-      (query?.scope === "" || (!query && !virtualSearchHistory&&initialSourceSearch?.scope === null)));
+      (query?.scope === "" || (!query && !virtualSearchHistory&&initialSourceSearch?.scope === null) ||
+        // Frozen Computer.listSearch: an empty Computer location searches disks, not its shell container.
+        (!query&&!initialFind&&!initialSourceSearch&&!isBin&&overviewTheme&&Boolean(volume)&&state.path===volume?.pathConfig.root)));
     // Search the same original names shown in the Bin, never the internal
     // collision suffix. Keep the underlying cached listing and URI identity.
     const searchFilesystem=isBin?{

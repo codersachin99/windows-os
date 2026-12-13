@@ -46,3 +46,21 @@ test("Win7 source instant search debounces typing and follows current folder sco
     .getByRole("button",{name:"System (C:)",exact:true})).toBeVisible();
   await expect(explorer.getByRole("button",{name:"Find files"})).toHaveCount(0);
 });
+
+
+test("Win7 mounted Computer instant search starts at actual disk roots",async({page})=>{
+  await page.goto("/?theme=win7");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const explorer=page.locator('[data-test-window="computer"]');
+  await expect(explorer.locator("[data-test-computer-mounted-disk]")).toHaveCount(1);
+  const search=explorer.getByRole("searchbox",{name:"Search files"});
+  await expect(search).toHaveAttribute("placeholder","Search Computer");
+  await search.fill("Users");
+  await expect(explorer.locator('[data-test-explorer-item="Users"]')).toBeVisible();
+  await expect(explorer.getByText("1 found",{exact:true})).toBeVisible();
+  await expect(explorer.getByRole("navigation",{name:"Folder path"}).getByText("Search Results in Computer",{exact:true})).toBeVisible();
+  await expect(explorer.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
+  await search.fill("");
+  await expect(explorer.locator("[data-test-computer-mounted-disk]")).toHaveCount(1);
+});

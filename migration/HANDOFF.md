@@ -1,3 +1,29 @@
+## 13 December 2026 — Canonical Win7 mounted Computer overview
+
+Canonical Win7 now opts into the real mounted Computer overview
+(117fcb5), inherits the original Win7-family disk meter/group styling,
+and retains the Win7 address bar and View menu. New files belong in
+mounted folders; Earlier saved files remains a compatibility entry
+for previously saved adapter-root data. No automatic file relocation.
+The mounted Computer root search now starts at actual disk roots,
+as pinned computer.js listSearch uses disks.map(path) for an empty
+scope. Folder-scoped searches preserve their previous behavior.
+Updated 15 affected browser spec files at 920e1be to use real writable
+folders, including the supplied custom-volume Bin restoration test.
+The unbacked Desktop shortcut regression now uses a seeded earlier
+file rather than writing to the virtual overview. Added Computer
+root search acceptance and extended the Explorer-focused CI subset.
+Prior Explorer CI 49071341693 on 6d0864b is in_progress at inspection;
+this canonical rollout is outside its tested commit. No overlapping CI requested; inspect prior result before another run.
+Other document apps retain their earlier default paths, reachable
+through the compatibility route. Shared dialog source IDs d917/9d9e
+remain unresolved. Additional full-suite fixture assumptions and
+paired visual acceptance may need repair. Next verify canonical Win7,
+then migrate XP/classic overview and navigation across all themes.
+Explorer-first priority, source lock, main and releases unchanged.
+
+---
+
 ## 13 December 2026 — Mounted Notepad document locations and Explorer verification
 
 Previous focused CI 49070237402 at 81a2d22 completed SUCCESS. This
