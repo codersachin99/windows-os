@@ -46,3 +46,19 @@ overrides missing in target are still pending; fallback remains visible
 rather than referencing a broken asset URL. This is an artwork/dispatch
 slice, not a full visual port. Unit/browser regressions authored; exact
 head CI not yet run. Previous WordPad CI still active at inspection.
+
+## Modern navigation artwork checkpoint
+Seven original Win10 assets restored at 0381c4d; each source and
+target Git blob SHA matches the frozen inventory. Win10 uses its
+original Documents, Downloads and all five disk variants. Win11 and
+Win11 dark share the Win10 connected/disconnected removable icons
+as specified in the source registry. Commit 72dd4ea maps these
+assets and extends unit tests and real Explorer browser acceptance
+to Win11 dark, exact modern library/system disk URLs and decoding.
+No synthetic drives or filesystem changes. Prior combined CI
+49069216169 on 4000bb5 remains active; these new commits are not
+covered by it. Do not overlap CI. Next verify prior run, restore
+historical Win31/95/98/2000 navigation overrides, then shared
+Computer overview, collapsible navigation, toolbar and address
+layout. No full visual parity claim. Explorer-first priority,
+main, frozen source and releases unchanged.
