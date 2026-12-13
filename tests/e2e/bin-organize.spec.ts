@@ -33,6 +33,7 @@ test("Bin Organize Delete confirms permanent deletion and protects Restore/clipb
   const bin=await openBin(page);
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const computer=page.locator('[data-test-window="computer"]');
+  await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await computer.getByRole("button",{name:"New folder"}).click();
   const create=computer.getByRole("dialog",{name:"New folder"});
   await create.getByRole("textbox",{name:"New folder name"}).fill("BinMenuDeleteProbe");

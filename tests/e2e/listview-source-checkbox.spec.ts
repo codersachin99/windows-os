@@ -6,6 +6,7 @@ async function openExplorer(page:Page){
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const win=page.locator('[data-test-window="computer"]');
   await expect(win).toBeVisible();
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   return win;
 }
 async function createFolder(win:ReturnType<Page["locator"]>,name:string){
@@ -39,5 +40,5 @@ test("final source showItemCheckboxes=false hides Computer checkboxes after sele
     await expect(win.getByText("2 selected",{exact:false})).toBeVisible();
     await expect(win.locator('[data-test-item-checkbox]')).toHaveCount(0);
   }
-  await expect(win.getByRole("textbox",{name:"Folder address"})).toHaveValue("Computer");
+  await expect(win.getByRole("textbox",{name:"Folder address"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents");
 });

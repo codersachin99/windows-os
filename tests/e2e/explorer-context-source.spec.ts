@@ -6,6 +6,9 @@ async function openFolder(page:Page,app:"computer"|"bin"){
   await page.locator('[data-test-desktop-icon="'+app+'"]').dblclick();
   const win=page.locator('[data-test-window="'+app+'"]');
   await expect(win).toBeVisible();
+  if(app==="computer"){
+    await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  }
   return win;
 }
 async function openBackgroundMenu(win:ReturnType<Page["locator"]>){

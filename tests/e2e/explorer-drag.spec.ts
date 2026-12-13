@@ -4,7 +4,9 @@ async function guestExplorer(page: Page): Promise<Locator> {
   await page.goto("/");
   await page.locator('[data-test-avatar="win7"]').click({ timeout: 12000 });
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
-  return page.locator('[data-test-window="computer"]');
+  const explorer=page.locator('[data-test-window="computer"]');
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  return explorer;
 }
 async function makeFolder(explorer: Locator, name: string): Promise<void> {
   await explorer.getByRole("button", { name: "New folder" }).click();
@@ -61,7 +63,7 @@ test("Explorer Upload selects host files, saves UTF-8 text and preserves binary 
     const state=JSON.parse(localStorage.getItem("windows-os:vfs:guest:v1")!) as {
       entries:{uri:string;bytes?:string}[]
     };
-    const file=state.entries.find(x=>x.uri==="/pix.bin");
+    const file=state.entries.find(x=>x.uri==="/EXTERNAL/computer/drive0/Users/Guest/Documents/pix.bin");
     return file?.bytes ? Array.from(atob(file.bytes)).map(char=>char.charCodeAt(0)):null;
   });
   expect(bytes).toEqual([0,1,255,2]);

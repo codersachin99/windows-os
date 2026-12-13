@@ -4,7 +4,9 @@ async function openComputer(page: import("@playwright/test").Page) {
   await page.goto("/");
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
-  return page.locator('[data-test-window="computer"]');
+  const explorer=page.locator('[data-test-window="computer"]');
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  return explorer;
 }
 
 test("source Organize menu has original commands, separators, and selection gates", async ({page}) => {

@@ -13,6 +13,7 @@ async function explorer(page:Page):Promise<Locator> {
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const window=page.locator('[data-test-window="computer"]').last();
   await expect(window).toBeVisible();
+  await window.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   return window;
 }
 async function monitorGuestWrites(page:Page) {
@@ -49,8 +50,8 @@ test("Explorer multi-file Upload stores mixed UTF-8 and binary in one persistent
     const data=JSON.parse(localStorage.getItem(key)!) as {
       entries:{uri:string;content?:string;bytes?:string}[]
     };
-    const txt=data.entries.find(item=>item.uri==="/Import Two.txt");
-    const bin=data.entries.find(item=>item.uri==="/Import Two.bin");
+    const txt=data.entries.find(item=>item.uri==="/EXTERNAL/computer/drive0/Users/Guest/Documents/Import Two.txt");
+    const bin=data.entries.find(item=>item.uri==="/EXTERNAL/computer/drive0/Users/Guest/Documents/Import Two.bin");
     return {
       text:txt?.content,
       binary:bin?.bytes ? [...atob(bin.bytes)].map(char=>char.charCodeAt(0)):null
@@ -61,6 +62,7 @@ test("Explorer multi-file Upload stores mixed UTF-8 and binary in one persistent
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const restored=page.locator('[data-test-window="computer"]').last();
+  await restored.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await expect(restored.locator('[data-test-explorer-item="Import Two.txt"]')).toBeVisible();
   await expect(restored.locator('[data-test-explorer-item="Import Two.bin"]')).toBeVisible();
 });
@@ -83,7 +85,7 @@ test("Explorer Upload quota failure leaves both files absent then retry imports 
   const snapshot=await page.evaluate(key=>JSON.parse(localStorage.getItem(key)!) as {
     entries:{uri:string}[]
   },guestStoreKey);
-  expect(snapshot.entries.some(entry=>entry.uri.startsWith("/Atomic Failure."))).toBe(false);
+  expect(snapshot.entries.some(entry=>entry.uri.startsWith("/EXTERNAL/computer/drive0/Users/Guest/Documents/Atomic Failure."))).toBe(false);
   expect(await countWrites(page)).toBe(1);
   await page.evaluate(() => {
     (window as Window & {__guestUploadFail?:boolean}).__guestUploadFail=false;

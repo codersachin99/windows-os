@@ -5,6 +5,7 @@ test("Win7 Bin inherits Computer instant search and clearing preserves Restore",
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const computer=page.locator('[data-test-window="computer"]');
+  await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await computer.getByRole("button",{name:"New folder"}).click();
   const dialog=computer.getByRole("dialog",{name:"New folder"});
   await dialog.getByRole("textbox",{name:"New folder name"}).fill("BinInstantProbe");

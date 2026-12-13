@@ -6,6 +6,7 @@ async function openComputer(page:Page){
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const win=page.locator('[data-test-window="computer"]');
   await expect(win).toBeVisible();
+  await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   return win;
 }
 async function newFolder(win:ReturnType<Page["locator"]>,name:string){

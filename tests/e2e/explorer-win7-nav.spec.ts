@@ -25,6 +25,7 @@ test("Win7 Computer keeps exact four-row history sprite and functional Back/Forw
   expect(disabled.width).toBe(27);
   await expect(forward).toHaveCSS("transform", "matrix(-1, 0, 0, 1, 0, 0)");
 
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await explorer.getByRole("button", { name: "New folder" }).click();
   const dialog = explorer.getByRole("dialog", { name: "New folder" });
   await dialog.getByRole("textbox", { name: "New folder name" }).fill("NavSourceProbe");
@@ -35,8 +36,8 @@ test("Win7 Computer keeps exact four-row history sprite and functional Back/Forw
   await back.hover();
   await expect(back).toHaveCSS("background-position-y", "-27px");
   await back.click();
-  await expect(explorer.getByRole("textbox", { name: "Folder address" })).toHaveValue("Computer");
+  await expect(explorer.getByRole("textbox", { name: "Folder address" })).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents");
   await expect(forward).toBeEnabled();
   await forward.click();
-  await expect(explorer.getByRole("textbox", { name: "Folder address" })).toHaveValue("/NavSourceProbe");
+  await expect(explorer.getByRole("textbox", { name: "Folder address" })).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents/NavSourceProbe");
 });

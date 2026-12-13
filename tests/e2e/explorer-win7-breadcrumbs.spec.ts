@@ -9,7 +9,7 @@ test("Win7 breadcrumb clicks follow original Computer/disk/folder paths and pres
   await expect(path.getByRole("button",{name:"Computer"})).toBeVisible();
   await expect(path.locator(".explorer-address__source-icon")).toHaveCSS("width","18px");
   // Navigate via the existing source C: mount, not an invented host directory.
-  await explorer.getByRole("button",{name:"System (C:)",exact:true}).click();
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"System (C:)",exact:true}).click();
   await expect(path.getByRole("button",{name:"System (C:)",exact:true})).toBeVisible();
   await expect(path.getByRole("button",{name:"System (C:)",exact:true}))
     .toHaveAttribute("aria-current","location");
@@ -40,6 +40,7 @@ test("Win7 25px address refresh keeps location/history and existing folder data"
   await expect(location).toHaveCSS("height","25px");
   await expect(reload).toBeVisible();
   await expect(reload).toHaveCSS("width","25px");
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await explorer.getByRole("button",{name:"New folder"}).click();
   const dialog=explorer.getByRole("dialog",{name:"New folder"});
   await dialog.getByRole("textbox",{name:"New folder name"}).fill("RefreshPathProbe");
@@ -47,7 +48,7 @@ test("Win7 25px address refresh keeps location/history and existing folder data"
   await expect(explorer.locator('[data-test-explorer-item="RefreshPathProbe"]')).toBeVisible();
   await reload.click();
   await expect(explorer.locator('[data-test-explorer-item="RefreshPathProbe"]')).toBeVisible();
-  await expect(explorer.getByRole("textbox",{name:"Folder address"})).toHaveValue("Computer");
+  await expect(explorer.getByRole("textbox",{name:"Folder address"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents");
   await expect(explorer.getByRole("navigation",{name:"Folder path"})).toBeVisible();
 });
 
@@ -72,7 +73,7 @@ test("Win7 source AddressbarItem renders 16px disclosure per segment and exact r
   await expect(path.getByRole("button",{name:"Computer"})).toBeVisible();
   await expect(explorer.getByRole("textbox",{name:"Folder address"})).toHaveAttribute("readonly","");
   await expect(explorer.getByRole("textbox",{name:"Folder address"})).toHaveAttribute("tabindex","-1");
-  await explorer.getByRole("button",{name:"System (C:)",exact:true}).click();
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"System (C:)",exact:true}).click();
   const labels=path.locator(".explorer-address__source-item");
   await expect(labels).toHaveCount(2);
   await expect(path.getByRole("button",{name:"Show sibling folders"})).toHaveCount(2);
