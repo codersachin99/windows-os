@@ -331,3 +331,25 @@ kubuntu, aeroNoir, oxygen, onebit. Next audit these, then shared
 collapsible navigation and toolbar/address parity. Explorer first;
 main, frozen source and releases unchanged.
 
+
+## 13 December 2026 — Complete mounted Computer overview rollout
+
+Imported missing macOS Desktop artwork at 15cc4d5; original and target
+blob SHA 623a065a56e61e8d8ebf7f60e55c26d6eab91cbb. All other seven
+themes' existing disk and library registry aliases matched the frozen
+icons.registry.json. Mapped macOS Desktop and enabled macos, chromeos,
+ubuntu, kubuntu, aeroNoir, oxygen and onebit at 3269122. Source
+theme styles provide macOS/ChromeOS 6px meters, Kubuntu/Oxygen borders,
+Aero Noir track gradients and Onebit selection-aware contrast; common
+vue-app.css defaults supply remaining track properties. Missing shell
+palette tokens retain currentColor fallbacks; full background and
+disclosure geometry and exact theme paint are not accepted as complete.
+Added seven desktop/mobile overview scenarios and model/registry tests.
+Static catalog comparison confirms all 37 IDs now use mounted overview.
+CI 49123360232 on 718b257 remains active; this slice is outside that run,
+no overlapping CI requested. Next inspect run and verify accumulated head.
+Then migrate the shared collapsible navigation tree (currently Vista-only
+grouping), source toolbar/address and file view parity, followed by
+paired visual acceptance. Explorer-first priority unchanged; source pin,
+main and releases untouched.
+

@@ -112,3 +112,8 @@ it("resolves mounted disks for the remaining seven original theme IDs",()=>{
     expect(sourceMountedComputerDisk(theme,{...entry,uri:root+"/missing"},config)).toBeNull();
   }
 });
+
+
+it("covers the complete 37-ID source catalog",()=>{
+  for(const theme of ["win7","base","aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4","win31","win95","win98","win2k","winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ","winvista","win8","win81","win10","win11","win11dark","macos","chromeos","ubuntu","kubuntu","winLS","winLP","aeroNoir","oxygen","winW","onebit"])expect(sourceComputerOverviewTheme(theme)).toBe(true);
+});
