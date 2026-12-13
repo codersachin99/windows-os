@@ -50,7 +50,8 @@ it("limits the overview rollout and resolves modern disk artwork without inventi
   expect(sourceComputerOverviewTheme("win7")).toBe(true);
   expect(sourceComputerOverviewTheme("winxp")).toBe(true);
   expect(sourceComputerOverviewTheme("win31")).toBe(true);
-  expect(sourceComputerOverviewTheme("onebit")).toBe(false);
+  expect(sourceComputerOverviewTheme("onebit")).toBe(true);
+  expect(sourceComputerOverviewTheme("unknown")).toBe(false);
 });
 
 
@@ -99,5 +100,15 @@ it("keeps Longhorn and Whistler mounted drive identity with the inherited XP art
   for(const theme of ["winLS","winLP","winW"]){
     expect(sourceComputerOverviewTheme(theme)).toBe(true);
     expect(sourceMountedComputerDisk(theme,entry,config)).toMatchObject({label:"System (C:)",src:"/assets/images/disk-os-winxp.e3c2a016.webp",exactSourceArtwork:true,capacity:{percent:25,free:750}});
+  }
+});
+
+
+it("resolves mounted disks for the remaining seven original theme IDs",()=>{
+  const config={root,drives:[{letter:"C",path:"drive0",label:"System",size:1000,used:250}]};
+  for(const [theme,file] of [["macos","disk-mac.c1f755d1.webp"],["chromeos","disk-os-chromeos.8e3d1d59.webp"],["ubuntu","disk-os-ubuntu.21cd56d7.webp"],["kubuntu","disk-os-kubuntu.367266ba.webp"],["aeroNoir","disk-os-aeroNoir.54eed116.svg"],["oxygen","disk-oxygen.9b235af5.webp"],["onebit","disk-onebit.f548a0b4.svg"]]){
+    expect(sourceComputerOverviewTheme(theme)).toBe(true);
+    expect(sourceMountedComputerDisk(theme,entry,config)).toMatchObject({label:"System (C:)",src:"/assets/images/"+file,exactSourceArtwork:true,capacity:{percent:25,free:750}});
+    expect(sourceMountedComputerDisk(theme,{...entry,uri:root+"/missing"},config)).toBeNull();
   }
 });

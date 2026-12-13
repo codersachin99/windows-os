@@ -4690,3 +4690,51 @@ for(const theme of ["winLS","winLP","winW"] as const){
     await expect(disk).toBeVisible();
   });
 }
+
+
+for(const [theme,systemArt,opticalArt,desktopArt,docsArt,height,fill] of [["macos","disk-mac.c1f755d1.webp","disk-mac.c1f755d1.webp","desktop-mac.a7d45e87.webp","folder-docs-mac.19ef120e.webp","6px","rgb(245, 245, 245)"],["chromeos","disk-os-chromeos.8e3d1d59.webp","disk-cd-chromeos.f4c2176f.webp","desktop-chromeos.26c36183.svg","folder-chromeos.fa700781.svg","6px","rgb(128, 134, 139)"],["ubuntu","disk-os-ubuntu.21cd56d7.webp","disk-cd-ubuntu.8116cfe5.svg","desktop-ubuntu.ca166b4b.webp","folder-docs-ubuntu.d9b020ee.svg","15px","rgb(0, 136, 255)"],["kubuntu","disk-os-kubuntu.367266ba.webp","disk-cd-ubuntu.8116cfe5.svg","desktop-kubuntu.caba3657.webp","folder-docs-kubuntu.bc09a419.svg","15px","rgb(0, 136, 255)"],["aeroNoir","disk-os-aeroNoir.54eed116.svg","disc-aeroNoir.fac45aa1.svg","desktop-aeroNoir.3821791a.svg","folder-docs-aeroNoir.e177413f.svg","15px","rgb(0, 136, 255)"],["oxygen","disk-oxygen.9b235af5.webp","disk-cd-oxygen.c2083455.webp","desktop-oxygen.d7075bf2.webp","folder-docs-oxygen.c90421ab.webp","15px","rgb(0, 136, 255)"],["onebit","disk-onebit.f548a0b4.svg","disk-onebit.f548a0b4.svg","desktop-onebit.1ee5fa8d.svg","folder-onebit.11d8e8ae.svg","15px","rgb(230, 212, 191)"]] as const){
+  test(theme+" Computer uses themed mounted disks and original meter geometry",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    await page.addInitScript(()=>Object.defineProperty(navigator.storage,"estimate",{configurable:true,value:async()=>({quota:4096,usage:1024})}));
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await expect(page.locator('[data-test-main-screen]')).toHaveAttribute("data-theme",theme);
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const win=page.locator('[data-test-window="computer"]');
+    const nav=win.locator(".explorer-navigation");
+    const disk=win.locator('[data-test-computer-mounted-disk="/EXTERNAL/computer/drive0"]');
+    const optical=win.locator("[data-test-computer-optical-device]");
+    const group=win.locator('[data-test-vista-disk-group="Hard Disk Drives"]').getByRole("button",{name:/Hard Disk Drives/});
+    await expect(win.locator("[data-test-explorer]")).toHaveAttribute("data-source-computer-overview","");
+    for(const [img,file] of [[disk.locator("img"),systemArt],[optical.locator("img"),opticalArt],[nav.getByRole("button",{name:"Desktop",exact:true}).locator("img"),desktopArt],[nav.getByRole("button",{name:"Documents",exact:true}).locator("img"),docsArt]] as const){
+      await expect(img).toHaveAttribute("src","/assets/images/"+file);
+      await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).complete&&(el as HTMLImageElement).naturalWidth>0)).toBe(true);
+    }
+    await expect(optical).toBeDisabled();
+    const meter=disk.getByRole("meter");
+    await expect(meter).toHaveAttribute("aria-valuenow","25");
+    await expect(meter).toHaveCSS("height",height);
+    await expect(meter.locator("span")).toHaveCSS("background-color",fill);
+    await expect(disk).toContainText("3.0 KB free of 4.0 KB");
+    if(theme==="onebit"){
+      await expect(meter).toHaveCSS("border-top-width","2px");
+      await disk.click();
+      await expect(meter.locator("span")).toHaveCSS("background-color","rgb(53, 43, 48)");
+    }
+    await expect(win.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
+    await expect(win.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+    await group.click();
+    await expect(disk).not.toBeVisible();
+    await expect(optical).toBeVisible();
+    await group.click();
+    await expect(disk).toBeVisible();
+    await win.getByRole("combobox",{name:"Explorer view"}).selectOption("details");
+    await expect(win.locator(".explorer-columns")).toContainText("Free space");
+    await expect(disk).toContainText("4.0 KB");
+    await disk.dblclick();
+    await expect(win.locator('[data-test-explorer-item="Users"]')).toBeVisible();
+    await expect(win.getByRole("button",{name:"New folder",exact:true})).toBeVisible();
+    await nav.getByRole("button",{name:"Computer",exact:true}).click();
+    await expect(disk).toBeVisible();
+  });
+}

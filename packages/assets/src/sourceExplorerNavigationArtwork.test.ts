@@ -79,3 +79,13 @@ it("uses original inherited XP navigation art for Longhorn and Whistler",()=>{
     expect(library(theme,"Documents")).toBe("/assets/images/folder-docs-winxp.a303ce2a.webp");
   }
 });
+
+
+it("preserves each remaining theme's original system disk, optical, desktop and Documents aliases",()=>{
+  for(const [theme,disk,cd,desktop,docs] of [["macos","disk-mac.c1f755d1.webp","disk-mac.c1f755d1.webp","desktop-mac.a7d45e87.webp","folder-docs-mac.19ef120e.webp"],["chromeos","disk-os-chromeos.8e3d1d59.webp","disk-cd-chromeos.f4c2176f.webp","desktop-chromeos.26c36183.svg","folder-chromeos.fa700781.svg"],["ubuntu","disk-os-ubuntu.21cd56d7.webp","disk-cd-ubuntu.8116cfe5.svg","desktop-ubuntu.ca166b4b.webp","folder-docs-ubuntu.d9b020ee.svg"],["kubuntu","disk-os-kubuntu.367266ba.webp","disk-cd-ubuntu.8116cfe5.svg","desktop-kubuntu.caba3657.webp","folder-docs-kubuntu.bc09a419.svg"],["aeroNoir","disk-os-aeroNoir.54eed116.svg","disc-aeroNoir.fac45aa1.svg","desktop-aeroNoir.3821791a.svg","folder-docs-aeroNoir.e177413f.svg"],["oxygen","disk-oxygen.9b235af5.webp","disk-cd-oxygen.c2083455.webp","desktop-oxygen.d7075bf2.webp","folder-docs-oxygen.c90421ab.webp"],["onebit","disk-onebit.f548a0b4.svg","disk-onebit.f548a0b4.svg","desktop-onebit.1ee5fa8d.svg","folder-onebit.11d8e8ae.svg"]]){
+    expect(art(theme,"disk-os")).toBe("/assets/images/"+disk);
+    expect(art(theme,"disk-cd")).toBe("/assets/images/"+cd);
+    expect(art(theme,"desktop")).toBe("/assets/images/"+desktop);
+    expect(library(theme,"Documents")).toBe("/assets/images/"+docs);
+  }
+});

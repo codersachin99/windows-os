@@ -434,6 +434,7 @@ export const sourceMacOSIconArtwork=Object.freeze({
   "folder":"/assets/images/folder-mac.248938aa.webp",
   "file":"/assets/images/file-mac.f9d8e370.webp",
   "start":"/assets/images/start-button-mac.db7da45a.webp",
+  "desktop":"/assets/images/desktop-mac.a7d45e87.webp",
   "folder-docs":"/assets/images/folder-docs-mac.19ef120e.webp",
   "folder-downloads":"/assets/images/folder-downloads-mac.5a239779.webp",
   "folder-music":"/assets/images/folder-music-mac.8905b037.webp",
