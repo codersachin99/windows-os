@@ -4483,7 +4483,7 @@ for(const theme of ["win31","win95","win98","win2k"] as const){
 }
 
 
-for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4"] as const){
+for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4","base","win8","win81"] as const){
   test(theme+" Computer overview groups actual mounted disks and guards the virtual root",async({page})=>{
     await page.setViewportSize({width:1280,height:900});
     await page.addInitScript(()=>{
@@ -4509,7 +4509,7 @@ for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero
     await expect(optical).toBeDisabled();
     await expect(optical.getByRole("meter")).toHaveCount(0);
     await expect(optical.locator("img")).toHaveAttribute("src","/assets/images/"+(theme==="win10"?"disk-cd-win10.f9648f3c.webp":modern?"disk-cd-win11.84d9e496.webp":"disk-cd.4027c51c.webp"));
-    if(theme.startsWith("aero-")||theme==="basic-1"){
+    if(theme.startsWith("aero-")||theme==="basic-1"||theme==="base"){
       await expect(disk.getByRole("meter")).toHaveCSS("border-top-left-radius","3px");
       await expect(disk.getByRole("meter")).toHaveCSS("background-color","rgb(255, 255, 255)");
     }else if(theme.startsWith("basic-")){
@@ -4520,13 +4520,18 @@ for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero
     await expect(toolbar.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
     await expect(win.locator(".explorer-content")).not.toHaveAttribute("data-windows-os-drop-directory",/.+/);
     const group=win.locator('[data-test-vista-disk-group="Hard Disk Drives"]').getByRole("button",{name:/Hard Disk Drives/});
+    if(theme==="win8"||theme==="win81"){
+      await expect(group).toHaveCSS("color","rgb(0, 51, 153)");
+      await expect(disk.getByRole("meter")).toHaveCSS("background-color","rgb(230, 230, 230)");
+      await expect(disk.getByRole("meter")).toHaveCSS("border-top-color","rgb(172, 172, 172)");
+    }
     await group.click();
     await expect(group).toHaveAttribute("aria-expanded","false");
     await expect(disk).not.toBeVisible();
     await expect(optical).toBeVisible();
     await group.click();
     await expect(disk).toBeVisible();
-    if(theme==="win10"){
+    if(theme==="win10"||theme==="win8"||theme==="win81"){
       await toolbar.getByRole("button",{name:"View",exact:true}).click();
       await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
     }else{

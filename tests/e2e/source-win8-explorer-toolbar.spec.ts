@@ -52,7 +52,7 @@ async function sourceToolbar(page:Page,win:Locator){
   await expect(slider).toHaveValue("6");
   await menu.getByRole("menuitemradio",{name:"Details"}).click();
   await expect(menu).toHaveCount(0);
-  await expect(win.locator(".explorer-list")).toHaveClass(/has-details/);
+  await expect.poll(()=>win.locator(".explorer-list").evaluateAll(lists=>lists.length>0&&lists.every(list=>list.classList.contains("has-details")))).toBe(true);
   await expect(view.locator("img")).toHaveAttribute("src",/view-details\..*\.webp$/);
   await view.click();
   await expect(menu.getByRole("menuitemradio",{name:"Details"}))
@@ -67,6 +67,8 @@ for(const theme of themes){
   test(theme+" source Computer Organize and icon View controls replace fallback dropdown",async({page})=>{
     const win=await open(page,theme,"computer");
     await sourceToolbar(page,win);
+    await expect(win.getByRole("button",{name:"New folder"})).toHaveCount(0);
+    await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
     await expect(win.getByRole("button",{name:"New folder"})).toBeEnabled();
   });
   test(theme+" source Bin inherits Computer View/Organize and keeps empty-bin actions safe",async({page})=>{
