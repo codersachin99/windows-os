@@ -1062,7 +1062,7 @@ export function ExplorerApp({
           <img src={isBin
             ? sourceRecycleBinArtwork(theme,state.items.length>0)
             : sourceShellAsset(theme,"computer") ?? legacyArt.computer} alt="" />
-          {isBin ? "Recycle Bin" : "Computer"}
+          <span className="treeview__button-label">{isBin ? "Recycle Bin" : "Computer"}</span>
         </button>;
   // Shared source navigation resolves exact theme overrides before inherited art.
   const navigationArtwork=(key:string)=>sourceExplorerNavigationArtwork(theme,key);
@@ -1074,20 +1074,20 @@ export function ExplorerApp({
             ))} title={drive.label + " (" + drive.letter + ":)"}>
             <img src={navigationArtwork(sourceDriveIconKey(drive))
               ?? sourceShellAsset(theme,"computer") ?? legacyArt.computer} alt="" />
-            {drive.label} ({drive.letter}:)
+            <span className="treeview__button-label">{drive.label} ({drive.letter}:)</span>
           </button>
         )}</>;
   const navigationQuick = <>{!isBin && volume && <button className="explorer-navigation__home"
           aria-current={state.path===volume.desktopPath?"location":undefined}
           onClick={() => void execute(() => session.open(volume.desktopPath))}>
-          <img src={navigationArtwork("desktop") ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> Desktop
+          <img src={navigationArtwork("desktop") ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> <span className="treeview__button-label">Desktop</span>
         </button>}
         {navigationShortcuts.map(shortcut =>
           <button key={shortcut.label} className="explorer-navigation__home"
             aria-current={state.path===shortcut.path?"location":undefined}
             onClick={() => void execute(() => session.open(shortcut.path))}>
             <img src={sourceExplorerLibraryArtwork(theme,shortcut.label)
-              ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> {shortcut.label}
+              ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> <span className="treeview__button-label">{shortcut.label}</span>
           </button>
         )}</>;
   // Keep the preexisting non-Vista Programs shortcut outside the source Quick access group.
@@ -1104,7 +1104,7 @@ export function ExplorerApp({
           title="The source Z: DVD device is not writable or mounted">
           <img src={navigationArtwork("disk-cd")
             ?? sourceShellAsset(theme,"computer") ?? legacyArt.computer}
-            alt="" /> DVD RW Drive (Z:)
+            alt="" /> <span className="treeview__button-label">DVD RW Drive (Z:)</span>
         </button>}</>;
   const sourceAddressBar=theme==="win7"||theme==="winvista";
   const vistaDiskRoot=vistaOverview&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation;
@@ -1486,7 +1486,7 @@ export function ExplorerApp({
       <SourceScrollbarHost enabled={theme==="winvista"&&wideNavigation} pane={navigationRef} controlsId={navigationId}>
       <aside id={navigationId} ref={navigationRef} className="explorer-navigation">
         {!isBin ? <>
-          <SourceNavigationGroup name="Quick access" header={<span className="explorer-vista-group-label"><img src={navigationArtwork("favorite")??legacyArt.favorite} alt=""/>Quick access</span>}>
+          <SourceNavigationGroup name="Quick access" header={<span className="explorer-vista-group-label"><img src={navigationArtwork("favorite")??legacyArt.favorite} alt=""/><span className="treeview__button-label">Quick access</span></span>}>
             {navigationQuick}
           </SourceNavigationGroup>
           <SourceNavigationGroup name="Computer" header={navigationHome}>
