@@ -4514,6 +4514,14 @@ async function verifySharedComputerNavigation(page:Page){
   await docs.click();
   await expect(docs).toHaveAttribute("aria-current","location");
   const theme=await page.locator("[data-test-main-screen]").getAttribute("data-theme");
+  const favoriteFile=theme==="win10"||theme==="win11"||theme==="win11dark"||theme==="macos"
+    ?"favorites-win10.56c1ea37.webp"
+    :theme==="chromeos"?"favorites-chromeos.e5a09faa.svg"
+    :theme==="ubuntu"||theme==="kubuntu"?"favorite-ubuntu.e5c0b210.svg"
+    :theme==="onebit"?"favorites-onebit.29fdee64.svg":"favorites.dd995bcb.webp";
+  const favorite=quick.locator(".explorer-vista-group-label img");
+  await expect(favorite).toHaveAttribute("src","/assets/images/"+favoriteFile);
+  await expect.poll(()=>favorite.evaluate(el=>(el as HTMLImageElement).complete&&(el as HTMLImageElement).naturalWidth>0)).toBe(true);
   if(theme&&["win7","base","aero-1","aero-2","aero-3","aero-4","basic-1"].includes(theme)){
     await expect(docs).toHaveCSS("border-top-color","rgb(125, 162, 206)");
     await expect(docs).toHaveCSS("border-top-left-radius","3px");
