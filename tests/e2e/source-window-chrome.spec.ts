@@ -4773,6 +4773,31 @@ for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero
     await expect(explorer).toHaveAttribute("data-source-computer-overview","");
     await expect(home).toHaveAttribute("aria-current","location");
     await expect(disk).toHaveAttribute("aria-label","System (C:)");
+    const inheritedAddress=theme==="base"||theme.startsWith("aero-")||theme.startsWith("basic-");
+    if(inheritedAddress){
+      const address=win.locator(".explorer-address");
+      const history=address.getByRole("navigation",{name:"Folder history"});
+      await expect(history.getByRole("button",{name:"Back",exact:true})).toBeDisabled();
+      await expect(history.getByRole("button",{name:"Forward",exact:true})).toBeDisabled();
+      await expect(history.getByRole("button",{name:"Back",exact:true})).toHaveCSS("width","27px");
+      await expect(history.getByRole("button",{name:"Back",exact:true})).toHaveCSS("background-position-y","-81px");
+      await expect(address.getByRole("button",{name:"Up",exact:true})).toHaveCount(0);
+      const crumbs=address.getByRole("navigation",{name:"Folder path"});
+      await expect(crumbs.getByRole("button",{name:"Computer",exact:true})).toHaveAttribute("aria-current","location");
+      await expect(address.locator(".explorer-address__location-wrapper")).toHaveCSS("height","25px");
+      const refresh=address.getByRole("button",{name:"Reload current folder"});
+      await expect(refresh.locator("img")).toHaveAttribute("src","/assets/images/fileexplorer-refresh.7f376545.webp");
+      if(theme==="basic-2"||theme==="basic-3"||theme==="basic-4"){
+        await expect(crumbs).toHaveCSS("background-color",theme==="basic-2"?"rgb(212, 208, 200)":theme==="basic-3"?"rgb(0, 0, 0)":"rgb(255, 255, 255)");
+        await expect(refresh).toHaveCSS("background-image",/linear-gradient/);
+        if(theme==="basic-3")await expect(crumbs.getByRole("button",{name:"Computer",exact:true})).toHaveCSS("color","rgb(255, 255, 255)");
+        if(theme==="basic-4")await expect(crumbs.getByRole("button",{name:"Computer",exact:true})).toHaveCSS("font-weight","600");
+      }else if(theme==="basic-1"){
+        await expect(address.locator(".explorer-address__location-wrapper")).toHaveCSS("border-bottom-color","rgb(169, 180, 191)");
+      }else{
+        await expect(address.locator(".explorer-address__location-wrapper")).toHaveCSS("border-top-color","rgba(0, 0, 0, 0.667)");
+      }
+    }
     const modern=theme==="win10"||theme==="win11"||theme==="win11dark";
     await expect(disk.locator("img")).toHaveAttribute("src","/assets/images/"+(theme==="win10"?"disk-os-win10.48489358.webp":modern?"disk-os-win11.4aee0d0a.webp":"disk-os.1f1c9bad.webp"));
     await expect(disk.getByRole("meter")).toHaveAttribute("aria-valuenow","25");
@@ -4817,6 +4842,14 @@ for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero
     await expect(win.locator('[data-test-explorer-item="Users"]')).toBeVisible();
     await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toBeVisible();
     await expect(disk).toHaveCount(0);
+    if(inheritedAddress){
+      const crumbs=win.getByRole("navigation",{name:"Folder path"});
+      await expect(crumbs.getByRole("button",{name:"System (C:)",exact:true})).toHaveAttribute("aria-current","location");
+      await crumbs.getByRole("button",{name:"Computer",exact:true}).click();
+      await expect(disk).toBeVisible();
+      await win.getByRole("navigation",{name:"Folder history"}).getByRole("button",{name:"Back",exact:true}).click();
+      await expect(crumbs.getByRole("button",{name:"System (C:)",exact:true})).toHaveAttribute("aria-current","location");
+    }
     await home.click();
     await expect(disk).toBeVisible();
     await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
