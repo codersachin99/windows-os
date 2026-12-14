@@ -4730,6 +4730,9 @@ async function verifySharedComputerNavigation(page:Page){
     const library=win.locator("[data-test-games-root]");
     await expect(library).toHaveAttribute("data-source-path","shell:games");
     await expect(win.locator("[data-test-explorer]")).toHaveAttribute("data-source-virtual-location","shell:games");
+    await expect(win).toHaveAttribute("aria-label","Games");
+    await expect(win.locator(".windows-window__title")).toHaveText("Games");
+    await expect(win.locator(".windows-window__titlebar img").first()).toHaveAttribute("src","/assets/images/"+gamesFile);
     await expect(page.locator('[data-test-window="games"]')).toHaveCount(0);
     await expect(library.locator('[data-test-offline-game="minesweeper"]')).toBeEnabled();
     await expect(library.locator('[data-test-offline-game="chess"]')).toBeDisabled();
@@ -4738,10 +4741,12 @@ async function verifySharedComputerNavigation(page:Page){
     await expect(nav).toHaveCount(0);
     await library.getByRole("button",{name:"Back",exact:true}).click();
     await expect(drive).toHaveAttribute("aria-current","location");
+    await expect(win).toHaveAttribute("aria-label","Computer");
     await win.getByRole("button",{name:"Forward",exact:true}).click();
     await expect(library).toBeVisible();
     await library.getByRole("button",{name:"Back",exact:true}).click();
     await expect(drive).toHaveAttribute("aria-current","location");
+    await expect(win).toHaveAttribute("aria-label","Computer");
     if(theme==="win7"){
       await games.click();
       await library.locator('[data-test-offline-game="minesweeper"]').click();
