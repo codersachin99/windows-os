@@ -1,5 +1,5 @@
 import {useLayoutEffect,useRef} from "react";
-import {sourceThemeProgramArt} from "@windows-os/assets";
+import {sourceExplorerWindowArtwork} from "./sourceExplorerWindowArtwork";
 import type {DesktopWindow,ThemeId} from "@windows-os/contracts";
 import {SOURCE_TASKBAR_PEEK_CARD_WIDTH,SOURCE_TASKBAR_PEEK_CARD_GAP}
   from "./sourceTaskbarGroups";
@@ -97,14 +97,14 @@ export function SourceTaskbarPreviewCard({
     frame.appendChild(clone);
     container.appendChild(frame);
     return ()=>container.replaceChildren();
-  },[win.id,win.title,win.width,win.height,win.minimized,binArtwork]);
+  },[win.id,win.title,win.explorerLocation,win.width,win.height,win.minimized,binArtwork,theme]);
   return <article className="windows-taskbar__preview-card"
       data-test-taskbar-preview-window={win.id}
       onMouseEnter={()=>onPeek(win.id)}
       onMouseLeave={()=>onPeek(null)}
       onClick={()=>onActivate(win.id)}>
     <div className="windows-taskbar__preview-titlebar">
-      <img src={(win.appId==="bin"?binArtwork:undefined)??sourceThemeProgramArt(theme,win.appId)??win.icon}
+      <img src={sourceExplorerWindowArtwork(theme,win,binArtwork)}
         alt="" width={16} height={16} draggable={false}/>
       <span title={win.title}>{win.title}</span>
       <button type="button" className="windows-taskbar__preview-close"
