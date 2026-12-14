@@ -1,3 +1,28 @@
+## 14 December 2026 — Modern search green; XP address family
+
+CI 49287933677 at e452125 completed SUCCESS (job 151647469756);
+optional visual job skipped. Modern history, breadcrumbs and virtual
+search verified, including Bin. f821476 extends shared e4f8 solid-arrow
+history and location template to XP's seven variants (winxp,E,G,N,R,S,Z);
+no compatibility Up button. Frozen theme-winxp-scss.js 691–756
+green active/grey disabled circular gradients and RTL direction,
+2479–2501 row and location paint, palette blocks 297–302,3353–4530
+provide variant surface and border tokens. Existing classic Companion
+and manual search controls intentionally retained. Shared active-theme
+Computer/Bin/search/refresh artwork now renders in the address bar.
+Seven existing Computer overview browser scenarios and dispatch unit
+coverage extended with actual breadcrumb/history navigation and
+computed paint. Glyph SVG is still approximate; compact 26px history,
+25px field, refresh hover and wrapper border are React adaptations.
+Breadcrumb/history enabled 23/37. Request focused exact-head CI
+including d86ab84 inherited Aero/Basic search and XP address changes.
+Next inspect CI and fix regressions, reconcile Win7 compatibility
+search, then complete classic Windows and Longhorn/Whistler controls.
+Main, frozen source and releases unchanged; paired visual parity
+pending.
+
+---
+
 ## 14 December 2026 — Inherited Win7-family virtual instant search
 
 d86ab84 extends the existing virtual instant search capability to
