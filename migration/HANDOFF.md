@@ -1,3 +1,28 @@
+## 14 December 2026 — All-theme paint green; source disclosure geometry
+
+CI 49224791706 at b96c423 completed SUCCESS (job 151434498158);
+paired visual job skipped. All-theme initial treeview paint verified.
+Favorites changes after b96c423 remain outside that tested SHA.
+Frozen shared chunk 17da8929 module 6115 lines 165–205 selects
+fa:angle-right with rotate-90 for Win10/Win11/ChromeOS and fa:caret-right
+with rotate-45 elsewhere. 1f0cc81 ports that distinction; inline angle
+path approximates original Iconify glyph rather than claiming byte-exact
+artwork. XP keeps its CSS double-chevron override. 7c2ce85 restores
+16px default caret height, logical RTL rotation, 4px row gap (module
+1d1d in shared~bin~bsod~camera~computer~games~notepad~paint~player~recorder~snipping~sound~wordpad.js),
+and 2px/4px wide-layout header/Vista row padding from computer.css
+195–228. ChromeOS and XP specialized overrides and compact horizontal
+adapter retained. 11381d3 adds glyph type, computed rotation, control
+size and gap assertions to the existing non-Vista scenarios. Exact
+BaseIcon scale, root-relative nested treeview inset and remaining
+pane width/geometry require audit; no complete visual parity claim.
+Request one combined exact-head Explorer CI including Favorites and
+new geometry. Next inspect result, repair regressions, audit remaining
+row/icon geometry and Games/optional Network routes. Main, frozen
+source and releases unchanged.
+
+---
+
 ## 14 December 2026 — All-theme Favorites artwork registry
 
 Frozen src/config/icons.registry.json lines 44,599,655,715,779,844,
