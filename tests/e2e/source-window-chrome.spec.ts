@@ -4585,6 +4585,58 @@ async function verifySharedComputerNavigation(page:Page){
     await expect(docs).toHaveCSS("background-color",background);
     await expect(docs).toHaveCSS("color",textColor);
     if(theme==="winW")await expect(docs).toHaveCSS("border-top-color","rgb(56, 101, 154)");
+  }else if(theme==="macos"){
+    await expect(nav).toHaveCSS("background-color","rgb(56, 56, 56)");
+    await expect(docs).toHaveCSS("background-color","rgb(4, 81, 208)");
+    await expect(docs).toHaveCSS("border-top-left-radius","3px");
+    await expect(nav).toHaveCSS("padding-left","8px");
+  }else if(theme==="chromeos"){
+    await expect(nav).toHaveCSS("background-color","rgb(250, 250, 250)");
+    await expect(docs).toHaveCSS("background-color","rgb(216, 223, 240)");
+    await expect(docs).toHaveCSS("color","rgb(37, 79, 174)");
+    await expect(docs).toHaveCSS("padding-left","30px");
+    await expect(q).toHaveCSS("width","30px");
+    expect(await docs.evaluate(el=>getComputedStyle(el,"::after").content)).toBe("none");
+    await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+    await expect(docs).toHaveCSS("padding-right","30px");
+    await page.locator("html").evaluate(el=>el.setAttribute("dir","ltr"));
+  }else if(theme==="ubuntu"||theme==="kubuntu"||theme==="aeroNoir"||theme==="oxygen"){
+    const accents={ubuntu:"#f0b85b",kubuntu:"#5986ca",aeroNoir:"#6bc35b",oxygen:"#b3e165"};
+    const expectedAccent=await docs.evaluate((el,fallback)=>{
+      const probe=document.createElement("span");
+      probe.style.color="var(--theme-color,"+fallback+")";
+      el.append(probe);
+      const color=getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    },accents[theme]);
+    await expect(docs).toHaveCSS("color",theme==="ubuntu"?"rgb(249, 249, 249)":"rgb(255, 255, 255)");
+    if(theme==="oxygen"){
+      const overlay=await docs.evaluate(el=>{
+        const style=getComputedStyle(el,"::before");
+        return {opacity:style.opacity,background:style.backgroundColor,radius:style.borderTopLeftRadius};
+      });
+      expect(overlay).toEqual({opacity:"0.7",background:expectedAccent,radius:"4px"});
+      await expect(nav).toHaveCSS("background-color","rgb(42, 46, 50)");
+    }else{
+      await expect(docs).toHaveCSS("background-color",expectedAccent);
+      if(theme==="aeroNoir"){
+        await expect(docs).toHaveCSS("border-top-color",expectedAccent);
+        await expect(docs).toHaveCSS("backdrop-filter","brightness(0.7)");
+        await expect(docs).toHaveCSS("border-top-left-radius","3px");
+      }else{
+        await expect(nav).toHaveCSS("background-color",theme==="ubuntu"?"rgb(44, 44, 44)":"rgb(42, 46, 50)");
+      }
+    }
+  }else if(theme==="onebit"){
+    await expect(nav).toHaveCSS("background-color","rgb(53, 43, 48)");
+    await expect(docs).toHaveCSS("background-color","rgb(230, 212, 191)");
+    await expect(docs).toHaveCSS("color","rgb(53, 43, 48)");
+    await expect(docs.locator("img")).toHaveCSS("filter",/brightness/);
+    await expect(nav).toHaveCSS("border-right-width","2px");
+    await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+    await expect(nav).toHaveCSS("border-left-width","2px");
+    await page.locator("html").evaluate(el=>el.setAttribute("dir","ltr"));
   }else if(theme&&["win31","win95","win98","win2k"].includes(theme)){
     const classicAccent:Record<string,string>={win31:"rgb(8, 10, 189)",win95:"rgb(0, 0, 123)",win98:"rgb(6, 8, 166)",win2k:"rgb(8, 39, 103)"};
     await expect(docs).toHaveCSS("background-color",classicAccent[theme]);
