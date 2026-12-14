@@ -1546,3 +1546,64 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
 .windows-desktop[data-theme="win11dark"] .explorer-navigation:has(>.treeview__collapse-wrapper){background:#242424;color:#fff;border-color:#fff3;--win11-tree-active:#0002}
 .windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{background:var(--win11-tree-active);border-color:var(--theme-color,#0078d7)}
 .windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home:focus-visible{outline:1px dotted currentColor;outline-offset:-2px}
+
+/* Frozen custom-family Computer treeview paint:
+   macos 1345–1355,1737–1745; chromeos 1494–1546,1972–2074;
+   ubuntu 1088–1102,1305; kubuntu 1502–1534,1738;
+   aeroNoir 1789–1825,2142; oxygen 1368–1425,1617;
+   onebit 1279–1293,1406–1412,1617–1623.
+   Shell-body palette adapters supply the panes without explicit source fill.
+   Keep the compact horizontal navigation strip on narrow screens. */
+.windows-desktop:is([data-theme="macos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"]) .explorer-navigation:has(>.treeview__collapse-wrapper){color:#fff}
+.windows-desktop:is([data-theme="macos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home,.windows-desktop:is([data-theme="macos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .explorer-vista-group-label,.windows-desktop:is([data-theme="macos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-caret{color:inherit}
+.windows-desktop[data-theme="macos"] .explorer-navigation:has(>.treeview__collapse-wrapper){background:#383838;border-color:#000}
+.windows-desktop[data-theme="macos"] .windows-window:not(.is-active) .explorer-navigation:has(>.treeview__collapse-wrapper){background:#141414}
+.windows-desktop[data-theme="macos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home{border-radius:3px}
+.windows-desktop[data-theme="macos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{background:#0451d0}
+.windows-desktop[data-theme="macos"] .windows-window:not(.is-active) .explorer-navigation .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{background:rgba(255,255,255,.1333333333)}
+.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper){background:#fafafa;border-color:#d5d5d5;color:#333}
+.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .explorer-vista-group{margin:0}
+.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .explorer-vista-group:not(:last-child){border-bottom:1px solid #dadce0}
+.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .explorer-vista-group-body{padding:0}
+.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home,.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-caret{position:relative;isolation:isolate;color:inherit}
+.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home::after,.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-caret::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transform:scale(0);z-index:-1;background:#d8dff0;transition:opacity .2s,transform .2s}
+.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-caret::after{background:#0002;border-radius:999px}
+.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home:not(:disabled):is(:focus,:active)::after,.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-caret:is(:focus,:active)::after{opacity:1;transform:scale(1)}
+.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{color:#254fae;background:#d8dff0}
+.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]::after{content:none}
+.windows-desktop[data-theme="ubuntu"] .explorer-navigation:has(>.treeview__collapse-wrapper){background:#2c2c2c;border-color:var(--border-color,#181818)}
+.windows-desktop[data-theme="ubuntu"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home{color:#f9f9f9}
+.windows-desktop[data-theme="ubuntu"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home:not(:disabled):hover{background:#2f2f2f}
+.windows-desktop[data-theme="ubuntu"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home:not(:disabled):focus,.windows-desktop[data-theme="ubuntu"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{background:var(--theme-color,#f0b85b)}
+.windows-desktop[data-theme="kubuntu"] .explorer-navigation:has(>.treeview__collapse-wrapper){background:#2a2e32;border-color:var(--border-color,#fff5)}
+.windows-desktop[data-theme="kubuntu"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home{position:relative;isolation:isolate}
+.windows-desktop[data-theme="kubuntu"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home:not(:disabled):hover::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--theme-color,#5986ca);opacity:.3;pointer-events:none}
+.windows-desktop[data-theme="kubuntu"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{background:var(--theme-color,#5986ca)}
+.windows-desktop[data-theme="aeroNoir"] .explorer-navigation:has(>.treeview__collapse-wrapper){background:linear-gradient(#555,#333);border-color:var(--border-color,#888)}
+.windows-desktop[data-theme="aeroNoir"] .explorer-navigation:has(>.treeview__collapse-wrapper) :is(.treeview__collapse-wrapper .explorer-navigation__home,.treeview__collapse-caret){text-shadow:0 0 2px #000;background:none;border:1px solid transparent;border-radius:4px}
+.windows-desktop[data-theme="aeroNoir"] .explorer-navigation:has(>.treeview__collapse-wrapper) :is(.treeview__collapse-wrapper .explorer-navigation__home,.treeview__collapse-caret):not(:disabled):hover{border-color:var(--theme-color,#6bc35b)}
+.windows-desktop[data-theme="aeroNoir"] .explorer-navigation:has(>.treeview__collapse-wrapper) :is(.treeview__collapse-wrapper .explorer-navigation__home,.treeview__collapse-caret):not(:disabled):focus,.windows-desktop[data-theme="aeroNoir"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{backdrop-filter:brightness(.7);border-radius:3px;border-color:var(--theme-color,#6bc35b);background:linear-gradient(#fff3,#0003) var(--theme-color,#6bc35b);box-shadow:3px 3px 3px #0003}
+.windows-desktop[data-theme="aeroNoir"] .explorer-navigation:has(>.treeview__collapse-wrapper):dir(rtl) :is(.treeview__collapse-wrapper .explorer-navigation__home,.treeview__collapse-caret):not(:disabled):focus,.windows-desktop[data-theme="aeroNoir"] .explorer-navigation:has(>.treeview__collapse-wrapper):dir(rtl) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{box-shadow:-3px 3px 3px #0003}
+.windows-desktop[data-theme="oxygen"] .explorer-navigation:has(>.treeview__collapse-wrapper){background:#2a2e32;border-color:var(--border-color,#474c55)}
+.windows-desktop[data-theme="oxygen"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home{position:relative;isolation:isolate;background:none;border-radius:4px}
+.windows-desktop[data-theme="oxygen"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background:linear-gradient(#fff3,#0003) var(--theme-color,#b3e165);border:1px solid var(--theme-color,#b3e165);border-radius:4px}
+.windows-desktop[data-theme="oxygen"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home:not(:disabled):hover::before{opacity:.3}
+.windows-desktop[data-theme="oxygen"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home:not(:disabled):focus::before,.windows-desktop[data-theme="oxygen"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]::before{opacity:.7}
+.windows-desktop[data-theme="onebit"] .explorer-navigation:has(>.treeview__collapse-wrapper){background:#352b30;color:#e6d4bf;border:0;border-inline-end:2px solid #e6d4bf}
+.windows-desktop[data-theme="onebit"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home,.windows-desktop[data-theme="onebit"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-caret,.windows-desktop[data-theme="onebit"] .explorer-navigation:has(>.treeview__collapse-wrapper) .explorer-vista-group-label{color:inherit}
+.windows-desktop[data-theme="onebit"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home img{filter:none}
+.windows-desktop[data-theme="onebit"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{color:#352b30;background:#e6d4bf}
+.windows-desktop[data-theme="onebit"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"] img{filter:brightness(0) saturate(100%) invert(16%) sepia(1%) saturate(5799%) hue-rotate(277deg) brightness(97%) contrast(94%)}
+@media(min-width:581px){
+  .windows-desktop[data-theme="macos"] .explorer-navigation:has(>.treeview__collapse-wrapper){padding:12px 8px}
+  .windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper){padding:8px 0}
+  .windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-caret{width:30px;height:28px;flex-basis:30px;padding:6px 12px;box-sizing:border-box}
+  .windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-body>.explorer-navigation__home{padding:6px;padding-inline-start:30px}
+  .windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-header>.explorer-navigation__home{padding:6px}
+}
+@media(max-width:580px){
+  .windows-desktop[data-theme="onebit"] .explorer-navigation:has(>.treeview__collapse-wrapper){border:0;border-bottom:2px solid #e6d4bf}
+}
+@media(prefers-reduced-motion:reduce){
+  .windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home::after,.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-caret::after{transition:none}
+}
