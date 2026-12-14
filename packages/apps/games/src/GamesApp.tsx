@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {legacySourceIconArtwork} from "@windows-os/assets";
+import {legacySourceIconArtwork,sourceExplorerNavigationArtwork} from "@windows-os/assets";
 import {SourceListView} from "@windows-os/ui/listview";
 import {SourceWin7HistoryNav} from "@windows-os/ui/navigation";
 import type {ThemeId} from "@windows-os/contracts";
@@ -11,6 +11,8 @@ export interface GamesAppProps {
   /** Enabled only when a native React game runtime actually exists. */
   isPlayable?(id:string):boolean;
   onLaunchGame?(id:string):void;
+  /** Computer owns history for its embedded virtual Games location. */
+  history?:{canGoBack:boolean;canGoForward:boolean;onBack():void;onForward():void};
 }
 
 /** Source games.js 24d9 => Computer with hoistedPath "shell:games";
@@ -18,7 +20,7 @@ export interface GamesAppProps {
  * an explicitly empty online section. This is the initial *library*
  * slice, not a claim that unported gameplay engines exist.
  */
-export function GamesApp({theme="win7",isPlayable,onLaunchGame}:GamesAppProps){
+export function GamesApp({theme="win7",isPlayable,onLaunchGame,history}:GamesAppProps){
   const [offlineExpanded,setOfflineExpanded]=useState(true);
   const [onlineExpanded,setOnlineExpanded]=useState(true);
   const offline=sourceOfflineGames(id=>
@@ -27,10 +29,14 @@ export function GamesApp({theme="win7",isPlayable,onLaunchGame}:GamesAppProps){
     data-source-path={SOURCE_GAMES_PATH}>
     <header className="windows-games__addressbar">
       {theme==="win7"?
-        <SourceWin7HistoryNav canGoBack={false} canGoForward={false}
-          onBack={()=>{}} onForward={()=>{}} ariaLabel="Games history"/>:null}
+        <SourceWin7HistoryNav canGoBack={history?.canGoBack??false} canGoForward={history?.canGoForward??false}
+          onBack={history?.onBack??(()=>{})} onForward={history?.onForward??(()=>{})} ariaLabel="Games history"/>:
+          history?<nav aria-label="Games history">
+            <button type="button" aria-label="Back" disabled={!history.canGoBack} onClick={history.onBack}>◀</button>
+            <button type="button" aria-label="Forward" disabled={!history.canGoForward} onClick={history.onForward}>▶</button>
+          </nav>:null}
       <div className="windows-games__address-location">
-        <img src={legacySourceIconArtwork("games").src}
+        <img src={sourceExplorerNavigationArtwork(theme,"games")??legacySourceIconArtwork("games").src}
           alt="" width={18} height={18}/>
         <span>Games</span>
       </div>
