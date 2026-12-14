@@ -20,6 +20,17 @@ async function open(page:Page,theme:typeof themes[number],app:"computer"|"bin"){
 }
 async function sourceToolbar(page:Page,win:Locator){
   await expect(win.locator(".explorer-stage")).toHaveClass(/is-source-win8/);
+  const address=win.locator(".explorer-address");
+  const crumbs=address.getByRole("navigation",{name:"Folder path"});
+  await expect(crumbs).toBeVisible();
+  await expect(address.locator(".explorer-address__location-wrapper")).toHaveCSS("border-top-color","rgb(217, 217, 217)");
+  await expect(address.locator(".explorer-address__location-wrapper")).toHaveCSS("background-color","rgb(255, 255, 255)");
+  await expect(address.locator(".explorer-address__location-wrapper")).toHaveCSS("height","25px");
+  await expect(crumbs.locator(".explorer-address__source-icon")).toHaveCSS("width","16px");
+  const refresh=address.getByRole("button",{name:"Reload current folder"});
+  await expect(refresh).toBeVisible();
+  await expect(refresh.locator("img")).toHaveAttribute("src",/fileexplorer-refresh\.7f376545\.webp$/);
+  await expect.poll(()=>refresh.locator("img").evaluate((img:HTMLImageElement)=>img.complete&&img.naturalWidth>0)).toBe(true);
   const command=win.locator(".explorer-command");
   await expect(command).toHaveCSS("background-color",baseSurface);
   const view=win.getByRole("button",{name:"View",exact:true});
@@ -70,10 +81,18 @@ for(const theme of themes){
     await expect(win.getByRole("button",{name:"New folder"})).toHaveCount(0);
     await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
     await expect(win.getByRole("button",{name:"New folder"})).toBeEnabled();
+    const path=win.getByRole("navigation",{name:"Folder path"});
+    await expect(path.getByRole("button",{name:"Documents",exact:true})).toHaveAttribute("aria-current","location");
+    await path.getByRole("button",{name:"Computer",exact:true}).click();
+    await expect(path.getByRole("button",{name:"Computer",exact:true})).toHaveAttribute("aria-current","location");
+    await expect(win.getByRole("button",{name:"New folder"})).toHaveCount(0);
+    await win.locator(".explorer-address").getByRole("button",{name:"Back",exact:true}).click();
+    await expect(path.getByRole("button",{name:"Documents",exact:true})).toHaveAttribute("aria-current","location");
   });
   test(theme+" source Bin inherits Computer View/Organize and keeps empty-bin actions safe",async({page})=>{
     const win=await open(page,theme,"bin");
     await sourceToolbar(page,win);
+    await expect(win.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"Recycle Bin",exact:true})).toHaveAttribute("aria-current","location");
     await expect(win.getByRole("button",{name:"Restore",exact:true})).toBeDisabled();
     await expect(win.getByRole("button",{name:"Empty Recycle Bin"})).toBeDisabled();
   });
