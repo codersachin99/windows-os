@@ -1,3 +1,29 @@
+## 14 December 2026 — Geometry green; in-window Games virtual history
+
+CI 49263577423 at ed02edf completed SUCCESS (job 151563458636);
+optional visual job skipped. Original icon and pane geometry verified.
+7d9cf5c adds explicit shell:games virtualLocation to ExplorerSession
+history, preserving a backing physical path without listing it while
+virtual. Refresh clears rows, selection and error; create/rename/search
+reject virtual location; hoisted Bin and archive cannot enter Games.
+c5c42ae adds optional owner history to GamesApp and theme address art;
+18da76f embeds the library in the existing Computer window, closes
+filesystem interaction state, hides navigation and physical drop targets,
+and suspends search. 03185dc passes actual registered playable game
+availability. Standalone Start Games remains unchanged in navigation
+semantics. ef3a14a adds model isolation/history tests; 0366ef2 exercises
+embedded Back/Forward in Win7, XP, Win11 dark and Onebit and real
+Win7 Minesweeper launch. Request combined exact-head CI including
+Games artwork and navigation from prior slice. No overlapping run.
+Backing path is an internal adapter, not a fabricated VFS shell folder.
+Games window title/icon still Computer; reused Games chrome and theme
+paint remain provisional. Network requires real mapped roots; hidden.
+Next inspect CI, repair regressions, audit Games title/chrome and then
+continue source address bar/breadcrumb and toolbar parity. Main,
+frozen source and releases unchanged.
+
+---
+
 ## 14 December 2026 — Games Quick access and original artwork
 
 Geometry CI 49263577423 on ed02edf remains in progress; no overlap.
