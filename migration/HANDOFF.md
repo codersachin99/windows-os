@@ -1,3 +1,16 @@
+## 14 December 2026 — Games navigation green; verify location-driven presentation
+
+CI 49270358178 at ed705dd completed SUCCESS (job 151586745787);
+optional visual job skipped. Embedded Games history and artwork passed.
+The subsequent location-driven title, window/taskbar/preview artwork
+and regression assertions through 49af0d2 are not included in that
+run. Request exact-head focused Explorer CI for the accumulated work.
+Next audit the frozen source address-bar and breadcrumb templates
+across the 37 themes; no full visual parity claim. Network remains
+dependent on real mapped roots. Main, frozen source and releases unchanged.
+
+---
+
 ## 14 December 2026 — Location-driven Games title and artwork
 
 Frozen computer.js 2457–2494 computes windowTitle, windowIcon and
