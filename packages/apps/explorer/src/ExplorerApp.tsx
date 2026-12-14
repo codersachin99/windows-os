@@ -17,6 +17,7 @@ import {
 import { fileClipboard, fileDragSession, fileStore, sourceFilesystemRuntime,
   SOURCE_FINAL_DESKTOP_MENU_FLAGS } from "@windows-os/sdk";
 import { ExplorerSession, type ExplorerViewMode } from "./model";
+import {GamesApp} from "@windows-os/apps/games";
 import {useSourceExplorerBand} from "./useSourceExplorerBand";
 import {useSourceExplorerLongPress} from "./useSourceExplorerLongPress";
 import {SourceScrollbarHost} from "@windows-os/ui/scrollbar-host";
@@ -77,6 +78,7 @@ interface ExplorerAppProps {
   onOpenHtmlFile?(path: string): void;
   onOpenRichTextFile?(path: string): void;
   onLaunchSourceProgram?(programId: string): boolean;
+  isSourceGamePlayable?(programId:string):boolean;
   initialPath?: string;
   initialArchive?: boolean;
   onOpenArchive?(path:string):void;
@@ -157,7 +159,7 @@ function VistaDiskGroup({name,count,children}:{name:string;count:number;children
 }
 
 export function ExplorerApp({
-  onOpenTextFile, onOpenPhotoFile, onOpenMediaFile, onOpenHtmlFile, onOpenRichTextFile, onLaunchSourceProgram, initialPath, initialArchive=false, onOpenArchive, recycleBinPath, onOpenFind,
+  onOpenTextFile, onOpenPhotoFile, onOpenMediaFile, onOpenHtmlFile, onOpenRichTextFile, onLaunchSourceProgram, isSourceGamePlayable, initialPath, initialArchive=false, onOpenArchive, recycleBinPath, onOpenFind,
   onClose, theme = "win7"
 }: ExplorerAppProps) {
   const classicSearchStyle = sourceExplorerSearchStyle(theme);
@@ -193,6 +195,7 @@ export function ExplorerApp({
   const [volume, setVolume] = useState(() => sourceFilesystemRuntime.snapshot());
   const trashPath = recycleBinPath ?? volume?.trashPath ?? null;
   const [state, setState] = useState(() => session.snapshot());
+  const inGames=state.virtualLocation==="shell:games";
   const [prompt, setPrompt] = useState<"folder" | "rename" | null>(null);
   const [renamingUri, setRenamingUri] = useState<string | null>(null);
   const [name, setName] = useState("");
@@ -316,7 +319,7 @@ export function ExplorerApp({
     setFoldersScanned(0);
     setSearchFraction(0);
     searchActive.current = false;
-  }, [state.path, state.search,state.virtualSearchScope,state.virtualSearchOptions?.namePattern,state.virtualSearchOptions?.subfolders, subfolders, namePattern]);
+  }, [state.path, inGames, state.search,state.virtualSearchScope,state.virtualSearchOptions?.namePattern,state.virtualSearchOptions?.subfolders, subfolders, namePattern]);
   useEffect(() => {
     // StrictMode runs a setup/cleanup/setup cycle in development; reconnect
     // after the simulated cleanup rather than leaving Search unsubscribed.
@@ -351,13 +354,13 @@ export function ExplorerApp({
   // Stable data signature: icon-map renders do not cause filesystem read loops.
   const inArchive=Boolean(state.archiveRoot);
   useEffect(()=>{
-    if(!inArchive)return;
+    if(!inArchive&&!inGames)return;
     setPrompt(null);setConfirm(null);setRenamingUri(null);
     setContext(null);setDropTarget(null);setShowSearchDialog(false);
     setShowCompanion(false);setVistaSearchOptionsOpen(false);setPendingSearch(null);
     if(dragToken.current)fileDragSession.end(dragToken.current);
     dragToken.current=null;
-  },[inArchive]);
+  },[inArchive,inGames]);
   const sourceShortcutEntries=inArchive?[]:visible.filter(sourceIsShortcutEntry);
   const sourceShortcutSignature=sourceShortcutEntries.map(item=>
     JSON.stringify([item.uri,item.mtime,item.size])).join("|");
@@ -521,11 +524,11 @@ export function ExplorerApp({
     state.path===(volume?.pathConfig.root??"/");
   const vistaVirtualSearch=theme==="winvista"&&!isBin&&
     (showSourceSearchLocation||Boolean(state.search.trim()));
-  const canWriteCurrentFolder=!inArchive&&!isBin&&!vistaOverview&&!vistaVirtualSearch&&!earlierMountAncestors.includes(state.path);
+  const canWriteCurrentFolder=!inGames&&!inArchive&&!isBin&&!vistaOverview&&!vistaVirtualSearch&&!earlierMountAncestors.includes(state.path);
   const bandEnabled=theme==="winvista"&&!vistaOverview;
   const band=useSourceExplorerBand(bandEnabled,state.path,state.selected,paths=>session.selectPaths(paths));
   useSourceExplorerLongPress(contentRef,theme==="winvista",state.path);
-  const canWriteDropDirectory=(directory:string)=>!inArchive&&!isBin&&
+  const canWriteDropDirectory=(directory:string)=>!inGames&&!inArchive&&!isBin&&
     !vistaVirtualSearch&&!earlierMountAncestors.includes(directory)&&!(overviewTheme&&directory===(volume?.pathConfig.root??"/"));
 
   const submitPrompt = (event: FormEvent) => {
@@ -677,7 +680,7 @@ export function ExplorerApp({
     }
   };
   const runSearch = (query?: SourceFindQuery) => {
-    if(inArchive)return;
+    if(inArchive||inGames)return;
     searchActive.current = true;
     currentSearch.current?.abort();
     const controller = new AbortController();
@@ -770,10 +773,10 @@ export function ExplorerApp({
   // the field returns to real folder breadcrumbs and the original listing.
   // Both Computer and Bin use source webpack 1902's 300ms default delay.
   useEffect(() => {
-    if (inArchive || !instantSearch || (!state.search.trim()&&state.virtualSearchScope===undefined)) return;
+    if (inArchive || inGames || !instantSearch || (!state.search.trim()&&state.virtualSearchScope===undefined)) return;
     const handle = window.setTimeout(() => rerunActiveSearch.current(), SOURCE_INSTANT_SEARCH_DELAY_MS);
     return () => window.clearTimeout(handle);
-  }, [inArchive,instantSearch, state.search,state.path,state.virtualSearchScope,state.virtualSearchOptions?.namePattern,state.virtualSearchOptions?.subfolders, subfolders, namePattern]);
+  }, [inArchive,inGames,instantSearch, state.search,state.path,state.virtualSearchScope,state.virtualSearchOptions?.namePattern,state.virtualSearchOptions?.subfolders, subfolders, namePattern]);
   const searchInComputer = (query: SourceFindQuery) => {
     setShowSearchDialog(false);
     if(inArchive)return;
@@ -1094,14 +1097,11 @@ export function ExplorerApp({
               ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> <span className="treeview__button-label">{shortcut.label}</span>
           </button>
         )}
-        {/* Frozen Computer includes Games except in the clean build. The
-            current shell routes its virtual library via the registered app;
-            never pass shell:games through a physical VFS path normalizer. */}
-        {!isBin&&sourceGuest&&onLaunchSourceProgram&&<button type="button"
+        {/* Frozen Computer includes Games except in the clean build.
+            Its library is a virtual history location, never a VFS folder. */}
+        {!isBin&&!inArchive&&sourceGuest&&onLaunchSourceProgram&&<button type="button"
           className="explorer-navigation__home" data-test-explorer-games=""
-          onClick={()=>{
-            if(!onLaunchSourceProgram("games"))setMessage("Games is unavailable.");
-          }}>
+          onClick={()=>void execute(()=>session.openGames())}>
           <img src={navigationArtwork("games")??legacyArt.games} alt=""/>
           <span className="treeview__button-label">Games</span>
         </button>}</>;
@@ -1332,6 +1332,13 @@ export function ExplorerApp({
           </p>}
         </SourceListView>
   );
+  if(inGames)return <div className="windows-explorer explorer-stage is-virtual-games" data-test-explorer="" data-source-virtual-location="shell:games">
+    <GamesApp theme={theme} isPlayable={isSourceGamePlayable}
+      onLaunchGame={id=>{if(!onLaunchSourceProgram?.(id))setMessage("Games application is unavailable.");}}
+      history={{canGoBack:state.canGoBack,canGoForward:state.canGoForward,
+        onBack:()=>void execute(()=>session.back()),onForward:()=>void execute(()=>session.forward())}}/>
+    {message&&<div role="alert">{message}</div>}
+  </div>;
   return <div className={"windows-explorer explorer-stage"+(theme==="win7"?" is-source-win7":theme==="winvista"?" is-source-vista":theme==="win10"?" is-source-win10":(theme==="win8"||theme==="win81")?" is-source-win8":"")+(vistaDiskRoot&&theme!=="winvista"?" is-source-modern-overview":"")} data-test-explorer="" data-source-computer-overview={vistaDiskRoot?"":undefined} data-source-archive-root={state.archiveRoot} onKeyDown={handleKeys}>
     <div className="explorer-address">
       {sourceAddressBar
