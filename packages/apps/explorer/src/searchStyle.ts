@@ -15,7 +15,13 @@ export type SourceExplorerSearchStyle = "companion" | "find" | "dialog" | null;
 export const SOURCE_INSTANT_SEARCH_DELAY_MS = 300;
 
 export function sourceWin7InstantSearch(theme: string, _recycleBin: boolean): boolean {
-  return theme === "win7" || theme === "winvista";
+  return theme === "win7" || sourceVirtualInstantSearch(theme);
+}
+
+/** Staged migration of the original nonclassic shell:search history.
+ * Win7 keeps its existing compatibility search until separately verified. */
+export function sourceVirtualInstantSearch(theme:string):boolean {
+  return ["winvista","win8","win81","win10","win11","win11dark"].includes(theme);
 }
 
 

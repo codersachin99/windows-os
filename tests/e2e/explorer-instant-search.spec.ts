@@ -64,3 +64,46 @@ test("Win7 mounted Computer instant search starts at actual disk roots",async({p
   await search.fill("");
   await expect(explorer.locator("[data-test-computer-mounted-disk]")).toHaveCount(1);
 });
+
+for(const theme of ["win8","win81","win10","win11","win11dark"] as const){
+  test(theme+" virtual instant search replaces queries, protects writes and restores folder history",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const win=page.locator('[data-test-window="computer"]');
+    await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+    const search=win.getByRole("searchbox",{name:"Search files"});
+    const crumbs=win.getByRole("navigation",{name:"Folder path"});
+    const history=win.getByRole("navigation",{name:"Folder history"});
+    await expect(search).toHaveAttribute("placeholder","Search Documents");
+    await expect(win.getByRole("button",{name:"Find files"})).toHaveCount(0);
+    await win.getByRole("button",{name:"New folder",exact:true}).click();
+    const dialog=win.getByRole("dialog",{name:"New folder"});
+    await dialog.getByRole("textbox",{name:"New folder name"}).fill("ModernSearchProbe");
+    await dialog.getByRole("button",{name:"OK"}).click();
+    const item=win.locator('[data-test-explorer-item="ModernSearchProbe"]');
+    await expect(item).toBeVisible();
+    await search.fill("ModernSearchProbe");
+    await expect(win.getByText("1 found",{exact:true})).toBeVisible();
+    await expect(crumbs.getByText("Search Results in Documents",{exact:true})).toBeVisible();
+    await expect(win.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
+    await expect(win.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+    await expect(win.locator(".explorer-content")).not.toHaveAttribute("data-windows-os-drop-directory",/.+/);
+    await expect(win.getByRole("button",{name:"Save search",exact:true})).toBeDisabled();
+    await search.fill("NoSuchModernSearchProbe");
+    await expect(win.getByText("0 found",{exact:true})).toBeVisible();
+    await expect(item).toHaveCount(0);
+    await history.getByRole("button",{name:"Back",exact:true}).click();
+    await expect(crumbs.getByRole("button",{name:"Documents",exact:true})).toHaveAttribute("aria-current","location");
+    await expect(search).toHaveValue("");
+    await expect(item).toBeVisible();
+    await history.getByRole("button",{name:"Forward",exact:true}).click();
+    await expect(search).toHaveValue("NoSuchModernSearchProbe");
+    await expect(win.getByText("0 found",{exact:true})).toBeVisible();
+    await search.fill("");
+    await expect(crumbs.getByRole("button",{name:"Documents",exact:true})).toHaveAttribute("aria-current","location");
+    await expect(item).toBeVisible();
+    await expect(win.getByRole("button",{name:"New folder",exact:true})).toBeEnabled();
+  });
+}

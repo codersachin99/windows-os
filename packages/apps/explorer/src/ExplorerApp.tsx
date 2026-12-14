@@ -24,7 +24,7 @@ import {SourceScrollbarHost} from "@windows-os/ui/scrollbar-host";
 import {sourceExplorerShowCheckboxes} from "./sourceExplorerSelection";
 import { SearchDialog } from "@windows-os/apps/search-dialog";
 import { SearchCompanion } from "@windows-os/apps/search-companion";
-import { SOURCE_INSTANT_SEARCH_DELAY_MS, sourceExplorerSearchStyle, sourceWin7InstantSearch, sourceVistaPaneState } from "./searchStyle";
+import { SOURCE_INSTANT_SEARCH_DELAY_MS, sourceExplorerSearchStyle, sourceWin7InstantSearch, sourceVirtualInstantSearch, sourceVistaPaneState } from "./searchStyle";
 import { SourceAddressProgress } from "./SourceAddressProgress";
 import { SourceWin7Navigation, showExplorerUpControl, sourceWin7FamilyAddress, SourceModernHistory, sourceModernHistoryStyle } from "./SourceWin7Navigation";
 import { SourceWin7Breadcrumbs } from "./SourceWin7Breadcrumbs";
@@ -184,7 +184,7 @@ export function ExplorerApp({
     (!startPath||startPath==="/")
       ? sourceFilesystemRuntime.snapshot()?.pathConfig.root??startPath
       : startPath;
-  const virtualSearchHistory=theme==="winvista"&&!initialFind;
+  const virtualSearchHistory=sourceVirtualInstantSearch(theme)&&!initialFind;
   const session = useMemo(() => new ExplorerSession(
     fileStore, recycleBinPath ?? initialComputerPath ?? "/", recycleBinPath,
     virtualSearchHistory&&!isBin&&initialSourceSearch?initialSourceSearch:undefined,
@@ -350,7 +350,7 @@ export function ExplorerApp({
   // Virtual results must not fall back to the backing folder while pending or failed.
   const folderEntries=isBin?state.items.map(sourceBinDisplayEntry).filter(item=>
     item.name.toLocaleLowerCase().includes(state.search.trim().toLocaleLowerCase())):session.visible();
-  const unsorted=found??(theme==="winvista"&&state.virtualSearchScope!==undefined?[]:folderEntries);
+  const unsorted=found??(virtualSearchHistory&&state.virtualSearchScope!==undefined?[]:folderEntries);
   const visible=theme==="winvista"&&vistaSort&&found===null
     ?sourceSortExplorerEntries(unsorted,vistaSort):unsorted;
   // Stable data signature: icon-map renders do not cause filesystem read loops.
@@ -524,14 +524,14 @@ export function ExplorerApp({
   // neither that container nor shell:search is a source write destination.
   const vistaOverview=overviewTheme&&!isBin&&!inArchive&&state.virtualSearchScope===undefined&&
     state.path===(volume?.pathConfig.root??"/");
-  const vistaVirtualSearch=theme==="winvista"&&!isBin&&
+  const virtualSearchWriteGuard=virtualSearchHistory&&!isBin&&
     (showSourceSearchLocation||Boolean(state.search.trim()));
-  const canWriteCurrentFolder=!inGames&&!inArchive&&!isBin&&!vistaOverview&&!vistaVirtualSearch&&!earlierMountAncestors.includes(state.path);
+  const canWriteCurrentFolder=!inGames&&!inArchive&&!isBin&&!vistaOverview&&!virtualSearchWriteGuard&&!earlierMountAncestors.includes(state.path);
   const bandEnabled=theme==="winvista"&&!vistaOverview;
   const band=useSourceExplorerBand(bandEnabled,state.path,state.selected,paths=>session.selectPaths(paths));
   useSourceExplorerLongPress(contentRef,theme==="winvista",state.path);
   const canWriteDropDirectory=(directory:string)=>!inGames&&!inArchive&&!isBin&&
-    !vistaVirtualSearch&&!earlierMountAncestors.includes(directory)&&!(overviewTheme&&directory===(volume?.pathConfig.root??"/"));
+    !virtualSearchWriteGuard&&!earlierMountAncestors.includes(directory)&&!(overviewTheme&&directory===(volume?.pathConfig.root??"/"));
 
   const submitPrompt = (event: FormEvent) => {
     event.preventDefault();
@@ -944,7 +944,7 @@ export function ExplorerApp({
   ) => {
     event.preventDefault();
     event.stopPropagation();
-    if(kind==="background"&&vistaVirtualSearch)return;
+    if(kind==="background"&&virtualSearchWriteGuard)return;
     contextReturnFocus.current=event.currentTarget;
     if (kind === "item" && uri && !state.selected.includes(uri)) session.select(uri);
     if (kind === "background") session.clearSelection();
@@ -1462,7 +1462,7 @@ export function ExplorerApp({
       {/* Pinned Computer.toolbar(): a non-classic shell:search location adds
           a disabled Save search entry; bin.js inherits Computer.toolbar().
           React represents that virtual location while results are active. */}
-      {sourceAddressBar && (theme==="winvista"?showSourceSearchLocation:searchBusy || found !== null) &&
+      {(sourceAddressBar||virtualSearchHistory) && (virtualSearchHistory?showSourceSearchLocation&&!classicSourceSearch:searchBusy || found !== null) &&
         <button type="button" disabled title="Original Save search is not implemented">
           Save search
         </button>}

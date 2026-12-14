@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SOURCE_INSTANT_SEARCH_DELAY_MS, sourceExplorerSearchStyle, sourceWin7InstantSearch, sourceVistaPaneState } from "./searchStyle";
+import { SOURCE_INSTANT_SEARCH_DELAY_MS, sourceExplorerSearchStyle, sourceWin7InstantSearch, sourceVirtualInstantSearch, sourceVistaPaneState } from "./searchStyle";
 
 describe("pinned vue-app.js f3ad theme search dispatch", () => {
   it("does NOT show classic Find or Companion in default Win7", () => {
@@ -12,10 +12,20 @@ describe("pinned vue-app.js f3ad theme search dispatch", () => {
     expect(sourceWin7InstantSearch("win7", true)).toBe(true);
     expect(sourceWin7InstantSearch("winvista", false)).toBe(true);
     expect(sourceWin7InstantSearch("winvista", true)).toBe(true);
-    for (const theme of ["winxp","win10","win11","win95","win98","win31"]) {
+    for (const theme of ["winxp","win95","win98","win31"]) {
       expect(sourceWin7InstantSearch(theme, false)).toBe(false);
       expect(sourceWin7InstantSearch(theme, true)).toBe(false);
     }
+  });
+  it("enables virtual instant search in the audited modern family, including Bin",()=>{
+    for(const theme of ["winvista","win8","win81","win10","win11","win11dark"]){
+      expect(sourceVirtualInstantSearch(theme)).toBe(true);
+      expect(sourceWin7InstantSearch(theme,false)).toBe(true);
+      expect(sourceWin7InstantSearch(theme,true)).toBe(true);
+      expect(sourceExplorerSearchStyle(theme)).toBeNull();
+    }
+    for(const theme of ["win7","base","aero-1","winxp","win31","onebit"])
+      expect(sourceVirtualInstantSearch(theme)).toBe(false);
   });
   it("uses original webpack 1902 debounce default rather than a guessed delay", () => {
     expect(SOURCE_INSTANT_SEARCH_DELAY_MS).toBe(300);
