@@ -79,6 +79,7 @@ interface ExplorerAppProps {
   onOpenRichTextFile?(path: string): void;
   onLaunchSourceProgram?(programId: string): boolean;
   isSourceGamePlayable?(programId:string):boolean;
+  onWindowLocationChange?(location:"computer"|"games"):void;
   initialPath?: string;
   initialArchive?: boolean;
   onOpenArchive?(path:string):void;
@@ -159,7 +160,7 @@ function VistaDiskGroup({name,count,children}:{name:string;count:number;children
 }
 
 export function ExplorerApp({
-  onOpenTextFile, onOpenPhotoFile, onOpenMediaFile, onOpenHtmlFile, onOpenRichTextFile, onLaunchSourceProgram, isSourceGamePlayable, initialPath, initialArchive=false, onOpenArchive, recycleBinPath, onOpenFind,
+  onOpenTextFile, onOpenPhotoFile, onOpenMediaFile, onOpenHtmlFile, onOpenRichTextFile, onLaunchSourceProgram, isSourceGamePlayable, onWindowLocationChange, initialPath, initialArchive=false, onOpenArchive, recycleBinPath, onOpenFind,
   onClose, theme = "win7"
 }: ExplorerAppProps) {
   const classicSearchStyle = sourceExplorerSearchStyle(theme);
@@ -196,6 +197,7 @@ export function ExplorerApp({
   const trashPath = recycleBinPath ?? volume?.trashPath ?? null;
   const [state, setState] = useState(() => session.snapshot());
   const inGames=state.virtualLocation==="shell:games";
+  useLayoutEffect(()=>{onWindowLocationChange?.(inGames?"games":"computer");},[inGames,onWindowLocationChange]);
   const [prompt, setPrompt] = useState<"folder" | "rename" | null>(null);
   const [renamingUri, setRenamingUri] = useState<string | null>(null);
   const [name, setName] = useState("");
