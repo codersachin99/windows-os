@@ -1,3 +1,29 @@
+## 14 December 2026 — Address-bar registry audit and original artwork
+
+Frozen computer.js 486–533 uses shared window-addressbar, navigation
+and optional nonclassic search for all themes. Shared chunk 17da8929
+module 3b99 lines 5–165 uses themeData.icon for location and refresh,
+with noninteractive icon and refresh in the original template; current
+React refresh action remains an intentional compatibility adapter.
+Breadcrumb item bd65 has decorative sibling disclosure, not a
+folder menu or path editor. Do not invent these as original features.
+The current React source crumb component is enabled only for Win7
+and Vista; other themes still use compatibility address controls.
+Frozen icons.registry.json 48,198,325,409,492,566,1101,1169,1361,1494
+defines base search/refresh, classic and XP search aliases, and Onebit
+overrides. 5eeaf4a imports both missing Onebit SVGs byte-exactly and
+registers their verified blob SHAs in the artwork manifest. 3b346c7
+adds all-theme address artwork resolver; a910e17 wires existing Win7/
+Vista source address rendering to it. 8ce7205 adds 37-theme unit
+coverage for both keys. Other theme address rendering not yet ported.
+CI 49275467562 at e75091c in progress (Games presentation); these
+new commits outside tested SHA. No overlapping CI. Next inspect
+result and audit frozen addressbar-nav/theme CSS visibility and
+geometry before rolling out shared breadcrumbs by theme family.
+No full visual parity claim; main, frozen source and releases unchanged.
+
+---
+
 ## 14 December 2026 — Games navigation green; verify location-driven presentation
 
 CI 49270358178 at ed705dd completed SUCCESS (job 151586745787);
