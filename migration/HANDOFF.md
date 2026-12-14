@@ -1,3 +1,26 @@
+## 14 December 2026 — Location-driven Games title and artwork
+
+Frozen computer.js 2457–2494 computes windowTitle, windowIcon and
+addressIcon from explorerType. 91cb1e3 and 946ad39 add per-window
+explorerLocation and guarded SET_EXPLORER_LOCATION reducer (Computer
+only, idempotent, no window replacement). e7d6dbe publishes active
+location from Explorer. 12ace52 resolves current-theme Games artwork;
+765263b and d6ac6e3 apply it to the frame, non-pinned running group
+and preview header. Single unpinned running label uses window title.
+Pinned icons and grouped app identity intentionally remain unchanged.
+a571af2 verifies reducer identity and restoration; 7a637b1 adds
+title/icon assertions in four existing Games history browser cases;
+77a9f19 verifies theme-dependent artwork and Bin fallback.
+Prior Games CI 49270358178 at ed705dd: [{"id":151586745787,"status":"in_progress","conclusion":null,"failed":[]},{"id":151586747689,"status":"completed","conclusion":"skipped"}].
+No overlapping CI; new changes outside currently tested SHA.
+Reused Games library chrome still provisional; no paired screenshot
+claim. Network requires real mapped roots. Next verify accumulated
+Games work, repair regressions, then audit all-theme address bar
+and breadcrumbs against source templates, followed by toolbars.
+Main, frozen source and releases unchanged.
+
+---
+
 ## 14 December 2026 — Geometry green; in-window Games virtual history
 
 CI 49263577423 at ed02edf completed SUCCESS (job 151563458636);
