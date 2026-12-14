@@ -1093,7 +1093,18 @@ export function ExplorerApp({
             <img src={sourceExplorerLibraryArtwork(theme,shortcut.label)
               ?? sourceShellAsset(theme,"folder") ?? legacyArt.folder} alt="" /> <span className="treeview__button-label">{shortcut.label}</span>
           </button>
-        )}</>;
+        )}
+        {/* Frozen Computer includes Games except in the clean build. The
+            current shell routes its virtual library via the registered app;
+            never pass shell:games through a physical VFS path normalizer. */}
+        {!isBin&&sourceGuest&&onLaunchSourceProgram&&<button type="button"
+          className="explorer-navigation__home" data-test-explorer-games=""
+          onClick={()=>{
+            if(!onLaunchSourceProgram("games"))setMessage("Games is unavailable.");
+          }}>
+          <img src={navigationArtwork("games")??legacyArt.games} alt=""/>
+          <span className="treeview__button-label">Games</span>
+        </button>}</>;
   // Keep the preexisting non-Vista Programs shortcut outside the source Quick access group.
   const navigationPrograms=!isBin&&theme!=="winvista"&&shortcuts.find(shortcut=>shortcut.label==="Programs");
   const navigationEarlierFiles=earlierRoot&&(hasEarlierFiles||earlierFilesView)
