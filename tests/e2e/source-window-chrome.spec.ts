@@ -4536,6 +4536,16 @@ async function verifySharedComputerNavigation(page:Page){
     await docs.click();
   }
   await expect(docs).toHaveCSS("gap","4px");
+  await expect(nav).toHaveCSS("width","200px");
+  for(const icon of [quick.locator(".explorer-vista-group-label img"),docs.locator("img"),home.locator("img"),drive.locator("img")]){
+    await expect(icon).toHaveCSS("width","16px");
+    await expect(icon).toHaveCSS("height","16px");
+  }
+  const body=quick.locator(".treeview__collapse-body");
+  const inset=theme?.startsWith("winxp")?"8px":theme==="chromeos"?"0px":
+    await page.locator("html").evaluate(el=>parseFloat(getComputedStyle(el).fontSize)*1.75+"px");
+  await expect(body).toHaveCSS("padding-inline-start",inset);
+
   const favoriteFile=theme==="win10"||theme==="win11"||theme==="win11dark"||theme==="macos"
     ?"favorites-win10.56c1ea37.webp"
     :theme==="chromeos"?"favorites-chromeos.e5a09faa.svg"
