@@ -1,3 +1,25 @@
+## 14 December 2026 — Modern Windows history and location controls
+
+Frozen shared chunk shared~bin~bsod~camera~computer~cpanel~games~ie~notepad~paint~player~recorder~snipping~themestudio~wordpad.js
+e4f8 lines 319 onward dispatches fa:arrow for Win8 and la:arrow for
+Win10/11; no Up button. 7c88171 adds modern history buttons for
+Win8/81/10/11/11dark, removes their compatibility Up, and extends
+source breadcrumbs to Win10/11/11dark (16/37 themes total).
+Ports Win8 command button 803–842, Win10 1091–1113, Win11 588–614,
+Win11 address palette/geometry 1964–1988,2226–2281 and dark refresh
+filter 2293–2295. SVG arrow geometry is a local approximation of
+source Iconify glyphs; fixed field height, compact search dimensions,
+hover treatment and RTL direction are React adaptations. Existing
+manual search and toolbar behavior unchanged. Unit and five existing
+Computer overview browser scenarios extended; not yet run on this SHA.
+Prior Aero/Basic CI 49285734749 at 3073935: [{"id":151639781999,"status":"in_progress","conclusion":null},{"id":151639784791,"status":"completed","conclusion":"skipped"}].
+Do not overlap CI; next inspect prior result, repair any regression,
+then verify accumulated modern changes and continue source search
+dispatch and classic/custom address skins. Main, frozen source and
+releases unchanged. No paired screenshot parity claim.
+
+---
+
 ## 14 December 2026 — Win8 address green; Aero and Basic address family
 
 CI 49278179611 at e717805 completed SUCCESS (job 151613760814);
