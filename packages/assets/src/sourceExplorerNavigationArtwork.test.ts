@@ -100,3 +100,24 @@ it("resolves the frozen Favorites registry for all 37 theme IDs",()=>{
   expect(Object.keys(expected)).toHaveLength(37);
   for(const [theme,file] of Object.entries(expected))expect(art(theme,"favorite"),theme).toBe("/assets/images/"+file);
 });
+
+it("resolves the frozen Games folder artwork for all 37 theme IDs",()=>{
+  const groups:Record<string,string[]>={
+    "games.e71bd970.webp":["base","win7","aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4","winvista","win8","win81"],
+    "games-win31.40b6ae82.webp":["win31"],
+    "games-win2k.4f15470b.webp":["win95","win98","win2k"],
+    "games-winxp.7f048588.webp":["winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ","winLP","winLS","winW"],
+    "games-win10.63f82076.webp":["win10"],
+    "games-win11.d339e9be.webp":["win11","win11dark"],
+    "games-mac.ab9386a2.webp":["macos"],
+    "games-chromeos.f10159f6.webp":["chromeos"],
+    "games-ubuntu.e225c0ad.svg":["ubuntu"],
+    "games-kubuntu.ecf7fe29.webp":["kubuntu"],
+    "games-aeroNoir.f44a45a2.webp":["aeroNoir"],
+    "games-oxygen.a7191448.webp":["oxygen"],
+    "games-onebit.22a418cd.svg":["onebit"]
+  };
+  expect(new Set(Object.values(groups).flat()).size).toBe(37);
+  for(const [file,themes] of Object.entries(groups))
+    for(const theme of themes)expect(art(theme,"games"),theme).toBe("/assets/images/"+file);
+});
