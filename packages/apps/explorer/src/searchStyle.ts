@@ -21,7 +21,9 @@ export function sourceWin7InstantSearch(theme: string, _recycleBin: boolean): bo
 /** Staged migration of the original nonclassic shell:search history.
  * Win7 keeps its existing compatibility search until separately verified. */
 export function sourceVirtualInstantSearch(theme:string):boolean {
-  return ["winvista","win8","win81","win10","win11","win11dark"].includes(theme);
+  return ["winvista","win8","win81","win10","win11","win11dark",
+    "base","aero-1","aero-2","aero-3","aero-4",
+    "basic-1","basic-2","basic-3","basic-4"].includes(theme);
 }
 
 

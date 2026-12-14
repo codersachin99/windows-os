@@ -65,7 +65,8 @@ test("Win7 mounted Computer instant search starts at actual disk roots",async({p
   await expect(explorer.locator("[data-test-computer-mounted-disk]")).toHaveCount(1);
 });
 
-for(const theme of ["win8","win81","win10","win11","win11dark"] as const){
+for(const theme of ["win8","win81","win10","win11","win11dark",
+  "base","aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4"] as const){
   test(theme+" virtual instant search replaces queries, protects writes and restores folder history",async({page})=>{
     await page.setViewportSize({width:1280,height:900});
     await page.goto("/?theme="+theme);
