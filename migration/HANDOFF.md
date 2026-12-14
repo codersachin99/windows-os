@@ -1,3 +1,31 @@
+## 14 December 2026 — Win8 address green; Aero and Basic address family
+
+CI 49278179611 at e717805 completed SUCCESS (job 151613760814);
+optional visual job skipped. Win8/81 location template and prior
+37-theme address artwork checks verified. Frozen theme registry
+3b8c lines 332–397 groups Base/Aero/Basic and uses win7classic for
+Basic2–4. Frozen Win7 3575–3620 and Win7-classic 2876–2920 embed
+byte-identical history sprites (both data URLs compared).
+1d6dfcc and ef6e955 enable source history and breadcrumbs for all
+nine inherited variants, remove compatibility Up for those themes,
+and use active theme Computer artwork. Existing manual search and
+toolbar behavior deliberately unchanged. a85c809 ports glass field
+and hover paint (3620–3687), Basic1 surface/bottom edge (4597–4612),
+Classic recessed location and green refresh (1284–1302,2921–2938),
+Basic3/4 surface tokens and Basic4 font weight (3693–3749), plus
+logical RTL direction. Outer row size, classic wrapper/search border,
+crumb hover and compact width are React adaptations, not paired
+screenshot acceptance. d525940 tests history family dispatch;
+081bcfa extends nine existing Computer overview browser scenarios
+with actual mounted breadcrumb/history navigation and computed
+theme styling. Initial source breadcrumb rendering 13/37 themes.
+Request exact-head focused Explorer CI. Next inspect result and
+repair regressions, then audit Win8/modern history and source search
+dispatch before rolling out other address skins. Main, frozen
+source and releases unchanged.
+
+---
+
 ## 14 December 2026 — Games presentation green; Win8 source breadcrumb slice
 
 CI 49275467562 at e75091c completed SUCCESS (job 151604358600);
