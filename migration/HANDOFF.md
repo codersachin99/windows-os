@@ -1,3 +1,26 @@
+## 14 December 2026 — Navigation artwork/disclosure green; original icon and pane geometry
+
+CI 49258337193 at b918ebe completed SUCCESS; exact-head Favorites
+and disclosure geometry verified. Frozen shared~bsod~games~main~mediacenter.js
+module 58cd lines 29–59 specifies BaseIcon 16px square, contain/center,
+nonshrinking. Frozen computer.js 1900–1907 gives minimum 200px navigation
+width, py-4 pl-2; shared~bin~bsod~camera~computer~games~notepad~paint~player~recorder~snipping~sound~wordpad.css
+and computer.css 208–219 give 1.75rem nested logical inset with zero
+other sides. fe4355c applies 16px group images, desktop 200px pane,
+16px/8px logical padding and root-relative inset; later XP (8px body
+padding), ChromeOS (zero body inset), macOS and Win10 pane overrides
+remain. Fixed 200px desktop width and label ellipsis are React layout
+adaptations; compact mobile strip retained. 65f63c1 adds actual pane,
+icon and computed root-relative inset checks to the 36 non-Vista
+scenarios. No file-view or Bin icon changes. Request exact-head CI
+for geometry; tests authored, not yet executed. Next verify result,
+then audit Games shell route/feature guard and optional mapped Network,
+followed by address and toolbar parity. Paired screenshots and exact
+source typography remain pending. Main, frozen source and releases
+unchanged.
+
+---
+
 ## 14 December 2026 — All-theme paint green; source disclosure geometry
 
 CI 49224791706 at b96c423 completed SUCCESS (job 151434498158);
