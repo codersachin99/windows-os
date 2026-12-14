@@ -1,3 +1,25 @@
+## 14 December 2026 — Complete initial all-theme navigation paint rollout
+
+b4d0779 ports frozen custom theme treeview source rules: macos
+1345–1355,1737–1745 (active/inactive pane and selection); chromeos
+1494–1546,1972–2074 (selection, ripple, separators, logical row inset);
+ubuntu 1088–1102,1305; kubuntu 1502–1534,1738; aeroNoir 1789–1825,2142;
+oxygen 1368–1425,1617; onebit 1279–1293,1406–1412,1617–1623.
+Dark pane fills without explicit source pane rules use existing shell-body
+palette adaptations. ChromeOS disclosure animation and sizing adapt to
+React controls and reduced motion; mobile retains horizontal navigation.
+1067914 adds computed selected-row, palette, overlay, accent, icon filter
+and RTL assertions for all seven existing overview scenarios. Initial
+navigation styling now 37/37, not complete visual parity. CI 49216920318
+on c290665 remains in progress at focused browser stage (job 151409384312).
+New custom styles are outside that tested SHA; no overlapping CI requested.
+Next inspect CI result, repair failures and verify accumulated custom
+paint, then audit favorites registry and source disclosure/icon geometry,
+Games and optional Network navigation, followed by toolbar/address and
+file view parity. No new assets, main, frozen source or release changes.
+
+---
+
 ## 14 December 2026 — Win8 selection repair and modern treeview paint
 
 CI 49136784785 on 18e31b0 completed FAILURE (job 151152261950):
