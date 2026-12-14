@@ -26,7 +26,7 @@ import { SearchDialog } from "@windows-os/apps/search-dialog";
 import { SearchCompanion } from "@windows-os/apps/search-companion";
 import { SOURCE_INSTANT_SEARCH_DELAY_MS, sourceExplorerSearchStyle, sourceWin7InstantSearch, sourceVistaPaneState } from "./searchStyle";
 import { SourceAddressProgress } from "./SourceAddressProgress";
-import { SourceWin7Navigation, showExplorerUpControl } from "./SourceWin7Navigation";
+import { SourceWin7Navigation, showExplorerUpControl, sourceWin7FamilyAddress } from "./SourceWin7Navigation";
 import { SourceWin7Breadcrumbs } from "./SourceWin7Breadcrumbs";
 import { sourceExplorerAddressBreadcrumbs, sourceExplorerSearchPlaceholder } from "./sourceExplorerAddress";
 import { sourceOrganizeItems, type SourceOrganizeCommand } from "./sourceOrganizeMenu";
@@ -1125,7 +1125,8 @@ export function ExplorerApp({
         </button>}</>;
   const sourceAddressBar=theme==="win7"||theme==="winvista";
   // Win8 shares the source location template, but not Aero history sprites.
-  const sourceBreadcrumbBar=sourceAddressBar||theme==="win8"||theme==="win81";
+  const sourceHistoryBar=sourceWin7FamilyAddress(theme)||theme==="winvista";
+  const sourceBreadcrumbBar=sourceHistoryBar||theme==="win8"||theme==="win81";
   const vistaDiskRoot=vistaOverview&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation;
   const vistaFolderPane=theme==="winvista"&&!vistaDiskRoot;
   const vistaPane=sourceVistaPaneState({folderBusy:state.busy,searchBusy,
@@ -1345,7 +1346,7 @@ export function ExplorerApp({
   </div>;
   return <div className={"windows-explorer explorer-stage"+(theme==="win7"?" is-source-win7":theme==="winvista"?" is-source-vista":theme==="win10"?" is-source-win10":(theme==="win8"||theme==="win81")?" is-source-win8":"")+(vistaDiskRoot&&theme!=="winvista"?" is-source-modern-overview":"")} data-test-explorer="" data-source-computer-overview={vistaDiskRoot?"":undefined} data-source-archive-root={state.archiveRoot} onKeyDown={handleKeys}>
     <div className="explorer-address">
-      {sourceAddressBar
+      {sourceHistoryBar
         ? <SourceWin7Navigation
             canGoBack={state.canGoBack} canGoForward={state.canGoForward}
             onBack={() => void execute(() => session.back())}
@@ -1354,9 +1355,8 @@ export function ExplorerApp({
             <button aria-label="Back" disabled={!state.canGoBack} onClick={() => void execute(() => session.back())}>◀</button>
             <button aria-label="Forward" disabled={!state.canGoForward} onClick={() => void execute(() => session.forward())}>▶</button>
           </>}
-      {/* Original Computer's Win7/Vista address bar contains only the Back/Forward
-          nav, location and optional search slot. Preserve the migration-era
-          Up control solely for other themes until their source layouts port. */}
+      {/* Original Win7-family and Vista history has only Back/Forward.
+          Keep the compatibility Up button in the unaudited history skins. */}
       {showExplorerUpControl(theme) &&
         <button aria-label="Up" disabled={state.path === "/"}
           onClick={() => void execute(() => session.up())}>↑</button>}
@@ -1373,7 +1373,7 @@ export function ExplorerApp({
               items={earlierFilesView&&!showSourceSearchLocation?[{label:"Earlier saved files",path:"/"}]:sourceExplorerAddressBreadcrumbs(showSourceSearchLocation?searchDisplayPath:state.path, volume?.pathConfig,
                 trashPath, showSourceSearchLocation, classicSourceSearch)}
               icon={showSourceSearchLocation ? sourceExplorerAddressArtwork(theme,"search") :
-                isBin ? sourceRecycleBinArtwork(theme,state.items.length>0) : legacyArt.computer}
+                isBin ? sourceRecycleBinArtwork(theme,state.items.length>0) : sourceShellAsset(theme,"computer")??legacyArt.computer}
               onNavigate={path => void execute(() => session.open(path))} />
             <button type="button" className="explorer-address__source-refresh"
               aria-label="Reload current folder" title="Refresh"
