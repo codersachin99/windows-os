@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SourceWin7Navigation, showExplorerUpControl } from "./SourceWin7Navigation";
+import { SourceWin7Navigation, showExplorerUpControl, sourceWin7FamilyAddress } from "./SourceWin7Navigation";
 
 describe("source Win7 27px Explorer history navigation", () => {
   const noop = () => {};
@@ -21,6 +21,16 @@ describe("source Win7 27px Explorer history navigation", () => {
     expect(showExplorerUpControl("winvista")).toBe(false);
     for (const theme of ["winxp", "win11", "win10", "win31", "win95", "win98"] as const) {
       expect(showExplorerUpControl(theme)).toBe(true);
+    }
+  });
+  it("shares the frozen history sprites across every Win7 Aero and Basic variant", () => {
+    for (const theme of ["win7","base","aero-1","aero-2","aero-3","aero-4",
+      "basic-1","basic-2","basic-3","basic-4"] as const) {
+      expect(sourceWin7FamilyAddress(theme)).toBe(true);
+      expect(showExplorerUpControl(theme)).toBe(false);
+    }
+    for (const theme of ["winvista","win8","win81","winxp","win10","win11","onebit"]) {
+      expect(sourceWin7FamilyAddress(theme)).toBe(false);
     }
   });
   it("uses both disabled states at a fresh Explorer history root", () => {
