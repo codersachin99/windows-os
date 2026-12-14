@@ -4518,6 +4518,28 @@ async function verifySharedComputerNavigation(page:Page){
     await expect(docs).toHaveCSS("border-top-color","rgb(125, 162, 206)");
     await expect(docs).toHaveCSS("border-top-left-radius","3px");
     await expect(docs).toHaveCSS("background-image",/rgb\(193, 220, 252\)/);
+  }else if(theme==="win10"){
+    await expect(docs).toHaveCSS("background-color","rgb(204, 232, 255)");
+    await expect(docs).toHaveCSS("border-top-color","rgb(137, 202, 255)");
+    await expect(nav).toHaveCSS("padding-right","2px");
+    await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+    await expect(nav).toHaveCSS("padding-left","2px");
+    await page.locator("html").evaluate(el=>el.setAttribute("dir","ltr"));
+  }else if(theme==="win11"||theme==="win11dark"){
+    const dark=theme==="win11dark";
+    await expect(docs).toHaveCSS("background-color",dark?"rgba(0, 0, 0, 0.133)":"rgb(204, 232, 255)");
+    await expect(docs).toHaveCSS("color",dark?"rgb(255, 255, 255)":"rgb(26, 26, 26)");
+    await expect(docs).toHaveCSS("border-top-left-radius","2px");
+    await expect(nav).toHaveCSS("background-color",dark?"rgb(36, 36, 36)":"rgb(249, 249, 249)");
+    const expectedAccent=await docs.evaluate(el=>{
+      const probe=document.createElement("span");
+      probe.style.color="var(--theme-color,#0078d7)";
+      el.append(probe);
+      const color=getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    });
+    await expect(docs).toHaveCSS("border-top-color",expectedAccent);
   }else if(theme==="win8"||theme==="win81"){
     await expect(docs).toHaveCSS("background-color","rgba(146, 200, 253, 0.4)");
     await expect(docs).toHaveCSS("box-shadow",/rgb\(88, 177, 252\)/);
