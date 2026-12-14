@@ -4798,6 +4798,21 @@ for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero
         await expect(address.locator(".explorer-address__location-wrapper")).toHaveCSS("border-top-color","rgba(0, 0, 0, 0.667)");
       }
     }
+    const modernHistory=theme==="win8"||theme==="win81"||theme==="win10"||theme==="win11"||theme==="win11dark";
+    if(modernHistory){
+      const address=win.locator(".explorer-address");
+      const history=address.getByRole("navigation",{name:"Folder history"});
+      await expect(history).toHaveAttribute("data-history-glyph",theme==="win8"||theme==="win81"?"solid":"line");
+      const back=history.getByRole("button",{name:"Back",exact:true});
+      await expect(back).toBeDisabled();
+      await expect(back).toHaveCSS("width",theme==="win11"||theme==="win11dark"?"32px":"26px");
+      await expect(address.getByRole("button",{name:"Up",exact:true})).toHaveCount(0);
+      await expect(address.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"Computer",exact:true})).toHaveAttribute("aria-current","location");
+      if(theme==="win11dark"){
+        await expect(address.locator(".explorer-address__location-wrapper")).toHaveCSS("background-color","rgb(36, 36, 36)");
+        await expect(address.locator(".explorer-address__source-refresh-icon")).toHaveCSS("filter","invert(1)");
+      }
+    }
     const modern=theme==="win10"||theme==="win11"||theme==="win11dark";
     await expect(disk.locator("img")).toHaveAttribute("src","/assets/images/"+(theme==="win10"?"disk-os-win10.48489358.webp":modern?"disk-os-win11.4aee0d0a.webp":"disk-os.1f1c9bad.webp"));
     await expect(disk.getByRole("meter")).toHaveAttribute("aria-valuenow","25");
@@ -4842,7 +4857,7 @@ for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero
     await expect(win.locator('[data-test-explorer-item="Users"]')).toBeVisible();
     await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toBeVisible();
     await expect(disk).toHaveCount(0);
-    if(inheritedAddress){
+    if(inheritedAddress||modernHistory){
       const crumbs=win.getByRole("navigation",{name:"Folder path"});
       await expect(crumbs.getByRole("button",{name:"System (C:)",exact:true})).toHaveAttribute("aria-current","location");
       await crumbs.getByRole("button",{name:"Computer",exact:true}).click();

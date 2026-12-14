@@ -26,7 +26,7 @@ import { SearchDialog } from "@windows-os/apps/search-dialog";
 import { SearchCompanion } from "@windows-os/apps/search-companion";
 import { SOURCE_INSTANT_SEARCH_DELAY_MS, sourceExplorerSearchStyle, sourceWin7InstantSearch, sourceVistaPaneState } from "./searchStyle";
 import { SourceAddressProgress } from "./SourceAddressProgress";
-import { SourceWin7Navigation, showExplorerUpControl, sourceWin7FamilyAddress } from "./SourceWin7Navigation";
+import { SourceWin7Navigation, showExplorerUpControl, sourceWin7FamilyAddress, SourceModernHistory, sourceModernHistoryStyle } from "./SourceWin7Navigation";
 import { SourceWin7Breadcrumbs } from "./SourceWin7Breadcrumbs";
 import { sourceExplorerAddressBreadcrumbs, sourceExplorerSearchPlaceholder } from "./sourceExplorerAddress";
 import { sourceOrganizeItems, type SourceOrganizeCommand } from "./sourceOrganizeMenu";
@@ -1126,7 +1126,8 @@ export function ExplorerApp({
   const sourceAddressBar=theme==="win7"||theme==="winvista";
   // Win8 shares the source location template, but not Aero history sprites.
   const sourceHistoryBar=sourceWin7FamilyAddress(theme)||theme==="winvista";
-  const sourceBreadcrumbBar=sourceHistoryBar||theme==="win8"||theme==="win81";
+  const modernHistory=sourceModernHistoryStyle(theme);
+  const sourceBreadcrumbBar=sourceHistoryBar||modernHistory!==null;
   const vistaDiskRoot=vistaOverview&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation;
   const vistaFolderPane=theme==="winvista"&&!vistaDiskRoot;
   const vistaPane=sourceVistaPaneState({folderBusy:state.busy,searchBusy,
@@ -1348,6 +1349,10 @@ export function ExplorerApp({
     <div className="explorer-address">
       {sourceHistoryBar
         ? <SourceWin7Navigation
+            canGoBack={state.canGoBack} canGoForward={state.canGoForward}
+            onBack={() => void execute(() => session.back())}
+            onForward={() => void execute(() => session.forward())} />
+        : modernHistory ? <SourceModernHistory theme={theme}
             canGoBack={state.canGoBack} canGoForward={state.canGoForward}
             onBack={() => void execute(() => session.back())}
             onForward={() => void execute(() => session.forward())} />

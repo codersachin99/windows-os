@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SourceWin7Navigation, showExplorerUpControl, sourceWin7FamilyAddress } from "./SourceWin7Navigation";
+import { SourceWin7Navigation, showExplorerUpControl, sourceWin7FamilyAddress, sourceModernHistoryStyle, SourceModernHistory } from "./SourceWin7Navigation";
 
 describe("source Win7 27px Explorer history navigation", () => {
   const noop = () => {};
@@ -19,7 +19,7 @@ describe("source Win7 27px Explorer history navigation", () => {
   it("omits the migration-era Up control for the source Win7 and Vista addressbars", () => {
     expect(showExplorerUpControl("win7")).toBe(false);
     expect(showExplorerUpControl("winvista")).toBe(false);
-    for (const theme of ["winxp", "win11", "win10", "win31", "win95", "win98"] as const) {
+    for (const theme of ["winxp", "win31", "win95", "win98"] as const) {
       expect(showExplorerUpControl(theme)).toBe(true);
     }
   });
@@ -38,5 +38,21 @@ describe("source Win7 27px Explorer history navigation", () => {
       canGoBack={false} canGoForward={false} onBack={noop} onForward={noop} />);
     expect((html.match(/disabled=""/g) || [])).toHaveLength(2);
     expect((html.match(/type="button"/g) || [])).toHaveLength(2);
+  });
+});
+
+describe("frozen modern Explorer history dispatch",()=>{
+  it("selects the source arrow families and omits Up",()=>{
+    for(const theme of ["win8","win81","win10","win11","win11dark"] as const){
+      expect(sourceModernHistoryStyle(theme)).toBe(theme==="win8"||theme==="win81"?"solid":"line");
+      expect(showExplorerUpControl(theme)).toBe(false);
+      const html=renderToStaticMarkup(<SourceModernHistory theme={theme} canGoBack={true} canGoForward={false} onBack={()=>{}} onForward={()=>{}}/>);
+      expect(html).toContain('aria-label="Folder history"');
+      expect(html).toMatch(/aria-label="Forward"[^>]*disabled=""/);
+      expect(html).not.toMatch(/aria-label="Back"[^>]*disabled=""/);
+      expect(html.match(/<svg/g)).toHaveLength(2);
+    }
+    expect(sourceModernHistoryStyle("win7")).toBeNull();
+    expect(sourceModernHistoryStyle("onebit")).toBeNull();
   });
 });

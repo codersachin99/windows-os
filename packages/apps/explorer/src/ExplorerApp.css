@@ -1715,3 +1715,74 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
   background:var(--address-classic-surface);border:1px solid var(--address-classic-edge);border-radius:0;
 }
 .windows-desktop[data-theme="basic-4"] .explorer-stage .explorer-address__source-crumb{font-weight:600}
+
+/* Frozen e4f8 history and Win8 803–842 / Win10 1091–1113 /
+ * Win11 588–614 command button paint. Glyphs are inline adapters. */
+.explorer-address__modern-history{display:flex;align-items:center;gap:4px;flex:0 0 auto}
+.explorer-address .explorer-address__modern-history button{
+  display:grid;place-items:center;flex:0 0 auto;width:26px;height:26px;
+  box-sizing:border-box;padding:0;border:0;background:transparent;
+  border-radius:0;box-shadow:none;opacity:1;
+}
+.explorer-address__modern-history svg{width:16px;height:16px;display:block}
+.explorer-address__modern-history .explorer-address__modern-forward svg{transform:scaleX(-1)}
+.explorer-address__modern-history:dir(rtl) .explorer-address__modern-back svg{transform:scaleX(-1)}
+.explorer-address__modern-history:dir(rtl) .explorer-address__modern-forward svg{transform:none}
+.explorer-address .explorer-address__modern-history button:focus-visible{outline:2px solid #0078d7;outline-offset:1px}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-address .explorer-address__modern-history button{
+  border:1px solid gray;border-radius:99px;background:#fff;color:gray;
+}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-address .explorer-address__modern-history button:disabled{color:#cfcfcf;border-color:#cfcfcf;opacity:1}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-address .explorer-address__modern-history button:not(:disabled):hover{color:#fff;background:#3198fe;border-color:#3198fe}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-address .explorer-address__modern-history button:not(:disabled):active{color:#fff;background:#3573b2;border-color:#3573b2}
+.windows-desktop[data-theme="win10"] .explorer-address .explorer-address__modern-history button{color:gray}
+.windows-desktop[data-theme="win10"] .explorer-address .explorer-address__modern-history button:disabled{color:#dfdfdf;opacity:1}
+.windows-desktop[data-theme="win10"] .explorer-address .explorer-address__modern-history button:not(:disabled):hover{color:var(--theme-accent,#0078d7)}
+.windows-desktop[data-theme="win10"] .explorer-address .explorer-address__modern-history button:not(:disabled):active{color:#005499}
+.windows-desktop[data-theme="win10"] .explorer-address__modern-history svg,
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-address__modern-history svg{width:24px;height:24px}
+/* Modern location surfaces: Win10 shared 3b99 border; Win11 1964–1988,
+ * 2226–2281 and dark refresh filter 2293–2295. */
+.windows-desktop[data-theme="win10"] .explorer-stage .explorer-address__location-wrapper{
+  background:#fff;border:1px solid rgba(0,0,0,.2);border-radius:0;box-shadow:none;box-sizing:border-box;
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage{
+  --address-surface:#f0f0f0;--address-bright:#f9f9f9;--address-edge:rgba(0,0,0,.0666666667);--address-text:#1a1a1a;
+}
+.windows-desktop[data-theme="win11dark"] .explorer-stage{
+  --address-surface:#1c1c1c;--address-bright:#242424;--address-edge:rgba(255,255,255,.0666666667);--address-text:#fff;
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-address{
+  gap:8px;padding:4px 6px;flex:0 0 auto;background:var(--address-surface);
+  color:var(--address-text);border-bottom:1px solid var(--address-edge);
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-address__modern-history{gap:8px}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-address .explorer-address__modern-history button{
+  width:32px;height:32px;border-radius:3px;color:var(--address-text);
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-address__modern-history button:disabled svg{opacity:.4}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-address__modern-history button:not(:disabled):hover{background:var(--address-edge)}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-address__modern-history button:not(:disabled):active svg{opacity:.6}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-address__location-wrapper{
+  height:32px;box-sizing:border-box;background:var(--address-bright);border:1px solid var(--address-edge);
+  border-radius:3px;box-shadow:none;padding:0 8px;
+}
+.windows-desktop:is([data-theme="win10"],[data-theme="win11"],[data-theme="win11dark"]) .explorer-address__source-crumbs{padding:0}
+.windows-desktop:is([data-theme="win10"],[data-theme="win11"],[data-theme="win11dark"]) .explorer-address__source-icon{width:16px;height:16px;flex-basis:16px}
+.windows-desktop:is([data-theme="win10"],[data-theme="win11"],[data-theme="win11dark"]) .explorer-address :is(.explorer-address__source-crumb,.explorer-address__source-dropdown){
+  color:var(--address-text,#000);border-radius:0;
+}
+.windows-desktop:is([data-theme="win10"],[data-theme="win11"],[data-theme="win11dark"]) .explorer-address .explorer-address__source-refresh{
+  background:transparent;box-shadow:none;border:0;border-inline-start:1px solid var(--address-edge,rgba(0,0,0,.1333333333));
+}
+.windows-desktop:is([data-theme="win10"],[data-theme="win11"],[data-theme="win11dark"]) .explorer-address__source-refresh::before{display:none}
+.windows-desktop:is([data-theme="win10"],[data-theme="win11"],[data-theme="win11dark"]) .explorer-address .explorer-address__source-refresh:hover{background:var(--address-edge,#e5f3ff)}
+.windows-desktop[data-theme="win11dark"] .explorer-address__source-refresh-icon{filter:invert(1)}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-address__source-disclosure{border-left-color:var(--address-text)}
+.windows-desktop:is([data-theme="win10"],[data-theme="win11"],[data-theme="win11dark"]) .explorer-address__source-crumb:not(.explorer-address__source-static):hover,
+.windows-desktop:is([data-theme="win10"],[data-theme="win11"],[data-theme="win11dark"]) .explorer-address__source-dropdown:hover{background:var(--address-edge,#e5f3ff);border-color:transparent}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-address .explorer-address__search{
+  background:var(--address-bright);color:var(--address-text);border:1px solid var(--address-edge);border-radius:3px;height:32px;box-sizing:border-box;
+}
+.windows-desktop:is([data-theme="win10"],[data-theme="win11"],[data-theme="win11dark"]):dir(rtl) .explorer-address__source-disclosure{transform:scaleX(-1)}
+.windows-desktop:is([data-theme="win10"],[data-theme="win11"],[data-theme="win11dark"]):dir(rtl) .explorer-address__source-refresh:active>*{transform:translate(-1px,1px)}

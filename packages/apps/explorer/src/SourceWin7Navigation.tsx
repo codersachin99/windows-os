@@ -14,8 +14,14 @@ export function sourceWin7FamilyAddress(theme: string): boolean {
   return ["win7","base","aero-1","aero-2","aero-3","aero-4",
     "basic-1","basic-2","basic-3","basic-4"].includes(theme);
 }
+/** Frozen e4f8: Win8 uses fa:arrow, Win10/11 use la:arrow. */
+export function sourceModernHistoryStyle(theme:string):"solid"|"line"|null {
+  if(theme==="win8"||theme==="win81")return "solid";
+  if(theme==="win10"||theme==="win11"||theme==="win11dark")return "line";
+  return null;
+}
 export function showExplorerUpControl(theme: ThemeId): boolean {
-  return !sourceWin7FamilyAddress(theme) && theme !== "winvista";
+  return !sourceWin7FamilyAddress(theme) && theme !== "winvista" && !sourceModernHistoryStyle(theme);
 }
 
 export interface SourceWin7NavigationProps {
@@ -31,4 +37,25 @@ export function SourceWin7Navigation({
   return <SourceWin7HistoryNav ariaLabel="Folder history"
     canGoBack={canGoBack} canGoForward={canGoForward}
     onBack={onBack} onForward={onForward}/>;
+}
+
+/** Inline glyph adapters preserve the frozen e4f8 icon families without
+ * adding an external Iconify runtime dependency. */
+export function SourceModernHistory({theme,canGoBack,canGoForward,onBack,onForward}:
+  SourceWin7NavigationProps & {theme:ThemeId}) {
+  const style=sourceModernHistoryStyle(theme);
+  if(!style)return null;
+  return <nav className="explorer-address__modern-history" aria-label="Folder history" data-history-glyph={style}>
+    {([{direction:"back",label:"Back",enabled:canGoBack,action:onBack},
+      {direction:"forward",label:"Forward",enabled:canGoForward,action:onForward}] as const).map(item=>
+      <button key={item.direction} type="button" aria-label={item.label} title={item.label}
+        className={"explorer-address__modern-"+item.direction}
+        disabled={!item.enabled} onClick={item.action}>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          {style==="solid"
+            ? <path fill="currentColor" d="M12 3 3 12l9 9 2.8-2.8L10.6 14H22v-4H10.6l4.2-4.2Z"/>
+            : <path d="M20 12H4m7-7-7 7 7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>}
+        </svg>
+      </button>)}
+  </nav>;
 }
