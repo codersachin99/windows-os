@@ -1,3 +1,31 @@
+## 14 December 2026 — Games Quick access and original artwork
+
+Geometry CI 49263577423 on ed02edf remains in progress; no overlap.
+Frozen computer.js 2112–2139 appends Games unless the clean build
+flag (shared~plugin-embed~sandbox~vue-app~vue-i18n~vue-store.js 15ca)
+is true. Pinned production variant is not clean. The source uses
+shell:games, not the physical Programs/Games directory. cc332ed
+imports eight original missing Games icons with matching Git blobs
+and manifest checks; a77e6ed resolves all 37 themes including inherited
+base/XP families and classic adapters. 4372baa appends Games in Quick
+access, routes through the existing registered Games app when available,
+and keeps Computer's filesystem selection intact. This is a deliberate
+separate-window compatibility slice, not the original in-window shell
+namespace/history transition; that requires a virtual location adapter.
+57959c2 adds registry unit assertions for 37 themes; 9162afc updates
+both Quick access inventories, checks loaded artwork in non-Vista
+scenarios, and exercises the actual Win7 library launch. Frozen Network
+requires showNetworkMap AND actual __mappedDirMgr roots; the current
+Guest runtime does not expose that permissioned mapped-root contract.
+No synthetic Network entry, host filesystem access or fake game engines.
+Tests authored but not yet run. Next inspect geometry CI, then verify
+accumulated Games changes and audit in-window virtual Games navigation;
+Network mapping remains dependent on real mapped-directory support.
+Continue address/toolbar parity after this. Main, source pin and
+releases unchanged.
+
+---
+
 ## 14 December 2026 — Navigation artwork/disclosure green; original icon and pane geometry
 
 CI 49258337193 at b918ebe completed SUCCESS; exact-head Favorites
