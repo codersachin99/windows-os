@@ -293,3 +293,45 @@ describe("read-only Guest ZIP navigation history",()=>{
     explorer.close();
   });
 });
+
+describe("Computer virtual Games location",()=>{
+  it("keeps virtual Games in history without exposing or writing backing files",async()=>{
+    const fs=new VirtualFileStore();
+    await fs.mkdir("/Documents");
+    await fs.write("secret","/Documents/example.txt");
+    const session=new ExplorerSession(fs,"/Documents");
+    await session.refresh();
+    expect(session.visible().map(item=>item.name)).toEqual(["example.txt"]);
+    session.select("/Documents/example.txt");
+    await session.openGames();
+    expect(session.snapshot()).toMatchObject({path:"/Documents",virtualLocation:"shell:games",items:[],selected:[],canGoBack:true,canGoForward:false,busy:false,error:null});
+    await session.refresh();
+    expect(session.visible()).toEqual([]);
+    await expect(session.createFolder("bad")).rejects.toThrow(/not a writable folder/);
+    await expect(session.rename("/Documents/example.txt","bad.txt")).rejects.toThrow(/not a writable folder/);
+    expect(()=>session.searchVirtual("example","/Documents")).toThrow(/not a filesystem search scope/);
+    expect(await fs.stat("/Documents/bad")).toBeNull();
+    expect(await fs.stat("/Documents/example.txt")).toBeTruthy();
+    await session.openGames();
+    await session.back();
+    expect(session.snapshot().virtualLocation).toBeUndefined();
+    expect(session.snapshot().canGoBack).toBe(false);
+    expect(session.visible().map(item=>item.name)).toEqual(["example.txt"]);
+    await session.forward();
+    expect(session.snapshot().virtualLocation).toBe("shell:games");
+    await session.open("/Documents");
+    expect(session.snapshot().virtualLocation).toBeUndefined();
+    expect(session.snapshot().canGoForward).toBe(false);
+    await session.back();
+    expect(session.snapshot().virtualLocation).toBe("shell:games");
+    session.close();
+  });
+  it("rejects Games in hoisted Bin sessions",async()=>{
+    const fs=new VirtualFileStore();
+    await fs.mkdir("/Bin");
+    const session=new ExplorerSession(fs,"/Bin","/Bin");
+    await expect(session.openGames()).rejects.toThrow(/hoisted/);
+    expect(session.snapshot().virtualLocation).toBeUndefined();
+    session.close();
+  });
+});
