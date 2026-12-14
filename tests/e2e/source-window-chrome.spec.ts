@@ -925,7 +925,7 @@ test("Vista Computer treeview disclosures preserve real folder selection",async(
   const quickToggle=quick.getByRole("button",{name:"Toggle Quick access treeview"});
   const computerToggle=computer.getByRole("button",{name:"Toggle Computer treeview"});
   await expect(quick.locator(".explorer-vista-group-body button")).toHaveText([
-    "Desktop","Downloads","Documents","Music","Pictures","Videos"
+    "Desktop","Downloads","Documents","Music","Pictures","Videos","Games"
   ]);
   const favorite=quick.locator(".explorer-vista-group-label img");
   await expect(favorite).toHaveAttribute("src","/assets/images/favorites.dd995bcb.webp");
@@ -4506,7 +4506,7 @@ async function verifySharedComputerNavigation(page:Page){
   const drive=computer.getByRole("button",{name:"System (C:)",exact:true});
   const home=computer.getByRole("button",{name:"Computer",exact:true});
   await expect(quick.locator(".treeview__collapse-body button")).toHaveText([
-    "Desktop","Downloads","Documents","Music","Pictures","Videos"
+    "Desktop","Downloads","Documents","Music","Pictures","Videos","Games"
   ]);
   await expect(q).toHaveAttribute("aria-expanded","true");
   await expect(d).toHaveAttribute("aria-expanded","true");
@@ -4514,6 +4514,24 @@ async function verifySharedComputerNavigation(page:Page){
   await docs.click();
   await expect(docs).toHaveAttribute("aria-current","location");
   const theme=await page.locator("[data-test-main-screen]").getAttribute("data-theme");
+
+  const games=quick.getByRole("button",{name:"Games",exact:true});
+  await expect(games).toBeEnabled();
+  const gamesFile=theme==="win31"?"games-win31.40b6ae82.webp":
+    theme==="win95"||theme==="win98"||theme==="win2k"?"games-win2k.4f15470b.webp":
+    theme?.startsWith("winxp")||theme==="winLP"||theme==="winLS"||theme==="winW"?"games-winxp.7f048588.webp":
+    theme==="win10"?"games-win10.63f82076.webp":
+    theme==="win11"||theme==="win11dark"?"games-win11.d339e9be.webp":
+    theme==="macos"?"games-mac.ab9386a2.webp":
+    theme==="chromeos"?"games-chromeos.f10159f6.webp":
+    theme==="ubuntu"?"games-ubuntu.e225c0ad.svg":
+    theme==="kubuntu"?"games-kubuntu.ecf7fe29.webp":
+    theme==="aeroNoir"?"games-aeroNoir.f44a45a2.webp":
+    theme==="oxygen"?"games-oxygen.a7191448.webp":
+    theme==="onebit"?"games-onebit.22a418cd.svg":"games.e71bd970.webp";
+  await expect(games.locator("img")).toHaveAttribute("src","/assets/images/"+gamesFile);
+  await expect.poll(()=>games.locator("img").evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await expect(nav.locator('[data-test-explorer-navigation-group="Network"]')).toHaveCount(0);
   const angle=theme==="win10"||theme==="win11"||theme==="win11dark"||theme==="chromeos";
   const glyph=q.locator("[data-test-explorer-disclosure]");
   await expect(glyph).toHaveAttribute("data-test-explorer-disclosure",angle?"angle":"caret");
@@ -4706,6 +4724,13 @@ async function verifySharedComputerNavigation(page:Page){
   await expect(computer.locator('button[aria-current="location"]')).toHaveCount(1);
   await d.click();
   await expect(drive).toHaveAttribute("aria-current","location");
+  if(theme==="win7"){
+    await games.click();
+    const library=page.locator('[data-test-window="games"] [data-test-games-root]');
+    await expect(library).toHaveAttribute("data-source-path","shell:games");
+    await expect(library.locator('[data-test-offline-game="minesweeper"]')).toBeEnabled();
+    await expect(drive).toHaveAttribute("aria-current","location");
+  }
 }
 
 for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4","base","win7","win8","win81"] as const){
