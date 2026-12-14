@@ -1,3 +1,30 @@
+## 14 December 2026 — Aero/Basic green; modern virtual instant search
+
+CI 49285734749 at 3073935 completed SUCCESS (job 151639781999);
+optional visual job skipped. Inherited Aero/Basic address verified.
+Frozen computer.js 486–533,2435–2439,2686–2708 uses nonclassic
+instant search, 300ms delayed openSearch, query replacement and
+previous-scope restoration. 13867be stages existing Vista virtual
+search history in Win8/81/10/11/11dark, including hoisted Bin;
+no manual Find button, scoped placeholder, mounted disk search,
+no backing folder rows while virtual results pending/failed,
+write/drop/background context guard, disabled Save search for
+nonclassic results. Existing virtual search helper preserves Back/
+Forward and clears via original scope. Unit coverage and five
+Computer browser scenarios added; 49d2088 extends actual Bin
+delete/search/history/restore scenario to Win8 and Win11dark.
+Request exact-head focused Explorer CI including unverified 7c88171
+modern history and address styles. Instant search 7/37; virtual search
+history 6/37. Win7 compatibility search and other theme families
+unchanged pending their own verification. React retains existing
+search options UI, search result cap, immediate history publication
+before delayed scan and compact layout; full source search parsing
+and paired visual parity not claimed. Next inspect CI, repair
+regressions, then expand nonclassic search and classic/custom
+address skins. Main, frozen source and releases unchanged.
+
+---
+
 ## 14 December 2026 — Modern Windows history and location controls
 
 Frozen shared chunk shared~bin~bsod~camera~computer~cpanel~games~ie~notepad~paint~player~recorder~snipping~themestudio~wordpad.js
