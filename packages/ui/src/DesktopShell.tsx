@@ -235,6 +235,7 @@ function ApplicationContent({
   if (appId === "bin") return <RecycleBinApp theme={theme}
     onClose={() => onRequestCloseWindow(windowId)} />;
   if (appId === "computer") return <ExplorerApp theme={theme} initialPath={filePath}
+    isSourceGamePlayable={id=>Boolean(appRegistry.get(id))}
     initialArchive={windows.find(win=>win.id===windowId)?.file?.archive===true}
     onOpenArchive={path=>{
       const app=appRegistry.get("computer");
