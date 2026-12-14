@@ -8,12 +8,14 @@ import {SourceWin7HistoryNav} from "@windows-os/ui/navigation";
  * History remains owned by ExplorerSession; this component is presentational.
  * The source <window-addressbar> rendered its own buttons inside the nav.
  */
-/** The pinned Computer.js window-addressbar slot has no Up button in Win7 or Vista.
- * Other themes' source bars are not yet independently ported, so retain their
- * prior migration-era Up control until checked against each original template.
- */
+/** Frozen Win7 and Win7-classic share byte-identical history sprites.
+ * Keep this capability separate from toolbar and search migration gates. */
+export function sourceWin7FamilyAddress(theme: string): boolean {
+  return ["win7","base","aero-1","aero-2","aero-3","aero-4",
+    "basic-1","basic-2","basic-3","basic-4"].includes(theme);
+}
 export function showExplorerUpControl(theme: ThemeId): boolean {
-  return theme !== "win7" && theme !== "winvista";
+  return !sourceWin7FamilyAddress(theme) && theme !== "winvista";
 }
 
 export interface SourceWin7NavigationProps {
