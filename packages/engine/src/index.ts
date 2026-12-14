@@ -284,6 +284,14 @@ function reduceDesktop(state: DesktopState, action: DesktopAction): DesktopState
     }
     case "CLOSE_WINDOW":
       return { ...state, windows: state.windows.filter(window => window.id !== action.id) };
+    case "SET_EXPLORER_LOCATION": {
+      const target=state.windows.find(win=>win.id===action.id&&win.appId==="computer");
+      if(!target)return state;
+      const explorerLocation=action.location==="games"?"games" as const:undefined;
+      const title=explorerLocation?"Games":"Computer";
+      if(target.explorerLocation===explorerLocation&&target.title===title)return state;
+      return {...state,windows:state.windows.map(win=>win.id===action.id?{...win,explorerLocation,title}:win)};
+    }
     case "SET_WINDOW_TITLE":
       if (!state.windows.some(window => window.id === action.id && window.title !== action.title)) return state;
       return { ...state, windows: state.windows.map(window => window.id === action.id
