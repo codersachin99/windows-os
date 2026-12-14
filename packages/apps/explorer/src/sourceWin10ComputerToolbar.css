@@ -74,11 +74,14 @@
 .windows-desktop[data-theme="win10"] .explorer-stage.is-source-win10 .explorer-navigation__home{
   color:#000;border:1px solid transparent;
 }
-.windows-desktop[data-theme="win10"] .explorer-stage.is-source-win10 .explorer-navigation__home:not(:disabled):hover{
-  background:rgba(146,200,253,.2);
+.windows-desktop[data-theme="win10"] .explorer-stage.is-source-win10 .explorer-navigation__home:not(:disabled):not([aria-current="location"]):hover{
+  background:#e5f3ff;
 }
 .windows-desktop[data-theme="win10"] .explorer-stage.is-source-win10 .explorer-navigation__home:not(:disabled):focus-visible{
-  background:rgba(146,200,253,.4);border-color:#89caff;
+  outline:1px dotted #89caff;outline-offset:-2px;
+}
+.windows-desktop[data-theme="win10"] .explorer-stage.is-source-win10 .explorer-navigation__home[aria-current="location"]{
+  background:#cce8ff;border-color:#89caff;
 }
 .windows-desktop[data-theme="win10"] .explorer-stage.is-source-win10 .explorer-list.has-details .explorer-item{
   border-color:transparent;border-bottom:1px solid rgba(0,0,0,.1333333333);
