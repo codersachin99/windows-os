@@ -20,6 +20,14 @@ LEGACY_SHA = "26b9f0ce7a1665dee89a7c81824bec09e2c75776"
 # Git blob SHA from the pinned original repository's recursive tree.
 FILES: dict[str, dict[str, str]] = {
     "navigation-defaults": {
+        "games-win31.40b6ae82.webp": "62ab8f9f68dbd3fa2a39a8f648f74d1e319a012e",
+        "games-mac.ab9386a2.webp": "f2eef1ac67d733a6892b9d068f0cd3a209ad5e5e",
+        "games-chromeos.f10159f6.webp": "e70960f17b1f97c222f60be44baa32064ed7abf2",
+        "games-ubuntu.e225c0ad.svg": "0c336dd0904fa4b4ea7066d232a0aa1f1b0a0a95",
+        "games-kubuntu.ecf7fe29.webp": "336b0e004ab2eaf900f3b5b133cf993e371bb001",
+        "games-aeroNoir.f44a45a2.webp": "a3c422b7375a073fb7df0f624092213f9b024323",
+        "games-oxygen.a7191448.webp": "1ad8bc9bde00680e88d6b131ab8869117f8b163b",
+        "games-onebit.22a418cd.svg": "3709c450c1d70755537e088c1822ebebbed011ab",
         "disk-cd.4027c51c.webp": "e49e4308c9fa2ff7e53545eaf0fe4d0cddd48031",
         "disk-connected.429ce7d2.webp": "4da7082724df67cd66e1c75c6c90259f3ffac3da",
         "disk-data.592813cc.webp": "b04589e69bcef812399a8ba801b0bce2a53dafc3",
