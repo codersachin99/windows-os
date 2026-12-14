@@ -89,3 +89,14 @@ it("preserves each remaining theme's original system disk, optical, desktop and 
     expect(library(theme,"Documents")).toBe("/assets/images/"+docs);
   }
 });
+
+it("resolves the frozen Favorites registry for all 37 theme IDs",()=>{
+  const inherited=["base","win7","aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4","winvista","win8","win81","win31","win95","win98","win2k","winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ","winLP","winLS","winW","aeroNoir","oxygen"];
+  const expected:Record<string,string>=Object.fromEntries(inherited.map(theme=>[theme,"favorites.dd995bcb.webp"]));
+  for(const theme of ["win10","win11","win11dark","macos"])expected[theme]="favorites-win10.56c1ea37.webp";
+  expected.chromeos="favorites-chromeos.e5a09faa.svg";
+  expected.ubuntu=expected.kubuntu="favorite-ubuntu.e5c0b210.svg";
+  expected.onebit="favorites-onebit.29fdee64.svg";
+  expect(Object.keys(expected)).toHaveLength(37);
+  for(const [theme,file] of Object.entries(expected))expect(art(theme,"favorite"),theme).toBe("/assets/images/"+file);
+});
