@@ -4514,6 +4514,28 @@ async function verifySharedComputerNavigation(page:Page){
   await docs.click();
   await expect(docs).toHaveAttribute("aria-current","location");
   const theme=await page.locator("[data-test-main-screen]").getAttribute("data-theme");
+  const angle=theme==="win10"||theme==="win11"||theme==="win11dark"||theme==="chromeos";
+  const glyph=q.locator("[data-test-explorer-disclosure]");
+  await expect(glyph).toHaveAttribute("data-test-explorer-disclosure",angle?"angle":"caret");
+  if(theme!=="chromeos"){
+    await expect(q).toHaveCSS("width","16px");
+    await expect(q).toHaveCSS("height","16px");
+  }
+  if(!theme?.startsWith("winxp")){
+    const degrees=()=>glyph.evaluate(el=>{
+      const matrix=new DOMMatrix(getComputedStyle(el).transform);
+      return Math.round(Math.atan2(matrix.b,matrix.a)*180/Math.PI);
+    });
+    await expect.poll(degrees).toBe(angle?90:45);
+    await q.click();
+    await expect(q).toHaveAttribute("aria-expanded","false");
+    await expect.poll(degrees).toBe(0);
+    await q.click();
+    await expect(q).toHaveAttribute("aria-expanded","true");
+    await expect.poll(degrees).toBe(angle?90:45);
+    await docs.click();
+  }
+  await expect(docs).toHaveCSS("gap","4px");
   const favoriteFile=theme==="win10"||theme==="win11"||theme==="win11dark"||theme==="macos"
     ?"favorites-win10.56c1ea37.webp"
     :theme==="chromeos"?"favorites-chromeos.e5a09faa.svg"
