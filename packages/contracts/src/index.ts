@@ -45,6 +45,8 @@ export interface DesktopWindow {
   file?: { path: string; archive?: true };
   /** Ordered local file launches for an existing Chrome window. */
   chromeFileRequests?: readonly string[];
+  /** Computer window presentation follows the active virtual shell location. */
+  explorerLocation?: "games";
   title: string;
   icon: string;
   x: number;
@@ -101,6 +103,7 @@ export type DesktopAction =
   | { type: "SET_MINESWEEPER_FULLSCREEN"; id: string; fullscreen: boolean }
   | { type: "CLOSE_WINDOW"; id: string }
   | { type: "SET_WINDOW_TITLE"; id: string; title: string }
+  | { type: "SET_EXPLORER_LOCATION"; id: string; location: "computer" | "games" }
   | { type: "TOGGLE_START" }
   | { type: "CLOSE_START" }
   | { type: "SELECT_ICON"; id: string | null }
