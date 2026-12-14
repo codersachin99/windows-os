@@ -675,6 +675,27 @@
 }
 .explorer-navigation .treeview__collapse-wrapper .explorer-navigation__home img{flex-shrink:0}
 
+/* Frozen BaseIcon 58cd: explicit 16px square; Computer navigation
+   min-w-[200px], py-4 pl-2; shared treeview__main start inset 1.75rem.
+   Only the grouped Computer navigation is affected, not file-view or Bin.
+   Later XP, ChromeOS, macOS and Win10 rules retain their source overrides. */
+.explorer-navigation .treeview__collapse-wrapper :is(.explorer-navigation__home,.explorer-vista-group-label) img{
+  width:16px;height:16px;flex:0 0 16px;object-fit:contain;
+}
+@media(min-width:581px){
+  .windows-desktop .explorer-navigation:has(>.treeview__collapse-wrapper){
+    flex:0 0 200px;min-width:200px;box-sizing:border-box;
+    padding:16px 0;padding-inline-start:8px;
+  }
+  .windows-desktop .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-body{
+    padding:0;padding-inline-start:1.75rem;
+  }
+  .windows-desktop .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__button-label{
+    min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+}
+
+
 
 
 /* Vista WindowAddressbar shares the exact pinned Win7 history sprites
