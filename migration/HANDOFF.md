@@ -1,3 +1,27 @@
+## 14 December 2026 — Games presentation green; Win8 source breadcrumb slice
+
+CI 49275467562 at e75091c completed SUCCESS (job 151604358600);
+optional visual job skipped. Dynamic Games presentation verified.
+822092b enables the shared source location template for Win8/Win81
+without enabling Aero history sprites or changing search/toolbar behavior.
+235a477 ports frozen theme-win8-scss.js 1800–1816 white address surface,
+6px padding and #d9d9d9 wrapper border; shared 3b99/bd65 supplies
+24px root button and 16px disclosure, vue-app.css 7286–7328 gives
+25px refresh and logical divider/press direction. Flat crumb hover
+uses original Win8 command palette as an adaptation; 25px wrapper,
+16px root icon and compact search dimensions are React adaptations
+pending paired comparison. Existing Back/Forward/Up and manual search
+adapters remain until separate audit. 532d6de extends four existing
+Win8/81 Computer and Bin browser scenarios with real mounted breadcrumb
+navigation, history restoration, wrapper paint and decoded refresh art.
+Source breadcrumb template enabled in 4/37 themes, not complete visual
+parity. Request one exact-head focused Explorer CI including the prior
+address artwork and new Win8 slice. Next inspect result, repair any
+regressions, then audit inherited Aero/Basic address and navigation
+families. Main, frozen source and releases unchanged.
+
+---
+
 ## 14 December 2026 — Address-bar registry audit and original artwork
 
 Frozen computer.js 486–533 uses shared window-addressbar, navigation
