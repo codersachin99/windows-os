@@ -1532,3 +1532,17 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
 .windows-desktop[data-theme="winLS"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{color:#000;background:#f1c18a}
 .windows-desktop[data-theme="winW"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home{border:1px solid transparent}
 .windows-desktop[data-theme="winW"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{color:#000;border-color:#38659a;background:#cdd3e1}
+
+/* Frozen Win10 treeview 1954–1965,2171–2181; Win11 1857–1865,
+   2228–2248 and dark tokens 2262–2282. Win11 pane surface is a
+   source-palette adaptation; theme focus color follows the shell. */
+@media(min-width:581px){
+  .windows-desktop[data-theme="win10"] .explorer-navigation:has(>.treeview__collapse-wrapper){padding-inline-end:2px}
+}
+.windows-desktop[data-theme="win10"] .explorer-navigation:has(>.treeview__collapse-wrapper){border-color:#f0f0f0}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home{border:1px solid transparent;border-radius:2px;color:inherit}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .explorer-vista-group-label,.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-caret{color:inherit}
+.windows-desktop[data-theme="win11"] .explorer-navigation:has(>.treeview__collapse-wrapper){background:#f9f9f9;color:#1a1a1a;border-color:#0003;--win11-tree-active:#cce8ff}
+.windows-desktop[data-theme="win11dark"] .explorer-navigation:has(>.treeview__collapse-wrapper){background:#242424;color:#fff;border-color:#fff3;--win11-tree-active:#0002}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home[aria-current="location"]{background:var(--win11-tree-active);border-color:var(--theme-color,#0078d7)}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home:focus-visible{outline:1px dotted currentColor;outline-offset:-2px}
