@@ -14,9 +14,9 @@ export function sourceWin7FamilyAddress(theme: string): boolean {
   return ["win7","base","aero-1","aero-2","aero-3","aero-4",
     "basic-1","basic-2","basic-3","basic-4"].includes(theme);
 }
-/** Frozen e4f8: Win8 uses fa:arrow, Win10/11 use la:arrow. */
+/** Frozen e4f8: XP and Win8 use fa:arrow, Win10/11 use la:arrow. */
 export function sourceModernHistoryStyle(theme:string):"solid"|"line"|null {
-  if(theme==="win8"||theme==="win81")return "solid";
+  if(/^winxp(?:E|G|N|R|S|Z)?$/.test(theme)||theme==="win8"||theme==="win81")return "solid";
   if(theme==="win10"||theme==="win11"||theme==="win11dark")return "line";
   return null;
 }
