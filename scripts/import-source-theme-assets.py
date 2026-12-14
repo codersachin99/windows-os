@@ -26,6 +26,10 @@ FILES: dict[str, dict[str, str]] = {
         "disk-disconnected.e00e808d.webp": "ee950442cd4ee132cbe2a1a34ea48e258e9655f2",
         "disk-os.1f1c9bad.webp": "440e3c7b9efd2753eebf1f93cdf9a4342ee1a150",
         "favorites.dd995bcb.webp": "60745d1581e0ca7b7f729553b949124db8cb972f",
+        "favorites-win10.56c1ea37.webp": "6932c6b1f2b2a573960753979b009c577619705a",
+        "favorites-chromeos.e5a09faa.svg": "65c5516348fc545c9eb59d32207315494b55602f",
+        "favorite-ubuntu.e5c0b210.svg": "09e0e9278e3a26012205f84c3532036a9f377911",
+        "favorites-onebit.29fdee64.svg": "32588f7485192c7bde0b0aeae5d93951cfca3671",
     },
     "taskbar-popup": {
         "pin.356eaf87.webp": "60b65c5608cb76650c53ceac52a08da071318cb8",
