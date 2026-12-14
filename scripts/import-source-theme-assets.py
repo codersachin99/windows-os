@@ -20,6 +20,8 @@ LEGACY_SHA = "26b9f0ce7a1665dee89a7c81824bec09e2c75776"
 # Git blob SHA from the pinned original repository's recursive tree.
 FILES: dict[str, dict[str, str]] = {
     "navigation-defaults": {
+        "magnifier-onebit.a655333f.svg": "4b3267335debd2d097c85291213a01fd74046e4c",
+        "refresh-onebit.0d7007b0.svg": "23e26a208ab1e3c64b3735d442bc0a8501f3ed42",
         "games-win31.40b6ae82.webp": "62ab8f9f68dbd3fa2a39a8f648f74d1e319a012e",
         "games-mac.ab9386a2.webp": "f2eef1ac67d733a6892b9d068f0cd3a209ad5e5e",
         "games-chromeos.f10159f6.webp": "e70960f17b1f97c222f60be44baa32064ed7abf2",
