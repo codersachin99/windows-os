@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-test("Win7 Bin inherits Computer instant search and clearing preserves Restore", async ({page}) => {
-  await page.goto("/?theme=win7");
+for(const theme of ["win7","win8","win11dark"] as const){
+test(theme+" Bin inherits Computer instant search and clearing preserves Restore", async ({page}) => {
+  await page.goto("/?theme="+theme);
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const computer=page.locator('[data-test-window="computer"]');
@@ -38,6 +39,15 @@ test("Win7 Bin inherits Computer instant search and clearing preserves Restore",
   await search.fill("NoSuchRecycledFile");
   await expect(bin.getByText("0 found",{exact:true})).toBeVisible();
   await expect(item).toHaveCount(0);
+  if(theme!=="win7"){
+    const history=bin.getByRole("navigation",{name:"Folder history"});
+    await history.getByRole("button",{name:"Back",exact:true}).click();
+    await expect(search).toHaveValue("");
+    await expect(item).toBeVisible();
+    await history.getByRole("button",{name:"Forward",exact:true}).click();
+    await expect(search).toHaveValue("NoSuchRecycledFile");
+    await expect(bin.getByText("0 found",{exact:true})).toBeVisible();
+  }
   await search.fill("");
   await expect(bin.getByText("0 found",{exact:true})).toHaveCount(0);
   await expect(bin.getByRole("navigation",{name:"Folder path"})
@@ -48,3 +58,4 @@ test("Win7 Bin inherits Computer instant search and clearing preserves Restore",
   await expect(item).toHaveCount(0);
   await expect(original).toBeVisible();
 });
+}
