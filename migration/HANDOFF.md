@@ -1,3 +1,27 @@
+## 14 December 2026 — Inherited Win7-family virtual instant search
+
+d86ab84 extends the existing virtual instant search capability to
+Base, Aero1–4 and Basic1–4, inheriting scoped placeholders, 300ms
+debounced scan, query replacement, history restoration, mounted disk
+search and write/drop guards. Existing disabled Save search and
+Recycle Bin scope validation are shared. The existing Computer
+search-history scenario now covers nine additional themes and Bin
+restore/history scenario covers Aero1 and High Contrast Black.
+Unit dispatch checks cover the newly enabled families. Instant
+search enabled 16/37; virtual history 15/37. Win7 itself remains
+on its compatibility path: existing regression tests explicitly
+exercise folder creation within search results and opt-in recursion;
+these contracts need reconciliation with original recursive virtual
+search before changing Win7. Prior modern CI 49287933677 at e452125:
+[{"id":151647469756,"status":"in_progress","conclusion":null,"failed":[]},{"id":151647471755,"status":"completed","conclusion":"skipped"}].
+New work is outside that snapshot. No overlapping CI; inspect prior result and fix any regressions before requesting a combined run.
+Existing result cap, search-options UI and history publication
+timing adaptations remain. Next verify accumulated work, reconcile
+Win7 compatibility, then audit XP/classic and custom address controls.
+Main, frozen source and releases unchanged; paired visual parity pending.
+
+---
+
 ## 14 December 2026 — Aero/Basic green; modern virtual instant search
 
 CI 49285734749 at 3073935 completed SUCCESS (job 151639781999);
