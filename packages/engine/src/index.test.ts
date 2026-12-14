@@ -334,3 +334,22 @@ describe("Chrome local file window lifecycle adapter",()=>{
     expect(different.windows[1].chromeFileRequests).toEqual([path]);
   });
 });
+
+it("changes Computer virtual location presentation without replacing its window",()=>{
+  const desktop=desktopReducer(initialDesktopState(),{type:"GUEST_LOGIN"});
+  const app=appRegistry.get("computer")!;
+  const first=desktopReducer(desktop,{type:"OPEN_APP",app});
+  const second=desktopReducer(first,{type:"OPEN_APP",app});
+  const original=second.windows[0];
+  const action={type:"SET_EXPLORER_LOCATION",id:original.id,location:"games"} as const;
+  const games=desktopReducer(second,action);
+  expect(games.windows[0]).toEqual({...original,title:"Games",explorerLocation:"games"});
+  expect(games.windows[1]).toBe(second.windows[1]);
+  expect(desktopReducer(games,action)).toBe(games);
+  const back=desktopReducer(games,{...action,location:"computer"});
+  expect(back.windows[0].title).toBe("Computer");
+  expect(back.windows[0].explorerLocation).toBeUndefined();
+  expect(back.windows[0].id).toBe(original.id);
+  expect(back.windows[0].appId).toBe("computer");
+  expect(desktopReducer(back,{...action,id:"missing"})).toBe(back);
+});
