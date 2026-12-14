@@ -47,6 +47,7 @@ import { TaskManagerApp } from "@windows-os/apps/taskmgr";
 import { FindApp } from "@windows-os/apps/find";
 import { ExplorerApp, RecycleBinApp } from "@windows-os/apps/explorer";
 import { WindowFrame } from "./WindowFrame";
+import {sourceExplorerWindowArtwork} from "./sourceExplorerWindowArtwork";
 import {SourceMessageDialog} from "./sourceMessage";
 import { sourceDesktopShortcut,sourceWindowShortcut } from "./sourceDesktopHotkeys";
 import {sourceKeyboardSnap,sourceSnapBounds,sourceWindowWorkArea} from "./sourceWindowSnap";
@@ -236,6 +237,7 @@ function ApplicationContent({
     onClose={() => onRequestCloseWindow(windowId)} />;
   if (appId === "computer") return <ExplorerApp theme={theme} initialPath={filePath}
     isSourceGamePlayable={id=>Boolean(appRegistry.get(id))}
+    onWindowLocationChange={location=>dispatch({type:"SET_EXPLORER_LOCATION",id:windowId,location})}
     initialArchive={windows.find(win=>win.id===windowId)?.file?.archive===true}
     onOpenArchive={path=>{
       const app=appRegistry.get("computer");
@@ -749,7 +751,7 @@ export function DesktopShell({
       ) : (
         <WindowFrame key={win.id} theme={state.theme}
           peekTarget={peekWindowId===win.id}
-          window={{...win,icon:win.appId==="bin"?binArtwork:sourceThemeProgramArt(state.theme,win.appId)??win.icon}}
+          window={{...win,icon:sourceExplorerWindowArtwork(state.theme,win,binArtwork)}}
           active={!win.minimized&&win.z===highestVisibleWindowZ}
           dispatch={dispatch}
           onRequestClose={() => requestClose(win.id)}>
@@ -778,7 +780,7 @@ export function DesktopShell({
       {state.windows.filter(win => win.appId === "magnifier").map(win => (
         <WindowFrame key={win.id} theme={state.theme}
           peekTarget={peekWindowId===win.id}
-          window={{...win,icon:win.appId==="bin"?binArtwork:sourceThemeProgramArt(state.theme,win.appId)??win.icon}}
+          window={{...win,icon:sourceExplorerWindowArtwork(state.theme,win,binArtwork)}}
           active={!win.minimized&&win.z===highestVisibleWindowZ}
           dispatch={dispatch}
           onRequestClose={() => requestClose(win.id)}>
@@ -972,10 +974,10 @@ export function DesktopShell({
                 });
               }}
               onClick={()=>activateTaskbarGroup(windows)}>
-              <img src={group.appId==="bin"?binArtwork:sourceThemeProgramArt(state.theme,group.appId)??win.icon}
+              <img src={sourceExplorerWindowArtwork(state.theme,win,binArtwork)}
                 alt="" width={26} height={26}/>
               {buttonMode!=="combine"&&<span className="windows-taskbar__item-label"
-                aria-hidden="true">{app?.label??win.title}</span>}
+                aria-hidden="true">{windows.length===1?win.title:app?.label??win.title}</span>}
             </button>;
           })}
           {taskbarMaxRow>0&&<div className="source-taskbar-scrollbar" data-test-taskbar-scrollbar=""
