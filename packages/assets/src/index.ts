@@ -793,6 +793,15 @@ const classicExplorer95:Readonly<Record<string,string>>=Object.freeze({
 });
 export function sourceExplorerNavigationArtwork(theme:string,key:string):string|null{
   if(!Object.prototype.hasOwnProperty.call(sourceDefaultNavigationArtwork,key))return null;
+  // Frozen icons.registry.json: eight theme IDs override Favorites;
+  // all other packs inherit the base image, including Aero Noir/Oxygen.
+  if(key==="favorite"){
+    if(["win10","win11","win11dark","macos"].includes(theme))return "/assets/images/favorites-win10.56c1ea37.webp";
+    if(theme==="chromeos")return "/assets/images/favorites-chromeos.e5a09faa.svg";
+    if(theme==="ubuntu"||theme==="kubuntu")return "/assets/images/favorite-ubuntu.e5c0b210.svg";
+    if(theme==="onebit")return "/assets/images/favorites-onebit.29fdee64.svg";
+    return sourceDefaultNavigationArtwork.favorite;
+  }
   const classic=theme==="win31"?classicExplorer31:theme==="win2k"?classicExplorer2k:
     theme==="win95"||theme==="win98"?classicExplorer95:null;
   if(classic&&Object.prototype.hasOwnProperty.call(classic,key))return "/assets/images/"+classic[key];
