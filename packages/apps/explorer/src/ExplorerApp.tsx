@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
-import {sourceOrganizeArtwork,legacyArt,sourceShellAsset,sourceExplorerNavigationArtwork,sourceExplorerLibraryArtwork,sourceVistaExplorerMenuArtwork,sourceRecycleBinArtwork} from "@windows-os/assets";
+import {sourceOrganizeArtwork,legacyArt,sourceShellAsset,sourceExplorerNavigationArtwork,sourceExplorerAddressArtwork,sourceExplorerLibraryArtwork,sourceVistaExplorerMenuArtwork,sourceRecycleBinArtwork} from "@windows-os/assets";
 import {
   searchFiles, SourceSearchIndex, decodeSourceFindPath, decodeSourceSearchPath, sourceFindSearchRequest,
   sourceMountedSearchRoots,
@@ -1370,14 +1370,14 @@ export function ExplorerApp({
             <SourceWin7Breadcrumbs
               items={earlierFilesView&&!showSourceSearchLocation?[{label:"Earlier saved files",path:"/"}]:sourceExplorerAddressBreadcrumbs(showSourceSearchLocation?searchDisplayPath:state.path, volume?.pathConfig,
                 trashPath, showSourceSearchLocation, classicSourceSearch)}
-              icon={showSourceSearchLocation ? legacyArt.search :
+              icon={showSourceSearchLocation ? sourceExplorerAddressArtwork(theme,"search") :
                 isBin ? sourceRecycleBinArtwork(theme,state.items.length>0) : legacyArt.computer}
               onNavigate={path => void execute(() => session.open(path))} />
             <button type="button" className="explorer-address__source-refresh"
               aria-label="Reload current folder" title="Refresh"
               onClick={refreshFolder}>
               <img className="explorer-address__source-refresh-icon"
-                src={legacyArt.fileExplorerRefresh} alt="" />
+                src={sourceExplorerAddressArtwork(theme,"fileexplorer-refresh")} alt="" />
             </button>
           </>}
         </span>
