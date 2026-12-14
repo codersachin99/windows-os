@@ -1,3 +1,27 @@
+## 14 December 2026 — Win8 selection repair and modern treeview paint
+
+CI 49136784785 on 18e31b0 completed FAILURE (job 151152261950):
+977 units / 193 files passed, 540 browser passed, 4 skipped, 4 failed.
+Both previously failing narrow Vista cascade cases now passed. Only
+Win8/8.1 selected Documents background failed in both projects:
+hover .2 instead of source active .4. 93708ee excludes active rows
+from the older higher-specificity toolbar hover selector; no weakened
+test. df71cd0 maps Win10 frozen treeview 1954–1965 and tokens 281–283
+(#e5f3ff hover, #cce8ff selection, #89caff border), uses independent
+keyboard focus outline. 7049468 ports logical 2px Win10 pane inset
+(2171–2181) and Win11 light/dark source treeview 1857–1865,
+2228–2248,2262–2282 with active fill, 2px radius and shell theme-color
+focus border (fallback #0078d7). Win11 pane background uses source
+bright-surface tokens as an adaptation; exact full pane paint pending.
+53b91a7 adds three modern theme computed-style checks to existing
+browser scenarios. Request one exact-head combined Explorer CI; do
+not assume new changes pass. Initial navigation paint coverage 30/37,
+remaining macos/chromeos/ubuntu/kubuntu/aeroNoir/oxygen/onebit, then
+favorites registry audit and toolbar/address parity. Paired screenshots
+remain pending. Main, frozen legacy source and releases unchanged.
+
+---
+
 ## 13 December 2026 — Basic/Longhorn/Whistler treeview paint; test parsing repair
 
 CI 49136469966 at a305170 failed before browser execution: malformed
