@@ -74,7 +74,7 @@
 .windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-navigation__home{
   color:#000;border:1px solid transparent;
 }
-.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-navigation__home:not(:disabled):hover{
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-navigation__home:not(:disabled):not([aria-current="location"]):hover{
   background:rgba(146,200,253,.2);box-shadow:0 0 0 1px #8acfff;
 }
 .windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-status{
