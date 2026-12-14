@@ -1,3 +1,24 @@
+## 14 December 2026 — All-theme Favorites artwork registry
+
+Frozen src/config/icons.registry.json lines 44,599,655,715,779,844,
+917,993,1357 specify base Favorites and eight overriding theme IDs.
+9eb6029 imports four missing original assets via base64 blobs; source
+and target Git SHA match, and all four are included in the existing
+artwork verification manifest. b2906d9 resolves Win10/11/11dark/macOS
+to favorites-win10, ChromeOS to favorites-chromeos, Ubuntu/Kubuntu
+to favorite-ubuntu, Onebit to favorites-onebit; remaining 29 theme
+IDs inherit original favorites.dd995bcb.webp. 89b8984 asserts all
+37 mappings and ed2e187 adds actual navigation asset URL and decode
+checks to the existing 36 non-Vista browser scenarios (Vista already
+has its original assertion). Custom paint CI at b96c423: 49224791706: in_progress.
+No overlapping CI requested; Favorites changes outside that tested SHA.
+Next inspect CI, verify accumulated artwork, then audit original
+BaseDisclosure geometry, navigation row/icon dimensions and Games/
+optional Network routes before address/toolbar. No exact screenshot
+parity claim; main, frozen source and releases unchanged.
+
+---
+
 ## 14 December 2026 — Modern navigation green; verify custom paint
 
 CI 49216920318 on c290665 completed SUCCESS (job 151409384312);
