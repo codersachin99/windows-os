@@ -1,3 +1,14 @@
+## 14 December 2026 — Modern navigation green; verify custom paint
+
+CI 49216920318 on c290665 completed SUCCESS (job 151409384312);
+optional paired visual job skipped. Win8 selection repair and modern
+Windows treeview checks green. Request exact-head focused Explorer CI
+for seven custom theme paint changes through adc003c. Next audit frozen
+Favorites artwork aliases and remaining navigation geometry. Do not
+overlap CI. Main, frozen source and releases unchanged.
+
+---
+
 ## 14 December 2026 — Complete initial all-theme navigation paint rollout
 
 b4d0779 ports frozen custom theme treeview source rules: macos
