@@ -625,7 +625,7 @@
   .explorer-navigation .explorer-vista-group-label img{width:18px;height:18px}
 }
 .explorer-navigation .explorer-vista-group-caret{
-  display:grid;place-items:center;flex:0 0 16px;width:16px;height:24px;
+  display:grid;place-items:center;flex:0 0 16px;width:16px;height:16px;
   padding:0;border:0;background:transparent;color:#535353;cursor:pointer;
 }
 /* Pinned 6115 BaseDisclosure uses Iconify fa:caret-right (flipped
@@ -636,6 +636,11 @@
 .explorer-navigation .explorer-vista-group-caret:dir(rtl) .explorer-vista-disclosure-glyph{transform:scaleX(-1)}
 .explorer-navigation .explorer-vista-group-caret[aria-expanded="true"] .explorer-vista-disclosure-glyph{transform:rotate(45deg)}
 .explorer-navigation .explorer-vista-group-caret:dir(rtl)[aria-expanded="true"] .explorer-vista-disclosure-glyph{transform:scaleX(-1) rotate(45deg)}
+/* Source BaseDisclosure 6115: angle-right for Win10/11/ChromeOS,
+   caret-right elsewhere. Inline angle artwork approximates the Iconify glyph. */
+.explorer-navigation .explorer-vista-disclosure-glyph.is-angle{width:.6em;height:1em}
+.explorer-navigation .explorer-vista-group-caret[aria-expanded="true"] .explorer-vista-disclosure-glyph.is-angle{transform:rotate(90deg)}
+.explorer-navigation .explorer-vista-group-caret:dir(rtl)[aria-expanded="true"] .explorer-vista-disclosure-glyph.is-angle{transform:scaleX(-1) rotate(90deg)}
 .explorer-navigation .explorer-vista-group-caret:focus-visible{outline:1px dotted #535353;outline-offset:-2px}
 .explorer-navigation .explorer-vista-group-body{padding-inline-start:16px}
 .explorer-navigation .explorer-vista-group-body[hidden]{display:none}
@@ -649,6 +654,15 @@
   .explorer-navigation .explorer-vista-group-label{font-size:11px;padding:3px 6px}
   .explorer-navigation .explorer-vista-group-body[hidden]{display:none}
 }
+
+/* Frozen Computer TreeviewButton (1d1d) gap-1 and computer.css
+   195–228 row inset. Preserve later XP/ChromeOS family overrides. */
+.explorer-navigation .treeview__collapse-wrapper .explorer-navigation__home{gap:4px}
+@media(min-width:581px){
+  .explorer-navigation .treeview__collapse-header>.explorer-vista-group-label{padding:2px 4px}
+  .windows-desktop[data-theme="winvista"] .explorer-navigation .treeview__collapse-wrapper .explorer-navigation__home{padding:2px 4px}
+}
+
 /* Non-Vista panes retain their existing family colors and width until the
    per-theme source treeview paint audit; only structure/overflow is shared. */
 .windows-desktop:not([data-theme="winvista"]) .explorer-navigation .explorer-vista-group-label,
