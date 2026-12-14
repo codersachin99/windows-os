@@ -114,20 +114,24 @@ const viewOptions: { value: ExplorerViewMode; label: string }[] = [
  */
 /** Frozen Computer TreeviewCollapse: independently open by default;
  * disclosure changes only visibility, not the active filesystem path. */
-function SourceNavigationGroup({name,header,children}:{
-  name:string;header:ReactNode;children:ReactNode;
+function SourceNavigationGroup({theme,name,header,children}:{
+  theme:string;name:string;header:ReactNode;children:ReactNode;
 }){
   const [open,setOpen]=useState(true);
   const id=useId();
+  // Frozen BaseDisclosure 6115 selects angle-right for these families.
+  const chevron=/win10|^win11|chromeos/.test(theme);
   return <div className="treeview__collapse-wrapper explorer-vista-group" data-test-explorer-navigation-group={name} data-test-vista-navigation-group={name}>
     <div className="treeview__collapse-header explorer-vista-group-header">
       <button type="button" className="treeview__collapse-caret explorer-vista-group-caret"
         aria-label={"Toggle "+name+" treeview"} aria-expanded={open} aria-controls={id}
         onClick={()=>setOpen(value=>!value)}>
-        <svg aria-hidden="true" viewBox="0 0 576 1280" className="explorer-vista-disclosure-glyph">
+        {chevron?<svg aria-hidden="true" viewBox="0 0 12 20" className="explorer-vista-disclosure-glyph is-angle" data-test-explorer-disclosure="angle">
+          <path d="M3 4l6 6-6 6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="square" strokeLinejoin="miter"/>
+        </svg>:<svg aria-hidden="true" viewBox="0 0 576 1280" className="explorer-vista-disclosure-glyph" data-test-explorer-disclosure="caret">
           <path fill="currentColor" transform="translate(576 0) scale(-1 1)"
             d="M576 192v896q0 26-19 45t-45 19t-45-19L19 685Q0 666 0 640t19-45l448-448q19-19 45-19t45 19t19 45"/>
-        </svg>
+        </svg>}
       </button>
       {header}
     </div>
@@ -1486,10 +1490,10 @@ export function ExplorerApp({
       <SourceScrollbarHost enabled={theme==="winvista"&&wideNavigation} pane={navigationRef} controlsId={navigationId}>
       <aside id={navigationId} ref={navigationRef} className="explorer-navigation">
         {!isBin ? <>
-          <SourceNavigationGroup name="Quick access" header={<span className="explorer-vista-group-label"><img src={navigationArtwork("favorite")??legacyArt.favorite} alt=""/><span className="treeview__button-label">Quick access</span></span>}>
+          <SourceNavigationGroup theme={theme} name="Quick access" header={<span className="explorer-vista-group-label"><img src={navigationArtwork("favorite")??legacyArt.favorite} alt=""/><span className="treeview__button-label">Quick access</span></span>}>
             {navigationQuick}
           </SourceNavigationGroup>
-          <SourceNavigationGroup name="Computer" header={navigationHome}>
+          <SourceNavigationGroup theme={theme} name="Computer" header={navigationHome}>
             {navigationDrives}
             {navigationDvd}
           </SourceNavigationGroup>
