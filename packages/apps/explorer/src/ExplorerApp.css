@@ -1642,3 +1642,76 @@ background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 
 @media(prefers-reduced-motion:reduce){
   .windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-wrapper .explorer-navigation__home::after,.windows-desktop[data-theme="chromeos"] .explorer-navigation:has(>.treeview__collapse-wrapper) .treeview__collapse-caret::after{transition:none}
 }
+
+/* Frozen Win7 3575–3687, Basic1 4597–4612 and Win7-classic
+ * 1284–1302, 2876–2938. History sprites are byte-identical.
+ * Keep outer row and search width responsive in the React shell. */
+.windows-desktop:is([data-theme="base"],[data-theme^="aero-"],[data-theme^="basic-"]) .explorer-stage .explorer-address{gap:6px}
+.windows-desktop:is([data-theme="base"],[data-theme^="aero-"],[data-theme^="basic-"]) .explorer-stage .explorer-address__source-crumbs{padding:0}
+.windows-desktop:is([data-theme="base"],[data-theme^="aero-"],[data-theme^="basic-"]) .explorer-stage .explorer-address__source-refresh{border-left:0;border-inline-start:1px solid #555d63}
+.windows-desktop:is([data-theme="base"],[data-theme^="aero-"],[data-theme^="basic-"]) .explorer-stage:dir(rtl) .explorer-address__source-disclosure{transform:scaleX(-1)}
+.windows-desktop:is([data-theme="base"],[data-theme^="aero-"],[data-theme^="basic-"]) .explorer-stage:dir(rtl) .source-win7-history .source-win7-history__back{transform:scaleX(-1)}
+.windows-desktop:is([data-theme="base"],[data-theme^="aero-"],[data-theme^="basic-"]) .explorer-stage:dir(rtl) .source-win7-history .source-win7-history__forward{transform:none}
+.windows-desktop:is([data-theme="base"],[data-theme^="aero-"],[data-theme^="basic-"]) .explorer-stage:dir(rtl) .explorer-address__source-refresh:active>*{transform:translate(-1px,1px)}
+.windows-desktop:is([data-theme="base"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-address :is(.explorer-address__location-wrapper,.explorer-address__search){
+  height:25px;box-sizing:border-box;background-color:rgba(255,255,255,.6666666667);
+  border:1px solid rgba(0,0,0,.6666666667);
+  box-shadow:0 0 0 1px rgba(255,255,255,.4666666667),inset 0 0 0 1px #fff;
+  border-radius:2px;
+}
+.windows-desktop:is([data-theme="base"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-address :is(.explorer-address__location-wrapper,.explorer-address__search):hover{
+  background-color:rgba(255,255,255,.8666666667);
+}
+.windows-desktop:is([data-theme="base"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-address .explorer-address__search:focus{background-color:#fff}
+.windows-desktop:is([data-theme="base"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-address__source-crumb{line-height:22px}
+.windows-desktop:is([data-theme="base"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-address__search::placeholder{font-style:italic}
+.windows-desktop[data-theme="basic-1"] .explorer-stage .explorer-address__source-crumbs,
+.windows-desktop[data-theme="basic-1"] .explorer-stage .explorer-address .explorer-address__search{background-color:#ecf2f9}
+.windows-desktop[data-theme="basic-1"] .explorer-stage .explorer-address__source-crumbs:hover,
+.windows-desktop[data-theme="basic-1"] .explorer-stage .explorer-address .explorer-address__search:hover{background-color:#f8fafd}
+.windows-desktop[data-theme="basic-1"] .explorer-stage .explorer-address .explorer-address__search:focus{background-color:#fff}
+.windows-desktop[data-theme="basic-1"] .explorer-stage .explorer-address :is(.explorer-address__location-wrapper,.explorer-address__search){border-bottom-color:#a9b4bf}
+
+/* Classic surface tokens come from the frozen theme registry, not Aero. */
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage{--address-classic-surface:#d4d0c8;--address-classic-text:#000;--address-classic-edge:#7b7b7b;--address-classic-highlight:#fff}
+.windows-desktop[data-theme="basic-3"] .explorer-stage{--address-classic-surface:#000;--address-classic-text:#fff}
+.windows-desktop[data-theme="basic-4"] .explorer-stage{--address-classic-surface:#fff;--address-classic-highlight:#c0c0c0}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage .explorer-address{
+  background:var(--address-classic-surface);color:var(--address-classic-text);
+  box-shadow:inset 0 1px var(--address-classic-edge),inset 0 2px var(--address-classic-highlight);
+  padding:4px 0 3px;flex:0 0 auto;min-height:36px;box-sizing:border-box;
+}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage .explorer-address__location-wrapper{
+  height:25px;box-sizing:border-box;background:var(--address-classic-surface);
+  border:1px solid var(--address-classic-edge);border-radius:0;box-shadow:none;
+}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage .explorer-address__source-crumbs{
+  background:var(--address-classic-surface);padding-top:1px;
+  box-shadow:inset 1px 1px var(--address-classic-edge),inset -1px -1px var(--address-classic-highlight);
+}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage:dir(rtl) .explorer-address__source-crumbs{
+  box-shadow:inset -1px 1px var(--address-classic-edge),inset 1px -1px var(--address-classic-highlight);
+}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage .explorer-address__source-icon{width:16px;height:16px;flex-basis:16px}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage .explorer-address :is(.explorer-address__source-crumb,.explorer-address__source-dropdown){
+  color:var(--address-classic-text);border-radius:0;
+}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage .explorer-address__source-disclosure{border-left-color:var(--address-classic-text)}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage .explorer-address :is(.explorer-address__source-crumb,.explorer-address__source-dropdown):hover{
+  background:transparent;border-color:var(--address-classic-edge);
+}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage .explorer-address .explorer-address__source-static:hover{border-color:transparent}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage .explorer-address .explorer-address__source-refresh{
+  border:1px solid #87888a;border-radius:3px;
+  background:linear-gradient(#86d2a0,#61c67f 30%,#00a517 30%,#51c71b);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.5333333333);
+}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage .explorer-address__source-refresh::before{display:none}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage .explorer-address__source-refresh-icon{filter:brightness(5) drop-shadow(0 0 2px rgba(0,0,0,.5333333333))}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage .explorer-address__source-refresh:hover{filter:brightness(1.1)}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage .explorer-address__source-refresh:active{filter:none}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-stage .explorer-address__search{
+  height:25px;box-sizing:border-box;color:var(--address-classic-text);
+  background:var(--address-classic-surface);border:1px solid var(--address-classic-edge);border-radius:0;
+}
+.windows-desktop[data-theme="basic-4"] .explorer-stage .explorer-address__source-crumb{font-weight:600}
