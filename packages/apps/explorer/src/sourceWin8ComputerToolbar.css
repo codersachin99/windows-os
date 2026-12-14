@@ -80,3 +80,43 @@
 .windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-status{
   color:#000;background:var(--theme-surface,#f0f0f0);
 }
+
+/* Frozen Win8 address wrapper (1800–1816), shared 3b99/bd65 template
+ * and vue-app.css 7286–7328. Keep the existing history/search adapters
+ * until their independent source audit; do not inherit Aero glass paint. */
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address{
+  gap:6px;flex:0 0 auto;min-height:38px;box-sizing:border-box;
+}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address__location-wrapper{
+  height:25px;box-sizing:border-box;
+  background:#fff;border:1px solid #d9d9d9;border-radius:0;box-shadow:none;
+}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address__source-crumbs{padding:0}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address__source-icon{width:16px;height:16px;flex-basis:16px}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address__source-item{height:100%}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address .explorer-address__source-crumb,
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address .explorer-address__source-dropdown{
+  height:100%;border-radius:0;color:#000;box-shadow:none;
+}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address .explorer-address__source-crumb:not(.explorer-address__source-static):hover,
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address .explorer-address__source-dropdown:hover{
+  background:rgba(146,200,253,.2);border-color:#8acfff;
+}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address .explorer-address__source-static:hover{
+  background:transparent;border-color:transparent;
+}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address .explorer-address__source-refresh{
+  color:#000;border:0;border-inline-start:1px solid rgba(0,0,0,.1333333333);
+  border-radius:0;box-shadow:none;background:transparent;
+}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address__source-refresh::before{display:none}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address .explorer-address__source-refresh:hover{
+  background:rgba(146,200,253,.2);
+}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8:dir(rtl) .explorer-address__source-refresh:active>*{transform:translate(-1px,1px)}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8:dir(rtl) .explorer-address__source-disclosure{transform:scaleX(-1)}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address__search{
+  height:25px;box-sizing:border-box;border:1px solid #d9d9d9;border-radius:0;
+  box-shadow:none;background:#fff;color:#000;
+}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage.is-source-win8 .explorer-address__search::placeholder{font-style:italic}
