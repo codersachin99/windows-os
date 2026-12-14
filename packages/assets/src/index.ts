@@ -736,6 +736,7 @@ export const sourceVistaExplorerMenuArtwork=Object.freeze({
 export const sourceDefaultNavigationArtwork=Object.freeze({
   "desktop": "/assets/images/desktop.96562ad8.webp",
   "favorite": "/assets/images/favorites.dd995bcb.webp",
+  "games": "/assets/images/games.e71bd970.webp",
   "folder-docs": "/assets/images/folder-docs.8b560e2f.webp",
   "folder-downloads": "/assets/images/folder-downloads.330f8485.webp",
   "folder-music": "/assets/images/folder-music.13dae089.webp",
@@ -795,6 +796,20 @@ export function sourceExplorerNavigationArtwork(theme:string,key:string):string|
   if(!Object.prototype.hasOwnProperty.call(sourceDefaultNavigationArtwork,key))return null;
   // Frozen icons.registry.json: eight theme IDs override Favorites;
   // all other packs inherit the base image, including Aero Noir/Oxygen.
+  if(key==="games"){
+    if(theme==="win31")return "/assets/images/games-win31.40b6ae82.webp";
+    if(["win95","win98","win2k"].includes(theme))return "/assets/images/games-win2k.4f15470b.webp";
+    if(sourceIsXpFamily(theme)||theme==="winLS"||theme==="winLP"||theme==="winW")return "/assets/images/games-winxp.7f048588.webp";
+    if(theme==="win10")return "/assets/images/games-win10.63f82076.webp";
+    if(theme==="win11"||theme==="win11dark")return "/assets/images/games-win11.d339e9be.webp";
+    const custom:Readonly<Record<string,string>>={
+      macos:"games-mac.ab9386a2.webp",chromeos:"games-chromeos.f10159f6.webp",
+      ubuntu:"games-ubuntu.e225c0ad.svg",kubuntu:"games-kubuntu.ecf7fe29.webp",
+      aeroNoir:"games-aeroNoir.f44a45a2.webp",oxygen:"games-oxygen.a7191448.webp",
+      onebit:"games-onebit.22a418cd.svg"
+    };
+    return Object.prototype.hasOwnProperty.call(custom,theme)?"/assets/images/"+custom[theme]:sourceDefaultNavigationArtwork.games;
+  }
   if(key==="favorite"){
     if(["win10","win11","win11dark","macos"].includes(theme))return "/assets/images/favorites-win10.56c1ea37.webp";
     if(theme==="chromeos")return "/assets/images/favorites-chromeos.e5a09faa.svg";
