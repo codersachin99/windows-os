@@ -17,6 +17,8 @@ export interface ExplorerState {
   search: string;
   /** Virtual read-only ZIP namespace; never a writable VFS directory. */
   archiveRoot?:string;
+  /** Shell library, not a physical filesystem path. */
+  virtualLocation?:"shell:games";
   /** undefined=ordinary folder, null=all mounted disks, string=search scope. */
   virtualSearchScope?:string|null;
   virtualSearchOptions?:{namePattern:string|null;subfolders:boolean};
@@ -28,7 +30,7 @@ export interface ExplorerState {
 }
 
 export interface ExplorerVirtualQuery {text:string;scope:string|null;namePattern?:string|null;subfolders?:boolean}
-interface ExplorerHistoryEntry {path:string;query?:ExplorerVirtualQuery;archiveRoot?:string}
+interface ExplorerHistoryEntry {path:string;query?:ExplorerVirtualQuery;archiveRoot?:string;virtualLocation?:"shell:games"}
 
 export class ExplorerSession {
   private paths: ExplorerHistoryEntry[];
@@ -121,7 +123,7 @@ export class ExplorerSession {
   }
   selectAll():void{this.selectPaths(this.visible().map(item=>item.uri));}
   clearSelection():void{this.selectPaths([]);}
-  search(query: string): void { this.set({ search: query }); }
+  search(query: string): void { if(!this.state.virtualLocation)this.set({ search: query }); }
   /** Source openSearch replaces a current virtual query; Search Again pushes
    * a new history entry. Keep virtual scopes separate from storage paths. */
   private validateSearchQuery(query:ExplorerVirtualQuery):ExplorerVirtualQuery{
@@ -135,6 +137,7 @@ export class ExplorerSession {
       ?{namePattern:query.namePattern??null,subfolders:query.subfolders}:undefined};
   }
   searchVirtual(text:string,scope:string|null,append=false,options?:{namePattern:string|null;subfolders:boolean}):void{
+    if(this.state.virtualLocation)throw new FileStoreError("EINVAL","Games is not a filesystem search scope");
     if(this.state.archiveRoot)throw new FileStoreError("EINVAL","Archive search requires a read-only member search adapter");
     if(!text.trim()&&(options?.namePattern===null||options?.namePattern===undefined))return;
     const query=this.validateSearchQuery({text,scope,...options});
@@ -168,6 +171,11 @@ export class ExplorerSession {
   private async refreshLocation(prepared?:SourceGuestZipDirectory):Promise<void>{
     const version = ++this.revision;
     const path = this.state.path;
+    if(this.state.virtualLocation){
+      this.archive=null;
+      this.set({items:[],selected:[],busy:false,error:null,...this.history()});
+      return;
+    }
     const archiveRoot=this.state.archiveRoot;
     this.archive=null;
     this.set({ busy: true, error: null });
@@ -196,6 +204,10 @@ export class ExplorerSession {
     if (item.type !== "directory") throw new FileStoreError("ENOTDIR", "Not a folder: " + path);
   }
   private async validateLocation(entry:ExplorerHistoryEntry):Promise<SourceGuestZipDirectory|undefined>{
+    if(entry.virtualLocation){
+      if(this.rootPath)throw new FileStoreError("EINVAL","Games is unavailable in a hoisted Explorer");
+      return;
+    }
     if(!entry.archiveRoot){await this.validateFolder(entry.path);return;}
     if(this.rootPath)throw new FileStoreError("EINVAL","Archives are unavailable in a hoisted Explorer");
     const archive=await openSourceGuestZipDirectory(this.filesystem,entry.archiveRoot);
@@ -208,15 +220,15 @@ export class ExplorerSession {
     this.selectionAnchor=null;
     this.archive=null;
     // Never expose stale physical or virtual rows while crossing a ZIP boundary.
-    const archiveTransition=Boolean(entry.archiveRoot||this.state.archiveRoot);
-    this.set({path:entry.path,archiveRoot:entry.archiveRoot,selected:[],search:entry.query?.text??"",
+    const archiveTransition=Boolean(entry.archiveRoot||this.state.archiveRoot||entry.virtualLocation||this.state.virtualLocation);
+    this.set({path:entry.path,archiveRoot:entry.archiveRoot,virtualLocation:entry.virtualLocation,selected:[],search:entry.query?.text??"", 
       ...(archiveTransition?{items:[],busy:true}:{}),
       ...this.virtualState(entry.query),...this.history()});
     await this.refreshLocation(prepared);
   }
   private async openLocation(entry:ExplorerHistoryEntry,addHistory=true):Promise<void>{
     const prepared=await this.validateLocation(entry);
-    if(addHistory&&(entry.path!==this.state.path||entry.archiveRoot!==this.state.archiveRoot||this.paths[this.position].query)){
+    if(addHistory&&(entry.path!==this.state.path||entry.archiveRoot!==this.state.archiveRoot||entry.virtualLocation!==this.state.virtualLocation||this.paths[this.position].query)){
       this.paths=[...this.paths.slice(0,this.position+1),entry];
       this.position=this.paths.length-1;
     }
@@ -227,10 +239,16 @@ export class ExplorerSession {
     const root=this.state.archiveRoot;
     await this.openLocation({path:uri,archiveRoot:root&&(uri===root||uri.startsWith(root+"/"))?root:undefined},addHistory);
   }
+  /** Preserve the backing folder for history without listing or writing it. */
+  async openGames():Promise<void>{
+    if(this.rootPath||this.state.archiveRoot)throw new FileStoreError("EINVAL","Games is unavailable in a hoisted or archive Explorer");
+    if(this.state.virtualLocation==="shell:games")return;
+    await this.openLocation({path:this.state.path,virtualLocation:"shell:games"});
+  }
   /** Explicit archive dispatch; ordinary open() continues rejecting files.
    * Only the current archive namespace may resolve virtual member paths. */
   async openArchive(path:string):Promise<void>{
-    if(this.state.archiveRoot||this.rootPath)
+    if(this.state.archiveRoot||this.rootPath||this.state.virtualLocation)
       throw new FileStoreError("EINVAL","Nested or hoisted ZIP navigation is unavailable");
     const uri=normalizeFileUri(path);
     if(uri!==path)throw new FileStoreError("EINVAL","Invalid ZIP path");
@@ -251,10 +269,12 @@ export class ExplorerSession {
   async back():Promise<void>{await this.moveHistory(this.position-1);}
   async forward():Promise<void>{await this.moveHistory(this.position+1);}
   async up(): Promise<void> {
+    if(this.state.virtualLocation){await this.back();return;}
     if (this.rootPath && this.state.path === this.rootPath) return;
     await this.open(getParentDirectory(this.state.path));
   }
   async createFolder(name: string): Promise<void> {
+    if(this.state.virtualLocation)throw new FileStoreError("EINVAL","Games is not a writable folder");
     if(this.state.archiveRoot)throw new FileStoreError("EINVAL","ZIP folders are read-only");
     if (!name.trim() || name === "." || name === ".." || /[/\\\0]/.test(name)) {
       throw new FileStoreError("EINVAL", "Invalid folder name");
@@ -262,6 +282,7 @@ export class ExplorerSession {
     await this.filesystem.mkdir((this.state.path === "/" ? "" : this.state.path) + "/" + name.trim());
   }
   async rename(uri: string, name: string): Promise<void> {
+    if(this.state.virtualLocation)throw new FileStoreError("EINVAL","Games is not a writable folder");
     if(this.state.archiveRoot)throw new FileStoreError("EINVAL","ZIP folders are read-only");
     if (!name.trim() || name === "." || name === ".." || /[/\\\0]/.test(name)) {
       throw new FileStoreError("EINVAL", "Invalid name");
