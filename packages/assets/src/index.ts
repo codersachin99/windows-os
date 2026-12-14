@@ -832,6 +832,19 @@ export function sourceExplorerNavigationArtwork(theme:string,key:string):string|
     return sourceNavigationArtwork(theme,key);
   return null;
 }
+/** Frozen icons.registry.json: address bar search and refresh artwork
+ * use the active theme registry, including classic/XP inherited aliases. */
+export function sourceExplorerAddressArtwork(theme:string,key:"search"|"fileexplorer-refresh"):string{
+  if(theme==="onebit")return key==="search"
+    ?"/assets/images/magnifier-onebit.a655333f.svg"
+    :"/assets/images/refresh-onebit.0d7007b0.svg";
+  if(key==="fileexplorer-refresh")return legacyArt.fileExplorerRefresh;
+  if(["win31","win95","win98","win2k"].includes(theme))
+    return "/assets/images/search-win2k.b73ad698.webp";
+  if(sourceIsXpFamily(theme)||["winLP","winLS","winW"].includes(theme))
+    return "/assets/images/search-winxp.92dbc7ef.webp";
+  return legacyArt.search;
+}
 export function sourceExplorerLibraryArtwork(theme:string,label:string):string|null{
   const keys:Readonly<Record<string,string>>=Object.freeze({
     Documents:"folder-docs",Downloads:"folder-downloads",
