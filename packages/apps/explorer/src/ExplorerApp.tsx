@@ -1124,6 +1124,8 @@ export function ExplorerApp({
             alt="" /> <span className="treeview__button-label">DVD RW Drive (Z:)</span>
         </button>}</>;
   const sourceAddressBar=theme==="win7"||theme==="winvista";
+  // Win8 shares the source location template, but not Aero history sprites.
+  const sourceBreadcrumbBar=sourceAddressBar||theme==="win8"||theme==="win81";
   const vistaDiskRoot=vistaOverview&&state.path===volume?.pathConfig.root&&!showSourceSearchLocation;
   const vistaFolderPane=theme==="winvista"&&!vistaDiskRoot;
   const vistaPane=sourceVistaPaneState({folderBusy:state.busy,searchBusy,
@@ -1358,15 +1360,15 @@ export function ExplorerApp({
       {showExplorerUpControl(theme) &&
         <button aria-label="Up" disabled={state.path === "/"}
           onClick={() => void execute(() => session.up())}>↑</button>}
-      <div className={"explorer-address__location" + (sourceAddressBar ? " is-source-win7" : "")}>
+      <div className={"explorer-address__location" + (sourceBreadcrumbBar ? " is-source-win7" : "")}>
         <span className="explorer-address__label">Address:</span>
         <span className="explorer-address__location-wrapper">
           <input aria-label="Folder address" readOnly
-            tabIndex={sourceAddressBar ? -1 : undefined}
-            className={sourceAddressBar ? "explorer-address__source-path-input" : undefined}
+            tabIndex={sourceBreadcrumbBar ? -1 : undefined}
+            className={sourceBreadcrumbBar ? "explorer-address__source-path-input" : undefined}
             value={isBin && state.path === recycleBinPath ? "Recycle Bin" : earlierFilesView ? "Earlier saved files" : state.path === "/" ? "Computer" : state.path} />
           <SourceAddressProgress fraction={searchBusy ? searchFraction : null} />
-          {sourceAddressBar && <>
+          {sourceBreadcrumbBar && <>
             <SourceWin7Breadcrumbs
               items={earlierFilesView&&!showSourceSearchLocation?[{label:"Earlier saved files",path:"/"}]:sourceExplorerAddressBreadcrumbs(showSourceSearchLocation?searchDisplayPath:state.path, volume?.pathConfig,
                 trashPath, showSourceSearchLocation, classicSourceSearch)}
