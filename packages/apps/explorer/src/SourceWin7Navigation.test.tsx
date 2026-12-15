@@ -19,7 +19,7 @@ describe("source Win7 27px Explorer history navigation", () => {
   it("omits the migration-era Up control for the source Win7 and Vista addressbars", () => {
     expect(showExplorerUpControl("win7")).toBe(false);
     expect(showExplorerUpControl("winvista")).toBe(false);
-    for (const theme of ["win31", "win95", "win98"] as const) {
+    for (const theme of ["macos", "onebit", "winLP"] as const) {
       expect(showExplorerUpControl(theme)).toBe(true);
     }
   });
@@ -59,6 +59,13 @@ describe("frozen modern Explorer history dispatch",()=>{
 
 it("uses the solid arrow history in all seven XP variants",()=>{
   for(const theme of ["winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ"] as const){
+    expect(sourceModernHistoryStyle(theme)).toBe("solid");
+    expect(showExplorerUpControl(theme)).toBe(false);
+  }
+});
+
+it("uses solid history arrows and no Up in all four classic Windows themes",()=>{
+  for(const theme of ["win31","win95","win98","win2k"] as const){
     expect(sourceModernHistoryStyle(theme)).toBe("solid");
     expect(showExplorerUpControl(theme)).toBe(false);
   }

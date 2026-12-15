@@ -4946,6 +4946,23 @@ for(const [theme,fill] of [["win31","rgb(0, 0, 0)"],["win95","rgb(0, 0, 123)"],[
     const optical=win.locator("[data-test-computer-optical-device]");
     const group=win.locator('[data-test-vista-disk-group="Hard Disk Drives"]').getByRole("button",{name:/Hard Disk Drives/});
     await expect(win.locator("[data-test-explorer]")).toHaveAttribute("data-source-computer-overview","");
+    const address=win.locator(".explorer-address");
+    const history=address.getByRole("navigation",{name:"Folder history"});
+    const crumbs=address.getByRole("navigation",{name:"Folder path"});
+    const back=history.getByRole("button",{name:"Back",exact:true});
+    await expect(history).toHaveAttribute("data-history-glyph","solid");
+    await expect(back).toBeDisabled();
+    await expect(back).toHaveCSS("opacity","1");
+    await expect(address.getByRole("button",{name:"Up",exact:true})).toHaveCount(0);
+    await expect(crumbs.getByRole("button",{name:"Computer",exact:true})).toHaveAttribute("aria-current","location");
+    if(theme==="win31"){
+      expect(await back.evaluate(el=>getComputedStyle(el,"::after").backgroundSize)).toBe("2px 2px");
+      await expect(address.locator(".explorer-address__location-wrapper")).toHaveCSS("border-left-color","rgb(128, 128, 128)");
+    }else{
+      await expect(back).toHaveCSS("color","rgb(123, 123, 123)");
+      await expect(back.locator("svg")).toHaveCSS("filter",/drop-shadow/);
+    }
+
     await expect(disk.locator("img")).toHaveAttribute("src","/assets/images/"+(theme==="win31"?"disk-data-win31.ceda1377.webp":"disk-os-win2k.95d46e4b.webp"));
     await expect(optical.locator("img")).toHaveAttribute("src","/assets/images/"+(theme==="win31"?"disk-cd-win31.49fe82f6.webp":"disk-cd-win2k.b57c2ace.webp"));
     await expect(optical).toBeDisabled();
@@ -4979,7 +4996,12 @@ for(const [theme,fill] of [["win31","rgb(0, 0, 0)"],["win95","rgb(0, 0, 123)"],[
     await disk.dblclick();
     await expect(win.locator('[data-test-explorer-item="Users"]')).toBeVisible();
     await expect(win.getByRole("button",{name:"New folder",exact:true})).toBeVisible();
-    await win.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).click();
+    await expect(crumbs.getByRole("button",{name:"System (C:)",exact:true})).toHaveAttribute("aria-current","location");
+    await crumbs.getByRole("button",{name:"Computer",exact:true}).click();
+    await expect(disk).toBeVisible();
+    await back.click();
+    await expect(crumbs.getByRole("button",{name:"System (C:)",exact:true})).toHaveAttribute("aria-current","location");
+    await crumbs.getByRole("button",{name:"Computer",exact:true}).click();
     await expect(disk).toBeVisible();
     await verifySharedComputerNavigation(page);
   });

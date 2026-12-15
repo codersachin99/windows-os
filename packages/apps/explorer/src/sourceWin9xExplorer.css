@@ -99,3 +99,40 @@
     border-right:0;border-bottom:2px ridge #fff;
   }
 }
+
+/* Frozen Win9x 511–549,2078–2096: flat command history with
+ * directional raised/pressed states and embossed disabled glyph. */
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address .explorer-address__modern-history button{
+  border:0;border-radius:0;color:#000;background:transparent;box-shadow:none;opacity:1;
+}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address .explorer-address__modern-history button:disabled{color:#7b7b7b}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address .explorer-address__modern-history button:disabled svg{filter:drop-shadow(2px 2px #fff)}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address .explorer-address__modern-history button:not(:disabled):hover{
+  box-shadow:inset -1px -1px #393c39,inset 1px 1px #fff,inset -2px -2px #7b7b7b;
+}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address:dir(rtl) .explorer-address__modern-history button:not(:disabled):hover{
+  box-shadow:inset 1px -1px #393c39,inset -1px 1px #fff,inset 2px -2px #7b7b7b;
+}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address .explorer-address__modern-history button:not(:disabled):active{
+  box-shadow:inset 1px 1px #393c39,inset -1px -1px #fff,inset 2px 2px #7b7b7b;
+}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address:dir(rtl) .explorer-address__modern-history button:not(:disabled):active{
+  box-shadow:inset -1px 1px #393c39,inset 1px -1px #fff,inset -2px 2px #7b7b7b;
+}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address:dir(rtl) .explorer-address__location-wrapper{box-shadow:inset -1px 1px #7b7b7b,inset 1px -1px #fff}
+
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address .explorer-address__source-crumbs{padding:0}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address .explorer-address__source-icon{width:16px;height:16px;flex-basis:16px}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address :is(.explorer-address__source-root-icon,.explorer-address__source-crumb,.explorer-address__source-dropdown){
+  color:#000;background:transparent;border:1px solid transparent;border-radius:0;box-shadow:none;
+}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address :is(.explorer-address__source-crumb,.explorer-address__source-dropdown):hover{background:transparent;border-color:#808080}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address .explorer-address__source-static:hover{border-color:transparent}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address .explorer-address__source-disclosure{border-left-color:#000}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address .explorer-address__source-refresh{
+  color:#000;border:0;border-inline-start:1px solid #808080;border-radius:0;background:transparent;box-shadow:none;
+}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address .explorer-address__source-refresh::before{display:none}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address .explorer-address__source-refresh:hover{box-shadow:inset -1px -1px #808080,inset 1px 1px #fff}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address:dir(rtl) .explorer-address__source-disclosure{transform:scaleX(-1)}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-address:dir(rtl) .explorer-address__source-refresh:active>*{transform:translate(-1px,1px)}

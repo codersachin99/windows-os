@@ -31,12 +31,13 @@ test("source Win7 Computer addressbar has only 2 history buttons and no Up", asy
     .toHaveValue("/EXTERNAL/computer/drive0");
 });
 
-test("other migration theme retains functional Up while Win7 hides it", async ({page}) => {
+test("source XP replaces compatibility Up with functional parent breadcrumb and history", async ({page}) => {
   const explorer=await computer(page,"winxp");
   const address=explorer.locator(".explorer-address");
-  const up=address.getByRole("button",{name:"Up",exact:true});
-  await expect(up).toBeVisible();
-  await expect(explorer.getByRole("navigation",{name:"Folder history"})).toHaveCount(0);
+  await expect(address.getByRole("button",{name:"Up",exact:true})).toHaveCount(0);
+  const history=address.getByRole("navigation",{name:"Folder history"});
+  const path=address.getByRole("navigation",{name:"Folder path"});
+  await expect(history.getByRole("button")).toHaveCount(2);
   await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await explorer.getByRole("button",{name:"New folder"}).click();
   const prompt=explorer.getByRole("dialog",{name:"New folder"});
@@ -44,6 +45,8 @@ test("other migration theme retains functional Up while Win7 hides it", async ({
   await prompt.getByRole("button",{name:"OK"}).click();
   await explorer.locator('[data-test-explorer-item="UpCompatibilityProbe"]').dblclick();
   await expect(explorer.getByRole("textbox",{name:"Folder address"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents/UpCompatibilityProbe");
-  await up.click();
+  await path.getByRole("button",{name:"Documents",exact:true}).click();
   await expect(explorer.getByRole("textbox",{name:"Folder address"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents");
+  await history.getByRole("button",{name:"Back",exact:true}).click();
+  await expect(explorer.getByRole("textbox",{name:"Folder address"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents/UpCompatibilityProbe");
 });
