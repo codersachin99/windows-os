@@ -5098,6 +5098,18 @@ for(const [theme,systemArt,opticalArt,desktopArt,docsArt,height,fill] of [["maco
     const optical=win.locator("[data-test-computer-optical-device]");
     const group=win.locator('[data-test-vista-disk-group="Hard Disk Drives"]').getByRole("button",{name:/Hard Disk Drives/});
     await expect(win.locator("[data-test-explorer]")).toHaveAttribute("data-source-computer-overview","");
+    const address=win.locator(".explorer-address");
+    const history=address.getByRole("navigation",{name:"Folder history"});
+    const crumbs=address.getByRole("navigation",{name:"Folder path"});
+    const back=history.getByRole("button",{name:"Back",exact:true});
+    await expect(history).toHaveAttribute("data-history-glyph",theme==="macos"?"chevron":theme==="chromeos"?"line":theme==="onebit"?"pixel":"solid");
+    await expect(back).toBeDisabled();
+    await expect(address.getByRole("button",{name:"Up",exact:true})).toHaveCount(0);
+    await expect(crumbs.getByRole("button",{name:"Computer",exact:true})).toHaveAttribute("aria-current","location");
+    await expect(address.getByRole("button",{name:"Reload current folder"}).locator("img")).toHaveAttribute("src",theme==="onebit"?/refresh-onebit\.0d7007b0\.svg$/:/fileexplorer-refresh\.7f376545\.webp$/);
+    if(theme==="macos")await expect(back).toHaveCSS("width","36px");
+    if(theme==="chromeos")await expect(back).toHaveCSS("width","32px");
+    if(theme==="onebit")await expect(back).toHaveCSS("opacity","0.4");
     for(const [img,file] of [[disk.locator("img"),systemArt],[optical.locator("img"),opticalArt],[nav.getByRole("button",{name:"Desktop",exact:true}).locator("img"),desktopArt],[nav.getByRole("button",{name:"Documents",exact:true}).locator("img"),docsArt]] as const){
       await expect(img).toHaveAttribute("src","/assets/images/"+file);
       await expect.poll(()=>img.evaluate(el=>(el as HTMLImageElement).complete&&(el as HTMLImageElement).naturalWidth>0)).toBe(true);
@@ -5126,7 +5138,12 @@ for(const [theme,systemArt,opticalArt,desktopArt,docsArt,height,fill] of [["maco
     await disk.dblclick();
     await expect(win.locator('[data-test-explorer-item="Users"]')).toBeVisible();
     await expect(win.getByRole("button",{name:"New folder",exact:true})).toBeVisible();
-    await nav.getByRole("button",{name:"Computer",exact:true}).click();
+    await expect(crumbs.getByRole("button",{name:"System (C:)",exact:true})).toHaveAttribute("aria-current","location");
+    await crumbs.getByRole("button",{name:"Computer",exact:true}).click();
+    await expect(disk).toBeVisible();
+    await back.click();
+    await expect(crumbs.getByRole("button",{name:"System (C:)",exact:true})).toHaveAttribute("aria-current","location");
+    await crumbs.getByRole("button",{name:"Computer",exact:true}).click();
     await expect(disk).toBeVisible();
     await verifySharedComputerNavigation(page);
   });

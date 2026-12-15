@@ -15,9 +15,12 @@ export function sourceWin7FamilyAddress(theme: string): boolean {
     "basic-1","basic-2","basic-3","basic-4"].includes(theme);
 }
 /** Frozen e4f8: XP and Win8 use fa:arrow, Win10/11 use la:arrow. */
-export function sourceModernHistoryStyle(theme:string):"solid"|"line"|null {
+export function sourceModernHistoryStyle(theme:string):"solid"|"line"|"chevron"|"pixel"|null {
   if(/^winxp(?:E|G|N|R|S|Z)?$/.test(theme)||["win8","win81","win31","win95","win98","win2k","winLS","winLP","winW"].includes(theme))return "solid";
-  if(theme==="win10"||theme==="win11"||theme==="win11dark")return "line";
+  if(theme==="win10"||theme==="win11"||theme==="win11dark"||theme==="chromeos")return "line";
+  if(theme==="macos")return "chevron";
+  if(theme==="onebit")return "pixel";
+  if(["ubuntu","kubuntu","aeroNoir","oxygen"].includes(theme))return "solid";
   return null;
 }
 export function showExplorerUpControl(theme: ThemeId): boolean {
@@ -54,7 +57,11 @@ export function SourceModernHistory({theme,canGoBack,canGoForward,onBack,onForwa
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
           {style==="solid"
             ? <path fill="currentColor" d="M12 3 3 12l9 9 2.8-2.8L10.6 14H22v-4H10.6l4.2-4.2Z"/>
-            : <path d="M20 12H4m7-7-7 7 7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>}
+            : style==="chevron"
+              ? <path d="m15 5-7 7 7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
+              : style==="pixel"
+                ? <path fill="currentColor" d="M10 3h3v3h-3v3H7v2h14v3H7v2h3v3h3v3h-3v-3H7v-3H4v-2H1v-3h3V8h3V6h3Z"/>
+                : <path d="M20 12H4m7-7-7 7 7 7" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" fill="none"/>}
         </svg>
       </button>)}
   </nav>;

@@ -20,7 +20,7 @@ describe("source Win7 27px Explorer history navigation", () => {
     expect(showExplorerUpControl("win7")).toBe(false);
     expect(showExplorerUpControl("winvista")).toBe(false);
     for (const theme of ["macos", "onebit", "ubuntu"] as const) {
-      expect(showExplorerUpControl(theme)).toBe(true);
+      expect(showExplorerUpControl(theme)).toBe(false);
     }
   });
   it("shares the frozen history sprites across every Win7 Aero and Basic variant", () => {
@@ -53,7 +53,7 @@ describe("frozen modern Explorer history dispatch",()=>{
       expect(html.match(/<svg/g)).toHaveLength(2);
     }
     expect(sourceModernHistoryStyle("win7")).toBeNull();
-    expect(sourceModernHistoryStyle("onebit")).toBeNull();
+    expect(sourceModernHistoryStyle("onebit")).toBe("pixel");
   });
 });
 
@@ -75,5 +75,15 @@ it("uses shared solid history arrows for Longhorn and Whistler",()=>{
   for(const theme of ["winLS","winLP","winW"] as const){
     expect(sourceModernHistoryStyle(theme)).toBe("solid");
     expect(showExplorerUpControl(theme)).toBe(false);
+  }
+});
+
+it("dispatches custom source arrow families",()=>{
+  for(const [theme,style] of [["macos","chevron"],["chromeos","line"],["ubuntu","solid"],["kubuntu","solid"],["aeroNoir","solid"],["oxygen","solid"],["onebit","pixel"]] as const){
+    expect(sourceModernHistoryStyle(theme)).toBe(style);
+    expect(showExplorerUpControl(theme)).toBe(false);
+    const html=renderToStaticMarkup(<SourceModernHistory theme={theme} canGoBack={false} canGoForward={true} onBack={()=>{}} onForward={()=>{}}/>);
+    expect(html).toContain('data-history-glyph="'+style+'"');
+    expect(html).toMatch(/aria-label="Back"[^>]*disabled=""/);
   }
 });

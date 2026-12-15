@@ -88,7 +88,7 @@
  * original address paint and compact React breadcrumb sizing. */
 .windows-desktop:is([data-theme="winLP"],[data-theme="winLS"],[data-theme="winW"]) .explorer-stage .explorer-address{flex:0 0 auto;min-height:36px;box-sizing:border-box}
 .windows-desktop:is([data-theme="winLP"],[data-theme="winLS"],[data-theme="winW"]) .explorer-stage .explorer-address .explorer-address__modern-history{padding:4px}
-.windows-desktop[data-theme="winW"] .explorer-address .explorer-address__modern-history{padding:5px}
+.windows-desktop[data-theme="winW"] .explorer-stage .explorer-address .explorer-address__modern-history{padding:5px}
 .windows-desktop:is([data-theme="winLP"],[data-theme="winLS"],[data-theme="winW"]) .explorer-stage .explorer-address .explorer-address__location-wrapper{
   height:25px;box-sizing:border-box;background:#fff;border:1px solid #a0a0a0;border-radius:0;box-shadow:none;
 }
