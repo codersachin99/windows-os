@@ -19,7 +19,7 @@ describe("source Win7 27px Explorer history navigation", () => {
   it("omits the migration-era Up control for the source Win7 and Vista addressbars", () => {
     expect(showExplorerUpControl("win7")).toBe(false);
     expect(showExplorerUpControl("winvista")).toBe(false);
-    for (const theme of ["macos", "onebit", "winLP"] as const) {
+    for (const theme of ["macos", "onebit", "ubuntu"] as const) {
       expect(showExplorerUpControl(theme)).toBe(true);
     }
   });
@@ -66,6 +66,13 @@ it("uses the solid arrow history in all seven XP variants",()=>{
 
 it("uses solid history arrows and no Up in all four classic Windows themes",()=>{
   for(const theme of ["win31","win95","win98","win2k"] as const){
+    expect(sourceModernHistoryStyle(theme)).toBe("solid");
+    expect(showExplorerUpControl(theme)).toBe(false);
+  }
+});
+
+it("uses shared solid history arrows for Longhorn and Whistler",()=>{
+  for(const theme of ["winLS","winLP","winW"] as const){
     expect(sourceModernHistoryStyle(theme)).toBe("solid");
     expect(showExplorerUpControl(theme)).toBe(false);
   }

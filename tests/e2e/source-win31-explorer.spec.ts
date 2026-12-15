@@ -17,8 +17,17 @@ test("Win31 Computer uses source gray/black Explorer frames and selected tree na
   await expect(stage).toHaveCSS("font-weight","700");
   const address=stage.locator(".explorer-address");
   await expect(address).toHaveCSS("background-color","rgb(192, 192, 192)");
-  await expect(address.locator(".explorer-address__location-wrapper"))
-    .toHaveCSS("border-top-color","rgb(0, 0, 0)");
+  // Frozen Win31 1734–1740: recessed border uses shade-dark/light,
+  // not the black textbox outline. Check both directions.
+  const location=address.locator(".explorer-address__location-wrapper");
+  await expect(location).toHaveCSS("border-top-color","rgb(128, 128, 128)");
+  await expect(location).toHaveCSS("border-left-color","rgb(128, 128, 128)");
+  await expect(location).toHaveCSS("border-right-color","rgb(255, 255, 255)");
+  await expect(location).toHaveCSS("border-bottom-color","rgb(255, 255, 255)");
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+  await expect(location).toHaveCSS("border-left-color","rgb(255, 255, 255)");
+  await expect(location).toHaveCSS("border-right-color","rgb(128, 128, 128)");
+  await page.locator("html").evaluate(el=>el.setAttribute("dir","ltr"));
   const navigation=stage.locator(".explorer-navigation");
   await expect(navigation).toHaveCSS("background-color","rgb(192, 192, 192)");
   const desktopLink=navigation.getByRole("button",{name:"Desktop",exact:true});
