@@ -1,3 +1,26 @@
+## 15 December 2026 — All-theme address green; custom instant search
+
+CI 49528512277 at b759578 completed SUCCESS (job 152486302786);
+optional visual job skipped. Whistler padding and all 37 theme
+address/history implementations passed focused regression coverage.
+684cec3 extends virtual instant search to macos, chromeos, ubuntu,
+kubuntu, aeroNoir, oxygen and onebit via existing source search
+capability. Seven additional Computer and two Bin browser cases
+exercise scoped query replacement, Back/Forward, clear/restoration,
+write/drop guards and restore; unit dispatch explicitly covers all
+37 themes (22 virtual, Win7 compatibility, 14 classic).
+Instant search 23/37; virtual history 22/37. Classic Companion,
+Find and Dialog themes intentionally remain non-instant. Win7
+compatibility search still requires reconciliation of existing
+recursion and index-refresh tests. Request focused exact-head CI;
+next inspect result, reconcile Win7, audit classic search-slot
+visibility and toolbar/file-view fidelity. Search cap, options UI,
+immediate history publication and approximate glyph geometry remain
+adaptations. Paired visual parity pending. Main, frozen source and
+releases unchanged.
+
+---
+
 ## 15 December 2026 — Whistler specificity repair; all-theme address rollout
 
 CI 49511981703 at 35890ee failed browser step 23 (job 152428818334):
