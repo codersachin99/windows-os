@@ -1,3 +1,28 @@
+## 15 December 2026 — XP stale test repair; classic Windows address controls
+
+CI 49294911215 at bf3fd10 failed browser step 23 (job 151671607430).
+578 passed, 4 skipped, 2 failed: the same obsolete XP compatibility
+Up assertion in explorer-win7-address-layout.spec.ts on desktop and
+mobile. All seven XP address scenarios and inherited Aero/Basic
+search scenarios passed. 56d8b4d replaces the obsolete XP assertion
+with real nested folder parent breadcrumb and Back restoration,
+retaining functional navigation coverage. Also enables solid-arrow
+history and shared breadcrumbs for Win31/95/98/2k, removing the
+compatibility Up control. Frozen theme-win31-scss.js 372–432,1725–1740
+provides bevel, disabled dither and directional inset border;
+theme-win9x-scss.js 511–549,2078–2096 provides flat command state,
+raised/pressed bevel and disabled emboss. Existing classic search
+adapters retained. Inline solid arrow is approximate; compact
+control sizing and breadcrumb/refresh hover are adaptations.
+Four classic Computer browser scenarios and unit dispatch extended.
+Source breadcrumbs/history enabled 27/37. Request one exact-head
+focused Explorer CI. Next verify, repair regressions, then port
+Longhorn/Whistler and custom themes. Win7 search compatibility and
+paired visual parity still pending. Main, frozen source and releases
+unchanged.
+
+---
+
 ## 14 December 2026 — Modern search green; XP address family
 
 CI 49287933677 at e452125 completed SUCCESS (job 151647469756);
