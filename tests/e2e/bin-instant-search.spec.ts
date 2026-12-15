@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for(const theme of ["win7","win8","win11dark","aero-1","basic-3"] as const){
+for(const theme of ["win7","win8","win11dark","aero-1","basic-3","macos","onebit"] as const){
 test(theme+" Bin inherits Computer instant search and clearing preserves Restore", async ({page}) => {
   await page.goto("/?theme="+theme);
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});

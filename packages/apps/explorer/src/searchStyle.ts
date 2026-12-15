@@ -23,7 +23,8 @@ export function sourceWin7InstantSearch(theme: string, _recycleBin: boolean): bo
 export function sourceVirtualInstantSearch(theme:string):boolean {
   return ["winvista","win8","win81","win10","win11","win11dark",
     "base","aero-1","aero-2","aero-3","aero-4",
-    "basic-1","basic-2","basic-3","basic-4"].includes(theme);
+    "basic-1","basic-2","basic-3","basic-4",
+    "macos","chromeos","ubuntu","kubuntu","aeroNoir","oxygen","onebit"].includes(theme);
 }
 
 

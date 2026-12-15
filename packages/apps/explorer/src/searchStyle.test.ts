@@ -17,15 +17,16 @@ describe("pinned vue-app.js f3ad theme search dispatch", () => {
       expect(sourceWin7InstantSearch(theme, true)).toBe(false);
     }
   });
-  it("enables virtual instant search in the audited modern and inherited Win7 families, including Bin",()=>{
+  it("enables virtual instant search in modern, inherited Win7 and custom families, including Bin",()=>{
     for(const theme of ["winvista","win8","win81","win10","win11","win11dark",
-      "base","aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4"]){
+      "base","aero-1","aero-2","aero-3","aero-4","basic-1","basic-2","basic-3","basic-4",
+      "macos","chromeos","ubuntu","kubuntu","aeroNoir","oxygen","onebit"]){
       expect(sourceVirtualInstantSearch(theme)).toBe(true);
       expect(sourceWin7InstantSearch(theme,false)).toBe(true);
       expect(sourceWin7InstantSearch(theme,true)).toBe(true);
       expect(sourceExplorerSearchStyle(theme)).toBeNull();
     }
-    for(const theme of ["win7","winxp","win31","onebit"])
+    for(const theme of ["win7","winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ","win31","win95","win98","win2k","winLS","winLP","winW"])
       expect(sourceVirtualInstantSearch(theme)).toBe(false);
   });
   it("uses original webpack 1902 debounce default rather than a guessed delay", () => {
