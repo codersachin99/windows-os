@@ -1,3 +1,28 @@
+## 15 December 2026 — Win31 border assertion repair; Longhorn/Whistler address
+
+CI 49501681400 at 40d0269 failed browser step 23 (job 152393445962):
+578 passed, 4 skipped, 2 failed, both the same outdated Win31 black
+address-wrapper top border assertion in source-win31-explorer.spec.ts.
+XP parent breadcrumb/history repair passed. Frozen Win31 1734–1740
+uses shade-dark #808080 and shade-light #fff; 7b05fa7 corrects that
+test and extends directional border assertions to LTR and RTL.
+Also enables shared solid-arrow history and breadcrumbs for
+Longhorn Slate/Plex and Whistler, removes compatibility Up, and
+moves their existing source gradient history paint to shared nav.
+Frozen theme-winlonghorn-scss.js 1665–1708,2807–2850,3732–3759 and
+theme-winW-scss.js 1720–1758 support original paint and nav padding
+(4px Longhorn, 5px Whistler). Existing classic Companion/manual
+search remains. Three existing mounted Computer browser scenarios
+extended for history, breadcrumbs, gradient state and field paint;
+unit dispatch coverage added. Source breadcrumbs/history 30/37.
+Compact sizing, inline SVG arrows and hover styling remain adaptations.
+Request one exact-head Explorer CI, then finish custom-theme address
+controls (macos, chromeos, ubuntu, kubuntu, aeroNoir, oxygen, onebit).
+Win7 search compatibility and paired visual parity still pending.
+Main, frozen source and releases unchanged.
+
+---
+
 ## 15 December 2026 — XP stale test repair; classic Windows address controls
 
 CI 49294911215 at bf3fd10 failed browser step 23 (job 151671607430).
