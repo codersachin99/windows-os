@@ -1,3 +1,28 @@
+## 15 December 2026 — Whistler specificity repair; all-theme address rollout
+
+CI 49511981703 at 35890ee failed browser step 23 (job 152428818334):
+578 passed, 4 skipped, 2 failed. Both were Whistler history nav
+padding (4px actual vs original 5px). Win31 repair and Longhorn
+Slate/Plex passed. 57eb657 fixes Whistler selector specificity
+without relaxing the 5px test. Also enables shared e4f8 history and
+breadcrumbs in macos, chromeos, ubuntu, kubuntu, aeroNoir, oxygen,
+onebit, removing their compatibility Up. Frozen theme command and
+address rules: macos 506–529,1483–1497; chromeos 431–495,1640–1650;
+ubuntu 1145–1169; kubuntu 1627–1644,1818–1822; aeroNoir 324–328,
+1943–1960; oxygen 418–422,1513; onebit 150–167,1364–1373.
+Custom address CSS preserves existing surfaces, dispatches chevron,
+line, solid, pixel glyph adapters; Onebit uses original refresh SVG.
+Seven mounted Computer scenarios and dispatch tests extended.
+Source breadcrumb/history rendering enabled 37/37, not full visual
+parity. Existing manual search on custom themes remains; next port
+nonclassic instant search for seven custom themes, reconcile Win7
+virtual search, audit toolbar/file-view fidelity. Inline glyphs,
+compact sizes and some hover/press treatments remain adaptations.
+Request one exact-head Explorer CI and repair failures before further
+rollout. Main, frozen source and releases unchanged.
+
+---
+
 ## 15 December 2026 — Win31 border assertion repair; Longhorn/Whistler address
 
 CI 49501681400 at 40d0269 failed browser step 23 (job 152393445962):
