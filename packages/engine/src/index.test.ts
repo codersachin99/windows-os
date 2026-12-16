@@ -52,6 +52,18 @@ describe("legacy state transitions", () => {
     expect(changed.windows[1].title).toBe("Computer");
     expect(desktopReducer(changed, { type: "SET_WINDOW_TITLE", id: "missing", title: "x" })).toBe(changed);
   });
+  it("switches the Find singleton across the Bin boundary without leaking the old route",()=>{
+    const desktop=desktopReducer(initialDesktopState(),{type:"GUEST_LOGIN"});
+    const app=appRegistry.get("find")!;
+    const first=desktopReducer(desktop,{type:"OPEN_APP",app,file:{path:"/Documents"}});
+    const scoped=desktopReducer(first,{type:"OPEN_APP",app,file:{path:"/trash",binSearch:true}});
+    expect(scoped.windows).toHaveLength(1);
+    expect(scoped.windows[0].id).toBe(first.windows[0].id);
+    expect(scoped.windows[0].file).toEqual({path:"/trash",binSearch:true});
+    const restored=desktopReducer(scoped,{type:"OPEN_APP",app});
+    expect(restored.windows).toHaveLength(1);
+    expect(restored.windows[0].file).toBeUndefined();
+  });
   it("does not create windows before entering a desktop session", () => {
     const app = appRegistry.get("computer")!;
     expect(desktopReducer(initialDesktopState(), { type: "OPEN_APP", app }).windows).toHaveLength(0);
