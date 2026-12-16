@@ -136,6 +136,14 @@ for(const [theme,style,label,visibleLabel] of [
       await expect(scope.locator("option")).toHaveText("Recycle Bin");
       if(style==="companion")await binTrigger.click();
       else await bin.locator("[data-test-search-dialog]").getByRole("button",{name:"Cancel"}).click();
+    }else{
+      await bin.locator(".explorer-command").getByRole("button",{name:"Advanced Find",exact:true}).click();
+      const find=page.locator('[data-test-window="find"]');
+      const scope=find.getByRole("combobox",{name:"Look in"});
+      await expect(scope).toBeDisabled();
+      await expect(scope.locator("option")).toHaveCount(1);
+      await expect(scope.locator("option")).toHaveText("Recycle Bin");
+      await find.getByRole("button",{name:/^Close /}).click();
     }
   });
 }
@@ -176,5 +184,53 @@ for(const theme of ["win31","winxp"] as const){
     await bin.getByRole("button",{name:"Clear results",exact:true}).click();
     await expect(bin.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"Recycle Bin",exact:true})).toBeVisible();
     await expect(item).toBeVisible();
+  });
+}
+
+for(const theme of ["win95","win98"] as const){
+  test(theme+" Bin Find opens a hoisted result window and never searches live matching files",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const computer=page.locator('[data-test-window="computer"]').first();
+    const nav=computer.locator(".explorer-navigation");
+    await nav.getByRole("button",{name:"Documents",exact:true}).click();
+    await newFolder(computer,"ClassicFindBinProbe");
+    const deleted=computer.locator('[data-test-explorer-item="ClassicFindBinProbe"]');
+    await deleted.click();
+    await computer.getByRole("button",{name:"Delete",exact:true}).click();
+    await computer.getByRole("alertdialog",{name:"Confirm file operation"}).getByRole("button",{name:"Yes"}).click();
+    await expect(deleted).toHaveCount(0);
+    await nav.getByRole("button",{name:"Desktop",exact:true}).click();
+    await newFolder(computer,"ClassicFindBinProbe");
+    // Reuse the already-open ordinary Find singleton, but switch its scope boundary.
+    await computer.getByRole("button",{name:"Advanced Find",exact:true}).click();
+    const find=page.locator('[data-test-window="find"]');
+    await expect(find.getByRole("combobox",{name:"Look in"})).toBeEnabled();
+    await find.getByRole("button",{name:/^Minimize /}).click();
+    await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+    const bin=page.locator('[data-test-window="bin"]');
+    await bin.getByRole("button",{name:"Advanced Find",exact:true}).click();
+    await expect(find).toHaveCount(1);
+    const scope=find.getByRole("combobox",{name:"Look in"});
+    await expect(scope).toBeDisabled();
+    await expect(scope.locator("option")).toHaveCount(1);
+    await expect(scope.locator("option")).toHaveText("Recycle Bin");
+    await find.getByRole("textbox",{name:"Named"}).fill("ClassicFindBinProbe");
+    await find.getByRole("button",{name:"Find Now"}).click();
+    await expect(page.locator('[data-test-window="computer"]')).toHaveCount(2);
+    const results=page.locator('[data-test-window="computer"]').last();
+    await expect(results.getByText("1 found",{exact:true})).toBeVisible();
+    await expect(results.getByRole("navigation",{name:"Folder path"}).getByText("Search Results",{exact:true})).toBeVisible();
+    await expect(results.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
+    await expect(results.getByRole("button",{name:"Upload",exact:true})).toHaveCount(0);
+    const item=results.locator('[data-test-explorer-item="ClassicFindBinProbe"]');
+    await item.click();
+    await results.getByRole("button",{name:"Restore",exact:true}).click();
+    await expect(results.getByText("0 found",{exact:true})).toBeVisible();
+    await expect(item).toHaveCount(0);
+    await results.getByRole("button",{name:"Clear results",exact:true}).click();
+    await expect(results.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"Recycle Bin",exact:true})).toBeVisible();
   });
 }

@@ -111,7 +111,7 @@ export function sourceWindowLimit(app:AppDefinition):number{
   return cap===undefined?SOURCE_FINAL_MAX_WINDOWS_PER_APP:
     Number.isInteger(cap)&&cap>=0?cap:SOURCE_FINAL_MAX_WINDOWS_PER_APP;
 }
-function openWindow(state: DesktopState, app: AppDefinition, file?: { path: string; archive?: true }): DesktopState {
+function openWindow(state: DesktopState, app: AppDefinition, file?: { path: string; archive?: true; binSearch?: true }): DesktopState {
   if (state.phase !== "desktop") return state;
   // Local Chrome association uses the existing window/tab lifecycle. Keep
   // normal program launches and other applications on their existing policy.
@@ -131,7 +131,10 @@ function openWindow(state: DesktopState, app: AppDefinition, file?: { path: stri
   if (alreadyOpen) return {
     ...state, topZ: state.topZ + 1, startOpen: false,
     windows: state.windows.map(window => window.id === alreadyOpen.id
-      ? { ...window, z: state.topZ + 1, minimized: false } : window)
+      ? { ...window, z: state.topZ + 1, minimized: false,
+          // Find remains a singleton, but changing its scope boundary must
+          // discard the previous form and route rather than reuse it.
+          ...(app.id==="find"&&Boolean(window.file?.binSearch)!==Boolean(file?.binSearch)?{file}:{}) } : window)
   };
   const instances=state.windows.filter(win=>win.appId===app.id);
   const cap=sourceWindowLimit(app);

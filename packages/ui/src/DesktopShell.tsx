@@ -2,7 +2,8 @@ import {useCallback,useEffect,useLayoutEffect,useRef,useState,useSyncExternalSto
 import {sourceIsAeroFamily,sourceWin7ThemeChromeColors,sourceAeroAppearanceRead,
   sourceAeroAppearanceSave,type SourceAeroAppearance,type DesktopAction,type DesktopState,type DesktopWindow} from "@windows-os/contracts";
 import {legacyArt,sourceIsSolidThemeWallpaper,sourceShellAsset,sourceThemeProgramArt,sourceThemeTrayArtwork,sourceRecycleBinArtwork} from "@windows-os/assets";
-import { appRegistry,fileStore,sourceTaskbarPreferences,sourceTaskbarCanCenter,sourceRecentPrograms,sourceNotifications,sourceNotificationCurrent,type SourceNotificationSnapshot } from "@windows-os/sdk";
+import { appRegistry,fileStore,sourceTaskbarPreferences,sourceTaskbarCanCenter,sourceRecentPrograms,sourceNotifications,sourceNotificationCurrent,type SourceNotificationSnapshot,sourceFilesystemRuntime } from "@windows-os/sdk";
+import {decodeSourceSearchPath} from "@windows-os/filesystem";
 import {useSourceTrashCount} from "./useSourceTrashCount";
 import {SourceTaskbarSearchIcon} from "./SourceTaskbarSearchIcon";
 import {SourceMacOSDockTooltip} from "./SourceMacOSDockTooltip";
@@ -159,10 +160,22 @@ function ApplicationContent({
     }}/>;
   if (appId === "calc") return <CalculatorApp />;
   if (appId === "about") return <AboutApp />;
-  if (appId === "find") return <FindApp initialScope={filePath} onFind={path => {
-    const computer = appRegistry.get("computer");
-    if (computer) dispatch({ type: "OPEN_APP", app: computer, file: { path } });
-  }} />;
+  const binSearch=windows.find(win=>win.id===windowId)?.file?.binSearch===true;
+  const openBinFind=(scope:string)=>{
+    const root=sourceFilesystemRuntime.snapshot()?.trashPath;
+    const find=appRegistry.get("find");
+    if(find&&root&&scope===root)dispatch({type:"OPEN_APP",app:find,file:{path:root,binSearch:true}});
+  };
+  if (appId === "find") {
+    const lockedScope=binSearch?sourceFilesystemRuntime.snapshot()?.trashPath:undefined;
+    if(binSearch&&(!lockedScope||filePath!==lockedScope))
+      return <div role="alert">Search scope is outside the Recycle Bin.</div>;
+    return <FindApp key={binSearch?"bin:"+lockedScope:"ordinary"} initialScope={filePath} lockedScope={lockedScope} onFind={path => {
+      if(binSearch&&(!lockedScope||decodeSourceSearchPath(path)?.scope!==lockedScope))return;
+      const computer = appRegistry.get("computer");
+      if (computer) dispatch({ type: "OPEN_APP", app: computer, file: binSearch?{path,binSearch:true}:{path} });
+    }} />;
+  }
   if (appId === "taskmgr") return <TaskManagerApp
     windows={windows}
     onCloseWindow={onRequestCloseWindow}
@@ -233,7 +246,8 @@ function ApplicationContent({
       const game=appRegistry.get(gameId);
       if(game) dispatch({type:"OPEN_APP",app:game});
     }}/>;
-  if (appId === "bin") return <RecycleBinApp theme={theme}
+  if (appId === "bin"||(appId==="computer"&&binSearch)) return <RecycleBinApp theme={theme}
+    initialSearchPath={binSearch?filePath:undefined} onOpenFind={openBinFind}
     onClose={() => onRequestCloseWindow(windowId)} />;
   if (appId === "computer") return <ExplorerApp theme={theme} initialPath={filePath}
     isSourceGamePlayable={id=>Boolean(appRegistry.get(id))}

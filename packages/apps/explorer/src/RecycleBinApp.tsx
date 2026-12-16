@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { sourceFilesystemRuntime } from "@windows-os/sdk";
 import { ExplorerApp } from "./ExplorerApp";
+import {decodeSourceSearchPath} from "@windows-os/filesystem";
 import type { ThemeId } from "@windows-os/contracts";
 
 /**
@@ -11,9 +12,11 @@ import type { ThemeId } from "@windows-os/contracts";
 interface RecycleBinAppProps {
   theme?: ThemeId;
   onClose?(): void;
+  onOpenFind?(scope:string):void;
+  initialSearchPath?:string;
 }
 
-export function RecycleBinApp({ theme = "win7", onClose }: RecycleBinAppProps) {
+export function RecycleBinApp({ theme = "win7", onClose,onOpenFind,initialSearchPath }: RecycleBinAppProps) {
   const [session, setSession] = useState(() => sourceFilesystemRuntime.snapshot());
   useEffect(() => sourceFilesystemRuntime.subscribe(setSession), []);
   if (!session) {
@@ -26,6 +29,9 @@ export function RecycleBinApp({ theme = "win7", onClose }: RecycleBinAppProps) {
       </div>
     </div>;
   }
-  return <ExplorerApp theme={theme} onClose={onClose}
-    recycleBinPath={session.trashPath} onOpenTextFile={() => {}} />;
+  // A standalone Bin Find result must never fall back to ordinary Computer.
+  if(initialSearchPath!==undefined&&decodeSourceSearchPath(initialSearchPath)?.scope!==session.trashPath)
+    return <div role="alert">Search scope is outside the Recycle Bin.</div>;
+  return <ExplorerApp theme={theme} onClose={onClose} onOpenFind={onOpenFind}
+    initialPath={initialSearchPath} recycleBinPath={session.trashPath} onOpenTextFile={() => {}} />;
 }

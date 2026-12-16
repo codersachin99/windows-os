@@ -6,6 +6,7 @@ import "./FindApp.css";
 
 interface FindAppProps {
   initialScope?: string;
+  lockedScope?: string;
   onFind(path: string): void;
 }
 type Tab = "name" | "date" | "advanced";
@@ -49,10 +50,10 @@ export function sourceFindFormQuery(fields: Fields, scope: string): SourceFindQu
   return { ...createSourceFindQuery(scope), namePattern: fields.namePattern,
     subfolders: fields.subfolders, kind: fields.kind, date, size };
 }
-export function FindApp({ initialScope, onFind }: FindAppProps) {
+export function FindApp({ initialScope, lockedScope, onFind }: FindAppProps) {
   const [tab, setTab] = useState<Tab>("name");
   const [fields, setFields] = useState<Fields>(sourceFindDefaults);
-  const [scope, setScope] = useState(initialScope ?? "");
+  const [scope, setScope] = useState(lockedScope ?? initialScope ?? "");
   const [volume, setVolume] = useState(() => sourceFilesystemRuntime.snapshot());
   const nameInput = useRef<HTMLInputElement>(null);
   useEffect(() => sourceFilesystemRuntime.subscribe(setVolume), []);
@@ -64,7 +65,7 @@ export function FindApp({ initialScope, onFind }: FindAppProps) {
     return Number.isFinite(parsed) && parsed >= 0 ? parsed : fallback;
   };
   const root = volume?.pathConfig.root ?? "/";
-  const locations = [
+  const locations = lockedScope?[{value:lockedScope,label:"Recycle Bin"}]:[
     { value: SOURCE_GUEST_PROFILE + "/Documents", label: "Documents" },
     ...(volume?.pathConfig.drives.map(drive => ({
       value: root + "/" + drive.path,
@@ -72,12 +73,12 @@ export function FindApp({ initialScope, onFind }: FindAppProps) {
     })) ?? []),
     { value: "", label: "Computer" }
   ];
-  if (scope && !locations.some(item => item.value === scope))
+  if (!lockedScope && scope && !locations.some(item => item.value === scope))
     locations.unshift({ value: scope, label: scope.split("/").pop() || scope });
   const find = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     // An empty Computer option becomes source in= (all mounted Guest disks).
-    onFind(encodeSourceFindPath(sourceFindFormQuery(fields, scope)));
+    onFind(encodeSourceFindPath(sourceFindFormQuery(fields, lockedScope??scope)));
   };
   return <form className="windows-find" data-test-find="" onSubmit={find}>
     <div className="windows-find__panel">
@@ -94,7 +95,7 @@ export function FindApp({ initialScope, onFind }: FindAppProps) {
               aria-label="Named" value={fields.namePattern}
               onChange={e => set("namePattern", e.target.value)} /></label>
           <label className="windows-find__row"><span>Look in:</span>
-            <select aria-label="Look in" value={scope} onChange={e => setScope(e.target.value)}>
+            <select aria-label="Look in" value={lockedScope??scope} disabled={Boolean(lockedScope)} onChange={e => setScope(e.target.value)}>
               {locations.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
             </select></label>
           <label className="windows-find__check">

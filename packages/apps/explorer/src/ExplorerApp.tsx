@@ -185,7 +185,7 @@ export function ExplorerApp({
     (!startPath||startPath==="/")
       ? sourceFilesystemRuntime.snapshot()?.pathConfig.root??startPath
       : startPath;
-  const virtualSearchHistory=sourceVirtualInstantSearch(theme)&&!initialFind;
+  const virtualSearchHistory=sourceVirtualInstantSearch(theme)&&!initialFind&&!(isBin&&initialSourceSearch);
   const session = useMemo(() => new ExplorerSession(
     fileStore, recycleBinPath ?? initialComputerPath ?? "/", recycleBinPath,
     virtualSearchHistory&&!isBin&&initialSourceSearch?initialSourceSearch:undefined,
@@ -1470,9 +1470,9 @@ export function ExplorerApp({
       {classicSearchStyle==="companion"&&<button type="button" aria-label="Search Companion"
         data-test-explorer-classic-search="companion" disabled={inArchive}
         aria-pressed={showCompanion} onClick={()=>setShowCompanion(value=>!value)}>Search</button>}
-      {!isBin&&classicSearchStyle==="find"&&onOpenFind&&<button type="button" aria-label="Advanced Find"
+      {classicSearchStyle==="find"&&onOpenFind&&<button type="button" aria-label="Advanced Find"
         data-test-explorer-classic-search="find" disabled={inArchive}
-        onClick={()=>onOpenFind(state.path)}>Find</button>}
+        onClick={()=>onOpenFind(recycleBinPath??state.path)}>Find</button>}
       {classicSearchStyle==="dialog"&&<button type="button" aria-label="Search dialog"
         data-test-explorer-classic-search="dialog" disabled={inArchive}
         onClick={()=>setShowSearchDialog(true)}>Search...</button>}

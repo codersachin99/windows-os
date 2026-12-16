@@ -42,7 +42,7 @@ export interface SourceWindowPlacement{x:number;y:number;width?:number;height?:n
 export interface DesktopWindow {
   id: string;
   appId: string;
-  file?: { path: string; archive?: true };
+  file?: { path: string; archive?: true; binSearch?: true };
   /** Ordered local file launches for an existing Chrome window. */
   chromeFileRequests?: readonly string[];
   /** Computer window presentation follows the active virtual shell location. */
@@ -89,7 +89,7 @@ export type DesktopAction =
   | { type: "SHUTDOWN" }
   | { type: "BSOD"; code: string }
   | { type: "RESTART" }
-  | { type: "OPEN_APP"; app: AppDefinition; file?: { path: string; archive?: true } }
+  | { type: "OPEN_APP"; app: AppDefinition; file?: { path: string; archive?: true; binSearch?: true } }
   | { type: "CLEAR_WINDOW_LIMIT_ERROR" }
   | { type: "FOCUS_WINDOW"; id: string }
   | { type: "MOVE_WINDOW"; id: string; x: number; y: number; workArea?:SourceWindowBounds }
