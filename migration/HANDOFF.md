@@ -1,3 +1,29 @@
+## 16 December 2026 — Classic Computer search green; scoped Bin search
+
+CI 49737959577 at fa6edd2 completed SUCCESS (job 153219515228);
+optional visual job skipped. All 14 classic Computer search-slot/
+toolbar dispatch scenarios verified. 6fba256 restores source
+Search Companion in 11 classic Bin themes and Search Dialog in
+Win31. Both components accept a locked scope with only Recycle Bin
+in the disabled selector and force that scope in submissions.
+Explorer rejects out-of-root classic Bin queries before navigation
+or scanning; uses original display names and existing direct-child
+restore/delete guards. Submitted classic query retained for index
+invalidation; clearing results cancels stale work. Existing Computer
+search adapters preserved. Extended 12 classic Bin dispatch cases
+and added two real delete/search/restore cases (Win31/XP) with
+same-name live match outside trash and settled post-restore zero
+results. Win95/98 standalone Find routing remains pending: Bin
+currently has no onOpenFind callback, and launching unrestricted
+Computer results would bypass trash scope. Classic virtual history
+and write guards still pending. Request one exact-head focused
+Explorer CI; next inspect result, finish Win95/98 Find routing and
+classic virtual history before remaining toolbar/file-view work.
+Scope lock is a React safety adaptation, not a paired visual parity
+claim. Main, frozen source and releases unchanged.
+
+---
+
 ## 16 December 2026 — All instant-search themes green; classic search slot
 
 CI 49706253433 at 2f521df completed SUCCESS (job 153115524062);
