@@ -1,3 +1,28 @@
+## 16 December 2026 — Scoped classic Bin search green; Win95/98 Find
+
+CI 49744836963 at 2f0635f completed SUCCESS (job 153241851062);
+optional visual job skipped. All 12 locked-scope classic Bin
+Companion/Dialog themes verified. 63b966e restores Win95/98 Bin
+Find using explicit binSearch file-route metadata. Find remains a
+singleton, but switching ordinary/hoisted boundaries resets its
+form and file route; scoped Find has only the locked Recycle Bin
+option and forces the trash root into submitted queries. Shell and
+RecycleBinApp reject mismatched scopes; standalone results open
+as a separate Computer window hosting the hoisted Bin adapter,
+not an unrestricted Computer. Existing Bin restore/delete guards
+and original-name display apply. Added Win95/98 launch and real
+delete/search/restore browser cases with outside same-name matches,
+and d86dcd1 engine singleton boundary unit coverage. Classic Bin
+search implementation 14/14, nonclassic 23/23. The scoped result
+window retains ordinary Computer window identity/title as a React
+routing adaptation; classic search still lacks virtual history
+and Computer write guards. Request exact-head focused Explorer CI;
+next inspect result and repair, then complete classic virtual
+history and toolbar/file-view work. No paired visual parity claim.
+Main, frozen source and releases unchanged.
+
+---
+
 ## 16 December 2026 — Classic Computer search green; scoped Bin search
 
 CI 49737959577 at fa6edd2 completed SUCCESS (job 153219515228);
