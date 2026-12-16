@@ -64,6 +64,24 @@ describe("source-following Explorer navigation contract", () => {
     expect(explorer.snapshot()).toMatchObject({search:"alpha",virtualSearchScope:"/Documents"});
     explorer.close();
   });
+  it("opens submitted classic queries as distinct history locations and rejects virtual folder creation",async()=>{
+    const fs=new VirtualFileStore();
+    await fs.mkdir("/Docs");
+    const explorer=new ExplorerSession(fs,"/Docs");
+    await explorer.openVirtualSearch({text:"kind:folder",scope:"/Docs",namePattern:"Alpha",subfolders:false},"/");
+    await explorer.openVirtualSearch({text:"",scope:"/Docs",namePattern:"Beta",subfolders:true},"/");
+    expect(explorer.snapshot()).toMatchObject({virtualSearchScope:"/Docs",virtualSearchOptions:{namePattern:"Beta",subfolders:true}});
+    await expect(explorer.createFolder("Invalid")).rejects.toThrow(/not a writable folder/);
+    await explorer.back();
+    expect(explorer.snapshot()).toMatchObject({search:"kind:folder",virtualSearchOptions:{namePattern:"Alpha",subfolders:false}});
+    await explorer.back();
+    expect(explorer.snapshot().virtualSearchScope).toBeUndefined();
+    await explorer.forward();
+    expect(explorer.snapshot()).toMatchObject({search:"kind:folder",virtualSearchOptions:{namePattern:"Alpha",subfolders:false}});
+    await explorer.forward();
+    expect(explorer.snapshot().virtualSearchOptions?.namePattern).toBe("Beta");
+    explorer.close();
+  });
   it("starts a direct classic search without a phantom preceding folder and restores its options",async()=>{
     const fs=new VirtualFileStore();
     await fs.mkdir("/Docs");
@@ -89,6 +107,7 @@ describe("source-following Explorer navigation contract", () => {
     const explorer=new ExplorerSession(fs,"/Bin","/Bin");
     expect(()=>explorer.searchVirtual("alpha",null)).toThrow(/outside/);
     expect(()=>explorer.searchVirtual("alpha","/")).toThrow(/outside/);
+    await expect(explorer.openVirtualSearch({text:"",scope:"/",namePattern:"*.*",subfolders:true},"/")).rejects.toThrow(/outside/);
     explorer.searchVirtual("alpha","/Bin");
     expect(explorer.snapshot().virtualSearchScope).toBe("/Bin");
     explorer.close();

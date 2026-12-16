@@ -234,3 +234,41 @@ for(const theme of ["win95","win98"] as const){
     await expect(results.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"Recycle Bin",exact:true})).toBeVisible();
   });
 }
+
+test("XP classic search retains submitted filters across Back and Forward and protects the virtual folder",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const computer=await desktop(page,"winxp");
+  await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+  await newFolder(computer,"ClassicHistoryAlpha");
+  await newFolder(computer,"ClassicHistoryBeta");
+  const trigger=computer.getByRole("button",{name:"Search Companion",exact:true});
+  await trigger.click();
+  const companion=computer.locator("[data-test-search-companion]");
+  const field=companion.getByRole("textbox",{name:"All or part of the file name"});
+  await field.fill("ClassicHistoryAlpha");
+  await companion.getByRole("button",{name:"Search",exact:true}).click();
+  await expect(computer.getByText("1 found",{exact:true})).toBeVisible();
+  const alpha=computer.locator('[data-test-explorer-item="ClassicHistoryAlpha"]');
+  const beta=computer.locator('[data-test-explorer-item="ClassicHistoryBeta"]');
+  await expect(alpha).toBeVisible();
+  await expect(beta).toHaveCount(0);
+  await expect(computer.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
+  await expect(computer.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+  await field.fill("ClassicHistoryBeta");
+  await companion.getByRole("button",{name:"Search",exact:true}).click();
+  await expect(beta).toBeVisible();
+  await expect(alpha).toHaveCount(0);
+  const history=computer.getByRole("navigation",{name:"Folder history"});
+  await history.getByRole("button",{name:"Back",exact:true}).click();
+  await expect(alpha).toBeVisible();
+  await expect(beta).toHaveCount(0);
+  await history.getByRole("button",{name:"Back",exact:true}).click();
+  await expect(beta).toBeVisible();
+  await expect(computer.getByRole("button",{name:"New folder",exact:true})).toBeEnabled();
+  await history.getByRole("button",{name:"Forward",exact:true}).click();
+  await expect(alpha).toBeVisible();
+  await expect(beta).toHaveCount(0);
+  await history.getByRole("button",{name:"Forward",exact:true}).click();
+  await expect(beta).toBeVisible();
+  await expect(alpha).toHaveCount(0);
+});

@@ -152,6 +152,15 @@ export class ExplorerSession {
     this.selectionAnchor=null;
     this.set({search:text,...this.virtualState(query),selected:[],...this.history()});
   }
+  /** Classic forms submit a complete shell:search location, not an
+   * edited instant query. Push one entry even when the scope is unchanged. */
+  async openVirtualSearch(query:ExplorerVirtualQuery,computerRoot:string):Promise<void>{
+    if(this.state.virtualLocation||this.state.archiveRoot)
+      throw new FileStoreError("EINVAL","Search is unavailable in this virtual location");
+    const validated=this.validateSearchQuery(query);
+    const path=normalizeFileUri(validated.scope??computerRoot);
+    await this.openLocation({path,query:validated});
+  }
   async clearVirtualSearch(computerRoot:string):Promise<void>{
     const current=this.paths[this.position];
     if(!current.query){this.search("");return;}
@@ -228,7 +237,7 @@ export class ExplorerSession {
   }
   private async openLocation(entry:ExplorerHistoryEntry,addHistory=true):Promise<void>{
     const prepared=await this.validateLocation(entry);
-    if(addHistory&&(entry.path!==this.state.path||entry.archiveRoot!==this.state.archiveRoot||entry.virtualLocation!==this.state.virtualLocation||this.paths[this.position].query)){
+    if(addHistory&&(entry.path!==this.state.path||entry.archiveRoot!==this.state.archiveRoot||entry.virtualLocation!==this.state.virtualLocation||entry.query||this.paths[this.position].query)){
       this.paths=[...this.paths.slice(0,this.position+1),entry];
       this.position=this.paths.length-1;
     }
@@ -274,6 +283,7 @@ export class ExplorerSession {
     await this.open(getParentDirectory(this.state.path));
   }
   async createFolder(name: string): Promise<void> {
+    if(this.state.virtualSearchScope!==undefined)throw new FileStoreError("EINVAL","Search results are not a writable folder");
     if(this.state.virtualLocation)throw new FileStoreError("EINVAL","Games is not a writable folder");
     if(this.state.archiveRoot)throw new FileStoreError("EINVAL","ZIP folders are read-only");
     if (!name.trim() || name === "." || name === ".." || /[/\\\0]/.test(name)) {

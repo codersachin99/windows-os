@@ -1,7 +1,7 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
 import {sourceOrganizeArtwork,legacyArt,sourceShellAsset,sourceExplorerNavigationArtwork,sourceExplorerAddressArtwork,sourceExplorerLibraryArtwork,sourceVistaExplorerMenuArtwork,sourceRecycleBinArtwork} from "@windows-os/assets";
 import {
-  searchFiles, SourceSearchIndex, decodeSourceFindPath, decodeSourceSearchPath, sourceFindSearchRequest,
+  searchFiles, SourceSearchIndex, decodeSourceFindPath, decodeSourceSearchPath, encodeSourceFindPath, sourceFindSearchRequest,
   sourceMountedSearchRoots,
   parseSourceShortcut, parseSourcePathShortcut,
   createSourcePathDesktopShortcuts, createSourceGuestArchive, sourceCanCompressSelection,
@@ -24,7 +24,7 @@ import {SourceScrollbarHost} from "@windows-os/ui/scrollbar-host";
 import {sourceExplorerShowCheckboxes} from "./sourceExplorerSelection";
 import { SearchDialog } from "@windows-os/apps/search-dialog";
 import { SearchCompanion } from "@windows-os/apps/search-companion";
-import { SOURCE_INSTANT_SEARCH_DELAY_MS, sourceExplorerSearchStyle, sourceWin7InstantSearch, sourceVirtualInstantSearch, sourceVistaPaneState } from "./searchStyle";
+import { SOURCE_INSTANT_SEARCH_DELAY_MS, sourceExplorerSearchStyle, sourceWin7InstantSearch, sourceVistaPaneState } from "./searchStyle";
 import { SourceAddressProgress } from "./SourceAddressProgress";
 import { SourceWin7Navigation, showExplorerUpControl, sourceWin7FamilyAddress, SourceModernHistory, sourceModernHistoryStyle } from "./SourceWin7Navigation";
 import { SourceWin7Breadcrumbs } from "./SourceWin7Breadcrumbs";
@@ -185,10 +185,10 @@ export function ExplorerApp({
     (!startPath||startPath==="/")
       ? sourceFilesystemRuntime.snapshot()?.pathConfig.root??startPath
       : startPath;
-  const virtualSearchHistory=sourceVirtualInstantSearch(theme)&&!initialFind&&!(isBin&&initialSourceSearch);
+  const virtualSearchHistory=!initialFind;
   const session = useMemo(() => new ExplorerSession(
     fileStore, recycleBinPath ?? initialComputerPath ?? "/", recycleBinPath,
-    virtualSearchHistory&&!isBin&&initialSourceSearch?initialSourceSearch:undefined,
+    virtualSearchHistory&&initialSourceSearch?initialSourceSearch:undefined,
     initialArchive
   ), [initialComputerPath, recycleBinPath,virtualSearchHistory,initialSourceSearch,isBin,initialArchive]);
   // Original Computer owns a per-window listing cache; close it on unmount,
@@ -251,7 +251,7 @@ export function ExplorerApp({
   },[Boolean(context)]);
   const [clipboardState, setClipboardState] = useState(() => fileClipboard.snapshot());
   const [subfolders, setSubfolders] = useState(
-    (!virtualSearchHistory?initialSourceSearch?.subfolders:undefined) ?? initialFind?.subfolders ?? virtualSearchHistory);
+    (!virtualSearchHistory?initialSourceSearch?.subfolders:undefined) ?? initialFind?.subfolders ?? instantSearch);
   const [namePattern, setNamePattern] = useState(
     (!virtualSearchHistory?initialSourceSearch?.namePattern:undefined) ?? initialFind?.namePattern ?? "");
   const [found, setFound] = useState<FileEntry[] | null>(null);
@@ -291,7 +291,6 @@ export function ExplorerApp({
   // Original Computer owns the child SearchDialog and inline SearchCompanion.
   const [showSearchDialog, setShowSearchDialog] = useState(false);
   const [showCompanion, setShowCompanion] = useState(startWithCompanion);
-  const [pendingSearch, setPendingSearch] = useState<SourceFindQuery | null>(null);
   const [foldersScanned, setFoldersScanned] = useState(0);
   const [searchFraction, setSearchFraction] = useState(0);
   const searchActive = useRef(false);
@@ -345,15 +344,15 @@ export function ExplorerApp({
   // Original computer.js 'location' computed: a virtual search path has a
   // single non-clickable result label instead of the real VFS folder trail.
   const showSourceSearchLocation = searchBusy || found !== null || state.virtualSearchScope!==undefined;
-  const classicSourceSearch = virtualSearchHistory
+  const classicSourceSearch = Boolean(classicSearchStyle) || (virtualSearchHistory
     ?state.virtualSearchOptions?.namePattern!=null
-    :Boolean(classicSearchStyle || initialFind || (initialSourceSearch && initialSourceSearch.namePattern !== null));
+    :Boolean(initialFind || (initialSourceSearch && initialSourceSearch.namePattern !== null)));
   const [vistaSort,setVistaSort]=useState<SourceExplorerSort|null>(null);
   const displayedSort=vistaSort??{key:"name",ascending:true} as const;
   // Virtual results must not fall back to the backing folder while pending or failed.
   const folderEntries=isBin?state.items.map(sourceBinDisplayEntry).filter(item=>
     item.name.toLocaleLowerCase().includes(state.search.trim().toLocaleLowerCase())):session.visible();
-  const unsorted=found??(virtualSearchHistory&&state.virtualSearchScope!==undefined?[]:folderEntries);
+  const unsorted=found??(state.virtualSearchScope!==undefined?[]:folderEntries);
   const visible=theme==="winvista"&&vistaSort&&found===null
     ?sourceSortExplorerEntries(unsorted,vistaSort):unsorted;
   // Stable data signature: icon-map renders do not cause filesystem read loops.
@@ -362,7 +361,7 @@ export function ExplorerApp({
     if(!inArchive&&!inGames)return;
     setPrompt(null);setConfirm(null);setRenamingUri(null);
     setContext(null);setDropTarget(null);setShowSearchDialog(false);
-    setShowCompanion(false);setVistaSearchOptionsOpen(false);setPendingSearch(null);
+    setShowCompanion(false);setVistaSearchOptionsOpen(false);
     if(dragToken.current)fileDragSession.end(dragToken.current);
     dragToken.current=null;
   },[inArchive,inGames]);
@@ -527,7 +526,7 @@ export function ExplorerApp({
   // neither that container nor shell:search is a source write destination.
   const vistaOverview=overviewTheme&&!isBin&&!inArchive&&state.virtualSearchScope===undefined&&
     state.path===(volume?.pathConfig.root??"/");
-  const virtualSearchWriteGuard=virtualSearchHistory&&!isBin&&
+  const virtualSearchWriteGuard=!isBin&&
     (showSourceSearchLocation||Boolean(state.search.trim()));
   const canWriteCurrentFolder=!inGames&&!inArchive&&!isBin&&!vistaOverview&&!virtualSearchWriteGuard&&!earlierMountAncestors.includes(state.path);
   const bandEnabled=theme==="winvista"&&!vistaOverview;
@@ -679,7 +678,7 @@ export function ExplorerApp({
     } else if (event.key.toLowerCase() === "a") {
       event.preventDefault();
       if(!vistaOverview){
-        if(theme==="winvista")session.selectPaths(visible.map(item=>item.uri));
+        if(theme==="winvista"||state.virtualSearchScope!==undefined||found!==null)session.selectPaths(visible.map(item=>item.uri));
         else session.selectAll();
       }
     }
@@ -784,31 +783,24 @@ export function ExplorerApp({
   // the field returns to real folder breadcrumbs and the original listing.
   // Both Computer and Bin use source webpack 1902's 300ms default delay.
   useEffect(() => {
-    if (inArchive || inGames || !instantSearch || (!state.search.trim()&&state.virtualSearchScope===undefined)) return;
+    if (inArchive || inGames || (state.virtualSearchScope===undefined&&(!instantSearch||!state.search.trim()))) return;
+    if(!instantSearch){rerunActiveSearch.current();return;}
     const handle = window.setTimeout(() => rerunActiveSearch.current(), SOURCE_INSTANT_SEARCH_DELAY_MS);
     return () => window.clearTimeout(handle);
   }, [inArchive,inGames,instantSearch, state.search,state.path,state.virtualSearchScope,state.virtualSearchOptions?.namePattern,state.virtualSearchOptions?.subfolders, subfolders, namePattern]);
   const searchInComputer = (query: SourceFindQuery) => {
     setShowSearchDialog(false);
     if(inArchive)return;
-    if(isBin){
-      if(query.scope!==recycleBinPath){setMessage("Search scope is outside the Recycle Bin.");return;}
-      runSearch(query);return;
-    }
-    if (query.scope && query.scope !== state.path) {
-      // Preserve source searchFromDialog/openPath parent navigation rather
-      // than opening a second shell window as standalone Find does.
-      setPendingSearch(query);
-      void execute(() => session.open(query.scope));
-    } else {
-      runSearch(query);
-    }
+    if(isBin&&query.scope!==recycleBinPath){setMessage("Search scope is outside the Recycle Bin.");return;}
+    const root=volume?.pathConfig.root??SOURCE_COMPUTER_ROOT;
+    // Reuse the original Find serializer so submitted metadata filters
+    // survive history navigation and index invalidation together.
+    const route=decodeSourceSearchPath(encodeSourceFindPath({
+      ...query,scope:!isBin&&query.scope===root?"":query.scope
+    }));
+    if(!route){setMessage("Invalid search scope.");return;}
+    void execute(()=>session.openVirtualSearch(route,root));
   };
-  useEffect(() => {
-    if (!pendingSearch || pendingSearch.scope !== state.path) return;
-    setPendingSearch(null);
-    runSearch(pendingSearch);
-  }, [pendingSearch, state.path]);
   // Original Find Now opens a new Computer window directly in search results.
   useEffect(() => {
     if (!virtualSearchHistory&&(initialFind || initialSourceSearch)) runSearch();
@@ -1413,7 +1405,7 @@ export function ExplorerApp({
         aria-controls={vistaSearchOptionsId}
         onClick={()=>setVistaSearchOptionsOpen(value=>!value)}>⋯</button>}
     </div>
-    {(!classicSearchStyle||found!==null||searchBusy)&&<div className={"explorer-search-controls"+(theme==="winvista"?" explorer-vista-search-options":"")}
+    {(!classicSearchStyle||showSourceSearchLocation)&&<div className={"explorer-search-controls"+(theme==="winvista"?" explorer-vista-search-options":"")}
       id={theme==="winvista"?vistaSearchOptionsId:undefined}
       ref={vistaSearchOptionsPanel}
       hidden={inArchive||(theme==="winvista"&&!vistaSearchOptionsOpen)}>
@@ -1436,15 +1428,15 @@ export function ExplorerApp({
         onClick={()=>{setVistaSearchOptionsOpen(false);onOpenFind(state.path);}}>
         Advanced Find...</button>}
       </>}
-      {virtualSearchHistory&&state.virtualSearchScope!==undefined&&classicSourceSearch&&<button type="button"
+      {state.virtualSearchScope!==undefined&&classicSourceSearch&&<button type="button"
         onClick={()=>{
           if(theme==="winvista"){
             setVistaSearchOptionsOpen(false);
             vistaSearchOptionsTrigger.current?.focus();
           }
           void execute(()=>session.clearVirtualSearch(volume?.pathConfig.root??state.path));
-        }}>Clear search</button>}
-      {found !== null && !instantSearch && <button type="button" onClick={() => {
+        }}>{classicSearchStyle?"Clear results":"Clear search"}</button>}
+      {found !== null && !instantSearch && state.virtualSearchScope===undefined && <button type="button" onClick={() => {
         searchActive.current = false;
         submittedClassicQuery.current=undefined;
         const previous=currentSearch.current;
@@ -1529,7 +1521,7 @@ export function ExplorerApp({
     </div>
     <div className="explorer-workspace">
       {!inArchive && showCompanion ? <SearchCompanion key={state.path}
-        initialScope={state.path} initialNamePattern={namePattern} lockedScope={recycleBinPath}
+        initialScope={searchDisplayPath} initialNamePattern={state.virtualSearchOptions?.namePattern??namePattern} lockedScope={recycleBinPath}
         onSearch={searchInComputer} onClose={() => setShowCompanion(false)} /> :
       <SourceScrollbarHost enabled={theme==="winvista"&&wideNavigation} pane={navigationRef} controlsId={navigationId}>
       <aside id={navigationId} ref={navigationRef} className="explorer-navigation">
