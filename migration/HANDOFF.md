@@ -1,3 +1,19 @@
+## 16 December 2026 — Classic virtual history focused verification request
+
+Win95/98 focused CI 49748561802 at fd92803 is now SUCCESS
+(job 153254059657); TypeScript, unit, inventory, original artwork,
+Contacts, build and focused Explorer browser checks passed.
+Optional visual and full browser jobs were skipped. This run
+does not verify b699e86 or 280eb1d. Request one focused Explorer
+CI for accumulated classic virtual history, query restoration,
+scope and write guards, including Win31/XP Bin Back/Forward.
+Inspect exact-head results before marking verified or starting
+another CI. Next audit source toolbar command composition and
+file-view fidelity across all themes. No paired visual parity
+claim. Main, frozen source and releases unchanged.
+
+---
+
 ## 16 December 2026 — Classic virtual search history and write guards
 
 b699e86 migrates submitted Companion/Dialog queries and standalone
