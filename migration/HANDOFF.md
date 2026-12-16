@@ -1,3 +1,29 @@
+## 16 December 2026 — All instant-search themes green; classic search slot
+
+CI 49706253433 at 2f521df completed SUCCESS (job 153115524062);
+optional visual job skipped. Win7 virtual search, recursive options,
+cross-app index refresh, and Bin history verified. All 23 nonclassic
+themes now have verified virtual instant search. fc5f2f2 follows
+frozen Computer 494–510 (omit search slot for classic themes),
+2370 and 2390–2407 (classic Search/Find/Search... toolbar entry).
+All 14 classic themes omit generic address input/manual Find and
+idle compatibility filters row; Computer exposes source-labelled
+Companion, standalone Find or child Dialog in the command row,
+and classic results use static Search Results label. Existing
+Computer classic search adapters, clear-results/status, and
+nonclassic Advanced Find/options retained. Added 14 mounted
+Computer/Bin dispatch browser scenarios including real launch.
+Classic Bin no longer exposes the non-source manual address search;
+its source classic command still needs a scoped adapter that cannot
+escape the hoisted trash root. Classic virtual history and write
+guards remain pending. Request one exact-head focused Explorer CI;
+next verify, repair, implement safe classic Bin/virtual search
+routing, then audit remaining toolbar and file-view fidelity.
+Main, frozen source and releases unchanged. Paired visual parity
+pending.
+
+---
+
 ## 16 December 2026 — Custom search green; Win7 virtual-search rollout
 
 CI 49531813770 at 044b2a1 completed SUCCESS (job 152497803067);
