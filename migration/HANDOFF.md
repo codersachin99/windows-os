@@ -1,3 +1,32 @@
+## 16 December 2026 — Classic virtual search history and write guards
+
+b699e86 migrates submitted Companion/Dialog queries and standalone
+shell:search launches to shared Explorer virtual history, including
+hoisted Bin Find results. New ExplorerSession.openVirtualSearch
+validates scope, pushes a distinct entry with original encoded
+name/date/size/kind/recursion filters, and visits the backing scope.
+Classic searches run immediately; instant search retains 300ms
+delay. Back/Forward restore submitted filters, direct Find result
+windows have no phantom preceding folder, Clear results restores
+scope. Virtual results never fall back to folder rows, and folder
+creation is rejected by model and UI; drop/paste/upload gates
+apply to classic results. Selection of all results uses visible
+rows. Existing legacy win7-find decoder remains compatibility
+path. Unit history/write/root rejection and XP query history
+browser cases added; 280eb1d extends Win31/XP Bin restore cases
+with Back/Forward. All 37 themes now have virtual history support
+for source shell:search; new classic behavior unverified.
+Prior Win95/98 CI 49748561802 at fd92803:
+[{"id":153254059657,"status":"in_progress","conclusion":null,"failed":[]},{"id":153254061681,"status":"completed","conclusion":"skipped"}].
+Do not overlap CI; inspect prior run and repair regressions before requesting combined verification.
+Next verify Win95/98 and accumulated classic history, then audit
+toolbar command composition and file-view fidelity across themes.
+Retained search status/options, scope locks, compatibility legacy
+paths and inline glyphs are adaptations; full paired visual parity
+pending. Main, frozen source and releases unchanged.
+
+---
+
 ## 16 December 2026 — Scoped classic Bin search green; Win95/98 Find
 
 CI 49744836963 at 2f0635f completed SUCCESS (job 153241851062);
