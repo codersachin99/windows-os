@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("Computer search index revalidates results after Guest folder creation", async ({page}) => {
+test("Computer search index revalidates active virtual results after external Guest file save", async ({page}) => {
   await page.goto("/");
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
@@ -10,18 +10,31 @@ test("Computer search index revalidates results after Guest folder creation", as
   await explorer.getByRole("searchbox",{name:"Search files"}).fill("IndexRefreshProbe");
   await expect(explorer.getByText("0 found",{exact:true})).toBeVisible();
 
-  // Explorer remains in the same session. Creating an actual folder emits a
-  // VFS change event that invalidates the parent listing and reruns Search.
-  await explorer.getByRole("button",{name:"New folder"}).click();
-  const dialog=explorer.getByRole("dialog",{name:"New folder"});
-  await dialog.getByRole("textbox",{name:"New folder name"}).fill("IndexRefreshProbe");
-  await dialog.getByRole("button",{name:"OK"}).click();
+  // Keep the same Explorer session in virtual results. The source does
+  // not allow creating folders there. A real save from another app emits
+  // the VFS event and must refresh the already-running search instead.
+  await expect(explorer.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
+  await expect(explorer.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+  await page.getByRole("button",{name:"Open Start menu"}).click();
+  await page.locator('[data-test-program="notepad"]').click();
+  const note=page.locator('[data-test-window="notepad"]');
+  await note.locator(".cm-content").fill("Index invalidation from another application");
+  await note.getByRole("button",{name:"File",exact:true}).click();
+  await note.getByRole("button",{name:/^Save Alt/}).click();
+  const dialog=note.locator('[data-test-file-dialog="save"]');
+  await expect(dialog.getByRole("textbox",{name:"Current folder"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents");
+  await dialog.getByRole("textbox",{name:"File name:"}).fill("IndexRefreshProbe");
+  await dialog.getByRole("button",{name:"Save",exact:true}).click();
+  await expect(dialog).toHaveCount(0);
+  await note.getByRole("button",{name:/^Close /}).click();
+  await expect(note).toHaveCount(0);
+  await expect(explorer.getByRole("searchbox",{name:"Search files"})).toHaveValue("IndexRefreshProbe");
   await expect(explorer.getByText("1 found",{exact:true})).toBeVisible();
-  await expect(explorer.locator('[data-test-explorer-item="IndexRefreshProbe"]'))
+  await expect(explorer.locator('[data-test-explorer-item="IndexRefreshProbe.txt"]'))
     .toBeVisible();
   await explorer.getByRole("searchbox",{name:"Search files"}).fill("");
   await expect(explorer.getByText("1 found",{exact:true})).toHaveCount(0);
-  await expect(explorer.locator('[data-test-explorer-item="IndexRefreshProbe"]'))
+  await expect(explorer.locator('[data-test-explorer-item="IndexRefreshProbe.txt"]'))
     .toBeVisible();
 });
 

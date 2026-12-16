@@ -39,7 +39,7 @@ test(theme+" Bin inherits Computer instant search and clearing preserves Restore
   await search.fill("NoSuchRecycledFile");
   await expect(bin.getByText("0 found",{exact:true})).toBeVisible();
   await expect(item).toHaveCount(0);
-  if(theme!=="win7"){
+  {
     const history=bin.getByRole("navigation",{name:"Folder history"});
     await history.getByRole("button",{name:"Back",exact:true}).click();
     await expect(search).toHaveValue("");

@@ -251,7 +251,7 @@ export function ExplorerApp({
   },[Boolean(context)]);
   const [clipboardState, setClipboardState] = useState(() => fileClipboard.snapshot());
   const [subfolders, setSubfolders] = useState(
-    (!virtualSearchHistory?initialSourceSearch?.subfolders:undefined) ?? initialFind?.subfolders ?? false);
+    (!virtualSearchHistory?initialSourceSearch?.subfolders:undefined) ?? initialFind?.subfolders ?? virtualSearchHistory);
   const [namePattern, setNamePattern] = useState(
     (!virtualSearchHistory?initialSourceSearch?.namePattern:undefined) ?? initialFind?.namePattern ?? "");
   const [found, setFound] = useState<FileEntry[] | null>(null);
@@ -721,7 +721,7 @@ export function ExplorerApp({
       text: query ? state.search : initialSourceSearch&&!virtualSearchHistory
         ? state.search || initialSourceSearch.text : state.search,
       ...(broaderScope!==undefined?{scope:broaderScope??state.path,
-        subfolders:state.virtualSearchOptions?.subfolders??true,
+        subfolders:state.virtualSearchOptions?.subfolders??subfolders,
         sourceNamePattern:state.virtualSearchOptions?.namePattern??(namePattern.trim()||undefined),
         sourceRanked:true}:{}),
       rootScopes: allMountedDisks ? sourceMountedSearchRoots(volume) : undefined,

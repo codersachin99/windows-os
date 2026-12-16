@@ -29,11 +29,19 @@ test("Explorer recursively finds real documents from Notepad with source-style f
   await note.getByRole("button", { name: /^Close / }).click();
   await expect(note).toHaveCount(0);
 
+  const recursive=explorer.getByRole("checkbox", { name: "Search subfolders" });
+  // Original ordinary shell:search recurses by default. The retained
+  // compatibility checkbox still lets the user narrow the search.
+  await expect(recursive).toBeChecked();
   await explorer.getByRole("searchbox", { name: "Search files" }).fill("report");
-  await expect(explorer.locator('[data-test-explorer-item="Report.txt"]')).toHaveCount(0);
-  await explorer.getByRole("checkbox", { name: "Search subfolders" }).check();
   await expect(explorer.locator('[data-test-explorer-item="Report.txt"]')).toBeVisible();
   await expect(explorer.getByText("1 found", { exact: true })).toBeVisible();
+  await recursive.uncheck();
+  await expect(explorer.getByText("0 found", { exact: true })).toBeVisible();
+  await expect(explorer.locator('[data-test-explorer-item="Report.txt"]')).toHaveCount(0);
+  await recursive.check();
+  await expect(explorer.getByText("1 found", { exact: true })).toBeVisible();
+  await expect(explorer.locator('[data-test-explorer-item="Report.txt"]')).toBeVisible();
   await explorer.getByRole("textbox", { name: "File name pattern" }).fill("*.pdf");
   await expect(explorer.locator('[data-test-explorer-item="Report.txt"]')).toHaveCount(0);
   await explorer.getByRole("textbox", { name: "File name pattern" }).fill("*.txt");
