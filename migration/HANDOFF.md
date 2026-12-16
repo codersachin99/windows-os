@@ -1,3 +1,30 @@
+## 16 December 2026 — Custom search green; Win7 virtual-search rollout
+
+CI 49531813770 at 044b2a1 completed SUCCESS (job 152497803067);
+optional visual job skipped. Seven custom-theme virtual search
+implementations verified. 5448cb2 enables existing source
+shell:search history for Win7, so all 23 nonclassic themes now use
+virtual instant search; 14 classic themes retain their original
+Companion/Find/Dialog adapters. The retained recursion checkbox
+now reflects default recursive search and actually controls ordinary
+virtual scans; explicit legacy launch options remain authoritative.
+Win7 Computer and Bin history/write protection regression coverage
+extended. Existing recursive Notepad document test now verifies
+default recursive matches, opt-out and opt-in; e01271f waits for
+settled filename filter results. Index refresh now tests a real
+Notepad save to the scoped Guest folder while the Explorer virtual
+results remain active, rather than creating a folder in the virtual
+destination (which source does not allow). Request one focused
+exact-head Explorer CI; new Win7 changes are unverified. Source
+instant/virtual coverage 23/23 applicable, breadcrumb/history
+37/37. Retained options UI, result cap and immediate history
+publication remain adaptations. Next verify/repair, then audit
+classic search-slot visibility and toolbar/file-view parity.
+Paired visual parity pending. Main, frozen source and releases
+unchanged.
+
+---
+
 ## 15 December 2026 — All-theme address green; custom instant search
 
 CI 49528512277 at b759578 completed SUCCESS (job 152486302786);
