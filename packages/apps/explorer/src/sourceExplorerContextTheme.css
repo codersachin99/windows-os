@@ -355,3 +355,29 @@
 .windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"]) .explorer-view__slider-wrap input[type="range"]{
   accent-color:var(--theme-accent);
 }
+
+
+/* Frozen theme-winxp-scss.js 1101–1145: shared menu border, shadow,
+ * accent and disabled color. View uses the same winui-menu as Organize.
+ * Keep the slider native until its source thumb/track geometry is ported. */
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) :is(.explorer-view__menu,.explorer-organize__menu){
+  color:#000;background:#fff;border:1px solid #aca899;border-radius:0;
+  box-shadow:4px 4px 2px -2px rgba(0,0,0,.5333333333);
+  font:12px Tahoma,"Microsoft Sans Serif",sans-serif;
+}
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]):dir(rtl) :is(.explorer-view__menu,.explorer-organize__menu){
+  box-shadow:-4px 4px 2px -2px rgba(0,0,0,.5333333333);
+}
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) :is(.explorer-view__choices button,.explorer-organize__menu button[role="menuitem"],.explorer-command .explorer-view__trigger){
+  color:#000;background:transparent;border-color:transparent;border-radius:0;
+}
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) :is(.explorer-view__choices button,.explorer-organize__menu button[role="menuitem"],.explorer-command .explorer-view__trigger):not(:disabled):is(:hover,:focus-visible,.is-selected,[aria-expanded="true"]){
+  color:#fff;background:var(--source-accent,#316ac5);border-color:transparent;
+}
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-organize__menu button[role="menuitem"]:disabled{
+  color:#aca899;opacity:1;
+}
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-organize__separator{border-color:#aca899;}
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type="range"]{
+  accent-color:var(--source-accent,#316ac5);
+}
