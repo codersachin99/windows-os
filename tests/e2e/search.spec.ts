@@ -43,7 +43,9 @@ test("Explorer recursively finds real documents from Notepad with source-style f
   await expect(explorer.getByText("1 found", { exact: true })).toBeVisible();
   await expect(explorer.locator('[data-test-explorer-item="Report.txt"]')).toBeVisible();
   await explorer.getByRole("textbox", { name: "File name pattern" }).fill("*.pdf");
+  await expect(explorer.getByText("0 found", { exact: true })).toBeVisible();
   await expect(explorer.locator('[data-test-explorer-item="Report.txt"]')).toHaveCount(0);
   await explorer.getByRole("textbox", { name: "File name pattern" }).fill("*.txt");
+  await expect(explorer.getByText("1 found", { exact: true })).toBeVisible();
   await expect(explorer.locator('[data-test-explorer-item="Report.txt"]')).toBeVisible();
 });
