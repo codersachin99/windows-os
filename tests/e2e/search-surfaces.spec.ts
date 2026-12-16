@@ -175,6 +175,12 @@ for(const theme of ["win31","winxp"] as const){
     await expect(bin.getByText("1 found",{exact:true})).toBeVisible();
     await expect(bin.getByRole("navigation",{name:"Folder path"}).getByText("Search Results",{exact:true})).toBeVisible();
     if(theme==="winxp")await trigger.click();
+    const history=bin.getByRole("navigation",{name:"Folder history"});
+    await history.getByRole("button",{name:"Back",exact:true}).click();
+    await expect(bin.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"Recycle Bin",exact:true})).toBeVisible();
+    await expect(bin.getByText("1 found",{exact:true})).toHaveCount(0);
+    await history.getByRole("button",{name:"Forward",exact:true}).click();
+    await expect(bin.getByText("1 found",{exact:true})).toBeVisible();
     const trashed=bin.locator('[data-test-explorer-item="ClassicBinProbe"]');
     await expect(trashed).toBeVisible();
     await trashed.click();
