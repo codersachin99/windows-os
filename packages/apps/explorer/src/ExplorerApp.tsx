@@ -345,7 +345,7 @@ export function ExplorerApp({
   const showSourceSearchLocation = searchBusy || found !== null || state.virtualSearchScope!==undefined;
   const classicSourceSearch = virtualSearchHistory
     ?state.virtualSearchOptions?.namePattern!=null
-    :Boolean(initialFind || (initialSourceSearch && initialSourceSearch.namePattern !== null));
+    :Boolean(classicSearchStyle || initialFind || (initialSourceSearch && initialSourceSearch.namePattern !== null));
   const [vistaSort,setVistaSort]=useState<SourceExplorerSort|null>(null);
   const displayedSort=vistaSort??{key:"name",ascending:true} as const;
   // Virtual results must not fall back to the backing folder while pending or failed.
@@ -1390,25 +1390,22 @@ export function ExplorerApp({
           </>}
         </span>
       </div>
-      <input className="explorer-address__search" type="search"
-        placeholder={instantSearch
-          ? earlierFilesView&&!showSourceSearchLocation?"Search Earlier saved files":sourceExplorerSearchPlaceholder(showSourceSearchLocation?searchDisplayPath:state.path, volume?.pathConfig, trashPath)
-          : "Search"}
+      {/* Frozen Computer 494–510 omits the classic address search slot. */}
+      {instantSearch&&<input className="explorer-address__search" type="search"
+        placeholder={earlierFilesView&&!showSourceSearchLocation?"Search Earlier saved files":sourceExplorerSearchPlaceholder(showSourceSearchLocation?searchDisplayPath:state.path, volume?.pathConfig, trashPath)}
         aria-label="Search files" value={state.search} disabled={inArchive}
-        onChange={event => changeSearchText(event.target.value)} />
-      {!instantSearch &&
-        <button type="button" onClick={() => runSearch()} disabled={inArchive||searchBusy}
-          aria-label="Find files">Find</button>}
+        onChange={event => changeSearchText(event.target.value)} />}
       {theme==="winvista"&&<button type="button" disabled={inArchive} ref={vistaSearchOptionsTrigger}
         className="explorer-vista-search-options-trigger" aria-label="Search options"
         title="Search options" aria-expanded={vistaSearchOptionsOpen}
         aria-controls={vistaSearchOptionsId}
         onClick={()=>setVistaSearchOptionsOpen(value=>!value)}>⋯</button>}
     </div>
-    <div className={"explorer-search-controls"+(theme==="winvista"?" explorer-vista-search-options":"")}
+    {(!classicSearchStyle||found!==null||searchBusy)&&<div className={"explorer-search-controls"+(theme==="winvista"?" explorer-vista-search-options":"")}
       id={theme==="winvista"?vistaSearchOptionsId:undefined}
       ref={vistaSearchOptionsPanel}
       hidden={inArchive||(theme==="winvista"&&!vistaSearchOptionsOpen)}>
+      {!classicSearchStyle&&<>
       <label><input type="checkbox" checked={state.virtualSearchOptions?.subfolders??subfolders}
         onChange={event => {
           if(state.virtualSearchScope!==undefined&&state.virtualSearchOptions)
@@ -1423,16 +1420,9 @@ export function ExplorerApp({
             else setNamePattern(event.target.value);
           }} />
       </label>
-      {!isBin && <>
-        {classicSearchStyle === "dialog" && <button type="button" aria-label="Search dialog"
-          onClick={() => setShowSearchDialog(true)}>Search...</button>}
-        {classicSearchStyle === "companion" && <button type="button" aria-label="Search Companion"
-          aria-pressed={showCompanion} onClick={() => setShowCompanion(showing => !showing)}>
-          Search Companion</button>}
-        {onOpenFind && (classicSearchStyle === "find" || classicSearchStyle === null) &&
-          <button type="button" aria-label="Advanced Find"
-            onClick={() => {setVistaSearchOptionsOpen(false);onOpenFind(state.path);}}>
-            {classicSearchStyle === "find" ? "Find..." : "Advanced Find..."}</button>}
+      {!isBin && onOpenFind && <button type="button" aria-label="Advanced Find"
+        onClick={()=>{setVistaSearchOptionsOpen(false);onOpenFind(state.path);}}>
+        Advanced Find...</button>}
       </>}
       {virtualSearchHistory&&state.virtualSearchScope!==undefined&&classicSourceSearch&&<button type="button"
         onClick={()=>{
@@ -1449,7 +1439,7 @@ export function ExplorerApp({
       {found !== null && <span role="status">{found.length} found{searchTruncated ? " (first 500)" : ""}</span>}
       {searchBusy && <span role="status">Searching {foldersScanned} folders...</span>}
       {/* Original Computer renders progress in window-addressbar, not here. */}
-    </div>
+    </div>}
     {theme==="winvista"&&!vistaSearchOptionsOpen&&<div className="explorer-vista-search-status">
       {found !== null && <span role="status">{found.length} found{searchTruncated ? " (first 500)" : ""}</span>}
       {searchBusy && <span role="status">Searching {foldersScanned} folders...</span>}
@@ -1460,6 +1450,16 @@ export function ExplorerApp({
           remain disabled until their source metadata semantics are ported. */}
       <SourceOrganizeMenu items={organizeItems} onCommand={organizeCommand}
         artwork={theme==="winvista"?sourceOrganizeArtwork:undefined} />
+      {/* Frozen Computer.toolbar() 2370 / classicSearchItem 2390. */}
+      {!isBin&&classicSearchStyle==="companion"&&<button type="button" aria-label="Search Companion"
+        data-test-explorer-classic-search="companion" disabled={inArchive}
+        aria-pressed={showCompanion} onClick={()=>setShowCompanion(value=>!value)}>Search</button>}
+      {!isBin&&classicSearchStyle==="find"&&onOpenFind&&<button type="button" aria-label="Advanced Find"
+        data-test-explorer-classic-search="find" disabled={inArchive}
+        onClick={()=>onOpenFind(state.path)}>Find</button>}
+      {!isBin&&classicSearchStyle==="dialog"&&<button type="button" aria-label="Search dialog"
+        data-test-explorer-classic-search="dialog" disabled={inArchive}
+        onClick={()=>setShowSearchDialog(true)}>Search...</button>}
       {/* Pinned Computer.toolbar(): a non-classic shell:search location adds
           a disabled Save search entry; bin.js inherits Computer.toolbar().
           React represents that virtual location while results are active. */}

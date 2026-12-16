@@ -87,3 +87,45 @@ test("source Search Dialog Start From navigates within the same Computer session
   await expect(explorer.getByRole("textbox", {name:"Folder address"})).toHaveValue(/Documents$/);
   await expect(explorer.getByText(/\d+ found/, {exact:false})).toBeVisible();
 });
+
+/** Frozen Computer address search slot and classicSearchItem dispatch. */
+for(const [theme,style,label,visibleLabel] of [
+  ["win31","dialog","Search dialog","Search..."],
+  ["win95","find","Advanced Find","Find"],["win98","find","Advanced Find","Find"],
+  ...(["win2k","winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ","winLS","winLP","winW"] as const)
+    .map(theme=>[theme,"companion","Search Companion","Search"] as const)
+] as const){
+  test(theme+" classic search omits address slot and uses original toolbar entry",async({page})=>{
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const computer=page.locator('[data-test-window="computer"]');
+    const address=computer.locator(".explorer-address");
+    const command=computer.locator(".explorer-command");
+    await expect(address.getByRole("searchbox",{name:"Search files"})).toHaveCount(0);
+    await expect(address.getByRole("button",{name:"Find files"})).toHaveCount(0);
+    await expect(computer.locator(".explorer-search-controls")).toHaveCount(0);
+    const trigger=command.getByRole("button",{name:label,exact:true});
+    await expect(trigger).toHaveAttribute("data-test-explorer-classic-search",style);
+    await expect(trigger).toHaveText(visibleLabel);
+    await trigger.click();
+    if(style==="companion"){
+      await expect(computer.locator('[data-test-search-companion]')).toBeVisible();
+      await trigger.click();
+      await expect(computer.locator('[data-test-search-companion]')).toHaveCount(0);
+    }else if(style==="dialog"){
+      const dialog=computer.locator('[data-test-search-dialog]');
+      await expect(dialog).toBeVisible();
+      await dialog.getByRole("button",{name:"Cancel"}).click();
+    }else{
+      const find=page.locator('[data-test-window="find"]');
+      await expect(find).toBeVisible();
+      await find.getByRole("button",{name:/^Close /}).click();
+    }
+    await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+    const bin=page.locator('[data-test-window="bin"]');
+    await expect(bin).toBeVisible();
+    await expect(bin.locator(".explorer-address").getByRole("searchbox",{name:"Search files"})).toHaveCount(0);
+    await expect(bin.locator(".explorer-search-controls")).toHaveCount(0);
+  });
+}
