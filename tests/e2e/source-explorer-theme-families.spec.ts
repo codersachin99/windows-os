@@ -61,3 +61,36 @@ for(const variant of families){
     }
   });
 }
+
+
+/** Frozen computer.js 535–588 renders the same eight-mode toolbar View
+ * popup in every theme. The Win7 family must not fall back to a select. */
+for(const variant of families.filter(v=>v.theme.startsWith("aero-")||v.theme.startsWith("basic-"))){
+  test(`source ${variant.theme} Computer and Bin use the View toolbar popup`,async({page})=>{
+    await page.goto("/?theme="+variant.theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    for(const app of ["computer","bin"] as const){
+      await page.locator(`[data-test-desktop-icon="${app}"]`).dblclick();
+      const win=page.locator(`[data-test-window="${app}"]`);
+      const view=win.getByRole("button",{name:"View",exact:true});
+      await expect(win.getByRole("combobox",{name:"Explorer view"})).toHaveCount(0);
+      await view.click();
+      const popup=win.getByRole("menu",{name:"View options"});
+      await expect(popup).toBeVisible();
+      await expect(popup).toHaveCSS("background-color",variant.surface);
+      await expect(popup).toHaveCSS("border-top-color",variant.border);
+      await expect(popup.getByRole("menuitemradio")).toHaveCount(8);
+      const slider=popup.getByRole("slider",{name:"View size"});
+      await expect(slider).toHaveAttribute("min","0");
+      await expect(slider).toHaveAttribute("max","7");
+      await popup.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+      await expect(win.locator(".explorer-list").first()).toHaveClass(/has-details/);
+      await expect(popup).toHaveCount(0);
+      await view.click();
+      await expect(popup.getByRole("menuitemradio",{name:"Details",exact:true})).toHaveAttribute("aria-checked","true");
+      await page.keyboard.press("Escape");
+      await expect(popup).toHaveCount(0);
+      await expect(view).toBeFocused();
+    }
+  });
+}
