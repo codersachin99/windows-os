@@ -1,3 +1,28 @@
+## 16 December 2026 — XP family toolbar View and Organize palettes
+
+63dcb81 enables the original icon-only View popup for all seven XP
+themes (winxp, winxpE/G/N/R/S/Z) in Computer and hoisted Bin.
+Frozen computer.js 535–588 renders the same eight choices and
+0–7 slider; theme-winxp-scss.js 1101–1145 defines menu border,
+LTR/RTL shadow and accent hover/disabled paint. 234790c applies
+white XP menu surfaces, #aca899 border and disabled text, square
+corners and live source accent to View and Organize. Shared
+native slider and Win7 artwork are still adaptations; frozen
+XP slider SVG/track rules 1528–1587 require a separate geometry
+port. 666af68 and 11e0429 update obsolete XP select assertions
+to source popup behavior; 23035b7 adds seven mounted Computer/Bin
+XP scenarios with mode, slider, hover, focus and Organize checks.
+No filesystem or search behavior was changed. CI 49757518511 at
+4c3ab57 is still running its full desktop/mobile browser step;
+do not overlap. After completion inspect failures or request one
+exact-head [run-ci] [explorer-check] for Aero/Basic/XP work.
+Next extend remaining historical and modern/custom View dispatch,
+then remove redundant toolbar commands only after preserving real
+operations. All new View cases unverified; paired visual parity
+pending. Main, frozen source and releases unchanged.
+
+---
+
 ## 16 December 2026 — Win7 family toolbar View rollout
 
 Frozen computer.js 535–588 and 2305–2430 render Organize,
