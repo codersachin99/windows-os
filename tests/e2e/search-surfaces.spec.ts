@@ -127,5 +127,54 @@ for(const [theme,style,label,visibleLabel] of [
     await expect(bin).toBeVisible();
     await expect(bin.locator(".explorer-address").getByRole("searchbox",{name:"Search files"})).toHaveCount(0);
     await expect(bin.locator(".explorer-search-controls")).toHaveCount(0);
+    if(style==="companion"||style==="dialog"){
+      const binTrigger=bin.locator(".explorer-command").getByRole("button",{name:label,exact:true});
+      await binTrigger.click();
+      const scope=bin.getByRole("combobox",{name:style==="companion"?"Look in":"Start from"});
+      await expect(scope).toBeDisabled();
+      await expect(scope.locator("option")).toHaveCount(1);
+      await expect(scope.locator("option")).toHaveText("Recycle Bin");
+      if(style==="companion")await binTrigger.click();
+      else await bin.locator("[data-test-search-dialog]").getByRole("button",{name:"Cancel"}).click();
+    }
+  });
+}
+
+for(const theme of ["win31","winxp"] as const){
+  test(theme+" classic Bin search stays in trash, refreshes after restore and excludes live matches",async({page})=>{
+    await page.setViewportSize({width:1280,height:900});
+    const computer=await desktop(page,theme);
+    const nav=computer.locator(".explorer-navigation");
+    await nav.getByRole("button",{name:"Documents",exact:true}).click();
+    await newFolder(computer,"ClassicBinProbe");
+    const item=computer.locator('[data-test-explorer-item="ClassicBinProbe"]');
+    await item.click();
+    await computer.getByRole("button",{name:"Delete",exact:true}).click();
+    await computer.getByRole("alertdialog",{name:"Confirm file operation"}).getByRole("button",{name:"Yes"}).click();
+    await expect(item).toHaveCount(0);
+    await nav.getByRole("button",{name:"Desktop",exact:true}).click();
+    await newFolder(computer,"ClassicBinProbe");
+    await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+    const bin=page.locator('[data-test-window="bin"]');
+    const trigger=bin.getByRole("button",{name:theme==="winxp"?"Search Companion":"Search dialog",exact:true});
+    await trigger.click();
+    const surface=bin.locator(theme==="winxp"?"[data-test-search-companion]":"[data-test-search-dialog]");
+    const scope=surface.getByRole("combobox",{name:theme==="winxp"?"Look in":"Start from"});
+    await expect(scope).toBeDisabled();
+    await expect(scope.locator("option")).toHaveText("Recycle Bin");
+    await surface.getByRole("textbox",{name:theme==="winxp"?"All or part of the file name":"Search for"}).fill("ClassicBinProbe");
+    await surface.getByRole("button",{name:theme==="winxp"?"Search":"OK",exact:true}).click();
+    await expect(bin.getByText("1 found",{exact:true})).toBeVisible();
+    await expect(bin.getByRole("navigation",{name:"Folder path"}).getByText("Search Results",{exact:true})).toBeVisible();
+    if(theme==="winxp")await trigger.click();
+    const trashed=bin.locator('[data-test-explorer-item="ClassicBinProbe"]');
+    await expect(trashed).toBeVisible();
+    await trashed.click();
+    await bin.getByRole("button",{name:"Restore",exact:true}).click();
+    await expect(bin.getByText("0 found",{exact:true})).toBeVisible();
+    await expect(trashed).toHaveCount(0);
+    await bin.getByRole("button",{name:"Clear results",exact:true}).click();
+    await expect(bin.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"Recycle Bin",exact:true})).toBeVisible();
+    await expect(item).toBeVisible();
   });
 }

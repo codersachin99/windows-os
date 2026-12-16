@@ -295,6 +295,7 @@ export function ExplorerApp({
   const [foldersScanned, setFoldersScanned] = useState(0);
   const [searchFraction, setSearchFraction] = useState(0);
   const searchActive = useRef(false);
+  const submittedClassicQuery=useRef<SourceFindQuery|undefined>(undefined);
   const rerunActiveSearch = useRef<() => void>(() => {});
   const currentSearch = useRef<AbortController | null>(null);
   const fileInput = useRef<HTMLInputElement | null>(null);
@@ -322,6 +323,7 @@ export function ExplorerApp({
     setFoldersScanned(0);
     setSearchFraction(0);
     searchActive.current = false;
+    submittedClassicQuery.current=undefined;
   }, [state.path, inGames, state.search,state.virtualSearchScope,state.virtualSearchOptions?.namePattern,state.virtualSearchOptions?.subfolders, subfolders, namePattern]);
   useEffect(() => {
     // StrictMode runs a setup/cleanup/setup cycle in development; reconnect
@@ -684,6 +686,12 @@ export function ExplorerApp({
   };
   const runSearch = (query?: SourceFindQuery) => {
     if(inArchive||inGames)return;
+    // A classic query in the hoisted Bin must never traverse mounted disks
+    // or navigate the parent Computer. Check at the scan boundary too.
+    if(isBin&&query&&query.scope!==recycleBinPath){
+      setMessage("Search scope is outside the Recycle Bin.");return;
+    }
+    submittedClassicQuery.current=query;
     searchActive.current = true;
     currentSearch.current?.abort();
     const controller = new AbortController();
@@ -752,7 +760,7 @@ export function ExplorerApp({
       }
     });
   };
-  rerunActiveSearch.current = () => runSearch();
+  rerunActiveSearch.current = () => runSearch(submittedClassicQuery.current);
   const searchAgain=(scope:string|null)=>{
     if(!inArchive&&virtualSearchHistory)session.searchVirtual(state.search,scope,true);
   };
@@ -783,6 +791,10 @@ export function ExplorerApp({
   const searchInComputer = (query: SourceFindQuery) => {
     setShowSearchDialog(false);
     if(inArchive)return;
+    if(isBin){
+      if(query.scope!==recycleBinPath){setMessage("Search scope is outside the Recycle Bin.");return;}
+      runSearch(query);return;
+    }
     if (query.scope && query.scope !== state.path) {
       // Preserve source searchFromDialog/openPath parent navigation rather
       // than opening a second shell window as standalone Find does.
@@ -1434,6 +1446,10 @@ export function ExplorerApp({
         }}>Clear search</button>}
       {found !== null && !instantSearch && <button type="button" onClick={() => {
         searchActive.current = false;
+        submittedClassicQuery.current=undefined;
+        const previous=currentSearch.current;
+        currentSearch.current=null;
+        previous?.abort();
         setFound(null); setFoundHighlights({});
       }}>Clear results</button>}
       {found !== null && <span role="status">{found.length} found{searchTruncated ? " (first 500)" : ""}</span>}
@@ -1451,13 +1467,13 @@ export function ExplorerApp({
       <SourceOrganizeMenu items={organizeItems} onCommand={organizeCommand}
         artwork={theme==="winvista"?sourceOrganizeArtwork:undefined} />
       {/* Frozen Computer.toolbar() 2370 / classicSearchItem 2390. */}
-      {!isBin&&classicSearchStyle==="companion"&&<button type="button" aria-label="Search Companion"
+      {classicSearchStyle==="companion"&&<button type="button" aria-label="Search Companion"
         data-test-explorer-classic-search="companion" disabled={inArchive}
         aria-pressed={showCompanion} onClick={()=>setShowCompanion(value=>!value)}>Search</button>}
       {!isBin&&classicSearchStyle==="find"&&onOpenFind&&<button type="button" aria-label="Advanced Find"
         data-test-explorer-classic-search="find" disabled={inArchive}
         onClick={()=>onOpenFind(state.path)}>Find</button>}
-      {!isBin&&classicSearchStyle==="dialog"&&<button type="button" aria-label="Search dialog"
+      {classicSearchStyle==="dialog"&&<button type="button" aria-label="Search dialog"
         data-test-explorer-classic-search="dialog" disabled={inArchive}
         onClick={()=>setShowSearchDialog(true)}>Search...</button>}
       {/* Pinned Computer.toolbar(): a non-classic shell:search location adds
@@ -1512,8 +1528,8 @@ export function ExplorerApp({
           </label>}
     </div>
     <div className="explorer-workspace">
-      {!inArchive && !isBin && showCompanion ? <SearchCompanion key={state.path}
-        initialScope={state.path} initialNamePattern={namePattern}
+      {!inArchive && showCompanion ? <SearchCompanion key={state.path}
+        initialScope={state.path} initialNamePattern={namePattern} lockedScope={recycleBinPath}
         onSearch={searchInComputer} onClose={() => setShowCompanion(false)} /> :
       <SourceScrollbarHost enabled={theme==="winvista"&&wideNavigation} pane={navigationRef} controlsId={navigationId}>
       <aside id={navigationId} ref={navigationRef} className="explorer-navigation">
@@ -1870,7 +1886,7 @@ export function ExplorerApp({
           </div>}
       </>}
     </div>}
-    {!inArchive && showSearchDialog && !isBin && <SearchDialog initialScope={state.path}
+    {!inArchive && showSearchDialog && <SearchDialog initialScope={state.path} lockedScope={recycleBinPath}
       onSearch={searchInComputer} onClose={() => setShowSearchDialog(false)} />}
     {!inArchive && confirm && <SourceMessageDialog
       label={theme==="winvista"&&confirm.operation==="permanent"?"Confirm Delete":"Confirm file operation"}

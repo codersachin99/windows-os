@@ -7,6 +7,8 @@ import "./SearchDialog.css";
 interface SearchDialogProps {
   initialScope: string;
   initialNamePattern?: string;
+  /** Hoisted Bin search cannot select or submit another location. */
+  lockedScope?: string;
   onSearch(query: SourceFindQuery): void;
   onClose(): void;
 }
@@ -17,19 +19,19 @@ interface SearchDialogProps {
  * OK and Cancel. This is NOT the separate 480px Find program.
  */
 export function SearchDialog({
-  initialScope, initialNamePattern = "*.*", onSearch, onClose
+  initialScope, initialNamePattern = "*.*", lockedScope, onSearch, onClose
 }: SearchDialogProps) {
   const [namePattern, setNamePattern] = useState(initialNamePattern);
-  const [scope, setScope] = useState(initialScope);
+  const [scope, setScope] = useState(lockedScope??initialScope);
   const [subfolders, setSubfolders] = useState(true);
   const [volume, setVolume] = useState(() => sourceFilesystemRuntime.snapshot());
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => sourceFilesystemRuntime.subscribe(setVolume), []);
   useEffect(() => { inputRef.current?.focus(); }, []);
-  const options = sourceSearchLocations(volume, scope);
+  const options = lockedScope?[{value:lockedScope,label:"Recycle Bin"}]:sourceSearchLocations(volume, scope);
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    onSearch({ ...createSourceFindQuery(scope || volume?.pathConfig.root || SOURCE_COMPUTER_ROOT),
+    onSearch({ ...createSourceFindQuery(lockedScope || scope || volume?.pathConfig.root || SOURCE_COMPUTER_ROOT),
       namePattern, subfolders });
   };
   const keys = (event: KeyboardEvent) => {
@@ -47,7 +49,7 @@ export function SearchDialog({
             data-test-search-name-pattern="" aria-label="Search for"
             value={namePattern} onChange={event => setNamePattern(event.target.value)} /></label>
           <label><span>Start from:</span><select aria-label="Start from"
-            value={scope} onChange={event => setScope(event.target.value)}>
+            value={lockedScope??scope} disabled={Boolean(lockedScope)} onChange={event => setScope(event.target.value)}>
             {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
           </select></label>
           <label className="windows-search-dialog__subfolders"><input type="checkbox"

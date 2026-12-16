@@ -9,6 +9,8 @@ import "./SearchCompanion.css";
 interface SearchCompanionProps {
   initialScope: string;
   initialNamePattern?: string;
+  /** Hoisted Bin search cannot select or submit another location. */
+  lockedScope?: string;
   onSearch(query: SourceFindQuery): void;
   onClose(): void;
 }
@@ -32,17 +34,17 @@ const kindOptions: {value:SourceFindQuery["kind"];label:string}[] = [
 
 /** Source search-companion.js 7a5f: an in-Computer pane, not a new window. */
 export function SearchCompanion({
-  initialScope, initialNamePattern = "", onSearch, onClose
+  initialScope, initialNamePattern = "", lockedScope, onSearch, onClose
 }: SearchCompanionProps) {
   const [form, setForm] = useState<CompanionForm>(() =>
-    companionDefaults(initialScope,initialNamePattern));
+    companionDefaults(lockedScope??initialScope,initialNamePattern));
   const [volume, setVolume] = useState(() => sourceFilesystemRuntime.snapshot());
   useEffect(() => sourceFilesystemRuntime.subscribe(setVolume), []);
   const set = <K extends keyof CompanionForm>(key:K,value:CompanionForm[K]) =>
     setForm(current=>({...current,[key]:value}));
   const submit = (event:FormEvent) => {
     event.preventDefault();
-    onSearch(companionQuery(form,volume?.pathConfig.root || SOURCE_COMPUTER_ROOT));
+    onSearch(companionQuery(lockedScope?{...form,scope:lockedScope}:form,volume?.pathConfig.root || SOURCE_COMPUTER_ROOT));
   };
   const positive = (text:string,fallback:number) => {
     const number = Number(text);
@@ -55,8 +57,8 @@ export function SearchCompanion({
         value={form.namePattern} onChange={e=>set("namePattern",e.target.value)}/>
     </label>
     <label>Look in:
-      <select aria-label="Look in" value={form.scope} onChange={e=>set("scope",e.target.value)}>
-        {sourceSearchLocations(volume,form.scope).map(item=>
+      <select aria-label="Look in" value={lockedScope??form.scope} disabled={Boolean(lockedScope)} onChange={e=>set("scope",e.target.value)}>
+        {(lockedScope?[{value:lockedScope,label:"Recycle Bin"}]:sourceSearchLocations(volume,form.scope)).map(item=>
           <option key={item.value} value={item.value}>{item.label}</option>)}
       </select>
     </label>
