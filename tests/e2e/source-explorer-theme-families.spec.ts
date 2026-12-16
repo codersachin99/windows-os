@@ -94,3 +94,42 @@ for(const variant of families.filter(v=>v.theme.startsWith("aero-")||v.theme.sta
     }
   });
 }
+
+for(const theme of ["winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ"] as const){
+  test(`source ${theme} Computer and Bin use XP View and Organize palettes`,async({page})=>{
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    for(const app of ["computer","bin"] as const){
+      await page.locator(`[data-test-desktop-icon="${app}"]`).dblclick();
+      const win=page.locator(`[data-test-window="${app}"]`);
+      await expect(win.getByRole("combobox",{name:"Explorer view"})).toHaveCount(0);
+      const view=win.getByRole("button",{name:"View",exact:true});
+      await view.click();
+      const popup=win.getByRole("menu",{name:"View options"});
+      await expect(popup).toHaveCSS("background-color","rgb(255, 255, 255)");
+      await expect(popup).toHaveCSS("border-top-color","rgb(172, 168, 153)");
+      await expect(popup.getByRole("menuitemradio")).toHaveCount(8);
+      const slider=popup.getByRole("slider",{name:"View size"});
+      await expect(slider).toHaveAttribute("min","0");
+      await expect(slider).toHaveAttribute("max","7");
+      const details=popup.getByRole("menuitemradio",{name:"Details",exact:true});
+      await details.hover();
+      await expect(details).toHaveCSS("color","rgb(255, 255, 255)");
+      await details.click();
+      await expect(win.locator(".explorer-list").first()).toHaveClass(/has-details/);
+      await view.click();
+      await expect(details).toHaveAttribute("aria-checked","true");
+      await page.keyboard.press("Escape");
+      await expect(popup).toHaveCount(0);
+      await expect(view).toBeFocused();
+      const organize=win.getByRole("button",{name:"Organize",exact:true});
+      await organize.click();
+      const menu=win.getByRole("menu",{name:"Organize"});
+      await expect(menu).toHaveCSS("background-color","rgb(255, 255, 255)");
+      await expect(menu).toHaveCSS("border-top-color","rgb(172, 168, 153)");
+      await page.keyboard.press("Escape");
+      await expect(menu).toHaveCount(0);
+      await win.locator('[data-source-window-control="close"]').click();
+    }
+  });
+}
