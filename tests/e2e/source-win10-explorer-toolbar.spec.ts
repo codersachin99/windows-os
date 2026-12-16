@@ -86,12 +86,13 @@ test("Win10 Bin inherits identical Computer toolbar, real view actions and safe 
   await expect(bin.getByRole("button",{name:"Restore",exact:true})).toBeDisabled();
 });
 
-test("non-Win10 Computer themes keep their current source-specific View behavior",async({page})=>{
+test("XP Computer uses its own source-specific View behavior",async({page})=>{
   await page.goto("/?theme=winxp");
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const win=page.locator('[data-test-window="computer"]');
   await expect(win.locator(".explorer-stage")).not.toHaveClass(/is-source-win10/);
-  await expect(win.getByRole("combobox",{name:"Explorer view"})).toBeVisible();
-  await expect(win.getByRole("button",{name:"View",exact:true})).toHaveCount(0);
+  await expect(win.getByRole("combobox",{name:"Explorer view"})).toHaveCount(0);
+  await win.getByRole("button",{name:"View",exact:true}).click();
+  await expect(win.getByRole("menu",{name:"View options"})).toHaveCSS("background-color","rgb(255, 255, 255)");
 });
