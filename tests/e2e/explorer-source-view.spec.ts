@@ -59,14 +59,15 @@ test("Win7 Bin inherits View popup and retains safe Recycle Bin actions", async 
   await expect(popup).toHaveCount(0);
 });
 
-test("other migrated themes retain prior functional select during separate source work", async ({page}) => {
+test("XP Computer uses the source View popup and retains view selection", async ({page}) => {
   await page.goto("/?theme=winxp");
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const computer=page.locator('[data-test-window="computer"]');
-  const select=computer.getByRole("combobox",{name:"Explorer view"});
-  await expect(select).toBeVisible();
-  await expect(computer.getByRole("button",{name:"View",exact:true})).toHaveCount(0);
-  await select.selectOption("tiles");
+  await expect(computer.getByRole("combobox",{name:"Explorer view"})).toHaveCount(0);
+  await computer.getByRole("button",{name:"View",exact:true}).click();
+  const popup=computer.getByRole("menu",{name:"View options"});
+  await expect(popup.getByRole("menuitemradio")).toHaveText(modes);
+  await popup.getByRole("menuitemradio",{name:"Tiles",exact:true}).click();
   await expect.poll(()=>computer.locator(".explorer-list").evaluateAll(lists=>lists.length>0&&lists.every(list=>list.classList.contains("has-tiles")))).toBe(true);
 });
