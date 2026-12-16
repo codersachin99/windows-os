@@ -1,3 +1,28 @@
+## 16 December 2026 — Win7 family toolbar View rollout
+
+Frozen computer.js 535–588 and 2305–2430 render Organize,
+conditional classic Search/Save search/New folder and a right-side
+icon-only View menu with eight modes and 0–7 slider for all themes.
+3c228e8 extends the existing source View component to the Win7
+family, including Aero 1–4 and Basic 1–4 (and base capability).
+810b9a8 maps the View popup to the already audited Win7 menu
+surface and live Win7-classic palette, including RTL shadow.
+929593e adds eight theme browser cases covering both Computer
+and Bin, no select fallback, palette, mode changes, slider range
+and Escape/focus restoration. Tests included in existing focused
+Explorer suite. Shared Win7 icons/slider geometry are retained;
+per-theme icon lookup, exact slider paint, remaining toolbar
+buttons, other themes and paired screenshots remain pending.
+CI 49757518511 at 4c3ab57 was still running the full browser
+suite (job 153283922901); previous request used the wrong
+focused marker [explorer-ci]. Actual workflow marker is
+[explorer-check] with [run-ci]. Do not overlap; inspect that
+run first, then request one focused exact-head check for the new
+View work. No new CI requested for these implementation commits.
+Main, frozen source and releases unchanged.
+
+---
+
 ## 16 December 2026 — Classic virtual history focused verification request
 
 Win95/98 focused CI 49748561802 at fd92803 is now SUCCESS
