@@ -32,6 +32,7 @@ import { sourceExplorerAddressBreadcrumbs, sourceExplorerSearchPlaceholder } fro
 import { sourceOrganizeItems, type SourceOrganizeCommand } from "./sourceOrganizeMenu";
 import { SourceOrganizeMenu } from "./SourceOrganizeMenu";
 import { SourceViewMenu } from "./SourceViewMenu";
+import { SourceGamesToolbar } from "./SourceGamesToolbar";
 import {SOURCE_VIEW_MODES} from "./sourceViewModes";
 import {sourceDesktopMenuPosition} from "@windows-os/ui/menu-position";
 import {sourceMenuArrowFocus} from "@windows-os/ui/menu-keyboard";
@@ -1338,6 +1339,7 @@ export function ExplorerApp({
   );
   if(inGames)return <div className="windows-explorer explorer-stage is-virtual-games" data-test-explorer="" data-source-virtual-location="shell:games">
     <GamesApp theme={theme} isPlayable={isSourceGamePlayable}
+      toolbar={<SourceGamesToolbar theme={theme} viewMode={state.viewMode}/>}
       onLaunchGame={id=>{if(!onLaunchSourceProgram?.(id))setMessage("Games application is unavailable.");}}
       history={{canGoBack:state.canGoBack,canGoForward:state.canGoForward,
         onBack:()=>void execute(()=>session.back()),onForward:()=>void execute(()=>session.forward())}}/>
