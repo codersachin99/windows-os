@@ -1263,7 +1263,7 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
     const slider=options.getByRole("slider");
     await expect(slider).toHaveAttribute("max","7");
     await expect(slider).toHaveCSS("width","192px");
-    await expect(slider).toHaveCSS("height","22px");
+    await expect(slider).toHaveCSS("height","24px"); // shared source 4px track + 20px padding
     await expect(options.getByRole("menuitemradio").first()).toHaveCSS("height","26px");
     // The original rotated horizontal range increases from top to bottom.
     const assertSliderHit=async()=>{
