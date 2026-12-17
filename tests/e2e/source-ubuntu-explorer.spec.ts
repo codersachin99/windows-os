@@ -17,10 +17,12 @@ test("Ubuntu Computer and Bin use source dark surfaces and label selection",asyn
     name:"Ubuntu Selection.txt",mimeType:"text/plain",buffer:Buffer.from("Guest file")
   });
   const item=win.locator('[data-test-explorer-item="Ubuntu Selection.txt"]');
-  const view=win.getByRole("combobox",{name:"Explorer view"});
+  const view=win.getByRole("button",{name:"View",exact:true});
   for(const mode of ["details","tiles","content"]){
-    await view.selectOption(mode);
-    await expect(view).toHaveValue(mode);
+    const label=mode[0].toUpperCase()+mode.slice(1);
+    await view.click();
+    await win.getByRole("menu",{name:"View options"}).getByRole("menuitemradio",{name:label,exact:true}).click();
+    await expect(view).toHaveAttribute("title","View: "+label);
     await item.click();
     // A changed view creates new source item instances, never a second tap
     // on the previous view. Keep the actual fast sequence in this test.
