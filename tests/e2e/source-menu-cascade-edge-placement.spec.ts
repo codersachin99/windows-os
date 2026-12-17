@@ -132,6 +132,12 @@ test("mobile Computer and Bin stacked View/New remain reachable across parent ro
     await page.locator('[data-test-desktop-icon="'+app+'"]').dblclick();
     const win=page.locator('[data-test-window="'+app+'"]');
     await expect(win).toBeVisible();
+    // The virtual Computer overview contains mounted disk cards and cannot
+    // offer New. Exercise the same narrow cascade in a real empty folder.
+    if(app==="computer"){
+      await win.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+      await expect(win.getByRole("textbox",{name:"Folder address"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents");
+    }
     const content=win.locator(".explorer-content");
     const area=await content.boundingBox();
     expect(area).not.toBeNull();
