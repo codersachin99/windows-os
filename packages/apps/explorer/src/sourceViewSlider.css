@@ -3,20 +3,20 @@
  * these source families. Keep existing menu footprint and row layout. */
 .windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap{--slider-height:3px;--slider-thumb-width:11px;--slider-thumb-height:19px;position:relative}
 .windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap{--slider-height:4px;--slider-thumb-width:11px;--slider-thumb-height:19px;position:relative}
-.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap{--slider-height:2px;--slider-thumb-width:11px;--slider-thumb-height:21px;position:relative}
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap{--slider-height:4px;--slider-thumb-width:11px;--slider-thumb-height:21px;position:relative}
 .windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range],
 .windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range],
 .windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]{
   appearance:none;-webkit-appearance:none;box-sizing:border-box;
   position:absolute;left:50%;top:50%;width:192px;min-width:192px;
-  height:calc(20px + var(--slider-height));padding:10px 1px;margin:0;
+  height:calc(20px + var(--slider-height));padding:10px 1px;margin:0;border:0;
   writing-mode:horizontal-tb;direction:inherit;background:transparent;
   transform:translate(-50%,-50%) rotate(90deg) scaleY(-1);
   transform-origin:center;
 }
-.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]):dir(rtl) .explorer-view__slider-wrap input[type=range],
-.windows-desktop[data-theme="winvista"]:dir(rtl) .explorer-view__slider-wrap input[type=range],
-.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]):dir(rtl) .explorer-view__slider-wrap input[type=range]{
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]:dir(rtl),
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]:dir(rtl),
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]:dir(rtl){
   transform:translate(-50%,-50%) rotate(-90deg) scaleY(-1);
 }
 .windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb,
@@ -85,11 +85,11 @@
   background-color:#f0f0f0
 }
 
-.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]):dir(ltr) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]:dir(ltr)::-webkit-slider-runnable-track {
   box-shadow:inset 1px 1px 1px #999,inset -1px 0 #999,0 1px #fff
 }
 
-.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]):dir(rtl) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]:dir(rtl)::-webkit-slider-runnable-track {
   box-shadow:inset -1px 1px 1px #999,inset 1px 0 #999,0 1px #fff
 }
 
@@ -97,11 +97,11 @@
   background-color:#f0f0f0
 }
 
-.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]):dir(ltr) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]:dir(ltr)::-moz-range-track {
   box-shadow:inset 1px 1px 1px #999,inset -1px 0 #999,0 1px #fff
 }
 
-.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]):dir(rtl) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]:dir(rtl)::-moz-range-track {
   box-shadow:inset -1px 1px 1px #999,inset 1px 0 #999,0 1px #fff
 }
 
@@ -154,11 +154,11 @@
   background-color:#f0f0f0
 }
 
-.windows-desktop[data-theme="winvista"]:dir(ltr) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]:dir(ltr)::-webkit-slider-runnable-track {
   box-shadow:inset 1px 1px 1px #999,inset -1px 0 #999,0 1px #fff
 }
 
-.windows-desktop[data-theme="winvista"]:dir(rtl) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]:dir(rtl)::-webkit-slider-runnable-track {
   box-shadow:inset -1px 1px 1px #999,inset 1px 0 #999,0 1px #fff
 }
 
@@ -166,11 +166,11 @@
   background-color:#f0f0f0
 }
 
-.windows-desktop[data-theme="winvista"]:dir(ltr) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]:dir(ltr)::-moz-range-track {
   box-shadow:inset 1px 1px 1px #999,inset -1px 0 #999,0 1px #fff
 }
 
-.windows-desktop[data-theme="winvista"]:dir(rtl) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]:dir(rtl)::-moz-range-track {
   box-shadow:inset -1px 1px 1px #999,inset 1px 0 #999,0 1px #fff
 }
 
@@ -220,11 +220,11 @@
   border-radius:2px
 }
 
-.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]):dir(ltr) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]:dir(ltr)::-webkit-slider-runnable-track {
   box-shadow:inset 1px 1px #9d9c99,inset -1px -1px #fff
 }
 
-.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]):dir(rtl) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]:dir(rtl)::-webkit-slider-runnable-track {
   box-shadow:inset -1px 1px #9d9c99,inset 1px -1px #fff
 }
 
@@ -233,11 +233,11 @@
   border-radius:2px
 }
 
-.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]):dir(ltr) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]:dir(ltr)::-moz-range-track {
   box-shadow:inset 1px 1px #9d9c99,inset -1px -1px #fff
 }
 
-.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]):dir(rtl) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]:dir(rtl)::-moz-range-track {
   box-shadow:inset -1px 1px #9d9c99,inset 1px -1px #fff
 }
 
