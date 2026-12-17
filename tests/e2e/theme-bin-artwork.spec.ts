@@ -453,7 +453,7 @@ test("Vista uses all source shell overrides without changing shared Computer art
   await page.goto("/?theme=winvista");
   await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
   await expect(page.locator('[data-test-main-screen]')).toHaveAttribute("data-theme","winvista");
-  await expect(page.locator('[data-test-start-button] img')).toHaveAttribute("src","/assets/images/start-button-winvista.f48c809a.webp");
+  await expect(page.locator('[data-test-start-button] [data-test-source-start-sprite]')).toHaveCSS("background-image",/start-button-winvista\.f48c809a\.webp/);
   await expect(page.locator('[data-test-desktop-icon="computer"] .desktop__icon-icon')).toHaveAttribute("src","/assets/images/computer.f1f7f519.webp");
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer=page.locator('[data-test-window="computer"]').first();
@@ -1037,7 +1037,8 @@ test("macOS Computer and Bin original active chrome and file selection",async({p
   await expect(win.getByRole("textbox",{name:"Folder address"})).toHaveValue(SOURCE_DESKTOP);
   await expect(back).toBeEnabled();
   await back.click();
-  await expect(win.getByRole("textbox",{name:"Folder address"})).toHaveValue("Computer");
+  await expect(win.getByRole("navigation",{name:"Folder path"}).getByRole("button",{name:"Computer",exact:true})).toHaveAttribute("aria-current","location");
+  await expect(win.getByRole("textbox",{name:"Folder address"})).toHaveValue("/EXTERNAL/computer");
   await desktop.click();
   await win.locator('input[type="file"][aria-label="Upload files"]').setInputFiles({
     name:"Mac Explorer Selection.txt",mimeType:"text/plain",buffer:Buffer.from("Guest file")
