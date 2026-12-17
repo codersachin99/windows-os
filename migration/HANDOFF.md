@@ -1,3 +1,31 @@
+## 17 December 2026 — Win11 View rollout and Vista RTL follow-up
+
+Focused CI 49987891648 at 2a28a7f finished FAILURE: 949
+browser cases passed, 4 failed, 7 skipped (19.4m). TypeScript,
+unit, inventory, original artwork, Contacts and build passed.
+Aero Noir repair, historical Win31/95/98/2k and Longhorn/Whistler
+View cases and narrow stacked cascade cases were not among
+failures. Only Vista RTL cases failed: three asserted physical
+right rather than logical start with RTL direction; one mobile
+Computer case failed to open a background context in the
+populated overview. 6e2a887 asserts RTL direction and appropriate
+logical alignment and opens empty mounted Documents for Vista
+Computer; all gutter/child/focus assertions retained.
+63d9542 enables View popup for win11 and win11dark, including
+hoisted Bin. Frozen theme-win11-scss.js 1026–1049 and 2226–2279
+defines distinct light/dark bright surface, bright border,
+item shadow and hover. b8f383d applies these source values,
+6px popup radius/padding and 3px rows. 39dfc01 adds two
+Computer/Bin scenarios for palette, selection, slider and focus.
+Icon art, slider and popup geometry remain shared adaptations;
+no paired visual parity claim. Request one focused exact-head
+[run-ci] [explorer-check]. Next inspect results, then migrate
+remaining custom theme View controls; keep full shell regressions
+tracked separately. No test skips or filesystem guard changes.
+Main, frozen source and releases unchanged.
+
+---
+
 ## 17 December 2026 — Focused CI result; Aero Noir and Longhorn/Whistler follow-up
 
 Focused CI 49981718282 at 4c849ef finished FAILURE: 898
