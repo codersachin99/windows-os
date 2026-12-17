@@ -1,3 +1,27 @@
+## 17 December 2026 — RTL and narrow cascade fixture follow-up
+
+Focused run 49981718282 at 4c849ef still in progress (job
+154064111682, Explorer mounted-volume browser step); do not
+overlap or mark green. While pending, audited full-run failures
+for Vista RTL and 320px stacked Computer/Bin context menus.
+Frozen vue-app.css sets --menu-offset:28px and --menu-padding:2px;
+theme-winvista-scss.js 1273–1303 derives 30px gutter and 32px
+label start padding. Current Vista adapter uses 8px end padding.
+2dc6643 corrects outdated 27/34/10 assertions for Vista only;
+Win7 family retains existing compatibility geometry, pending
+source comparison. Full-run mobile stacked test failed opening
+background in populated Computer overview; New cannot exist there.
+5dbf65e explicitly enters writable empty Documents before opening
+the 320px cascade, preserving stacked placement, keyboard and
+hover assertions and Bin coverage. 585092e includes both specs
+in focused Explorer CI for next exact-head check. These are test
+fixture changes, not runtime menu fixes, and remain unverified.
+No new CI requested while previous run is active. Inspect its
+result first, then verify accumulated follow-up; historical View
+rollout remains queued. Main, frozen source and releases unchanged.
+
+---
+
 ## 17 December 2026 — Focused Explorer results and remaining regression repair
 
 Focused CI 49975501289 at cf86564: FAILURE, 862 browser cases
