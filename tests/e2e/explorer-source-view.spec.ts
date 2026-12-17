@@ -73,7 +73,24 @@ test("XP Computer uses the source View popup and retains view selection", async 
 });
 
 
-for(const theme of ["win7","winvista","aero-2","basic-1","winxp","winxpZ","basic-2","basic-3","basic-4","win31","win95","win98","win2k","winLS","winLP","winW"] as const){
+const sliderFamilies=[
+  {themes:["win7","aero-1","aero-2","aero-3","aero-4","basic-1"],track:3,thumb:19},
+  {themes:["winvista"],track:4,thumb:19},
+  {themes:["winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ","basic-2","basic-3","basic-4","win95","win98","win2k"],track:4,thumb:21},
+  {themes:["win31"],track:14,thumb:16},
+  {themes:["winLS","winLP","winW"],track:4,thumb:23},
+  {themes:["base"],track:4,thumb:16},
+  {themes:["win8","win81"],track:6,thumb:19},
+  {themes:["win10"],track:6,thumb:28},
+  {themes:["win11","win11dark"],track:4,thumb:28},
+  {themes:["macos"],track:4,thumb:20},
+  {themes:["chromeos"],track:2,thumb:12},
+  {themes:["ubuntu"],track:4,thumb:15},
+  {themes:["kubuntu","oxygen"],track:6,thumb:15},
+  {themes:["aeroNoir"],track:4,thumb:17},
+  {themes:["onebit"],track:6,thumb:20}
+];
+for(const family of sliderFamilies)for(const theme of family.themes){
   test(`${theme} View slider follows source 192px rotated range in LTR and RTL`,async({page})=>{
     await page.goto("/?theme="+theme);
     await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
@@ -94,10 +111,8 @@ for(const theme of ["win7","winvista","aero-2","basic-1","winxp","winxpZ","basic
       });
       expect(metrics.height).toBeCloseTo(192,0);
       expect(metrics.width).toBeLessThan(28);
-      const aero=["win7","aero-2","basic-1"].includes(theme);
-      const longhorn=["winLS","winLP","winW"].includes(theme);
-      expect(metrics.track).toBe(theme==="win31"?"14px":aero?"3px":"4px");
-      expect(metrics.thumb).toBe(theme==="win31"?"16px":longhorn?"23px":aero||theme==="winvista"?"19px":"21px");
+      expect(metrics.track).toBe(family.track+"px");
+      expect(metrics.thumb).toBe(family.thumb+"px");
       // A rotated horizontal range must still increase from top to bottom.
       const bounds=(await slider.boundingBox())!;
       await page.mouse.click(bounds.x+bounds.width/2,bounds.y+2);
