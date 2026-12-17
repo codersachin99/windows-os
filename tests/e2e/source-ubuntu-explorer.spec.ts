@@ -9,7 +9,7 @@ test("Ubuntu Computer and Bin use source dark surfaces and label selection",asyn
   await expect(win.locator(".explorer-navigation")).toHaveCSS("background-color","rgb(44, 44, 44)");
   await expect(win.locator(".explorer-content")).toHaveCSS("background-color","rgb(44, 44, 44)");
   await expect(win.locator(".explorer-command")).toHaveCSS("background-color","rgb(39, 39, 39)");
-  const desktop=win.getByRole("button",{name:"Desktop",exact:true});
+  const desktop=win.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true});
   await desktop.click();
   await expect(desktop).toHaveAttribute("aria-current","location");
   await expect(desktop).toHaveCSS("background-color","rgb(240, 184, 91)");
