@@ -4991,7 +4991,8 @@ for(const [theme,fill] of [["win31","rgb(0, 0, 0)"],["win95","rgb(0, 0, 123)"],[
     await expect(optical).toBeVisible();
     await group.click();
     await expect(disk).toBeVisible();
-    await win.getByRole("combobox",{name:"Explorer view"}).selectOption("details");
+    await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+    await win.getByRole("menu",{name:"View options"}).getByRole("menuitemradio",{name:"Details",exact:true}).click();
     await expect(win.locator(".explorer-columns")).toContainText("Free space");
     await expect(disk).toContainText("4.0 KB");
     await disk.dblclick();
