@@ -99,3 +99,10 @@
     padding:3px;border:0;border-bottom:1px solid #000;
   }
 }
+
+
+/* Source macOS menu paint is shared in sourceMacOSShell.css. Preserve
+ * the current View row when the pointer leaves it for the slider. */
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-command .explorer-view__choices button.is-selected{
+  background:#0451d0;color:#fff;border-color:transparent;
+}
