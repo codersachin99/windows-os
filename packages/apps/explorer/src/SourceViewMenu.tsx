@@ -29,7 +29,7 @@ export function SourceViewMenu({ value, onChange }: SourceViewMenuProps) {
     const popup=menu.current, anchor=trigger.current;
     if (!open || !popup || !anchor) return;
     const vista=root.current?.closest(".is-source-vista");
-    const custom=root.current?.closest('[data-theme="macos"],[data-theme="chromeos"]');
+    const custom=root.current?.closest('[data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="oxygen"],[data-theme="aeroNoir"],[data-theme="onebit"]');
     if (!vista && !custom) return;
     // Custom menu skins have distinct measured widths/heights, so avoid
     // assuming the default Win7 220×238 footprint or LTR alignment.
