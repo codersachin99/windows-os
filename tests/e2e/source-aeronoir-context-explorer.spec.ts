@@ -62,9 +62,12 @@ test("Aero Noir Explorer uses original list selection across view changes",async
     name:"Aero Noir Selection.txt",mimeType:"text/plain",buffer:Buffer.from("Guest file")
   });
   const item=win.locator('[data-test-explorer-item="Aero Noir Selection.txt"]');
-  const view=win.getByRole("combobox",{name:"Explorer view"});
+  const view=win.getByRole("button",{name:"View",exact:true});
   for(const mode of ["details","tiles","content"]){
-    await view.selectOption(mode);
+    const label=mode[0].toUpperCase()+mode.slice(1);
+    await view.click();
+    await win.getByRole("menu",{name:"View options"}).getByRole("menuitemradio",{name:label,exact:true}).click();
+    await expect(view).toHaveAttribute("title","View: "+label);
     await item.click();
     await expect(item).toHaveClass(/is-selected/);
     await expect(item).toHaveCSS("background-image",/linear-gradient/);
