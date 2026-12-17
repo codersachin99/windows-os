@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useState,type ReactNode} from "react";
 import {legacySourceIconArtwork,sourceExplorerNavigationArtwork} from "@windows-os/assets";
 import {SourceListView} from "@windows-os/ui/listview";
 import {SourceWin7HistoryNav} from "@windows-os/ui/navigation";
@@ -8,6 +8,8 @@ import "./GamesApp.css";
 
 export interface GamesAppProps {
   theme?:ThemeId;
+  /** Computer supplies the source-disabled toolbar in both entry paths. */
+  toolbar?:ReactNode;
   /** Enabled only when a native React game runtime actually exists. */
   isPlayable?(id:string):boolean;
   onLaunchGame?(id:string):void;
@@ -20,7 +22,7 @@ export interface GamesAppProps {
  * an explicitly empty online section. This is the initial *library*
  * slice, not a claim that unported gameplay engines exist.
  */
-export function GamesApp({theme="win7",isPlayable,onLaunchGame,history}:GamesAppProps){
+export function GamesApp({theme="win7",isPlayable,onLaunchGame,history,toolbar}:GamesAppProps){
   const [offlineExpanded,setOfflineExpanded]=useState(true);
   const [onlineExpanded,setOnlineExpanded]=useState(true);
   const offline=sourceOfflineGames(id=>
@@ -41,10 +43,10 @@ export function GamesApp({theme="win7",isPlayable,onLaunchGame,history}:GamesApp
         <span>Games</span>
       </div>
     </header>
-    <div className="windows-games__toolbar">
+    {toolbar??<div className="windows-games__toolbar">
       <button type="button" disabled>Organize</button>
       <button type="button" disabled>Views</button>
-    </div>
+    </div>}
     <div className="windows-games__body computer__pane-games">
       <section className="windows-games__group">
         <h2>
