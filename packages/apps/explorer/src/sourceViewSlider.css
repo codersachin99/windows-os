@@ -591,3 +591,316 @@
 .windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-view__slider-wrap input[type=range]:disabled {
   opacity:.5
 }
+
+/* Frozen custom theme slider rules; only View input receives these adaptations. */
+.windows-desktop:is([data-theme="macos"]) .explorer-view__slider-wrap{--slider-height:4px;--slider-thumb-width:20px;--slider-thumb-height:20px;position:relative}
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap{--slider-height:2px;--slider-thumb-width:12px;--slider-thumb-height:12px;position:relative}
+.windows-desktop:is([data-theme="ubuntu"]) .explorer-view__slider-wrap{--slider-height:4px;--slider-thumb-width:15px;--slider-thumb-height:15px;position:relative}
+.windows-desktop:is([data-theme="kubuntu"]) .explorer-view__slider-wrap{--slider-height:6px;--slider-thumb-width:15px;--slider-thumb-height:15px;position:relative}
+.windows-desktop:is([data-theme="oxygen"]) .explorer-view__slider-wrap{--slider-height:6px;--slider-thumb-width:15px;--slider-thumb-height:15px;position:relative}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap{--slider-height:4px;--slider-thumb-width:17px;--slider-thumb-height:17px;position:relative}
+.windows-desktop:is([data-theme="onebit"]) .explorer-view__slider-wrap{--slider-height:6px;--slider-thumb-width:20px;--slider-thumb-height:20px;position:relative}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="oxygen"],[data-theme="aeroNoir"],[data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]{appearance:none;-webkit-appearance:none;box-sizing:border-box;position:absolute;left:50%;top:50%;width:192px;min-width:192px;height:calc(20px + var(--slider-height));padding:10px 1px;margin:0;border:0;writing-mode:horizontal-tb;direction:inherit;background:transparent;transform:translate(-50%,-50%) rotate(90deg) scaleY(-1);transform-origin:center}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="oxygen"],[data-theme="aeroNoir"],[data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]:dir(rtl){transform:translate(-50%,-50%) rotate(-90deg) scaleY(-1)}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="oxygen"],[data-theme="aeroNoir"],[data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:var(--slider-thumb-width);height:var(--slider-thumb-height);border:0;border-radius:0;background:#fff;box-shadow:0 0 4px #0006;transform:translateY(calc(-50% + var(--slider-height)/2));}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="oxygen"],[data-theme="aeroNoir"],[data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb{appearance:none;-webkit-appearance:none;width:var(--slider-thumb-width);height:var(--slider-thumb-height);border:0;border-radius:0;background:#fff;box-shadow:0 0 4px #0006;}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="oxygen"],[data-theme="aeroNoir"],[data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track{width:100%;height:var(--slider-height);background:#0003;}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="oxygen"],[data-theme="aeroNoir"],[data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track{width:100%;height:var(--slider-height);background:#0003;}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="oxygen"],[data-theme="aeroNoir"],[data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]:focus-visible::-webkit-slider-thumb,.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="oxygen"],[data-theme="aeroNoir"],[data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:hover{box-shadow:0 0 0 3px #0006}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="oxygen"],[data-theme="aeroNoir"],[data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]:focus-visible::-moz-range-thumb,.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="oxygen"],[data-theme="aeroNoir"],[data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:hover{box-shadow:0 0 0 3px #0006}
+.windows-desktop:is([data-theme="macos"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  border-radius:99px;
+  background:#949494;
+  transform:translateY(calc(-50% + var(--slider-height) / 2))
+}
+.windows-desktop:is([data-theme="macos"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:hover {
+  box-shadow:none
+}
+.windows-desktop:is([data-theme="macos"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  border-radius:99px;
+  background:#949494
+}
+.windows-desktop:is([data-theme="macos"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:hover {
+  box-shadow:none
+}
+.windows-desktop:is([data-theme="macos"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  height:var(--slider-height)
+}
+.windows-desktop:is([data-theme="macos"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  border-radius:99px;
+  background:#1a62e6
+}
+.windows-desktop:is([data-theme="macos"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  height:var(--slider-height)
+}
+.windows-desktop:is([data-theme="macos"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  border-radius:99px;
+  background:#1a62e6
+}
+.windows-desktop:is([data-theme="macos"]) .explorer-view__slider-wrap input[type=range]:active::-webkit-slider-thumb {
+  background:#adadad;
+  transform:translateY(calc(-50% + var(--slider-height) / 2))
+}
+.windows-desktop:is([data-theme="macos"]) .explorer-view__slider-wrap input[type=range]:active::-moz-range-thumb {
+  background:#adadad
+}
+.windows-desktop:is([data-theme="macos"]) .explorer-view__slider-wrap input[type=range]:active::-webkit-slider-runnable-track {
+  background:#1d76e5
+}
+.windows-desktop:is([data-theme="macos"]) .explorer-view__slider-wrap input[type=range]:active::-moz-range-track {
+  background:#1d76e5
+}
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  width:12px;
+  height:12px
+}
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  border-radius:99px;
+  background:var(--theme-accent);
+  box-shadow:none;
+  transition:.2s;
+  transform:translateY(calc(-50% + var(--slider-height) / 2))
+}
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:hover {
+  box-shadow:none
+}
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:active,
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:focus {
+  box-shadow:0 0 0 3px rgba(0,0,0,.2)
+}
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  width:12px;
+  height:12px
+}
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  border-radius:99px;
+  background:var(--theme-accent);
+  box-shadow:none;
+  transition:.2s
+}
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:hover {
+  box-shadow:none
+}
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:active,
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:focus {
+  box-shadow:0 0 0 3px rgba(0,0,0,.2)
+}
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  height:var(--slider-height)
+}
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  background:var(--theme-accent)
+}
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  height:var(--slider-height)
+}
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  background:var(--theme-accent)
+}
+.windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]:disabled {
+  opacity:.5
+}
+.windows-desktop:is([data-theme="ubuntu"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  width:15px;
+  height:15px
+}
+.windows-desktop:is([data-theme="ubuntu"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  background:#fff;
+  border-radius:50%;
+  transform:translateY(calc(-50% + var(--slider-height) / 2))
+}
+.windows-desktop:is([data-theme="ubuntu"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:hover,
+.windows-desktop:is([data-theme="ubuntu"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:active {
+  background:#fff
+}
+.windows-desktop:is([data-theme="ubuntu"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  width:15px;
+  height:15px
+}
+.windows-desktop:is([data-theme="ubuntu"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  background:#fff;
+  border-radius:50%
+}
+.windows-desktop:is([data-theme="ubuntu"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:hover,
+.windows-desktop:is([data-theme="ubuntu"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:active {
+  background:#fff
+}
+.windows-desktop:is([data-theme="ubuntu"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  border:1px solid #4d4d4d;
+  border-radius:3px;
+  background:#4d4d4d
+}
+.windows-desktop:is([data-theme="ubuntu"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  border:1px solid #4d4d4d;
+  border-radius:3px;
+  background:#4d4d4d
+}
+.windows-desktop:is([data-theme="kubuntu"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  width:15px;
+  height:15px
+}
+.windows-desktop:is([data-theme="kubuntu"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  background:#333;
+  border:1px solid #555;
+  border-radius:50%;
+  transform:translateY(calc(-50% + var(--slider-height) / 2))
+}
+.windows-desktop:is([data-theme="kubuntu"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:hover,
+.windows-desktop:is([data-theme="kubuntu"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:active {
+  border-color:var(--theme-color)
+}
+.windows-desktop:is([data-theme="kubuntu"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  width:15px;
+  height:15px
+}
+.windows-desktop:is([data-theme="kubuntu"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  background:#333;
+  border:1px solid #555;
+  border-radius:50%
+}
+.windows-desktop:is([data-theme="kubuntu"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:hover,
+.windows-desktop:is([data-theme="kubuntu"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:active {
+  border-color:var(--theme-color)
+}
+.windows-desktop:is([data-theme="kubuntu"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  height:var(--slider-height)
+}
+.windows-desktop:is([data-theme="kubuntu"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  border:1px solid #555;
+  border-radius:5px;
+  background:#333
+}
+.windows-desktop:is([data-theme="kubuntu"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  height:var(--slider-height)
+}
+.windows-desktop:is([data-theme="kubuntu"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  border:1px solid #555;
+  border-radius:5px;
+  background:#333
+}
+.windows-desktop:is([data-theme="oxygen"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  width:15px;
+  height:15px
+}
+.windows-desktop:is([data-theme="oxygen"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  border-radius:50%;
+  transform:translateY(calc(-50% + var(--slider-height) / 2))
+}
+.windows-desktop:is([data-theme="oxygen"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:hover,
+.windows-desktop:is([data-theme="oxygen"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:active {
+  box-shadow:0 0 2px 1px var(--theme-color)
+}
+.windows-desktop:is([data-theme="oxygen"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  width:15px;
+  height:15px
+}
+.windows-desktop:is([data-theme="oxygen"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  border-radius:50%
+}
+.windows-desktop:is([data-theme="oxygen"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:hover,
+.windows-desktop:is([data-theme="oxygen"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:active {
+  box-shadow:0 0 2px 1px var(--theme-color)
+}
+.windows-desktop:is([data-theme="oxygen"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  background:#24282b;
+  border:1px solid rgba(0,0,0,0);
+  border-radius:10px;
+  box-shadow:inset 0 1px 0 #1b1f22,0 1px 0 #3a3f46
+}
+.windows-desktop:is([data-theme="oxygen"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  background:#24282b;
+  border:1px solid rgba(0,0,0,0);
+  border-radius:10px;
+  box-shadow:inset 0 1px 0 #1b1f22,0 1px 0 #3a3f46
+}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  width:17px;
+  height:17px
+}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  background:#888;
+  border:1px solid rgba(255,255,255,.6666666667);
+  border-radius:50%;
+  transform:translateY(calc(-50% + var(--slider-height) / 2))
+}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:hover {
+  background-color:#aaa;
+  border-color:var(--theme-color)
+}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:active {
+  filter:grayscale(100%) brightness(1.3)
+}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  width:17px;
+  height:17px
+}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  background:#888;
+  border:1px solid rgba(255,255,255,.6666666667);
+  border-radius:50%
+}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:hover {
+  background-color:#aaa;
+  border-color:var(--theme-color)
+}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:active {
+  filter:grayscale(100%) brightness(1.3)
+}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  background:#444;
+  border:1px solid
+}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap input[type=range]:dir(ltr)::-webkit-slider-runnable-track {
+  border-color:#555 #888 #888 #555
+}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap input[type=range]:dir(rtl)::-webkit-slider-runnable-track {
+  border-color:#555 #555 #888 #888
+}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  background:#444;
+  border:1px solid
+}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap input[type=range]:dir(ltr)::-moz-range-track {
+  border-color:#555 #888 #888 #555
+}
+.windows-desktop:is([data-theme="aeroNoir"]) .explorer-view__slider-wrap input[type=range]:dir(rtl)::-moz-range-track {
+  border-color:#555 #555 #888 #888
+}
+.windows-desktop:is([data-theme="onebit"]) .explorer-view__slider-wrap input[type=range] {
+  --slider-thumb-width: 20px;
+  --slider-thumb-height: 20px
+}
+.windows-desktop:is([data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]:not(:disabled):active {
+  --slider-thumb-width: 16px;
+  --slider-thumb-height: 16px
+}
+.windows-desktop:is([data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  background:url('data:image/svg+xml,<svg width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 1h8M4 15h8M4 6h2m-2 4h2m4 0h2m-2-4h2M4 8h8m-9 4h10M3 4h10M3 3h10v10H3V3z" stroke="%23e6d4bf" stroke-width="2"/></svg>') center/contain;
+  box-shadow:none;
+  transform:translateY(calc(-50% + var(--slider-height) / 2))
+}
+.windows-desktop:is([data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:hover {
+  box-shadow:none
+}
+.windows-desktop:is([data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  background:url('data:image/svg+xml,<svg width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 1h8M4 15h8M4 6h2m-2 4h2m4 0h2m-2-4h2M4 8h8m-9 4h10M3 4h10M3 3h10v10H3V3z" stroke="%23e6d4bf" stroke-width="2"/></svg>') center/contain;
+  box-shadow:none
+}
+.windows-desktop:is([data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:hover {
+  box-shadow:none
+}
+.windows-desktop:is([data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  height:var(--slider-height)
+}
+.windows-desktop:is([data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  background:none;
+  box-shadow:0 0 0 2px var(--onebit-explorer-light,#e6d4bf)
+}
+.windows-desktop:is([data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  height:var(--slider-height)
+}
+.windows-desktop:is([data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  background:none;
+  box-shadow:0 0 0 2px var(--onebit-explorer-light,#e6d4bf)
+}
+.windows-desktop:is([data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]{filter:brightness(0) saturate(100%) invert(16%) sepia(1%) saturate(5799%) hue-rotate(277deg) brightness(97%) contrast(94%)}
