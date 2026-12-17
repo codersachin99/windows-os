@@ -161,7 +161,7 @@ for(const variant of [
       await expect(slider).toHaveAttribute("min","0");
       await expect(slider).toHaveAttribute("max","7");
       const details=popup.getByRole("menuitemradio",{name:"Details",exact:true});
-      await details.focus();
+      await details.hover();
       await expect(details).toHaveCSS("background-color",variant.accent);
       await details.click();
       await expect(win.locator(".explorer-list").first()).toHaveClass(/has-details/);
