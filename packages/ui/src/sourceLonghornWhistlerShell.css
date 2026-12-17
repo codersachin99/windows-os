@@ -328,3 +328,16 @@
 .windows-desktop[data-theme="winLP"] .windows-startmenu__all-programs img{filter:hue-rotate(90deg) saturate(.5) drop-shadow(1px 1px 0 #fffa)}
 .windows-desktop[data-theme="winLS"] .windows-startmenu__all-programs img{filter:grayscale(1)}
 .windows-desktop[data-theme="winW"] .windows-startmenu__all-programs img{filter:grayscale(1) brightness(2)}
+
+
+/* View keeps its selected row highlighted with the same source menu
+ * hover paint, including when the mouse moves to the size slider. */
+.windows-desktop[data-theme="winLP"] .explorer-command .explorer-view__choices button.is-selected{
+  background:linear-gradient(#2679b3,#81d2e9);border-color:#2c68a1;border-radius:3px;color:#fff;
+}
+.windows-desktop[data-theme="winLS"] .explorer-command .explorer-view__choices button.is-selected{
+  background:linear-gradient(#0002,#0001);border-color:#c9c8cb;border-radius:3px;color:#000;
+}
+.windows-desktop[data-theme="winW"] .explorer-command .explorer-view__choices button.is-selected{
+  background:#cdd3e1;border-color:#38659a;color:#000;
+}
