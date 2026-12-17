@@ -46,7 +46,8 @@ for(const family of themes){
     await expect(label).toHaveCSS("outline-style","dotted");
     await expect(label).toHaveCSS("outline-color","rgb(255, 255, 51)");
 
-    await explorer.getByRole("combobox",{name:"Explorer view"}).selectOption("details");
+    await explorer.getByRole("button",{name:"View",exact:true}).click();
+    await explorer.getByRole("menu",{name:"View options"}).getByRole("menuitemradio",{name:"Details",exact:true}).click();
     const columns=explorer.locator(".explorer-columns");
     await expect(columns).toHaveCSS("background-color",family.surface);
     const header=columns.locator(".listview__header-column").first();
