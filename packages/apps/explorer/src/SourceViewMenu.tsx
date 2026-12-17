@@ -7,6 +7,7 @@ import { measureVistaToolbarPosition } from "./sourceVistaToolbarPosition";
 interface SourceViewMenuProps {
   value: ExplorerViewMode;
   theme?: string;
+  disabled?: boolean;
   onChange(view: ExplorerViewMode): void;
 }
 
@@ -16,7 +17,7 @@ interface SourceViewMenuProps {
  * Keep this accessible while still using a single ExplorerSession.
  * Both Computer and bin.js (hoisted Computer) reuse this component.
  */
-export function SourceViewMenu({ value, onChange, theme = "win7" }: SourceViewMenuProps) {
+export function SourceViewMenu({ value, onChange, theme = "win7", disabled = false }: SourceViewMenuProps) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ left: 4, top: 4 });
   const root = useRef<HTMLDivElement>(null);
@@ -63,6 +64,7 @@ export function SourceViewMenu({ value, onChange, theme = "win7" }: SourceViewMe
   }, [open]);
 
   const toggle = () => {
+    if (disabled) return;
     if (open) { setOpen(false); return; }
     const rect = trigger.current?.getBoundingClientRect();
     if (rect) {
@@ -96,13 +98,13 @@ export function SourceViewMenu({ value, onChange, theme = "win7" }: SourceViewMe
 
   return <div className="explorer-view" ref={root} data-test-source-view="">
     <button type="button" ref={trigger} className="explorer-view__trigger"
-      aria-label="View" aria-haspopup="menu" aria-expanded={open}
+      aria-label="View" aria-haspopup="menu" aria-expanded={open&&!disabled} disabled={disabled}
       title={"View: " + (SOURCE_VIEW_MODES.find(item => item.value === value)?.label ?? "Details")}
       onClick={toggle}>
       <img className="explorer-view__icon" src={sourceExplorerViewArt(theme,value)} alt="" />
       <span className="explorer-view__arrow" aria-hidden="true">▾</span>
     </button>
-    {open && <div className="explorer-view__menu" ref={menu}
+    {open && !disabled && <div className="explorer-view__menu" ref={menu}
       role="menu" aria-label="View options"
       style={{ left: position.left, top: position.top }} onKeyDown={navigate}>
       <div className="explorer-view__slider-wrap">
