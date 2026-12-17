@@ -81,3 +81,20 @@
   .windows-desktop[data-theme="chromeos"] .explorer-navigation__home,
   .windows-desktop[data-theme="chromeos"] .explorer-navigation__home:dir(rtl){padding:6px}
 }
+
+
+/* Source ChromeOS menu width is 200px. View rows have a real inline
+ * icon and a separate slider; avoid reserving the ordinary menu gutter twice. */
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-command .explorer-view__choices button{
+  padding:6px;text-align:start;color:#333;background:transparent;
+  border:0;border-radius:0;box-shadow:none;min-height:32px;line-height:20px;
+}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-command .explorer-view__choices button:is(:hover,:focus,.is-selected){
+  background:rgba(0,0,0,.0666666667);
+}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-command .explorer-view__trigger{
+  color:#333;background:none;border:0;border-radius:0;box-shadow:none;
+}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-command .explorer-view__trigger:is(:hover,:focus-visible,[aria-expanded="true"]){
+  background:rgba(0,0,0,.0666666667);
+}
