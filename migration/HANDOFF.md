@@ -1,3 +1,39 @@
+## 17 December 2026 — Organize artwork and command composition audit
+
+Focused run 50038677723 at 7cde3e4 remains in progress,
+job 154254854422 (Explorer mounted-volume browser step).
+No overlapping CI. Frozen computer.js toolbar() 2305–2379
+contains Organize, optional Android map, classic search,
+disabled nonclassic Save search, New folder, and separate
+View trigger. Existing non-Vista direct Rename/Cut/Copy/Paste/
+Delete/Refresh/Upload and Bin Restore/Delete permanently/
+Empty are compatibility duplicates, not original toolbar items.
+Audit confirms selection commands exist in Organize/item context,
+Paste on empty destinations via background context/Ctrl+V,
+Refresh via background context and supported address control,
+Upload Files via config-dependent background context, and Bin
+Restore/Delete/Empty via item/background context. Preserve
+Upload fallback if feature flag is off. Before deleting direct
+buttons, migrate dependent E2E selectors and verify alternate
+routes. No command removal in this increment.
+Frozen icons.registry.json 160–182 and 1463–1479: four base
+ribbon artwork keys with only Onebit overrides. 8bd94ff,
+eebf92b, 1c796c1, 71af938 import original copy/cut/close/
+clipboard SVGs; destination Git blob SHA equals frozen source
+for all four. 796eb15 adds sourceExplorerOrganizeArt resolver,
+35d1c51 binds all themes in Computer/Bin (previously Vista only),
+6e136f9 positions 16px artwork in leading logical gutter,
+preserves Vista rules and adds Onebit inversion. 22661f0
+records original hashes in import manifest. e1bff59 adds six
+representative theme Computer/Bin tests for loaded artwork,
+disabled states, RTL gutter and focus; focused suite already
+includes explorer-organize.spec.ts. New code unverified.
+Next inspect 50038677723; then bounded duplicate removal with
+tests and exact-head focused CI. Main, frozen source, filesystem
+operations and releases unchanged.
+
+---
+
 ## 17 December 2026 — Green historical slider checkpoint; source-disabled Games toolbar
 
 Focused CI 50006361185 at e3407b4 SUCCESS: 1005 browser tests
