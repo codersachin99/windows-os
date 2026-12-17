@@ -269,3 +269,53 @@ for(const variant of [
     }
   });
 }
+
+
+/** Custom shells retain their own WinUI menu skin and measured popup
+ * footprint; neither may revert to the browser-native select. */
+for(const variant of [
+  {theme:"macos",surface:"rgb(45, 45, 45)",radius:"8px",hover:"rgb(4, 81, 208)"},
+  {theme:"chromeos",surface:"rgb(255, 255, 255)",radius:"2px",hover:"rgba(0, 0, 0, 0.067)"}
+] as const){
+  test(`source ${variant.theme} Computer and Bin use custom View popup`,async({page})=>{
+    await page.goto("/?theme="+variant.theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await expect(page.locator('[data-test-main-screen]')).toHaveAttribute("data-theme",variant.theme);
+    for(const app of ["computer","bin"] as const){
+      if(app==="bin"&&variant.theme==="macos"){
+        await page.locator('[data-test-macos-dock-item="bin"]').click();
+      }else{
+        await page.locator(`[data-test-desktop-icon="${app}"]`).dblclick();
+      }
+      const win=page.locator(`[data-test-window="${app}"]`);
+      const view=win.getByRole("button",{name:"View",exact:true});
+      await expect(win.getByRole("combobox",{name:"Explorer view"})).toHaveCount(0);
+      await view.click();
+      const popup=win.getByRole("menu",{name:"View options"});
+      await expect(popup).toBeVisible();
+      await expect(popup).toHaveCSS("background-color",variant.surface);
+      await expect(popup).toHaveCSS("border-top-left-radius",variant.radius);
+      await expect(popup.getByRole("menuitemradio")).toHaveCount(8);
+      await expect.poll(async()=>popup.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return r.left>=-1&&r.top>=-1&&r.right<=window.innerWidth+1&&r.bottom<=window.innerHeight+1;
+      })).toBe(true);
+      const slider=popup.getByRole("slider",{name:"View size"});
+      await expect(slider).toHaveAttribute("min","0");
+      await expect(slider).toHaveAttribute("max","7");
+      const details=popup.getByRole("menuitemradio",{name:"Details",exact:true});
+      await details.hover();
+      await expect(details).toHaveCSS("background-color",variant.hover);
+      await details.click();
+      await expect(win.locator(".explorer-list").first()).toHaveClass(/has-details/);
+      await view.click();
+      await slider.hover();
+      await expect(details).toHaveAttribute("aria-checked","true");
+      await expect(details).toHaveCSS("background-color",variant.hover);
+      await page.keyboard.press("Escape");
+      await expect(popup).toHaveCount(0);
+      await expect(view).toBeFocused();
+      await win.locator('[data-source-window-control="close"]').click();
+    }
+  });
+}
