@@ -128,6 +128,22 @@ export const legacyArt = {
   contacts: "/apps/contacts/icon.webp"
 } as const;
 
+/** Frozen icons.registry.json: Onebit overrides all eight View keys;
+ * other themes inherit the base artwork. */
+const sourceOnebitViewIcons = {
+  "extra-large-icons": "/assets/images/view-xl-onebit.045fa89d.svg",
+  "large-icons": "/assets/images/view-lg-onebit.911fe704.svg",
+  "medium-icons": "/assets/images/view-md-onebit.31d2d421.svg",
+  "small-icons": "/assets/images/view-sm-onebit.bf5a8b40.svg",
+  "list": "/assets/images/view-list-onebit.500434c4.svg",
+  "details": "/assets/images/view-details-onebit.b2adff5a.svg",
+  "tiles": "/assets/images/view-tiles-onebit.8249a42e.svg",
+  "content": "/assets/images/view-content-onebit.cabd7aeb.svg"
+} as const;
+export function sourceExplorerViewArt(theme:string,mode:keyof typeof legacyArt.viewModeIcon):string{
+  return theme==="onebit"?sourceOnebitViewIcons[mode]:legacyArt.viewModeIcon[mode];
+}
+
 // Original XP/Win11 shell image names and bytes were imported from the
 // pinned legacy-win7 revision. Never use generated substitute graphics.
 export const legacyShellThemeAssets = Object.freeze({
