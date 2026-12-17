@@ -23,7 +23,7 @@ test("Aero Noir desktop and Explorer menus preserve source paint and real cascad
   for(const id of ["computer","bin"]){
     await desktop.locator('[data-test-desktop-icon="'+id+'"]').dblclick();
     const win=page.locator('[data-test-window="'+id+'"]').first();
-    await expect(win.locator(".explorer-navigation")).toHaveCSS("background-color","rgb(51, 51, 51)");
+    await expect(win.locator(".explorer-navigation")).toHaveCSS("background-image",/linear-gradient\(rgb\(85, 85, 85\), rgb\(51, 51, 51\)\)/);
     await expect(win.locator(".explorer-content")).toHaveCSS("background-color","rgb(85, 85, 85)");
     await expect(win.locator(".explorer-status")).toHaveCSS("background-color","rgb(68, 68, 68)");
     const content=win.locator(".explorer-content"),box=(await content.boundingBox())!;
