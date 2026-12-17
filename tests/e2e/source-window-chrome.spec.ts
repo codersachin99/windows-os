@@ -4843,7 +4843,7 @@ for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero
     await expect(optical).toBeVisible();
     await group.click();
     await expect(disk).toBeVisible();
-    if(theme==="win7"||theme==="win10"||theme==="win8"||theme==="win81"){
+    if(inheritedAddress||theme==="win7"||theme==="win10"||theme==="win8"||theme==="win81"){
       await toolbar.getByRole("button",{name:"View",exact:true}).click();
       await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
     }else{
@@ -4913,7 +4913,8 @@ for(const [theme,accent] of [["winxp","#3d95ff"],["winxpE","#70b1eb"],["winxpG",
     await expect(optical).toBeVisible();
     await group.click();
     await expect(disk).toBeVisible();
-    await win.getByRole("combobox",{name:"Explorer view"}).selectOption("details");
+    await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+    await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
     await expect(win.locator(".explorer-columns")).toContainText("Free space");
     await expect(disk).toContainText("4.0 KB");
     await expect(disk).toContainText("3.0 KB");
