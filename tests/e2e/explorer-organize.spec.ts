@@ -91,3 +91,35 @@ test("Organize supports keyboard arrows, Escape, and outside click dismissal", a
   await explorer.getByRole("searchbox",{name:"Search files"}).click();
   await expect(menu).toHaveCount(0);
 });
+
+
+for(const theme of ["win7","winvista","winxp","win11dark","macos","onebit"]){
+  test(`source ${theme} Organize artwork resolves in Computer and Bin`,async({page})=>{
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    const files=theme==="onebit"?["cut-base.ea70039a.svg","copy-base.110e9c5c.svg","clipboard-base.f3e91e1c.svg","close-base.eb916f52.svg"]:["ribbon-cut.66d81b25.webp","ribbon-copy.61d2c117.webp","ribbon-paste.8ac99a52.webp","ribbon-delete.48923dea.webp"];
+    for(const app of ["computer","bin"] as const){
+      if(theme==="macos"&&app==="bin")await page.locator('[data-test-macos-dock-item="bin"]').click();
+      else await page.locator(`[data-test-desktop-icon="${app}"]`).dblclick();
+      const win=page.locator(`[data-test-window="${app}"]`);
+      const trigger=win.getByRole("button",{name:"Organize",exact:true});
+      await trigger.click();
+      const menu=win.getByRole("menu",{name:"Organize"});
+      const icons=menu.locator(".explorer-organize__icon");
+      await expect(icons).toHaveCount(4);
+      for(let i=0;i<files.length;i++)await expect(icons.nth(i)).toHaveAttribute("src","/assets/images/"+files[i]);
+      await expect.poll(()=>icons.evaluateAll(items=>items.every(el=>el instanceof HTMLImageElement&&el.complete&&el.naturalWidth>0))).toBe(true);
+      for(const label of ["Cut","Copy","Paste","Delete"])await expect(menu.getByRole("menuitem",{name:label,exact:true})).toBeDisabled();
+      for(const dir of ["ltr","rtl"]){
+        await menu.evaluate((el,d)=>el.setAttribute("dir",d),dir);
+        await expect.poll(()=>icons.evaluateAll(items=>items.every(el=>{
+          const a=el.getBoundingClientRect(),b=el.closest("button")!.getBoundingClientRect();
+          return a.width===16&&a.height===16&&(getComputedStyle(el).direction==="rtl"?b.right-a.right<=20:a.left-b.left<=20)&&a.left>=b.left&&a.right<=b.right;
+        }))).toBe(true);
+      }
+      await page.keyboard.press("Escape");
+      await expect(trigger).toBeFocused();
+      await win.locator('[data-source-window-control="close"]').click();
+    }
+  });
+}
