@@ -5,19 +5,19 @@ test("first-run Guest has source System C: and special folders in Computer", asy
   await page.locator('[data-test-avatar="win7"]').click({ timeout: 12000 });
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer = page.locator('[data-test-window="computer"]');
-  await expect(explorer.getByRole("button", { name: "System (C:)" })).toBeVisible();
-  await expect(explorer.getByRole("button", { name: "Desktop" })).toBeVisible();
-  await expect(explorer.getByRole("button", { name: "Documents" })).toBeVisible();
-  await expect(explorer.getByRole("button", { name: "DVD RW Drive (Z:)" })).toBeDisabled();
+  await expect(explorer.locator(".explorer-navigation").getByRole("button", { name: "System (C:)",exact:true })).toBeVisible();
+  await expect(explorer.locator(".explorer-navigation").getByRole("button", { name: "Desktop",exact:true })).toBeVisible();
+  await expect(explorer.locator(".explorer-navigation").getByRole("button", { name: "Documents",exact:true })).toBeVisible();
+  await expect(explorer.locator(".explorer-navigation").getByRole("button", { name: "DVD RW Drive (Z:)",exact:true })).toBeDisabled();
 
-  await explorer.getByRole("button", { name: "System (C:)" }).click();
+  await explorer.locator(".explorer-navigation").getByRole("button", { name: "System (C:)",exact:true }).click();
   await expect(explorer.getByRole("textbox", { name: "Folder address" }))
     .toHaveValue("/EXTERNAL/computer/drive0");
   await expect(explorer.locator('[data-test-explorer-item="Program Files"]')).toBeVisible();
   await expect(explorer.locator('[data-test-explorer-item="Users"]')).toBeVisible();
   await expect(explorer.locator('[data-test-explorer-item="Windows"]')).toBeVisible();
 
-  await explorer.getByRole("button", { name: "Documents" }).click();
+  await explorer.locator(".explorer-navigation").getByRole("button", { name: "Documents",exact:true }).click();
   await expect(explorer.getByRole("textbox", { name: "Folder address" }))
     .toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents");
   await explorer.getByRole("button", { name: "Back" }).click();
@@ -30,7 +30,7 @@ test("Explorer background and item context menus use shared folder commands", as
   await page.locator('[data-test-avatar="win7"]').click({ timeout: 12000 });
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer = page.locator('[data-test-window="computer"]');
-  await explorer.getByRole("button", { name: "Documents" }).click();
+  await explorer.locator(".explorer-navigation").getByRole("button", { name: "Documents",exact:true }).click();
 
   await explorer.getByRole("region", { name: "Folder contents" }).click({ button: "right", position: { x: 180, y: 80 } });
   const menu = explorer.locator('[data-test-explorer-context="background"]');
