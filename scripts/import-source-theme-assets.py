@@ -99,6 +99,10 @@ FILES: dict[str, dict[str, str]] = {
         "shutdown.08d3f74a.webp": "6a4478b1e3c9319030f42a09a6aaf79fe0dbef3e",
     },
     "onebit-core-icons": {
+        "copy-base.110e9c5c.svg": "425792c1968d21a39c1622437bbcf738af1a863c",
+        "cut-base.ea70039a.svg": "1c4e26ede2a10e71c04ef1d71560d9079604cb83",
+        "close-base.eb916f52.svg": "982309c7ca2bd9cd96d0ccf30cf9cd51a69ca162",
+        "clipboard-base.f3e91e1c.svg": "561c33ef2cc2d38af65842584762db6b1bbb1cac",
         "view-content-onebit.cabd7aeb.svg": "fecfce87761d38a6d72fd106e2de9ae0a3d48ebf",
         "view-details-onebit.b2adff5a.svg": "368593d58a1349b5047eab65a0c9739a21a604f9",
         "view-lg-onebit.911fe704.svg": "5dd8c63b4750a46eeafdac86511ab0295482f81d",
