@@ -56,8 +56,8 @@ test("Win31 source file list has no hover wash and selects actual Guest files in
   await expect(item).toHaveClass(/is-active/);
   await expect(item).toHaveCSS("background-color","rgb(8, 10, 189)");
   await expect(item).toHaveCSS("color","rgb(255, 255, 255)");
-  const view=stage.getByRole("combobox",{name:"Explorer view"});
-  await view.selectOption("details");
+  await stage.getByRole("button",{name:"View",exact:true}).click();
+  await stage.getByRole("menu",{name:"View options"}).getByRole("menuitemradio",{name:"Details",exact:true}).click();
   const headers=stage.locator(".explorer-columns");
   await expect(headers).toBeVisible();
   await expect(headers).toHaveCSS("background-color","rgb(192, 192, 192)");
