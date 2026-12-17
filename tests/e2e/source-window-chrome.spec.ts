@@ -5062,7 +5062,8 @@ for(const theme of ["winLS","winLP","winW"] as const){
     if(theme==="winLS")await expect(group).toHaveCSS("border-bottom-left-radius","6px");
     await group.click();
     await expect(disk).toBeVisible();
-    await win.getByRole("combobox",{name:"Explorer view"}).selectOption("details");
+    await win.locator(".explorer-command").getByRole("button",{name:"View",exact:true}).click();
+    await win.getByRole("menu",{name:"View options"}).getByRole("menuitemradio",{name:"Details",exact:true}).click();
     await expect(win.locator(".explorer-columns")).toContainText("Free space");
     await expect(disk).toContainText("4.0 KB");
     await disk.dblclick();
