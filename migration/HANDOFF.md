@@ -1,3 +1,33 @@
+## 17 December 2026 — All 37 theme View slider skins implemented
+
+Focused CI 50006361185 at e3407b4 is still in progress, job
+154144738734 (Explorer mounted-volume browser step). No overlap.
+0a1add0 ports base shared WinUI range defaults and modern theme
+slider rules from frozen theme-win8-scss.js 1374–1414,
+theme-win10-scss.js 1450–1497, theme-win11-scss.js 303–350.
+Base 4px/16x16, Win8/81 6px/11x19, Win10 6px/14x28,
+Win11/dark 4px/14x28; actual Win11 source pointed SVG retained,
+not replaced by generic round Windows 11 artwork. 72f7000 ports
+macOS 1164–1217, ChromeOS 1039–1098, Ubuntu 944–983, Kubuntu
+1228–1277, Oxygen 1085–1125, Aero Noir 1272–1339, Onebit
+438–484 and 640 View inversion. These use scoped original
+paint/state declarations, live theme variables where available,
+native range and centered 192px rotation in both directions.
+macOS inactive-window slider rule remains to audit with target
+active-window state. Existing menu row geometry retained.
+46d2705 expands the slider family matrix to all 37 IDs, with
+dimensions, top/bottom actual pointer clicks, Home/End and
+Escape in LTR/RTL. Static stylesheet selector audit confirms
+37 distinct theme IDs. No new CI triggered while prior run
+active. All latest changes unverified. Inspect 50006361185,
+address its failures, then request exact-head [run-ci]
+[explorer-check]. Next Games disabled gate, source toolbar
+command composition, remaining row alignment and paired visual
+parity. Full acceptance still pending; no test skips or
+filesystem changes. Main, frozen source and releases unchanged.
+
+---
+
 ## 17 December 2026 — Classic and historical slider families; Vista consolidation
 
 Focused CI 50001575460 at 14df084 finished FAILURE: 983 passed,
