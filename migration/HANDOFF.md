@@ -1,3 +1,30 @@
+## 17 December 2026 — Focused CI result; Aero Noir and Longhorn/Whistler follow-up
+
+Focused CI 49981718282 at 4c849ef finished FAILURE: 898
+browser cases passed, 2 failed, 6 skipped (23.8m). The only
+failed cases were Aero Noir navigation gradient assertions
+on desktop and mobile. Previous 32 overview and four Vista
+Start/macOS address failures no longer appear. The historical
+Win31/95/98/2k changes and Vista RTL/mobile cascade follow-up
+postdate this run. d3fa78a scopes gradient to Explorer stage;
+3cc3404 aligns competing shell fallback to the same gradient.
+Both changes are unverified. No assertions relaxed.
+0841227 enables View popup for winLS, winLP, winW.
+Frozen theme-winlonghorn-scss.js 813–839 and 3181–3209,
+theme-winW-scss.js 907–936 match existing shared toolbar skins.
+526c7f9 retains selected-row theme paint while slider is used;
+51aff4b updates mounted overview action; a437372 adds three
+Computer/Bin scenarios with palette, mode, slider and focus.
+Shared icon/slider geometry remains adapted, not pixel-exact.
+Request one focused exact-head [run-ci] [explorer-check] for
+accumulated historical and RTL/cascade work plus Aero Noir.
+Next inspect result, then Win11/dark and custom View coverage.
+Full shell failures remain tracked separately. No tests skipped
+or filesystem guards relaxed. Main, frozen source and releases
+unchanged.
+
+---
+
 ## 17 December 2026 — Historical View toolbar rollout
 
 Focused run 49981718282 at 4c849ef remains in progress (job
