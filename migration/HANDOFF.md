@@ -1,3 +1,36 @@
+## 17 December 2026 — Full acceptance failure triage; mounted Explorer test repairs
+
+Full run 49757518511 at 4c3ab57 completed FAILURE: 2051 passed,
+98 failed, 9 skipped (46.6m browser); optional visual skipped.
+Job 153283922901 logs inspected. It predates Aero/Basic/XP View
+rollout. Classic virtual-history cases are not listed among failures.
+Do not call this a green checkpoint. Many older browser cases still
+assume the virtual Computer root is writable, the first navigation
+row is Computer, a single list exists, or a label uniquely identifies
+both breadcrumbs and navigation. This batch repairs the fixtures
+without re-enabling writes in virtual locations or hiding real UI.
+
+7f026e6–9501704 repair Photo, Camera, Player, Find, item-menu,
+message confirmation, and hover/keyboard cascade setups: use mounted
+Documents/Music, or explicitly open Earlier saved files for the
+original Camera root-save fixture. 27cdbe9–89780c6 repair scoped
+sidebar locators, artwork assertions, grouped Win8 views and Guest
+navigation. 11d5c74 seeds the nonmounted search probe via persisted
+VFS before reload rather than traversing writable adapter ancestors.
+fba73db extends existing focused Explorer CI to exercise these
+cross-app regressions, alongside new Aero/Basic/XP popup cases.
+Request exact-head [run-ci] [explorer-check] once; no overlapping run.
+All repairs unverified. Still outstanding: XP taskbar-height source
+comparison, Classic Start viewport/power issues, Win11 WordPad
+availability assertion, Vista Start art and RTL gutter, Aero Noir
+navigation paint, mobile cascade/context failures, and any remaining
+fixture regressions exposed by the next run. Preserve these failures
+as tracked work; no skips added. Finish regression triage before
+further historical View rollout. Main, frozen source and releases
+unchanged; no full or paired visual parity claim.
+
+---
+
 ## 16 December 2026 — XP family toolbar View and Organize palettes
 
 63dcb81 enables the original icon-only View popup for all seven XP
