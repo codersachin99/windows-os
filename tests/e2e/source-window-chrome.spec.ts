@@ -4843,12 +4843,8 @@ for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero
     await expect(optical).toBeVisible();
     await group.click();
     await expect(disk).toBeVisible();
-    if(inheritedAddress||theme==="win7"||modernHistory){
-      await toolbar.getByRole("button",{name:"View",exact:true}).click();
-      await win.getByRole("menuitemradio",{name:"Details",exact:true}).click();
-    }else{
-      await toolbar.getByRole("combobox",{name:"Explorer view"}).selectOption("details");
-    }
+    await toolbar.getByRole("button",{name:"View",exact:true}).click();
+    await win.getByRole("menu",{name:"View options"}).getByRole("menuitemradio",{name:"Details",exact:true}).click();
     await expect(win.locator(".explorer-columns")).toContainText("Total size");
     await expect(win.locator(".explorer-columns")).toContainText("Free space");
     await expect(disk).toContainText("4.0 KB");
@@ -5135,12 +5131,8 @@ for(const [theme,systemArt,opticalArt,desktopArt,docsArt,height,fill] of [["maco
     await expect(optical).toBeVisible();
     await group.click();
     await expect(disk).toBeVisible();
-    if(theme==="macos"||theme==="chromeos"){
-      await win.getByRole("button",{name:"View",exact:true}).click();
-      await win.getByRole("menu",{name:"View options"}).getByRole("menuitemradio",{name:"Details",exact:true}).click();
-    }else{
-      await win.getByRole("combobox",{name:"Explorer view"}).selectOption("details");
-    }
+    await win.getByRole("button",{name:"View",exact:true}).click();
+    await win.getByRole("menu",{name:"View options"}).getByRole("menuitemradio",{name:"Details",exact:true}).click();
     await expect(win.locator(".explorer-columns")).toContainText("Free space");
     await expect(disk).toContainText("4.0 KB");
     await disk.dblclick();
