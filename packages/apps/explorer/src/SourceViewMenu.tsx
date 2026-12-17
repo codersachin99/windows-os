@@ -1,21 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { legacyArt } from "@windows-os/assets";
+import { sourceExplorerViewArt } from "@windows-os/assets";
 import type { ExplorerViewMode } from "./model";
 import { SOURCE_VIEW_MODES, sourceViewModeAt, sourceViewModeIndex } from "./sourceViewModes";
 import { measureVistaToolbarPosition } from "./sourceVistaToolbarPosition";
 
 interface SourceViewMenuProps {
   value: ExplorerViewMode;
+  theme?: string;
   onChange(view: ExplorerViewMode): void;
 }
 
 /** The original Computer window-menubar has a right-aligned icon-only
  * "View" trigger, eight view entries and a 0..7 vertical slider.
- * Use exact pinned source WebP view-* icons (blob SHA verified).
+ * Use exact pinned theme-resolved view-* artwork (blob SHA verified).
  * Keep this accessible while still using a single ExplorerSession.
  * Both Computer and bin.js (hoisted Computer) reuse this component.
  */
-export function SourceViewMenu({ value, onChange }: SourceViewMenuProps) {
+export function SourceViewMenu({ value, onChange, theme = "win7" }: SourceViewMenuProps) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({ left: 4, top: 4 });
   const root = useRef<HTMLDivElement>(null);
@@ -98,7 +99,7 @@ export function SourceViewMenu({ value, onChange }: SourceViewMenuProps) {
       aria-label="View" aria-haspopup="menu" aria-expanded={open}
       title={"View: " + (SOURCE_VIEW_MODES.find(item => item.value === value)?.label ?? "Details")}
       onClick={toggle}>
-      <img className="explorer-view__icon" src={legacyArt.viewModeIcon[value]} alt="" />
+      <img className="explorer-view__icon" src={sourceExplorerViewArt(theme,value)} alt="" />
       <span className="explorer-view__arrow" aria-hidden="true">▾</span>
     </button>
     {open && <div className="explorer-view__menu" ref={menu}
@@ -115,7 +116,7 @@ export function SourceViewMenu({ value, onChange }: SourceViewMenuProps) {
           className={value === mode.value ? "is-selected" : ""}
           onClick={() => { onChange(mode.value); setOpen(false); }}>
           <img className="explorer-view__choice-icon"
-            src={legacyArt.viewModeIcon[mode.value]} alt="" />
+            src={sourceExplorerViewArt(theme,mode.value)} alt="" />
           {mode.label}
         </button>)}
       </div>
