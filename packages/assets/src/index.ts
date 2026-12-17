@@ -1178,3 +1178,15 @@ export const sourceOrganizeArtwork = Object.freeze({
   paste: "/assets/images/ribbon-paste.8ac99a52.webp",
   delete: "/assets/images/ribbon-delete.48923dea.webp"
 });
+
+/** Onebit is the sole frozen registry override of the four ribbon keys. */
+const sourceOnebitOrganizeArtwork = Object.freeze({
+  cut: "/assets/images/cut-base.ea70039a.svg",
+  copy: "/assets/images/copy-base.110e9c5c.svg",
+  paste: "/assets/images/clipboard-base.f3e91e1c.svg",
+  delete: "/assets/images/close-base.eb916f52.svg"
+});
+export function sourceExplorerOrganizeArt(theme:string):Readonly<Record<keyof typeof sourceOrganizeArtwork,string>>{
+  return theme==="onebit"?sourceOnebitOrganizeArtwork:sourceOrganizeArtwork;
+}
+
