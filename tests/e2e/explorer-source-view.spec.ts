@@ -73,7 +73,7 @@ test("XP Computer uses the source View popup and retains view selection", async 
 });
 
 
-for(const theme of ["win7","winvista","aero-2","basic-1","winxp","winxpZ"] as const){
+for(const theme of ["win7","winvista","aero-2","basic-1","winxp","winxpZ","basic-2","basic-3","basic-4","win31","win95","win98","win2k","winLS","winLP","winW"] as const){
   test(`${theme} View slider follows source 192px rotated range in LTR and RTL`,async({page})=>{
     await page.goto("/?theme="+theme);
     await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
@@ -94,8 +94,16 @@ for(const theme of ["win7","winvista","aero-2","basic-1","winxp","winxpZ"] as co
       });
       expect(metrics.height).toBeCloseTo(192,0);
       expect(metrics.width).toBeLessThan(28);
-      expect(metrics.track).toBe(theme.startsWith("winxp")?"2px":theme==="winvista"?"4px":"3px");
-      expect(metrics.thumb).toBe(theme.startsWith("winxp")?"21px":"19px");
+      const aero=["win7","aero-2","basic-1"].includes(theme);
+      const longhorn=["winLS","winLP","winW"].includes(theme);
+      expect(metrics.track).toBe(theme==="win31"?"14px":aero?"3px":"4px");
+      expect(metrics.thumb).toBe(theme==="win31"?"16px":longhorn?"23px":aero||theme==="winvista"?"19px":"21px");
+      // A rotated horizontal range must still increase from top to bottom.
+      const bounds=(await slider.boundingBox())!;
+      await page.mouse.click(bounds.x+bounds.width/2,bounds.y+2);
+      await expect(slider).toHaveValue("0");
+      await page.mouse.click(bounds.x+bounds.width/2,bounds.y+bounds.height-2);
+      await expect(slider).toHaveValue("7");
       await slider.press("Home");
       await expect(slider).toHaveValue("0");
       await expect(popup.getByRole("menuitemradio",{name:"Extra large icons",exact:true})).toHaveAttribute("aria-checked","true");
