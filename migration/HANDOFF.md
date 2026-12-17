@@ -1,3 +1,28 @@
+## 17 December 2026 — macOS and ChromeOS View toolbar rollout
+
+Focused CI 49993071689 at 2110ed2 is still running (job
+154101132338, Explorer mounted-volume browser step). No overlap.
+9edc8bd enables source eight-mode View popup in macos/chromeos
+Computer and hoisted Bin. Frozen theme-macos-scss.js 913–924
+and theme-chromeos-scss.js 819 onward match existing shell menu
+skins (dark 220px minimum/8px radius and white 200px/2px radius).
+9886bb0 and 7e77cea preserve selected row paint; ChromeOS rows
+avoid a duplicate icon gutter and trigger uses flat toolbar paint.
+97f5066 measures actual custom View popup footprint and direction
+using existing placement helper, rather than default Win7 size.
+8483cba, 4ee8109, 9585a3d update macOS/ChromeOS existing
+list and mounted overview tests, including overlooked Win11
+overview select branch (2110ed2 predates this correction).
+17e0af6 adds two custom Computer/Bin tests for palette, bounds,
+mode, slider and focus. Shared icon and slider art remain adapted.
+All new work unverified; inspect current run before requesting
+one exact-head [run-ci] [explorer-check]. Next remaining custom
+themes Ubuntu/Kubuntu/Oxygen/Aero Noir/Onebit; complete per-theme
+art and exact geometry thereafter. No filesystem/search changes,
+test skips, or changes to main, frozen source or releases.
+
+---
+
 ## 17 December 2026 — Win11 View rollout and Vista RTL follow-up
 
 Focused CI 49987891648 at 2a28a7f finished FAILURE: 949
