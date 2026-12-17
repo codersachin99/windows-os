@@ -14,14 +14,19 @@ test("source Find Computer scope searches mounted drive0 but excludes non-disk C
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer=page.locator('[data-test-window="computer"]').first();
 
-  // Reconstruct the exact source getStats distinction: /EXTERNAL/computer
-  // itself may contain ordinary VFS children that are NOT mounted disks.
-  await explorer.locator('[data-test-explorer-item="EXTERNAL"]').dblclick();
-  await explorer.locator('[data-test-explorer-item="computer"]').dblclick();
-  await expect(explorer.getByRole("textbox",{name:"Folder address"}))
-    .toHaveValue("/EXTERNAL/computer");
-  await createFolder(explorer,"MountedScopeProbeOutside");
-  await explorer.getByRole("button",{name:"System (C:)"}).click();
+  // Seed an ordinary non-mounted sibling at the persisted VFS boundary.
+  // The source Computer overview intentionally cannot navigate to its
+  // adapter ancestors or create files there.
+  await page.evaluate(()=>{
+    const key="windows-os:vfs:guest:v1";
+    const snapshot=JSON.parse(localStorage.getItem(key)!);
+    snapshot.entries.push({uri:"/EXTERNAL/computer/MountedScopeProbeOutside",type:"directory",mtime:Date.now()});
+    localStorage.setItem(key,JSON.stringify(snapshot));
+  });
+  await page.reload();
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"System (C:)",exact:true}).click();
   await createFolder(explorer,"MountedScopeProbeInside");
 
   await page.keyboard.press("Meta+f");
