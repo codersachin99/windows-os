@@ -1020,62 +1020,7 @@
 .explorer-stage.is-source-vista .explorer-view__slider-wrap{
   position:relative;min-width:0;
 }
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]{
-  position:absolute;box-sizing:border-box;
-  /* Do not use the flex static position of an oversized absolute range:
-     its unrotated box exceeds the 28px lane and reverses its overflow
-     side in RTL. Place its physical center explicitly before rotation. */
-  left:calc(50% - 96px);top:calc(50% - 11px);
-  appearance:none;writing-mode:horizontal-tb;direction:inherit;
-  width:192px;height:22px;padding:10px 1px;margin:0;
-  background:transparent;border:0;
-  transform:rotate(90deg) scaleY(-1);
-}
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]:dir(rtl){transform:rotate(-90deg) scaleY(-1);}
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]:focus-visible{outline:1px dotted #000;}
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-webkit-slider-runnable-track{
-  width:100%;height:2px;background-color:#f0f0f0;
-  box-shadow:inset 1px 1px 1px #999,inset -1px 0 #999,0 1px #fff;
-}
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-moz-range-track{
-  width:100%;height:2px;background-color:#f0f0f0;
-  box-shadow:inset 1px 1px 1px #999,inset -1px 0 #999,0 1px #fff;
-}
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]:dir(rtl)::-webkit-slider-runnable-track{
-  box-shadow:inset -1px 1px 1px #999,inset 1px 0 #999,0 1px #fff;
-}
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]:dir(rtl)::-moz-range-track{
-  box-shadow:inset -1px 1px 1px #999,inset 1px 0 #999,0 1px #fff;
-}
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-webkit-slider-thumb{
-  appearance:none;width:11px;height:19px;border:0;border-radius:0;
-  background-color:transparent;box-shadow:none;
-  filter:drop-shadow(1px 1px 0 rgba(0,0,0,.1333333333));
-  transform:translateY(calc(-50% + 1px));
-}
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-moz-range-thumb{
-  appearance:none;width:11px;height:19px;border:0;border-radius:0;
-  background-color:transparent;box-shadow:none;
-  filter:drop-shadow(1px 1px 0 rgba(0,0,0,.1333333333));
-}
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-webkit-slider-thumb{
-background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23fff"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23d7d7d7"/><path d="M8.5 2.5h-6v7h6z" fill="%23ebebeb"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%23686868"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%23b4b4b4"/></svg>');
-}
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-webkit-slider-thumb:hover{
-background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23f9fdfe"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23b8e3fb"/><path d="M8.5 2.5h-6v7h6z" fill="%23e0f3fc"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%233c7fb1"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2399bfd9"/></svg>');
-}
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-webkit-slider-thumb:active{
-background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%233eeffc"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%2386c6e8"/><path d="M8.5 2.5h-6v7h6z" fill="%23cee9f8"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%234a90bc"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2386c6e8"/></svg>');
-}
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-moz-range-thumb{
-background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23fff"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23d7d7d7"/><path d="M8.5 2.5h-6v7h6z" fill="%23ebebeb"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%23686868"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%23b4b4b4"/></svg>');
-}
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-moz-range-thumb:hover{
-background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23f9fdfe"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23b8e3fb"/><path d="M8.5 2.5h-6v7h6z" fill="%23e0f3fc"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%233c7fb1"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2399bfd9"/></svg>');
-}
-.explorer-stage.is-source-vista .explorer-view__slider-wrap input[type="range"]::-moz-range-thumb:active{
-background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%233eeffc"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%2386c6e8"/><path d="M8.5 2.5h-6v7h6z" fill="%23cee9f8"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%234a90bc"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2386c6e8"/></svg>');
-}
+/* View range paint and direction now live in sourceViewSlider.css. */
 
 /* Frozen shared vue-app.css toolbar dropdown indicators: 4px borders,
    currentColor top, 30% vertical translation and 5px logical spacing.
