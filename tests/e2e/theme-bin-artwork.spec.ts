@@ -108,7 +108,7 @@ test("original Win10 Computer and Desktop files use theme-specific folder/generi
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer=page.locator('[data-test-window="computer"]').first();
   await expect(explorer).toBeVisible();
-  await explorer.getByRole("button",{name:"Desktop",exact:true}).click();
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true}).click();
   await expect(explorer.getByRole("textbox",{name:"Folder address"}))
     .toHaveValue(SOURCE_DESKTOP);
   await explorer.getByRole("button",{name:"New folder"}).click();
@@ -147,13 +147,13 @@ test("original macOS Computer and Desktop files use theme-specific folder/generi
   const explorer=page.locator('[data-test-window="computer"]').first();
   await expect(explorer).toBeVisible();
   await expect(page.locator('[data-test-start-button] img')).toHaveAttribute("src","/assets/images/start-button-mac.db7da45a.webp");
-  await expect(explorer.locator(".explorer-navigation__home").first().locator("img"))
+  await expect(explorer.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).locator("img"))
     .toHaveAttribute("src","/assets/images/computer-mac.4c6c5258.webp");
   for(const [label,art] of [["Documents","/assets/images/folder-docs-mac.19ef120e.webp"],["Downloads","/assets/images/folder-downloads-mac.5a239779.webp"],["Music","/assets/images/folder-music-mac.8905b037.webp"],["Pictures","/assets/images/folder-pics-mac.dfca3097.webp"],["Videos","/assets/images/folder-videos-mac.7edd23bf.webp"]]){
     const shortcut=explorer.locator(".explorer-navigation__home").filter({hasText:label});
     await expect(shortcut.locator("img")).toHaveAttribute("src",art);
   }
-  await explorer.getByRole("button",{name:"Desktop",exact:true}).click();
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true}).click();
   await expect(explorer.getByRole("textbox",{name:"Folder address"}))
     .toHaveValue(SOURCE_DESKTOP);
   await explorer.getByRole("button",{name:"New folder"}).click();
@@ -192,13 +192,13 @@ test("original ChromeOS Computer and Desktop files use theme-specific folder/gen
   const explorer=page.locator('[data-test-window="computer"]').first();
   await expect(explorer).toBeVisible();
   await expect(page.locator('[data-test-start-button] img')).toHaveAttribute("src","/assets/images/start-button-win8.2e5214cc.svg");
-  await expect(explorer.locator(".explorer-navigation__home").first().locator("img"))
+  await expect(explorer.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).locator("img"))
     .toHaveAttribute("src","/assets/images/computer-chromeos.f4f817d9.webp");
   for(const [label,art] of [["Documents","/assets/images/folder-chromeos.fa700781.svg"],["Downloads","/assets/images/downloads-chromeos.729e50f7.svg"],["Music","/assets/images/folder-chromeos.fa700781.svg"],["Pictures","/assets/images/folder-chromeos.fa700781.svg"],["Videos","/assets/images/folder-chromeos.fa700781.svg"]]){
     const shortcut=explorer.locator(".explorer-navigation__home").filter({hasText:label});
     await expect(shortcut.locator("img")).toHaveAttribute("src",art);
   }
-  const desktopShortcut=explorer.getByRole("button",{name:"Desktop",exact:true});
+  const desktopShortcut=explorer.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true});
   await expect(desktopShortcut.locator("img")).toHaveAttribute("src","/assets/images/desktop-chromeos.26c36183.svg");
   await desktopShortcut.click();
   await expect(explorer.getByRole("textbox",{name:"Folder address"}))
@@ -240,13 +240,13 @@ test("original Ubuntu Computer and Desktop files use theme-specific folder/gener
   await expect(explorer).toBeVisible();
   const dock=page.locator("[data-test-dock]");
   await expect(dock.locator('[data-test-start-button] img')).toHaveAttribute("src","/assets/images/start-button-ubuntu.a6d206e0.webp");
-  await expect(explorer.locator(".explorer-navigation__home").first().locator("img"))
+  await expect(explorer.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).locator("img"))
     .toHaveAttribute("src","/assets/images/computer-ubuntu.ab0d9786.webp");
   for(const [label,art] of [["Documents","/assets/images/folder-docs-ubuntu.d9b020ee.svg"],["Downloads","/assets/images/folder-downloads-ubuntu.367c96da.svg"],["Music","/assets/images/folder-music-ubuntu.c191048c.svg"],["Pictures","/assets/images/folder-pics-ubuntu.f0402adf.svg"],["Videos","/assets/images/folder-videos-ubuntu.c9f591cb.svg"]]){
     const shortcut=explorer.locator(".explorer-navigation__home").filter({hasText:label});
     await expect(shortcut.locator("img")).toHaveAttribute("src",art);
   }
-  const desktopShortcut=explorer.getByRole("button",{name:"Desktop",exact:true});
+  const desktopShortcut=explorer.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true});
   await expect(desktopShortcut.locator("img")).toHaveAttribute("src","/assets/images/desktop-ubuntu.ca166b4b.webp");
   await desktopShortcut.click();
   await expect(explorer.getByRole("textbox",{name:"Folder address"}))
@@ -296,13 +296,13 @@ test("original Kubuntu Computer and Desktop files use theme-specific folder/gene
   const explorer=page.locator('[data-test-window="computer"]').first();
   await expect(explorer).toBeVisible();
   await expect(page.locator('[data-test-start-button] img')).toHaveAttribute("src","/assets/images/start-button-kubuntu.70b91e6e.svg");
-  await expect(explorer.locator(".explorer-navigation__home").first().locator("img"))
+  await expect(explorer.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).locator("img"))
     .toHaveAttribute("src","/assets/images/computer-kubuntu.21e2af5f.svg");
   for(const [label,art] of [["Documents","/assets/images/folder-docs-kubuntu.bc09a419.svg"],["Downloads","/assets/images/folder-download-kubuntu.3ddfc03d.svg"],["Music","/assets/images/folder-music-kubuntu.bdd260b5.svg"],["Pictures","/assets/images/folder-pics-kubuntu.372cdadd.svg"],["Videos","/assets/images/folder-videos-ubuntu.c9f591cb.svg"]]){
     const shortcut=explorer.locator(".explorer-navigation__home").filter({hasText:label});
     await expect(shortcut.locator("img")).toHaveAttribute("src",art);
   }
-  const desktopShortcut=explorer.getByRole("button",{name:"Desktop",exact:true});
+  const desktopShortcut=explorer.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true});
   await expect(desktopShortcut.locator("img")).toHaveAttribute("src","/assets/images/desktop-kubuntu.caba3657.webp");
   await desktopShortcut.click();
   await expect(explorer.getByRole("textbox",{name:"Folder address"}))
@@ -342,13 +342,13 @@ test("original Aero Noir Computer and Desktop files use theme-specific folder/ge
   const explorer=page.locator('[data-test-window="computer"]').first();
   await expect(explorer).toBeVisible();
 
-  await expect(explorer.locator(".explorer-navigation__home").first().locator("img"))
+  await expect(explorer.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).locator("img"))
     .toHaveAttribute("src","/assets/images/computer-aeroNoir.1a117c0c.webp");
   for(const [label,art] of [["Documents","/assets/images/folder-docs-aeroNoir.e177413f.svg"],["Downloads","/assets/images/folder-downloads-aeroNoir.95a9aee9.svg"],["Music","/assets/images/folder-aeroNoir.0a237526.svg"],["Pictures","/assets/images/folder-aeroNoir.0a237526.svg"],["Videos","/assets/images/folder-aeroNoir.0a237526.svg"]]){
     const shortcut=explorer.locator(".explorer-navigation__home").filter({hasText:label});
     await expect(shortcut.locator("img")).toHaveAttribute("src",art);
   }
-  const desktopShortcut=explorer.getByRole("button",{name:"Desktop",exact:true});
+  const desktopShortcut=explorer.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true});
   await expect(desktopShortcut.locator("img")).toHaveAttribute("src","/assets/images/desktop-aeroNoir.3821791a.svg");
   await desktopShortcut.click();
   await expect(explorer.getByRole("textbox",{name:"Folder address"}))
@@ -388,13 +388,13 @@ test("original Oxygen Computer and Desktop files use theme-specific folder/gener
   const explorer=page.locator('[data-test-window="computer"]').first();
   await expect(explorer).toBeVisible();
 
-  await expect(explorer.locator(".explorer-navigation__home").first().locator("img"))
+  await expect(explorer.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).locator("img"))
     .toHaveAttribute("src","/assets/images/computer-oxygen.d170989c.webp");
   for(const [label,art] of [["Documents","/assets/images/folder-docs-oxygen.c90421ab.webp"],["Downloads","/assets/images/folder-oxygen.b048f163.webp"],["Music","/assets/images/folder-music-oxygen.cd81f2bb.webp"],["Pictures","/assets/images/folder-pics-oxygen.4782ad04.webp"]]){
     const shortcut=explorer.locator(".explorer-navigation__home").filter({hasText:label});
     await expect(shortcut.locator("img")).toHaveAttribute("src",art);
   }
-  const desktopShortcut=explorer.getByRole("button",{name:"Desktop",exact:true});
+  const desktopShortcut=explorer.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true});
   await expect(desktopShortcut.locator("img")).toHaveAttribute("src","/assets/images/desktop-oxygen.d7075bf2.webp");
   await desktopShortcut.click();
   await expect(explorer.getByRole("textbox",{name:"Folder address"}))
@@ -436,7 +436,7 @@ for(const [theme,start] of Object.entries({"winxp":"/assets/images/start-button-
     for(const [label,art] of [["Documents","/assets/images/folder-docs-winxp.a303ce2a.webp"],["Downloads","/assets/images/folder-winxp.ff1b00c5.webp"],["Music","/assets/images/folder-music-winxp.dc009194.webp"],["Pictures","/assets/images/folder-pics-winxp.05398ea9.webp"],["Videos","/assets/images/folder-videos-winxp.c38aba27.webp"]]){
       await expect(explorer.locator(".explorer-navigation__home").filter({hasText:label}).locator("img")).toHaveAttribute("src",art);
     }
-    const desktop=explorer.getByRole("button",{name:"Desktop",exact:true});
+    const desktop=explorer.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true});
     await expect(desktop.locator("img")).toHaveAttribute("src","/assets/images/desktop-winxp.da2acd23.webp");
     await desktop.click();
     await expect(explorer.getByRole("textbox",{name:"Folder address"})).toHaveValue(SOURCE_DESKTOP);
@@ -479,7 +479,7 @@ test("Onebit uses the original shared monochrome icons for Guest folders and fil
   for(const label of ["Documents","Downloads","Music","Pictures","Videos"]){
     await expect(explorer.locator(".explorer-navigation__home").filter({hasText:label}).locator("img")).toHaveAttribute("src","/assets/images/folder-onebit.11d8e8ae.svg");
   }
-  const desktop=explorer.getByRole("button",{name:"Desktop",exact:true});
+  const desktop=explorer.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true});
   await expect(desktop.locator("img")).toHaveAttribute("src","/assets/images/desktop-onebit.1ee5fa8d.svg");
   await desktop.click();
   await expect(explorer.getByRole("textbox",{name:"Folder address"})).toHaveValue(SOURCE_DESKTOP);
@@ -677,7 +677,7 @@ for(const [theme,status,selectionBorder] of [
     if(theme==="winLP")await expect(address).toHaveCSS("background-image",/linear-gradient/);
     if(theme==="winLS")await expect(address).toHaveCSS("background-image","none");
     if(theme==="winW")await expect(address).toHaveCSS("background-color",status);
-    await win.getByRole("button",{name:"Desktop",exact:true}).click();
+    await win.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true}).click();
     const location=win.getByRole("textbox",{name:"Folder address"});
     await expect(location).toHaveValue(SOURCE_DESKTOP);
     await expect(back).toBeEnabled();
@@ -896,7 +896,7 @@ test("macOS Spotlight searches registered applications and real Guest documents"
   await page.locator('[data-test-window="notepad"] [data-source-window-control="close"]').click();
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer=page.locator('[data-test-window="computer"]').first();
-  await explorer.getByRole("button",{name:"Desktop",exact:true}).click();
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true}).click();
   await explorer.locator('input[type="file"][aria-label="Upload files"]').setInputFiles({
     name:"Spotlight Guest Target.txt",mimeType:"text/plain",buffer:Buffer.from("Spotlight Guest document")
   });
@@ -1031,7 +1031,7 @@ test("macOS Computer and Bin original active chrome and file selection",async({p
   await expect(win.locator(".explorer-status")).toHaveCSS("background-color","rgb(38, 38, 38)");
   const back=win.getByRole("button",{name:"Back",exact:true});
   await expect(back).toBeDisabled();
-  const desktop=win.getByRole("button",{name:"Desktop",exact:true});
+  const desktop=win.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true});
   await desktop.click();
   await expect(desktop).toHaveCSS("background-color","rgb(4, 81, 208)");
   await expect(win.getByRole("textbox",{name:"Folder address"})).toHaveValue(SOURCE_DESKTOP);
