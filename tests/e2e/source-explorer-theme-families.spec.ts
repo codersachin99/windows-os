@@ -133,3 +133,49 @@ for(const theme of ["winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ
     }
   });
 }
+
+
+/** Historical themes share Computer's eight-mode toolbar, not a native
+ * select. Exercise both hoisted apps and mirror the source menu shadow. */
+for(const variant of [
+  {theme:"win31",surface:"rgb(255, 255, 255)",border:"rgb(0, 0, 0)",accent:"rgb(8, 10, 189)"},
+  {theme:"win95",surface:"rgb(189, 190, 189)",border:"rgb(57, 60, 57)",accent:"rgb(0, 0, 123)"},
+  {theme:"win98",surface:"rgb(192, 199, 200)",border:"rgb(57, 60, 57)",accent:"rgb(6, 8, 166)"},
+  {theme:"win2k",surface:"rgb(212, 208, 200)",border:"rgb(57, 60, 57)",accent:"rgb(8, 39, 103)"}
+] as const){
+  test(`source ${variant.theme} Computer and Bin use classic View popup`,async({page})=>{
+    await page.goto("/?theme="+variant.theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    for(const app of ["computer","bin"] as const){
+      await page.locator(`[data-test-desktop-icon="${app}"]`).dblclick();
+      const win=page.locator(`[data-test-window="${app}"]`);
+      const view=win.getByRole("button",{name:"View",exact:true});
+      await expect(win.getByRole("combobox",{name:"Explorer view"})).toHaveCount(0);
+      await view.click();
+      const popup=win.getByRole("menu",{name:"View options"});
+      await expect(popup).toBeVisible();
+      await expect(popup).toHaveCSS("background-color",variant.surface);
+      await expect(popup).toHaveCSS("border-top-color",variant.border);
+      await expect(popup.getByRole("menuitemradio")).toHaveCount(8);
+      const slider=popup.getByRole("slider",{name:"View size"});
+      await expect(slider).toHaveAttribute("min","0");
+      await expect(slider).toHaveAttribute("max","7");
+      const details=popup.getByRole("menuitemradio",{name:"Details",exact:true});
+      await details.focus();
+      await expect(details).toHaveCSS("background-color",variant.accent);
+      await details.click();
+      await expect(win.locator(".explorer-list").first()).toHaveClass(/has-details/);
+      await view.click();
+      await expect(details).toHaveAttribute("aria-checked","true");
+      await page.keyboard.press("Escape");
+      await expect(popup).toHaveCount(0);
+      await expect(view).toBeFocused();
+      await page.locator("html").evaluate(el=>el.setAttribute("dir","rtl"));
+      await view.click();
+      await expect(popup).toHaveCSS("box-shadow",variant.theme==="win31"?/-1px 1px 0px/:/1px -1px 0px/);
+      await page.keyboard.press("Escape");
+      await page.locator("html").evaluate(el=>el.setAttribute("dir","ltr"));
+      await win.getByRole("button",{name:/^Close /}).click();
+    }
+  });
+}
