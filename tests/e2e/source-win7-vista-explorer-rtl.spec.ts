@@ -52,6 +52,12 @@ for(const theme of ["win7","aero-2","basic-1","winvista"] as const){
       await page.locator('[data-test-desktop-icon="'+app+'"]').dblclick();
       const window=page.locator('[data-test-window="'+app+'"]');
       await expect(window).toBeVisible();
+      // A populated mounted overview can hit disk items on narrow RTL screens.
+      // Use a real empty folder for the background-menu paint contract.
+      if(theme==="winvista"&&app==="computer"){
+        await window.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
+        await expect(window.getByRole("textbox",{name:"Folder address"})).toHaveValue("/EXTERNAL/computer/drive0/Users/Guest/Documents");
+      }
       const content=window.locator(".explorer-content");
       const bounds=await content.boundingBox();
       expect(bounds).not.toBeNull();
@@ -64,7 +70,8 @@ for(const theme of ["win7","aero-2","basic-1","winvista"] as const){
       await expect(view).toBeFocused();
       await expect(view).toHaveCSS("padding-right",theme==="winvista"?"32px":"34px");
       await expect(view).toHaveCSS("padding-left",theme==="winvista"?"8px":"10px");
-      await expect(view).toHaveCSS("text-align","right");
+      await expect(view).toHaveCSS("direction","rtl");
+      await expect(view).toHaveCSS("text-align",theme==="winvista"?"start":"right");
 
       await view.click();
       const child=root.locator("[data-test-explorer-background-submenu]");
