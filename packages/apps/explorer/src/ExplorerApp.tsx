@@ -1502,7 +1502,7 @@ export function ExplorerApp({
           address-bar refresh and background context action use the same
           refreshFolder handler; keep both, without a duplicate menubar button. */}
       {theme!=="winvista"&&<button onClick={refreshFolder}>Refresh</button>}
-      <SourceViewMenu value={state.viewMode} onChange={view => session.setViewMode(view)} />
+      <SourceViewMenu theme={theme} value={state.viewMode} onChange={view => session.setViewMode(view)} />
     </div>
     <div className="explorer-workspace">
       {!inArchive && showCompanion ? <SearchCompanion key={state.path}
