@@ -1,3 +1,31 @@
+## 17 December 2026 — Focused Explorer results and remaining regression repair
+
+Focused CI 49975501289 at cf86564: FAILURE, 862 browser cases
+passed, 38 failed, 6 skipped (23.5m). TypeScript, unit, inventory,
+original artwork, Contacts and build passed. Dedicated View tests
+for Aero 1–4, Basic 1–4 and all seven XP variants passed on both
+Chromium desktop/mobile (30/30 cases, Computer and Bin). Mounted
+cross-app fixture repairs no longer appear among failed cases.
+32 failures were obsolete select locators in mounted overview
+tests for nine Win7 family themes (including base) and seven XP
+themes. 9b8dc54 uses the real View popup while retaining all
+mounted overview assertions. 5a3d41d checks the Vista CSS Start
+sprite (not removed img), and macOS Computer breadcrumb and
+mounted path instead of old synthetic root string. Frozen
+theme-aeroNoir-scss.js 1918–1921 uses #555→#333 window body
+gradient; Computer navigation already uses that adaptation.
+3c1a1c2 extends the gradient to Bin, which hoists Computer;
+0f6e611 checks gradient paint rather than obsolete solid color.
+These four repair commits still require CI verification. Request
+one focused exact-head [run-ci] [explorer-check]. No test skips
+or write-guard relaxation added. Do not equate focused passing
+with full suite parity. Full-run shell regressions remain tracked
+below. Next: inspect exact-head focused results, resolve any
+remaining Explorer failures, then historical View migration.
+Main, frozen legacy source and releases unchanged.
+
+---
+
 ## 17 December 2026 — Full acceptance failure triage; mounted Explorer test repairs
 
 Full run 49757518511 at 4c3ab57 completed FAILURE: 2051 passed,
