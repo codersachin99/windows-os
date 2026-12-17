@@ -17,7 +17,7 @@ async function guest(page:Page,theme:string){
   await expect(page.locator("[data-test-main-screen]"))
     .toHaveCSS("direction","rtl");
 }
-async function sourceRtlPaint(menu:Locator){
+async function sourceRtlPaint(menu:Locator,theme:string="win7"){
   await expect(menu).toBeVisible();
   await expect(menu).toHaveCSS("background-color","rgb(241, 241, 241)");
   await expect(menu).toHaveCSS("border-top-color","rgb(151, 151, 151)");
@@ -35,7 +35,9 @@ async function sourceRtlPaint(menu:Locator){
   // Chromium resolves 'left:auto' for an absolutely positioned ::before
   // into the used pixel coordinate. Check its actual mirrored placement,
   // not the authored-but-unresolved keyword.
-  expect(gutter.right).toBe(27);
+  // Vista now uses the frozen vue-app.css 28px offset + 2px padding.
+  // The Win7 family still uses its existing 27px compatibility geometry.
+  expect(gutter.right).toBe(theme==="winvista"?30:27);
   expect(gutter.left).toBeGreaterThan(gutter.right);
   expect(Math.abs(gutter.left+gutter.right+2-gutter.hostWidth))
     .toBeLessThanOrEqual(2);
@@ -57,19 +59,19 @@ for(const theme of ["win7","aero-2","basic-1","winvista"] as const){
         x:Math.max(10,bounds!.width-12),y:Math.max(10,bounds!.height-12)
       }});
       const root=window.locator('[data-test-explorer-context="background"]');
-      await sourceRtlPaint(root);
+      await sourceRtlPaint(root,theme);
       const view=root.locator('[data-test-explorer-context-view]');
       await expect(view).toBeFocused();
-      await expect(view).toHaveCSS("padding-right","34px");
-      await expect(view).toHaveCSS("padding-left","10px");
+      await expect(view).toHaveCSS("padding-right",theme==="winvista"?"32px":"34px");
+      await expect(view).toHaveCSS("padding-left",theme==="winvista"?"8px":"10px");
       await expect(view).toHaveCSS("text-align","right");
 
       await view.click();
       const child=root.locator("[data-test-explorer-background-submenu]");
-      await sourceRtlPaint(child);
+      await sourceRtlPaint(child,theme);
       await expect(child.getByRole("menuitemradio")).toHaveCount(8);
       await expect(child.locator('[data-test-explorer-context-mode="extra-large-icons"]'))
-        .toHaveCSS("padding-right","34px");
+        .toHaveCSS("padding-right",theme==="winvista"?"32px":"34px");
       await page.keyboard.press("Escape");
       await expect(root).toHaveCount(0);
       await expect(content).toBeFocused();
