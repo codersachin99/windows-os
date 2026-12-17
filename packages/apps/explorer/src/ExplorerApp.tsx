@@ -58,6 +58,7 @@ import type { ThemeId } from "@windows-os/contracts";
 import type { SourceFindQuery } from "@windows-os/filesystem";
 import "./source.css";
 import "./ExplorerApp.css";
+import "./sourceViewSlider.css";
 import "./sourceExplorerContextTheme.css";
 import "./sourceWin10ComputerToolbar.css";
 import "./sourceWin8ComputerToolbar.css";
