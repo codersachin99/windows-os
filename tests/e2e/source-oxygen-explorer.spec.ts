@@ -9,7 +9,7 @@ test("Oxygen Computer and Bin use source gradient surfaces and row selection",as
   await expect(win.locator(".explorer-navigation")).toHaveCSS("background-color","rgb(42, 46, 50)");
   await expect(win.locator(".explorer-content")).toHaveCSS("background-color","rgb(42, 46, 50)");
   await expect(win.locator(".explorer-command")).toHaveCSS("background-color","rgb(42, 46, 50)");
-  const desktop=win.getByRole("button",{name:"Desktop",exact:true});
+  const desktop=win.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true});
   await desktop.click();
   await expect(desktop).toHaveAttribute("aria-current","location");
   await expect.poll(()=>desktop.evaluate(el=>getComputedStyle(el,"::before").opacity)).toBe("0.7");
