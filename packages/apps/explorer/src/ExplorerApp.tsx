@@ -1,5 +1,5 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type DragEvent, type FormEvent, type ReactNode } from "react";
-import {sourceOrganizeArtwork,legacyArt,sourceShellAsset,sourceExplorerNavigationArtwork,sourceExplorerAddressArtwork,sourceExplorerLibraryArtwork,sourceVistaExplorerMenuArtwork,sourceRecycleBinArtwork} from "@windows-os/assets";
+import {sourceExplorerOrganizeArt,legacyArt,sourceShellAsset,sourceExplorerNavigationArtwork,sourceExplorerAddressArtwork,sourceExplorerLibraryArtwork,sourceVistaExplorerMenuArtwork,sourceRecycleBinArtwork} from "@windows-os/assets";
 import {
   searchFiles, SourceSearchIndex, decodeSourceFindPath, decodeSourceSearchPath, encodeSourceFindPath, sourceFindSearchRequest,
   sourceMountedSearchRoots,
@@ -1452,7 +1452,7 @@ export function ExplorerApp({
           inherit the same Organize component. Unsafe trash transfer commands
           remain disabled until their source metadata semantics are ported. */}
       <SourceOrganizeMenu items={organizeItems} onCommand={organizeCommand}
-        artwork={theme==="winvista"?sourceOrganizeArtwork:undefined} />
+        artwork={sourceExplorerOrganizeArt(theme)} />
       {/* Frozen Computer.toolbar() 2370 / classicSearchItem 2390. */}
       {classicSearchStyle==="companion"&&<button type="button" aria-label="Search Companion"
         data-test-explorer-classic-search="companion" disabled={inArchive}
