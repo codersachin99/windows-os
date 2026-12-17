@@ -16,7 +16,7 @@ import {
 } from "@windows-os/filesystem";
 import { fileClipboard, fileDragSession, fileStore, sourceFilesystemRuntime,
   SOURCE_FINAL_DESKTOP_MENU_FLAGS } from "@windows-os/sdk";
-import { ExplorerSession, type ExplorerViewMode } from "./model";
+import { ExplorerSession } from "./model";
 import {GamesApp} from "@windows-os/apps/games";
 import {useSourceExplorerBand} from "./useSourceExplorerBand";
 import {useSourceExplorerLongPress} from "./useSourceExplorerLongPress";
@@ -101,15 +101,7 @@ function sourceMarkedName(name: string, ranges: readonly SourceSearchHighlight[]
     : part.text);
 }
 
-const viewOptions: { value: ExplorerViewMode; label: string }[] = [
-  { value: "details", label: "Details" },
-  { value: "list", label: "List" },
-  { value: "small-icons", label: "Small icons" },
-  { value: "medium-icons", label: "Medium icons" },
-  { value: "large-icons", label: "Large icons" },
-  { value: "tiles", label: "Tiles" },
-  { value: "content", label: "Content" }
-];
+
 
 /**
  * Native Explorer's first connected folder/navigation slice, mapped to the
@@ -1510,14 +1502,7 @@ export function ExplorerApp({
           address-bar refresh and background context action use the same
           refreshFolder handler; keep both, without a duplicate menubar button. */}
       {theme!=="winvista"&&<button onClick={refreshFolder}>Refresh</button>}
-      {(sourceAddressBar || sourceWin7FamilyAddress(theme) || /^win(?:31|95|98|2k|LS|LP|W|11(?:dark)?|xp(?:E|G|N|R|S|Z)?)$/.test(theme) || theme === "win10" || theme === "win8" || theme === "win81" || theme === "macos" || theme === "chromeos")
-        ? <SourceViewMenu value={state.viewMode} onChange={view => session.setViewMode(view)} />
-        : <label>View:
-            <select aria-label="Explorer view" value={state.viewMode}
-              onChange={event => session.setViewMode(event.target.value as ExplorerViewMode)}>
-              {viewOptions.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-            </select>
-          </label>}
+      <SourceViewMenu value={state.viewMode} onChange={view => session.setViewMode(view)} />
     </div>
     <div className="explorer-workspace">
       {!inArchive && showCompanion ? <SearchCompanion key={state.path}
