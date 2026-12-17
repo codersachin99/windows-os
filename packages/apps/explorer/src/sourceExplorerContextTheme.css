@@ -439,3 +439,38 @@
 .windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-command .explorer-view__trigger:is(:hover,:focus-visible,[aria-expanded="true"]){
   background:var(--explorer-view-hover);
 }
+
+
+/* Frozen custom WinUI menu skins: Ubuntu/Kubuntu/Oxygen/Aero Noir
+ * already share shell menu paint. View keeps its inline icon/slider and
+ * the selected row's palette, rather than the generic Win7 wash. */
+.windows-desktop[data-theme="ubuntu"] .explorer-stage .explorer-view__menu::before{content:none}
+.windows-desktop[data-theme="ubuntu"] .explorer-stage .explorer-command .explorer-view__choices button.is-selected{
+  color:#fff;background:#3e3e3e;border-color:transparent;box-shadow:none;
+}
+.windows-desktop[data-theme="kubuntu"] .explorer-stage .explorer-command .explorer-view__choices button.is-selected{
+  color:#fff;background:color-mix(in srgb,var(--kubuntu-menu-accent,var(--theme-color,#5986ca)) 70%,transparent);
+  border-color:var(--kubuntu-menu-accent,var(--theme-color,#5986ca));
+}
+.windows-desktop[data-theme="oxygen"] .explorer-stage .explorer-command .explorer-view__choices button.is-selected{
+  color:#fff;background:var(--oxygen-menu-accent,var(--theme-color,#b3e165));
+  border-color:transparent;box-shadow:inset 0 1px #0005,inset 0 -1px #fff5;
+}
+.windows-desktop[data-theme="aeroNoir"] .explorer-stage .explorer-command .explorer-view__choices button.is-selected{
+  color:#fff;background:none;box-shadow:none;border-color:var(--aeronoir-menu-accent,var(--theme-color,#6bc35b));
+}
+/* Frozen theme-onebit-scss.js 582 onward: two-color inverse menu
+ * and double outline. Shared View artwork remains a tinted adaptation. */
+.windows-desktop[data-theme="onebit"] .explorer-stage .explorer-view__menu{
+  background:var(--onebit-explorer-light,#e6d4bf);color:var(--onebit-explorer-dark,#352b30);
+  border:0;border-radius:0;box-shadow:0 0 0 2px var(--onebit-explorer-light,#e6d4bf),inset 0 0 0 2px var(--onebit-explorer-dark,#352b30);
+}
+.windows-desktop[data-theme="onebit"] .explorer-stage .explorer-command .explorer-view__choices button{
+  color:var(--onebit-explorer-dark,#352b30);background:none;border:1px solid transparent;border-radius:0;box-shadow:none;text-align:start;
+}
+.windows-desktop[data-theme="onebit"] .explorer-stage .explorer-command .explorer-view__choices button img{filter:var(--onebit-explorer-invert)}
+.windows-desktop[data-theme="onebit"] .explorer-stage .explorer-command .explorer-view__choices button:is(:hover,:focus,.is-selected){
+  color:var(--onebit-explorer-light,#e6d4bf);background:var(--onebit-explorer-dark,#352b30);
+}
+.windows-desktop[data-theme="onebit"] .explorer-stage .explorer-command .explorer-view__choices button:is(:hover,:focus,.is-selected) img{filter:none}
+.windows-desktop[data-theme="onebit"] .explorer-view__slider-wrap input[type="range"]{accent-color:var(--onebit-explorer-dark,#352b30)}
