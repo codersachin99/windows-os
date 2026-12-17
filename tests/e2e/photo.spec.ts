@@ -11,6 +11,7 @@ test("source Windows Photo Viewer opens actual Computer pictures, navigates, rot
   const explorer=page.locator('[data-test-window="computer"]');
   await expect(explorer).toBeVisible();
 
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await explorer.getByLabel("Upload files").setInputFiles([
     {name:"a.png",mimeType:"image/png",buffer:PNG},
     {name:"b.png",mimeType:"image/png",buffer:PNG}
