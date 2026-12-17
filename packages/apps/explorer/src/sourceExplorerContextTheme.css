@@ -381,3 +381,29 @@
 .windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type="range"]{
   accent-color:var(--source-accent,#316ac5);
 }
+
+
+/* Frozen theme-win31-scss.js 973–1000 and theme-win9x-scss.js
+ * 1093–1115: View uses the same menu surface as Explorer context menus.
+ * Override historical toolbar button bevels on the popup's menu rows. */
+.windows-desktop[data-theme="win31"] .explorer-view__menu{
+  color:#000;background:#fff;border:1px solid #000;border-radius:0;
+  box-shadow:1px 1px 0 #808080;font:700 12px "MS Sans Serif",Tahoma,sans-serif;
+}
+.windows-desktop[data-theme="win31"]:dir(rtl) .explorer-view__menu{box-shadow:-1px 1px 0 #808080}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-view__menu{
+  color:#000;background:var(--theme-surface);border:1px solid #393c39;
+  border-radius:0;font:12px "MS Sans Serif",Tahoma,sans-serif;
+  box-shadow:inset -1px -1px #393c39,inset 1px 1px #fff,inset -2px -2px #7b7b7b;
+}
+.windows-desktop:is([data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]):dir(rtl) .explorer-view__menu{
+  box-shadow:inset 1px -1px #393c39,inset -1px 1px #fff,inset 2px -2px #7b7b7b;
+}
+.windows-desktop:is([data-theme="win31"],[data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-command .explorer-view__choices button{
+  color:#000;background:transparent;border:1px solid transparent;
+  border-radius:0;box-shadow:none;font:inherit;text-align:start;
+}
+.windows-desktop:is([data-theme="win31"],[data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-command .explorer-view__choices button:is(:hover,:focus-visible,.is-selected){
+  color:#fff;background:var(--theme-accent);border-color:transparent;box-shadow:none;
+}
+.windows-desktop:is([data-theme="win31"],[data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-view__slider-wrap input[type="range"]{accent-color:var(--theme-accent)}
