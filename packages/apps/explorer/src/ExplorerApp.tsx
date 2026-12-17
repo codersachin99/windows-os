@@ -1510,7 +1510,7 @@ export function ExplorerApp({
           address-bar refresh and background context action use the same
           refreshFolder handler; keep both, without a duplicate menubar button. */}
       {theme!=="winvista"&&<button onClick={refreshFolder}>Refresh</button>}
-      {(sourceAddressBar || sourceWin7FamilyAddress(theme) || /^winxp(?:E|G|N|R|S|Z)?$/.test(theme) || theme === "win10" || theme === "win8" || theme === "win81")
+      {(sourceAddressBar || sourceWin7FamilyAddress(theme) || /^win(?:31|95|98|2k|xp(?:E|G|N|R|S|Z)?)$/.test(theme) || theme === "win10" || theme === "win8" || theme === "win81")
         ? <SourceViewMenu value={state.viewMode} onChange={view => session.setViewMode(view)} />
         : <label>View:
             <select aria-label="Explorer view" value={state.viewMode}
