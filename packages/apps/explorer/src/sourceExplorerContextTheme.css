@@ -407,3 +407,35 @@
   color:#fff;background:var(--theme-accent);border-color:transparent;box-shadow:none;
 }
 .windows-desktop:is([data-theme="win31"],[data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-view__slider-wrap input[type="range"]{accent-color:var(--theme-accent)}
+
+
+/* Frozen theme-win11-scss.js 1026–1049, 2226–2279.
+ * The View rows already have an icon column and a separate slider, so
+ * use the source vertical padding without duplicating the menu gutter. */
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-view__menu{
+  background:var(--explorer-view-surface);color:var(--explorer-view-text);
+  border:1px solid var(--explorer-view-border);border-radius:6px;
+  box-shadow:0 4px 6px #0003;padding:6px;
+  font:12px "Segoe UI",Tahoma,sans-serif;
+}
+.windows-desktop[data-theme="win11"] .explorer-stage{
+  --explorer-view-surface:#f9f9f9;--explorer-view-border:#0001;
+  --explorer-view-text:#1a1a1a;--explorer-view-hover:#f0f0f0;
+}
+.windows-desktop[data-theme="win11dark"] .explorer-stage{
+  --explorer-view-surface:#242424;--explorer-view-border:#fff1;
+  --explorer-view-text:#fff;--explorer-view-hover:#fff1;
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-command .explorer-view__choices button{
+  color:var(--explorer-view-text);background:transparent;border:1px solid transparent;
+  border-radius:3px;box-shadow:none;text-align:start;padding:6px;
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-command .explorer-view__choices button:is(:hover,:focus,.is-selected){
+  background:var(--explorer-view-hover);border-color:transparent;
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-command .explorer-view__trigger{
+  color:var(--explorer-view-text);background:transparent;border-color:transparent;border-radius:3px;
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-command .explorer-view__trigger:is(:hover,:focus-visible,[aria-expanded="true"]){
+  background:var(--explorer-view-hover);
+}
