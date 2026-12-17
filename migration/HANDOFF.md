@@ -1,3 +1,28 @@
+## 17 December 2026 — Historical View toolbar rollout
+
+Focused run 49981718282 at 4c849ef remains in progress (job
+154064111682). No overlapping CI requested. While that exact-head
+checkpoint executes, bounded next View rollout is committed:
+2df0fe1 enables source eight-mode View popup in win31/win95/
+win98/win2k, including hoisted Bin. 89ba3ac maps source menu
+paint from theme-win31-scss.js 973–1000 and theme-win9x-scss.js
+1093–1115: Win31 white/bold/black border, Win9x live theme
+surface and bevel, accent rows and mirrored RTL shadows. Shared
+native slider and view icon assets retained; exact slider paint,
+menu geometry and trigger/icon variant lookup still require audit.
+6c73d7a, bf83f3b, 4cc35a4 migrate existing historical list and
+mounted overview tests off obsolete select. 88e3c65 and a6061e3
+add four historical Computer/Bin View cases (desktop/mobile)
+with palette, mode, slider, hover, focus, RTL shadow coverage.
+No changes to filesystem operations/search or other themes.
+All this batch unverified. Previous Vista RTL/mobile cascade
+follow-up also pending. After current run ends, inspect its
+results and request one focused exact-head [run-ci] [explorer-check].
+Next Longhorn/Whistler only after addressing failures. Main,
+frozen source and releases unchanged.
+
+---
+
 ## 17 December 2026 — RTL and narrow cascade fixture follow-up
 
 Focused run 49981718282 at 4c849ef still in progress (job
