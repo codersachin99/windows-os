@@ -103,6 +103,7 @@ test("source Camera requests 1280x720, switches facing, saves a real JPEG and op
 
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer=page.locator('[data-test-window="computer"]');
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Earlier saved files",exact:true}).click();
   const picture=explorer.locator('[data-test-explorer-item="CameraParity.jpeg"]');
   await expect(picture).toBeVisible();
   await picture.dblclick();
