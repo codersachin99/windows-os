@@ -179,3 +179,48 @@ for(const variant of [
     }
   });
 }
+
+
+/** Frozen Longhorn Slate/Plex and Whistler winui-menu paint; the
+ * mounted overview and hoisted Bin use the same eight-mode toolbar. */
+for(const variant of [
+  {theme:"winLS",border:"rgb(124, 124, 124)",selected:"rgb(201, 200, 203)",color:"rgb(0, 0, 0)"},
+  {theme:"winLP",border:"rgb(65, 101, 159)",selected:"rgb(44, 104, 161)",color:"rgb(255, 255, 255)"},
+  {theme:"winW",border:"rgb(144, 144, 144)",selected:"rgb(56, 101, 154)",color:"rgb(0, 0, 0)"}
+] as const){
+  test(`source ${variant.theme} Computer and Bin use historical View palette`,async({page})=>{
+    await page.goto("/?theme="+variant.theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    for(const app of ["computer","bin"] as const){
+      await page.locator(`[data-test-desktop-icon="${app}"]`).dblclick();
+      const win=page.locator(`[data-test-window="${app}"]`);
+      const view=win.getByRole("button",{name:"View",exact:true});
+      await expect(win.getByRole("combobox",{name:"Explorer view"})).toHaveCount(0);
+      await view.click();
+      const popup=win.getByRole("menu",{name:"View options"});
+      await expect(popup).toBeVisible();
+      await expect(popup).toHaveCSS("border-top-color",variant.border);
+      if(variant.theme==="winLP"){
+        await expect(popup).toHaveCSS("background-image",/linear-gradient\(rgb\(99, 163, 224\), rgb\(56, 91, 126\)\)/);
+      }else await expect(popup).toHaveCSS("background-color","rgb(255, 255, 255)");
+      await expect(popup.getByRole("menuitemradio")).toHaveCount(8);
+      const slider=popup.getByRole("slider",{name:"View size"});
+      await expect(slider).toHaveAttribute("min","0");
+      await expect(slider).toHaveAttribute("max","7");
+      const details=popup.getByRole("menuitemradio",{name:"Details",exact:true});
+      await details.hover();
+      await expect(details).toHaveCSS("border-top-color",variant.selected);
+      await expect(details).toHaveCSS("color",variant.color);
+      await details.click();
+      await expect(win.locator(".explorer-list").first()).toHaveClass(/has-details/);
+      await view.click();
+      await slider.hover();
+      await expect(details).toHaveAttribute("aria-checked","true");
+      await expect(details).toHaveCSS("border-top-color",variant.selected);
+      await page.keyboard.press("Escape");
+      await expect(popup).toHaveCount(0);
+      await expect(view).toBeFocused();
+      await win.locator('[data-source-window-control="close"]').click();
+    }
+  });
+}
