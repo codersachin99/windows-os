@@ -1,3 +1,35 @@
+## 17 December 2026 — Green historical slider checkpoint; source-disabled Games toolbar
+
+Focused CI 50006361185 at e3407b4 SUCCESS: 1005 browser tests
+passed, 7 skipped (25.2m), no failures. Classic/historical range
+geometry, Vista pointer hit and RTL regression passed. Remaining
+13 slider families at 0a1add0/72f7000 and all-37 matrix at
+46d2705 postdate checkpoint; still unverified.
+Frozen computer.js 535–588, 2305–2379 disables View and every
+toolbar item in shell:games, not merely two placeholder buttons.
+3b1e361 and 02e6ce7 add disabled props to shared View/Organize
+triggers and suppress popups. fcace18 adds SourceGamesToolbar
+with disabled Organize, appropriate classic Search/Find/Dialog,
+New folder (nonempty shell:games path), and source-art View.
+e0bb8ec adds GamesApp toolbar slot; c01d758 injects live view
+mode for embedded Computer, f6f43cc exports shared toolbar,
+5d09d2d injects default tiles for standalone Start Games.
+22c0abf constrains the nested toolbar to a single row. Games
+app dependency direction unchanged; fallback placeholder is
+retained only for isolated GamesApp consumers. a28751b covers
+Win7/XP direct Games and Computer Back/Forward (game launches
+stay enabled where implemented), 506c4ce includes games.spec.ts
+in focused suite. All new changes require CI. Request one
+exact-head [run-ci] [explorer-check]. Next check all-37 slider
+matrix and Games results, then source toolbar command composition
+and remove duplicates only while preserving alternate routes
+for each working operation. Games address/body parity, exact
+menu row geometry, macOS inactive-window slider and paired
+screenshots remain pending. No filesystem safety changes,
+main, frozen source and releases unchanged.
+
+---
+
 ## 17 December 2026 — All 37 theme View slider skins implemented
 
 Focused CI 50006361185 at e3407b4 is still in progress, job
