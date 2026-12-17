@@ -17,13 +17,15 @@ test("ChromeOS Computer and Bin source surfaces, navigation and selection modes"
     name:"ChromeOS Selection.txt",mimeType:"text/plain",buffer:Buffer.from("Guest file")
   });
   const item=win.locator('[data-test-explorer-item="ChromeOS Selection.txt"]');
-  const view=win.getByRole("combobox",{name:"Explorer view"});
-  await view.selectOption("details");
+  const view=win.getByRole("button",{name:"View",exact:true});
+  await view.click();
+  await win.getByRole("menu",{name:"View options"}).getByRole("menuitemradio",{name:"Details",exact:true}).click();
   await item.click();
   await expect(item).toHaveCSS("background-color","rgb(216, 223, 240)");
   await expect(item).toHaveCSS("padding-top","12px");
   await expect(win.locator(".explorer-columns")).toHaveCSS("border-bottom-color","rgb(218, 220, 224)");
-  await view.selectOption("tiles");
+  await view.click();
+  await win.getByRole("menu",{name:"View options"}).getByRole("menuitemradio",{name:"Tiles",exact:true}).click();
   await item.click();
   await expect(item).toHaveCSS("background-color","rgb(232, 246, 253)");
   await expect(win.locator(".explorer-status")).toHaveCSS("background-color","rgb(245, 245, 245)");
