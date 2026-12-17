@@ -9,6 +9,7 @@ test("original Games Start entry opens source shell:games pane with installed ti
   await expect(win).toBeVisible();
   const games=win.locator("[data-test-games-root]");
   await expect(games).toHaveAttribute("data-source-path","shell:games");
+  await expectDisabledGamesToolbar(games);
   const offline=games.locator('[data-test-source-listview="offline-games"]');
   await expect(offline).toBeVisible();
   await expect(offline.locator("[data-test-offline-game]")).toHaveCount(7);
@@ -59,5 +60,38 @@ test("XP Games shell remains navigable without borrowing Win7 history artwork",a
   const games=page.locator('[data-test-window="games"] [data-test-games-root]');
   await expect(games).toBeVisible();
   await expect(games.getByRole("navigation",{name:"Games history"})).toHaveCount(0);
+  await expectDisabledGamesToolbar(games,"Search Companion");
   await expect(games.locator("[data-test-offline-game]")).toHaveCount(7);
+});
+
+
+async function expectDisabledGamesToolbar(games:import("@playwright/test").Locator,classic?:string){
+  const toolbar=games.locator("[data-test-games-source-toolbar]");
+  await expect(toolbar).toBeVisible();
+  await expect(toolbar.getByRole("button",{name:"Organize",exact:true})).toBeDisabled();
+  await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toBeDisabled();
+  const view=toolbar.getByRole("button",{name:"View",exact:true});
+  await expect(view).toBeDisabled();
+  await expect(view.locator("img")).toHaveAttribute("src",/view-.*\.webp$/);
+  await expect(view).toHaveAttribute("aria-expanded","false");
+  if(classic)await expect(toolbar.getByRole("button",{name:classic,exact:true})).toBeDisabled();
+  await expect(toolbar.getByRole("button")).toHaveCount(classic?4:3);
+  await expect(toolbar.getByRole("menu")).toHaveCount(0);
+  await expect(toolbar.getByRole("slider")).toHaveCount(0);
+}
+
+test("Computer Games uses disabled original toolbar and restores commands on Back",async({page})=>{
+  await page.goto("/?theme=win7");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  const computer=page.locator('[data-test-window="computer"]');
+  await computer.locator("[data-test-explorer-games]").click();
+  const games=computer.locator("[data-test-games-root]");
+  await expectDisabledGamesToolbar(games);
+  await expect(games.locator('[data-test-offline-game="minesweeper"]')).toBeEnabled();
+  await games.getByRole("button",{name:"Back",exact:true}).click();
+  await expect(games).toHaveCount(0);
+  await expect(computer.locator(".explorer-command").getByRole("button",{name:"View",exact:true})).toBeEnabled();
+  await computer.getByRole("button",{name:"Forward",exact:true}).click();
+  await expectDisabledGamesToolbar(games);
 });
