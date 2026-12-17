@@ -4,6 +4,7 @@ import type { SourceOrganizeCommand, SourceOrganizeItem } from "./sourceOrganize
 
 interface SourceOrganizeMenuProps {
   items: readonly SourceOrganizeItem[];
+  disabled?: boolean;
   artwork?: Partial<Record<SourceOrganizeCommand,string>>;
   onCommand: (command: SourceOrganizeCommand) => void;
 }
@@ -11,7 +12,7 @@ interface SourceOrganizeMenuProps {
 /** Original Computer's Organize toolbar menu with keyboard and outside-dismiss.
  * We do not fabricate any action for source-disabled commands.
  */
-export function SourceOrganizeMenu({ items, onCommand, artwork }: SourceOrganizeMenuProps) {
+export function SourceOrganizeMenu({ items, onCommand, artwork, disabled = false }: SourceOrganizeMenuProps) {
   const [open, setOpen] = useState(false);
   const [position, setPosition] = useState({left:0,top:0});
   const root = useRef<HTMLDivElement>(null);
@@ -51,6 +52,7 @@ export function SourceOrganizeMenu({ items, onCommand, artwork }: SourceOrganize
   }, [open]);
 
   const show = () => {
+    if (disabled) return;
     if (open) { setOpen(false); return; }
     const rect = trigger.current?.getBoundingClientRect();
     if (rect) {
@@ -80,10 +82,10 @@ export function SourceOrganizeMenu({ items, onCommand, artwork }: SourceOrganize
   };
   return <div className="explorer-organize" ref={root} data-test-explorer-organize="">
     <button ref={trigger} type="button" aria-haspopup="menu"
-      aria-expanded={open} onClick={show}>
+      aria-expanded={open&&!disabled} disabled={disabled} onClick={show}>
       Organize <span aria-hidden="true" className="explorer-organize__caret">▾</span>
     </button>
-    {open && <div ref={menu} role="menu" aria-label="Organize"
+    {open && !disabled && <div ref={menu} role="menu" aria-label="Organize"
       className="explorer-organize__menu"
       style={{left:position.left,top:position.top}} onKeyDown={keydown}>
       {items.map(item =>
