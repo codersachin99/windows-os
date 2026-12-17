@@ -1,3 +1,31 @@
+## 17 December 2026 — Shared View toolbar rollout across every theme
+
+Focused run 49993071689 at 2110ed2 finished FAILURE: 953 passed,
+4 failed, 7 skipped (17.5m). All failures were Win11/Win11dark
+overview cases using obsolete native select, already corrected
+in 9585a3d after that run began. Vista RTL and dedicated Win11
+View cases passed. 57beee3 removes the remaining native View
+select and its redundant mode list; Computer and hoisted Bin
+now always mount SourceViewMenu, including Ubuntu, Kubuntu,
+Oxygen, Aero Noir and Onebit. Frozen theme-ubuntu-scss.js 632,
+theme-kubuntu-scss.js 773, theme-oxygen-scss.js 663–704,
+theme-aeroNoir-scss.js 628–663 and theme-onebit-scss.js 582
+onward support the custom menu skins. b421a38 adds selected-row
+paint and Onebit two-color menu adaptation, ee0c50b extends
+measured placement to all custom themes. 711ce95, 74479fb,
+8527f69 and ec47d40 migrate remaining known mode/overview
+regressions off native selects; 254b245 adds five custom
+Computer/Bin scenarios. No changes to filesystem or search.
+Request one focused exact-head [run-ci] [explorer-check] for
+all accumulated custom rollout and Win11 overview correction.
+All custom changes remain unverified. Next audit frozen
+per-theme View icon resolution and slider track/thumb geometry,
+then source toolbar command composition and remaining file view
+parity. No full or paired screenshot parity claim. Main,
+frozen source and releases unchanged.
+
+---
+
 ## 17 December 2026 — macOS and ChromeOS View toolbar rollout
 
 Focused CI 49993071689 at 2110ed2 is still running (job
