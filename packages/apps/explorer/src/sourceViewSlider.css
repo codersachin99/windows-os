@@ -1,0 +1,243 @@
+/* Frozen legacy-win7@26b9f0ce7a1665dee89a7c81824bec09e2c75776: vue-app.css 6696–6770,
+ * computer.css 229–265. Use the original rotated horizontal range for
+ * these source families. Keep existing menu footprint and row layout. */
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap{--slider-height:3px;--slider-thumb-width:11px;--slider-thumb-height:19px;position:relative}
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap{--slider-height:4px;--slider-thumb-width:11px;--slider-thumb-height:19px;position:relative}
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap{--slider-height:2px;--slider-thumb-width:11px;--slider-thumb-height:21px;position:relative}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range],
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range],
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]{
+  appearance:none;-webkit-appearance:none;box-sizing:border-box;
+  position:absolute;left:50%;top:50%;width:192px;min-width:192px;
+  height:calc(20px + var(--slider-height));padding:10px 1px;margin:0;
+  writing-mode:horizontal-tb;direction:inherit;background:transparent;
+  transform:translate(-50%,-50%) rotate(90deg) scaleY(-1);
+  transform-origin:center;
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]):dir(rtl) .explorer-view__slider-wrap input[type=range],
+.windows-desktop[data-theme="winvista"]:dir(rtl) .explorer-view__slider-wrap input[type=range],
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]):dir(rtl) .explorer-view__slider-wrap input[type=range]{
+  transform:translate(-50%,-50%) rotate(-90deg) scaleY(-1);
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb,
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb,
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb{
+  appearance:none;-webkit-appearance:none;width:var(--slider-thumb-width);height:var(--slider-thumb-height);border:0;border-radius:0;background:#fff;box-shadow:0 0 4px #0006;
+  transform:translateY(calc(-50% + var(--slider-height)/2));
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb,
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]::-moz-range-thumb,
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb{
+  appearance:none;-webkit-appearance:none;width:var(--slider-thumb-width);height:var(--slider-thumb-height);border:0;border-radius:0;background:#fff;box-shadow:0 0 4px #0006;
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track,
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track,
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track{
+  width:100%;height:var(--slider-height);background:#0003;
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track,
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]::-moz-range-track,
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track{
+  width:100%;height:var(--slider-height);background:#0003;
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]:focus-visible {
+  outline:1px dotted #000
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  filter:drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.1333333333))
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23fff"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23d7d7d7"/><path d="M8.5 2.5h-6v7h6z" fill="%23ebebeb"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%23686868"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%23b4b4b4"/></svg>');
+  background-color:rgba(255,255,255,0);
+  box-shadow:none;
+  transform:translateY(calc(-50% + var(--slider-height) / 2))
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:hover {
+  background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23f9fdfe"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23b8e3fb"/><path d="M8.5 2.5h-6v7h6z" fill="%23e0f3fc"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%233c7fb1"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2399bfd9"/></svg>')
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:active {
+  background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%233eeffc"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%2386c6e8"/><path d="M8.5 2.5h-6v7h6z" fill="%23cee9f8"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%234a90bc"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2386c6e8"/></svg>')
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  filter:drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.1333333333))
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23fff"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23d7d7d7"/><path d="M8.5 2.5h-6v7h6z" fill="%23ebebeb"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%23686868"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%23b4b4b4"/></svg>');
+  background-color:rgba(255,255,255,0);
+  box-shadow:none
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:hover {
+  background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23f9fdfe"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23b8e3fb"/><path d="M8.5 2.5h-6v7h6z" fill="%23e0f3fc"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%233c7fb1"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2399bfd9"/></svg>')
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:active {
+  background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%233eeffc"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%2386c6e8"/><path d="M8.5 2.5h-6v7h6z" fill="%23cee9f8"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%234a90bc"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2386c6e8"/></svg>')
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  background-color:#f0f0f0
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]):dir(ltr) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  box-shadow:inset 1px 1px 1px #999,inset -1px 0 #999,0 1px #fff
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]):dir(rtl) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  box-shadow:inset -1px 1px 1px #999,inset 1px 0 #999,0 1px #fff
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  background-color:#f0f0f0
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]):dir(ltr) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  box-shadow:inset 1px 1px 1px #999,inset -1px 0 #999,0 1px #fff
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]):dir(rtl) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  box-shadow:inset -1px 1px 1px #999,inset 1px 0 #999,0 1px #fff
+}
+
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-view__slider-wrap input[type=range]:disabled {
+  opacity:.5
+}
+
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]:focus-visible {
+  outline:1px dotted #000
+}
+
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  filter:drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.1333333333))
+}
+
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23fff"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23d7d7d7"/><path d="M8.5 2.5h-6v7h6z" fill="%23ebebeb"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%23686868"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%23b4b4b4"/></svg>');
+  background-color:rgba(255,255,255,0);
+  box-shadow:none;
+  transform:translateY(calc(-50% + var(--slider-height) / 2))
+}
+
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:hover {
+  background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23f9fdfe"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23b8e3fb"/><path d="M8.5 2.5h-6v7h6z" fill="%23e0f3fc"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%233c7fb1"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2399bfd9"/></svg>')
+}
+
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:active {
+  background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%233eeffc"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%2386c6e8"/><path d="M8.5 2.5h-6v7h6z" fill="%23cee9f8"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%234a90bc"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2386c6e8"/></svg>')
+}
+
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  filter:drop-shadow(1px 1px 0 rgba(0, 0, 0, 0.1333333333))
+}
+
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23fff"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23d7d7d7"/><path d="M8.5 2.5h-6v7h6z" fill="%23ebebeb"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%23686868"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%23b4b4b4"/></svg>');
+  background-color:rgba(255,255,255,0);
+  box-shadow:none
+}
+
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:hover {
+  background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%23f9fdfe"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%23b8e3fb"/><path d="M8.5 2.5h-6v7h6z" fill="%23e0f3fc"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%233c7fb1"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2399bfd9"/></svg>')
+}
+
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:active {
+  background-image:url('data:image/svg+xml,<svg width="11" height="19" viewBox="0 0 11 19" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 2H2v12h1v1h1v1h1v1h1v-1h1v-1h1v-1h1z" stroke="%233eeffc"/><path d="M8.5 9.5h-6v4h1v1h1v1h2v-1h1v-1h1z" fill="%2386c6e8"/><path d="M8.5 2.5h-6v7h6z" fill="%23cee9f8"/><path d="M1.5 1h8m.5.447V14.5M6.5 18h-2M1 1.447V14.5m1 0v1m1 0v1m1 0v1m5-3v1m-1 0v1m-1 0v1" stroke="%234a90bc"/><path d="M1.5 14h1m0 1h1m0 1h1m0 1h2m0-1h1m0-1h1m0-1h1" stroke="%2386c6e8"/></svg>')
+}
+
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  background-color:#f0f0f0
+}
+
+.windows-desktop[data-theme="winvista"]:dir(ltr) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  box-shadow:inset 1px 1px 1px #999,inset -1px 0 #999,0 1px #fff
+}
+
+.windows-desktop[data-theme="winvista"]:dir(rtl) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  box-shadow:inset -1px 1px 1px #999,inset 1px 0 #999,0 1px #fff
+}
+
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  background-color:#f0f0f0
+}
+
+.windows-desktop[data-theme="winvista"]:dir(ltr) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  box-shadow:inset 1px 1px 1px #999,inset -1px 0 #999,0 1px #fff
+}
+
+.windows-desktop[data-theme="winvista"]:dir(rtl) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  box-shadow:inset -1px 1px 1px #999,inset 1px 0 #999,0 1px #fff
+}
+
+.windows-desktop[data-theme="winvista"] .explorer-view__slider-wrap input[type=range]:disabled {
+  opacity:.5
+}
+
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
+  box-shadow:none;
+  transform:translateY(calc(-50% + var(--slider-height) / 2))
+}
+
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:hover {
+  background:url('data:image/svg+xml,<svg width="11" height="21" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 .5h1m-2 1h1" stroke="%23BECBD3"/><path d="M2 .5h1m-3 2h1" stroke="%23B6C5CD"/><path d="M3 .5h5M.5 3v11" stroke="%23B5C4CD"/><path d="M8 .5h1m-9 14h1" stroke="%23AFBFC8"/><path d="M9 .5h1m-10 15h1" stroke="%239FB2BE"/><path d="M1 1.5h1" stroke="%23E8CE9C"/><path d="M2 1.5h1m-2 1h1" stroke="%23F8CC7E"/><path d="M3 1.5h1m-3 2h1" stroke="%23F9C770"/><path d="M4 1.5h3" stroke="%23F8C66E"/><path d="M7 1.5h1M8 1.5h1m-2 1h1" stroke="%23F6BC58"/><path d="M9 1.5h1m-8 15h1m0 1h1m0 1h1" stroke="%23AFA078"/><path d="M10 1.5h1" stroke="%23879AA6"/><path d="M2 2.5h1" stroke="%23F8C76E"/><path d="M3 2.5h1m-2 1h1" stroke="%23F8BF5F"/><path d="M4 2.5h3" stroke="%23F8BC56"/><path d="M8 2.5h1" stroke="%23E3A53B"/><path d="M9 2.5h1" stroke="%23B79755"/><path d="M10 2.5h1" stroke="%237D8E99"/><path d="M3 3.5h1" stroke="%23F6B950"/><path d="M4 3.5h4m-6 12h1" stroke="%23F4B444"/><path d="M8 3.5h1" stroke="%23D39B3C"/><path d="M9 3.5h1" stroke="%23AB9053"/><path d="M10.5 3v11" stroke="%23778892"/><path d="M1.5 4v10" stroke="%23F7F7F4"/><path d="M2.5 4v10" stroke="%23F5F5F2"/><path d="M3 4.5h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h4m-4 1h3m-2 1h1" stroke="%23F3F3EF"/><path d="M8.5 4v9" stroke="%23DCDCD9"/><path d="M9.5 4v9" stroke="%23C3C3C0"/><path d="M7 13.5h1m-2 1h1m-2 1h1" stroke="%23F1F1ED"/><path d="M8 13.5h1" stroke="%23DBDBD8"/><path d="M9 13.5h1" stroke="%23C4C4C1"/><path d="M1 14.5h1" stroke="%23F6D38E"/><path d="M2 14.5h1" stroke="%23F4F4F1"/><path d="M7 14.5h1m-2 1h1" stroke="%23E6E6E2"/><path d="M8 14.5h1" stroke="%23CECECA"/><path d="M9 14.5h1" stroke="%23A89567"/><path d="M10 14.5h1" stroke="%23788993"/><path d="M1 15.5h1" stroke="%23DAB977"/><path d="M3 15.5h1m0 1h1" stroke="%23F2F2EE"/><path d="M7 15.5h1m-2 1h1" stroke="%23D0D0CC"/><path d="M8 15.5h1m-2 1h1m-2 1h1" stroke="%23B79148"/><path d="M9 15.5h1" stroke="%2395845A"/><path d="M10 15.5h1" stroke="%2372838D"/><path d="M1 16.5h1m0 1h1m0 1h1m0 1h1" stroke="%2391A6B2"/><path d="M3 16.5h1m0 1h1" stroke="%23EDCC92"/><path d="M5 16.5h1" stroke="%23E7E7E3"/><path d="M8 16.5h1m-2 1h1m-2 1h1" stroke="%2395835C"/><path d="M9 16.5h1m-2 1h1m-2 1h1m-2 1h1" stroke="%236E7E88"/><path d="M5 17.5h1" stroke="%23D7D7D4"/><path d="M5 18.5h1" stroke="%23C89A4C"/><path d="M5 19.5h1" stroke="%23A49167"/><path d="M5 20.5h1" stroke="%2380929E"/></svg>');
+  box-shadow:none
+}
+
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb,
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:active {
+  background:url('data:image/svg+xml,<svg width="11" height="21" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 .5h1m-2 1h1" stroke="%23BECBD3"/><path d="M2 .5h1m-3 2h1" stroke="%23B6C5CD"/><path d="M3 .5h5M.5 3v11" stroke="%23B5C4CD"/><path d="M8 .5h1m-9 14h1" stroke="%23AFBFC8"/><path d="M9 .5h1m-10 15h1" stroke="%239FB2BE"/><path d="M1 1.5h1" stroke="%23A6D1B1"/><path d="M2 1.5h1m-2 1h1" stroke="%236FD16E"/><path d="M3 1.5h1m-3 2h1" stroke="%2367CE65"/><path d="M4 1.5h3" stroke="%2366CE64"/><path d="M7 1.5h1" stroke="%2362CD61"/><path d="M8 1.5h1m-2 1h1" stroke="%2345C343"/><path d="M9 1.5h1m-8 15h1m0 1h1m0 1h1" stroke="%2363AC76"/><path d="M10 1.5h1" stroke="%23879AA6"/><path d="M2 2.5h1" stroke="%2363CD62"/><path d="M3 2.5h1m-2 1h1" stroke="%2349C547"/><path d="M4 2.5h3" stroke="%2347C446"/><path d="M8 2.5h1" stroke="%2321B71F"/><path d="M9 2.5h1" stroke="%231DA41C"/><path d="M10 2.5h1" stroke="%237D8E99"/><path d="M3 3.5h1" stroke="%2325B923"/><path d="M4 3.5h4m-6 12h1" stroke="%2321B81F"/><path d="M8 3.5h1" stroke="%231EA71C"/><path d="M9 3.5h1" stroke="%231B9619"/><path d="M10.5 3v11" stroke="%23778892"/><path d="M1.5 4v10" stroke="%23F7F7F4"/><path d="M2.5 4v10" stroke="%23F5F5F2"/><path d="M3 4.5h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h4m-4 1h3m-2 1h1" stroke="%23F3F3EF"/><path d="M8.5 4v9" stroke="%23DCDCD9"/><path d="M9.5 4v9" stroke="%23C3C3C0"/><path d="M7 13.5h1m-2 1h1m-2 1h1" stroke="%23F1F1ED"/><path d="M8 13.5h1" stroke="%23DBDBD8"/><path d="M9 13.5h1" stroke="%23C4C4C1"/><path d="M1 14.5h1" stroke="%234BC549"/><path d="M2 14.5h1" stroke="%23F4F4F1"/><path d="M7 14.5h1m-2 1h1" stroke="%23E6E6E2"/><path d="M8 14.5h1" stroke="%23CECECA"/><path d="M9 14.5h1" stroke="%231A9319"/><path d="M10 14.5h1" stroke="%23788993"/><path d="M1 15.5h1" stroke="%2369B17B"/><path d="M3 15.5h1m0 1h1" stroke="%23F2F2EE"/><path d="M7 15.5h1m-2 1h1" stroke="%23D0D0CC"/><path d="M8 15.5h1m-2 1h1m-2 1h1" stroke="%231A9118"/><path d="M9 15.5h1" stroke="%234C845A"/><path d="M10 15.5h1" stroke="%2372838D"/><path d="M1 16.5h1m0 1h1m0 1h1m0 1h1" stroke="%2391A6B2"/><path d="M3 16.5h1m0 1h1" stroke="%2321B61F"/><path d="M5 16.5h1" stroke="%23E7E7E3"/><path d="M8 16.5h1m-2 1h1m-2 1h1" stroke="%234B8259"/><path d="M9 16.5h1m-2 1h1m-2 1h1m-2 1h1" stroke="%236E7E88"/><path d="M5 17.5h1" stroke="%23D7D7D4"/><path d="M5 18.5h1" stroke="%231DA21B"/><path d="M5 19.5h1" stroke="%23589868"/><path d="M5 20.5h1" stroke="%2380929E"/></svg>')
+}
+
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb:active {
+  filter:brightness(0.9) contrast(1.2)
+}
+
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb {
+  box-shadow:none
+}
+
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:hover {
+  background:url('data:image/svg+xml,<svg width="11" height="21" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 .5h1m-2 1h1" stroke="%23BECBD3"/><path d="M2 .5h1m-3 2h1" stroke="%23B6C5CD"/><path d="M3 .5h5M.5 3v11" stroke="%23B5C4CD"/><path d="M8 .5h1m-9 14h1" stroke="%23AFBFC8"/><path d="M9 .5h1m-10 15h1" stroke="%239FB2BE"/><path d="M1 1.5h1" stroke="%23E8CE9C"/><path d="M2 1.5h1m-2 1h1" stroke="%23F8CC7E"/><path d="M3 1.5h1m-3 2h1" stroke="%23F9C770"/><path d="M4 1.5h3" stroke="%23F8C66E"/><path d="M7 1.5h1M8 1.5h1m-2 1h1" stroke="%23F6BC58"/><path d="M9 1.5h1m-8 15h1m0 1h1m0 1h1" stroke="%23AFA078"/><path d="M10 1.5h1" stroke="%23879AA6"/><path d="M2 2.5h1" stroke="%23F8C76E"/><path d="M3 2.5h1m-2 1h1" stroke="%23F8BF5F"/><path d="M4 2.5h3" stroke="%23F8BC56"/><path d="M8 2.5h1" stroke="%23E3A53B"/><path d="M9 2.5h1" stroke="%23B79755"/><path d="M10 2.5h1" stroke="%237D8E99"/><path d="M3 3.5h1" stroke="%23F6B950"/><path d="M4 3.5h4m-6 12h1" stroke="%23F4B444"/><path d="M8 3.5h1" stroke="%23D39B3C"/><path d="M9 3.5h1" stroke="%23AB9053"/><path d="M10.5 3v11" stroke="%23778892"/><path d="M1.5 4v10" stroke="%23F7F7F4"/><path d="M2.5 4v10" stroke="%23F5F5F2"/><path d="M3 4.5h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h4m-4 1h3m-2 1h1" stroke="%23F3F3EF"/><path d="M8.5 4v9" stroke="%23DCDCD9"/><path d="M9.5 4v9" stroke="%23C3C3C0"/><path d="M7 13.5h1m-2 1h1m-2 1h1" stroke="%23F1F1ED"/><path d="M8 13.5h1" stroke="%23DBDBD8"/><path d="M9 13.5h1" stroke="%23C4C4C1"/><path d="M1 14.5h1" stroke="%23F6D38E"/><path d="M2 14.5h1" stroke="%23F4F4F1"/><path d="M7 14.5h1m-2 1h1" stroke="%23E6E6E2"/><path d="M8 14.5h1" stroke="%23CECECA"/><path d="M9 14.5h1" stroke="%23A89567"/><path d="M10 14.5h1" stroke="%23788993"/><path d="M1 15.5h1" stroke="%23DAB977"/><path d="M3 15.5h1m0 1h1" stroke="%23F2F2EE"/><path d="M7 15.5h1m-2 1h1" stroke="%23D0D0CC"/><path d="M8 15.5h1m-2 1h1m-2 1h1" stroke="%23B79148"/><path d="M9 15.5h1" stroke="%2395845A"/><path d="M10 15.5h1" stroke="%2372838D"/><path d="M1 16.5h1m0 1h1m0 1h1m0 1h1" stroke="%2391A6B2"/><path d="M3 16.5h1m0 1h1" stroke="%23EDCC92"/><path d="M5 16.5h1" stroke="%23E7E7E3"/><path d="M8 16.5h1m-2 1h1m-2 1h1" stroke="%2395835C"/><path d="M9 16.5h1m-2 1h1m-2 1h1m-2 1h1" stroke="%236E7E88"/><path d="M5 17.5h1" stroke="%23D7D7D4"/><path d="M5 18.5h1" stroke="%23C89A4C"/><path d="M5 19.5h1" stroke="%23A49167"/><path d="M5 20.5h1" stroke="%2380929E"/></svg>');
+  box-shadow:none
+}
+
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb,
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:active {
+  background:url('data:image/svg+xml,<svg width="11" height="21" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M1 .5h1m-2 1h1" stroke="%23BECBD3"/><path d="M2 .5h1m-3 2h1" stroke="%23B6C5CD"/><path d="M3 .5h5M.5 3v11" stroke="%23B5C4CD"/><path d="M8 .5h1m-9 14h1" stroke="%23AFBFC8"/><path d="M9 .5h1m-10 15h1" stroke="%239FB2BE"/><path d="M1 1.5h1" stroke="%23A6D1B1"/><path d="M2 1.5h1m-2 1h1" stroke="%236FD16E"/><path d="M3 1.5h1m-3 2h1" stroke="%2367CE65"/><path d="M4 1.5h3" stroke="%2366CE64"/><path d="M7 1.5h1" stroke="%2362CD61"/><path d="M8 1.5h1m-2 1h1" stroke="%2345C343"/><path d="M9 1.5h1m-8 15h1m0 1h1m0 1h1" stroke="%2363AC76"/><path d="M10 1.5h1" stroke="%23879AA6"/><path d="M2 2.5h1" stroke="%2363CD62"/><path d="M3 2.5h1m-2 1h1" stroke="%2349C547"/><path d="M4 2.5h3" stroke="%2347C446"/><path d="M8 2.5h1" stroke="%2321B71F"/><path d="M9 2.5h1" stroke="%231DA41C"/><path d="M10 2.5h1" stroke="%237D8E99"/><path d="M3 3.5h1" stroke="%2325B923"/><path d="M4 3.5h4m-6 12h1" stroke="%2321B81F"/><path d="M8 3.5h1" stroke="%231EA71C"/><path d="M9 3.5h1" stroke="%231B9619"/><path d="M10.5 3v11" stroke="%23778892"/><path d="M1.5 4v10" stroke="%23F7F7F4"/><path d="M2.5 4v10" stroke="%23F5F5F2"/><path d="M3 4.5h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h5m-5 1h4m-4 1h3m-2 1h1" stroke="%23F3F3EF"/><path d="M8.5 4v9" stroke="%23DCDCD9"/><path d="M9.5 4v9" stroke="%23C3C3C0"/><path d="M7 13.5h1m-2 1h1m-2 1h1" stroke="%23F1F1ED"/><path d="M8 13.5h1" stroke="%23DBDBD8"/><path d="M9 13.5h1" stroke="%23C4C4C1"/><path d="M1 14.5h1" stroke="%234BC549"/><path d="M2 14.5h1" stroke="%23F4F4F1"/><path d="M7 14.5h1m-2 1h1" stroke="%23E6E6E2"/><path d="M8 14.5h1" stroke="%23CECECA"/><path d="M9 14.5h1" stroke="%231A9319"/><path d="M10 14.5h1" stroke="%23788993"/><path d="M1 15.5h1" stroke="%2369B17B"/><path d="M3 15.5h1m0 1h1" stroke="%23F2F2EE"/><path d="M7 15.5h1m-2 1h1" stroke="%23D0D0CC"/><path d="M8 15.5h1m-2 1h1m-2 1h1" stroke="%231A9118"/><path d="M9 15.5h1" stroke="%234C845A"/><path d="M10 15.5h1" stroke="%2372838D"/><path d="M1 16.5h1m0 1h1m0 1h1m0 1h1" stroke="%2391A6B2"/><path d="M3 16.5h1m0 1h1" stroke="%2321B61F"/><path d="M5 16.5h1" stroke="%23E7E7E3"/><path d="M8 16.5h1m-2 1h1m-2 1h1" stroke="%234B8259"/><path d="M9 16.5h1m-2 1h1m-2 1h1m-2 1h1" stroke="%236E7E88"/><path d="M5 17.5h1" stroke="%23D7D7D4"/><path d="M5 18.5h1" stroke="%231DA21B"/><path d="M5 19.5h1" stroke="%23589868"/><path d="M5 20.5h1" stroke="%2380929E"/></svg>')
+}
+
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-moz-range-thumb:active {
+  filter:brightness(0.9) contrast(1.2)
+}
+
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  background:rgba(255,255,255,0);
+  border-radius:2px
+}
+
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]):dir(ltr) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  box-shadow:inset 1px 1px #9d9c99,inset -1px -1px #fff
+}
+
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]):dir(rtl) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track {
+  box-shadow:inset -1px 1px #9d9c99,inset 1px -1px #fff
+}
+
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  background:rgba(255,255,255,0);
+  border-radius:2px
+}
+
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]):dir(ltr) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  box-shadow:inset 1px 1px #9d9c99,inset -1px -1px #fff
+}
+
+.windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]):dir(rtl) .explorer-view__slider-wrap input[type=range]::-moz-range-track {
+  box-shadow:inset -1px 1px #9d9c99,inset 1px -1px #fff
+}
+
