@@ -1,3 +1,37 @@
+## 17 December 2026 — Classic and historical slider families; Vista consolidation
+
+Focused CI 50001575460 at 14df084 finished FAILURE: 983 passed,
+2 failed, 7 skipped (24.6m). Only Vista Computer/Bin inherited
+menubar test on desktop/mobile failed at obsolete 22px slider
+height; it did not reach the pointer-hit assertions. New Onebit
+SVG and six representative slider tests passed. f95c1c6 removes
+duplicate Vista slider declarations from ExplorerApp.css, retaining
+the existing 26px rows and min-width wrapper; sourceViewSlider.css
+owns geometry/paint. 49ab78b corrects XP track from 2px media
+volume override to shared 4px Explorer default and derives RTL
+from range itself, including locally directed menus. Vista uses
+4px + 20px padding = 24px. 50dd6e5 extends 192px rotated range and
+source paint to Basic2–4, Win95/98/2k, Win31 and Longhorn Slate/Plex
+and Whistler (10 additional themes, 24/37 total implemented).
+Frozen theme-win7-classic-scss.js 860–888, theme-win9x-scss.js
+930–958, theme-win31-scss.js 657–775, theme-winlonghorn-scss.js
+1099–1127/3339–3377 and theme-winW-scss.js 1105–1131 provide
+original SVG/inline WebP and bevel declarations. Normalized line
+breaks in unquoted data URLs without changing base64 payloads.
+Classic 4px/11x21, Win31 14px/14x16 (4px block padding),
+Longhorn/Whistler 4px/13x23. Existing popup layout retained.
+8e5c1c0 updates Vista height expectation without relaxing actual
+pointer hit/RTL tests; 10e8126 expands representative tests to
+16 themes and adds real top/bottom pointer input alongside
+keyboard endpoints. All this increment unverified. Request one
+focused [run-ci] [explorer-check]. Next verify and finish remaining
+13 themes (base, modern Windows and custom), then Games gate,
+toolbar command composition and layout. Full browser/visual parity
+still pending. No filesystem changes, no test skips added. Main,
+frozen legacy source and releases unchanged.
+
+---
+
 ## 17 December 2026 — Green focused checkpoint; original slider first families
 
 Focused CI 49997449638 at 99b9757 SUCCESS: 971 browser cases
