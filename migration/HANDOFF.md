@@ -1,3 +1,32 @@
+## 17 December 2026 — Green focused checkpoint; original slider first families
+
+Focused CI 49997449638 at 99b9757 SUCCESS: 971 browser cases
+passed, 7 skipped (16.8m), zero failures; unit files 195 passed.
+All custom View cases pass on desktop/mobile. This is the green
+all-theme View checkpoint BEFORE the Onebit SVG integration.
+Full browser suite and paired visual comparisons still pending.
+Frozen computer.css 229–265 uses a horizontal 192px range
+rotated +90deg/scaleY(-1) LTR and -90deg/scaleY(-1) RTL.
+vue-app.css 6696–6770 defines appearance reset, padding, thumb
+and track variables, default track 4px. 8cf248c ports exact
+non-box-indicator thumb/track declarations from frozen
+theme-win7-scss.js 2315 onward, theme-winvista-scss.js 2336
+onward and theme-winxp-scss.js 1528–1587, scoped to Explorer.
+Win7/Aero1–4/Basic1 use 3px track and 11x19 thumb; Vista
+4px/11x19; XP seven variants 2px/11x21. Both browser pseudo
+families retained. Centered rotation is adapted to existing
+28px slider column/218px wrapper, not exact source menu row
+geometry. 4a48c58 loads new stylesheet; ee23ff1 tests six
+representative themes in both directions, keyboard endpoints,
+and loaded Onebit SVGs across Computer/Bin. New work unverified.
+Request one focused exact-head [run-ci] [explorer-check].
+Next finish remaining slider families (classic, Longhorn,
+modern, custom), source pointer direction/row alignment, Games
+View gate and toolbar command composition. No filesystem changes,
+main, frozen source or releases unchanged.
+
+---
+
 ## 17 December 2026 — Frozen View icon resolution audit and Onebit import
 
 Focused run 49997449638 at 99b9757 remains in progress (job
