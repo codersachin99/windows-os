@@ -319,3 +319,55 @@ for(const variant of [
     }
   });
 }
+
+
+/** Remaining custom themes use the frozen WinUI popup paint. Keep the
+ * selected mode and slider in the same real Computer/Bin session. */
+for(const variant of [
+  {theme:"ubuntu",surface:"rgb(29, 29, 29)",radius:"10px",gradient:false},
+  {theme:"kubuntu",surface:"rgba(42, 46, 50, 0.867)",radius:"3px",gradient:false},
+  {theme:"oxygen",surface:"rgb(42, 46, 50)",radius:"4px",gradient:true},
+  {theme:"aeroNoir",surface:"rgba(0, 0, 0, 0)",radius:"4px",gradient:true},
+  {theme:"onebit",surface:"rgb(230, 212, 191)",radius:"0px",gradient:false}
+] as const){
+  test(`source ${variant.theme} Computer and Bin use custom View toolbar`,async({page})=>{
+    await page.goto("/?theme="+variant.theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await expect(page.locator('[data-test-main-screen]')).toHaveAttribute("data-theme",variant.theme);
+    for(const app of ["computer","bin"] as const){
+      await page.locator(`[data-test-desktop-icon="${app}"]`).dblclick();
+      const win=page.locator(`[data-test-window="${app}"]`);
+      const view=win.getByRole("button",{name:"View",exact:true});
+      await expect(win.getByRole("combobox",{name:"Explorer view"})).toHaveCount(0);
+      await view.click();
+      const popup=win.getByRole("menu",{name:"View options"});
+      await expect(popup).toBeVisible();
+      await expect(popup).toHaveCSS("background-color",variant.surface);
+      await expect(popup).toHaveCSS("border-top-left-radius",variant.radius);
+      if(variant.gradient)await expect(popup).toHaveCSS("background-image",/linear-gradient/);
+      await expect(popup.getByRole("menuitemradio")).toHaveCount(8);
+      await expect.poll(()=>popup.evaluate(el=>{
+        const b=el.getBoundingClientRect();
+        return b.left>=-1&&b.top>=-1&&b.right<=innerWidth+1&&b.bottom<=innerHeight+1;
+      })).toBe(true);
+      const slider=popup.getByRole("slider",{name:"View size"});
+      await expect(slider).toHaveAttribute("min","0");
+      await expect(slider).toHaveAttribute("max","7");
+      const details=popup.getByRole("menuitemradio",{name:"Details",exact:true});
+      await details.click();
+      await expect(win.locator(".explorer-list").first()).toHaveClass(/has-details/);
+      await view.click();
+      await expect(details).toHaveAttribute("aria-checked","true");
+      if(variant.theme==="onebit"){
+        await expect(details).toHaveCSS("background-color","rgb(53, 43, 48)");
+        await expect(details).toHaveCSS("color","rgb(230, 212, 191)");
+      }else if(variant.theme==="ubuntu"){
+        await expect(details).toHaveCSS("background-color","rgb(62, 62, 62)");
+      }
+      await page.keyboard.press("Escape");
+      await expect(popup).toHaveCount(0);
+      await expect(view).toBeFocused();
+      await win.locator('[data-source-window-control="close"]').click();
+    }
+  });
+}
