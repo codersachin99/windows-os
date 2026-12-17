@@ -1784,3 +1784,9 @@
 .windows-desktop[data-theme^="winxp"] .explorer-address .explorer-address__source-refresh:hover{background:#e9f2fd}
 .windows-desktop[data-theme^="winxp"]:dir(rtl) .explorer-address__source-disclosure{transform:scaleX(-1)}
 .windows-desktop[data-theme^="winxp"]:dir(rtl) .explorer-address__source-refresh:active>*{transform:translate(-1px,1px)}
+
+/* Games is a virtual Computer pane. Its injected Explorer toolbar must
+ * occupy only its own row, not a second full-height Explorer workspace. */
+.windows-games .explorer-stage.is-games-toolbar{height:auto;min-height:0;flex:0 0 auto;min-width:0}
+.windows-games .is-games-toolbar .explorer-command{flex:0 0 auto}
+.windows-games .is-games-toolbar .explorer-view__trigger:disabled{background:transparent;border-color:transparent;cursor:default;opacity:.5}
