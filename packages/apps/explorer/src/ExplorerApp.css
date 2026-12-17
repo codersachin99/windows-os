@@ -1790,3 +1790,20 @@
 .windows-games .explorer-stage.is-games-toolbar{height:auto;min-height:0;flex:0 0 auto;min-width:0}
 .windows-games .is-games-toolbar .explorer-command{flex:0 0 auto}
 .windows-games .is-games-toolbar .explorer-view__trigger:disabled{background:transparent;border-color:transparent;cursor:default;opacity:.5}
+
+/* Frozen Organize ribbon keys render in the leading menu gutter in
+ * every theme. Keep the independently audited Vista gutter intact. */
+.explorer-stage:not(.is-source-vista) .explorer-organize__menu button[role="menuitem"]{
+  position:relative;text-align:start;padding-inline-start:max(24px,var(--menu-offset,24px));min-width:0;
+}
+.explorer-stage:not(.is-source-vista) .explorer-organize__icon{
+  position:absolute;inset-inline-start:4px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;object-fit:contain;pointer-events:none;
+}
+.explorer-stage:not(.is-source-vista) .explorer-organize__menu button:disabled .explorer-organize__icon{
+  filter:grayscale(100%);opacity:.55;
+}
+.windows-desktop[data-theme="onebit"] .explorer-stage .explorer-organize__menu button[role="menuitem"] .explorer-organize__icon{
+  filter:var(--onebit-explorer-invert); 
+}
+.windows-desktop[data-theme="onebit"] .explorer-stage .explorer-organize__menu button:not(:disabled):is(:hover,:focus-visible) .explorer-organize__icon{filter:none}
