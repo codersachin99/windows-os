@@ -46,7 +46,7 @@ import { WebAppViewer } from "@windows-os/apps/webapp";
 import { SourceEmbedBridge } from "./SourceEmbedBridge";
 import { TaskManagerApp } from "@windows-os/apps/taskmgr";
 import { FindApp } from "@windows-os/apps/find";
-import { ExplorerApp, RecycleBinApp } from "@windows-os/apps/explorer";
+import {SourceGamesToolbar, ExplorerApp, RecycleBinApp } from "@windows-os/apps/explorer";
 import { WindowFrame } from "./WindowFrame";
 import {sourceExplorerWindowArtwork} from "./sourceExplorerWindowArtwork";
 import {SourceMessageDialog} from "./sourceMessage";
@@ -240,7 +240,7 @@ function ApplicationContent({
       type:"SET_MINESWEEPER_FULLSCREEN",id:windowId,fullscreen
     })}
     onClose={()=>dispatch({type:"CLOSE_WINDOW",id:windowId})}/>;
-  if (appId === "games") return <GamesApp theme={theme}
+  if (appId === "games") return <GamesApp theme={theme} toolbar={<SourceGamesToolbar theme={theme}/>}
     isPlayable={gameId=>Boolean(appRegistry.get(gameId))}
     onLaunchGame={gameId=>{
       const game=appRegistry.get(gameId);
