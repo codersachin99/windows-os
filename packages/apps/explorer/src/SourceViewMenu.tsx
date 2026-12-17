@@ -27,8 +27,13 @@ export function SourceViewMenu({ value, onChange }: SourceViewMenuProps) {
   // and keep its entire hit area inside the clipping window frame.
   useLayoutEffect(() => {
     const popup=menu.current, anchor=trigger.current;
-    if (!open || !popup || !anchor || !root.current?.closest(".is-source-vista")) return;
-    setPosition(measureVistaToolbarPosition(popup,anchor,root.current.closest(".windows-window"),"end"));
+    if (!open || !popup || !anchor) return;
+    const vista=root.current?.closest(".is-source-vista");
+    const custom=root.current?.closest('[data-theme="macos"],[data-theme="chromeos"]');
+    if (!vista && !custom) return;
+    // Custom menu skins have distinct measured widths/heights, so avoid
+    // assuming the default Win7 220×238 footprint or LTR alignment.
+    setPosition(measureVistaToolbarPosition(popup,anchor,vista?root.current?.closest(".windows-window")??null:null,"end"));
   }, [open]);
 
   useEffect(() => {
