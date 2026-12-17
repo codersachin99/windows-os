@@ -43,6 +43,7 @@ test("pinned ExplorerItemMenu ordinary text file order and original Send to stru
 });
 test("source Computer Download delivers actual Guest bytes without a host path",async({page})=>{
   const computer=await guestComputer(page,"win11");
+  await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   const content="Download source bytes \u0000 survived";
   await computer.locator('input[type="file"][aria-label="Upload files"]')
     .setInputFiles({name:"Real Download.bin",mimeType:"application/octet-stream",
@@ -61,6 +62,7 @@ test("source Computer Download delivers actual Guest bytes without a host path",
 });
 test("source ExplorerItemMenu multi-select hides Open and Rename and copies both",async({page})=>{
   const computer=await guestComputer(page);
+  await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await computer.locator('input[type="file"][aria-label="Upload files"]')
     .setInputFiles([
       {name:"Multi One.txt",mimeType:"text/plain",buffer:Buffer.from("1")},
@@ -84,6 +86,7 @@ test("source ExplorerItemMenu multi-select hides Open and Rename and copies both
 });
 test("source ExplorerItemMenu keeps directory download hidden and Bin actions untouched",async({page})=>{
   const computer=await guestComputer(page);
+  await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   await computer.getByRole("button",{name:"New folder"}).click();
   const dialog=computer.getByRole("dialog",{name:"New folder"});
   await dialog.getByRole("textbox",{name:"New folder name"}).fill("Source Menu Folder");
