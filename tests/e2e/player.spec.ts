@@ -47,7 +47,7 @@ async function seedWav(page:Page){
     const bytes=new Uint8Array(data);
     let binary="";
     for(let i=0;i<bytes.length;i+=8000)binary+=String.fromCharCode(...bytes.slice(i,i+8000));
-    state.entries.push({uri:"/PlayerTone.wav",type:"file",bytes:btoa(binary),mtime:Date.now()});
+    state.entries.push({uri:"/EXTERNAL/computer/drive0/Users/Guest/Music/PlayerTone.wav",type:"file",bytes:btoa(binary),mtime:Date.now()});
     localStorage.setItem(key,JSON.stringify(state));
   });
 }
@@ -101,6 +101,7 @@ test("source Explorer associates WAV with Media Player; real audio supports mute
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer=page.locator('[data-test-window="computer"]');
   await expect(explorer).toBeVisible();
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Music",exact:true}).click();
   await explorer.locator('[data-test-explorer-item="PlayerTone.wav"]').dblclick();
   const player=page.locator('[data-test-window="player"]');
   await expect(player).toBeVisible();
@@ -139,6 +140,7 @@ test("macOS system volume controls actual Guest player audio and preserves local
   await relogin(page);
   await expect(page.locator("[data-test-main-screen]")).toHaveAttribute("data-theme","macos");
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+  await page.locator('[data-test-window="computer"] .explorer-navigation').getByRole("button",{name:"Music",exact:true}).click();
   await page.locator('[data-test-window="computer"] [data-test-explorer-item="PlayerTone.wav"]').dblclick();
   const player=page.locator('[data-test-window="player"]');
   const audio=player.locator("[data-test-player-audio]");
