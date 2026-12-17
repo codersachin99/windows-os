@@ -1043,7 +1043,8 @@ test("macOS Computer and Bin original active chrome and file selection",async({p
   await win.locator('input[type="file"][aria-label="Upload files"]').setInputFiles({
     name:"Mac Explorer Selection.txt",mimeType:"text/plain",buffer:Buffer.from("Guest file")
   });
-  await win.getByRole("combobox",{name:"Explorer view"}).selectOption("details");
+  await win.getByRole("button",{name:"View",exact:true}).click();
+  await win.getByRole("menu",{name:"View options"}).getByRole("menuitemradio",{name:"Details",exact:true}).click();
   const item=win.locator('[data-test-explorer-item="Mac Explorer Selection.txt"]');
   await item.click();
   await expect(item).toHaveCSS("background-color","rgb(4, 81, 208)");
