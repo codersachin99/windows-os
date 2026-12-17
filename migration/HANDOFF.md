@@ -1,3 +1,29 @@
+## 17 December 2026 — Frozen View icon resolution audit and Onebit import
+
+Focused run 49997449638 at 99b9757 remains in progress (job
+154115392128, Explorer mounted-volume browser step). No overlap.
+Frozen computer.js 535–588 and 2409–2420 resolves trigger and
+row icon via themeData.icon["view-"+mode]. Frozen
+src/config/icons.registry.json 226–233 and 1518–1525 contains
+eight base WebP entries and only Onebit's eight SVG overrides.
+Imported all eight original Onebit SVGs from assets/images,
+each destination Git blob SHA checked identical against frozen
+26b9f0ce7. af5a4e9 adds sourceExplorerViewArt with base
+inheritance, 85eb7fb and 034caf5 resolve both trigger and rows
+via live theme. 51570ca registers eight verified original blobs
+in import-source-theme-assets.py, 21b5dd8 covers all eight
+Onebit paths, representative base inheritance and rendered
+trigger. Existing Onebit inversion rules now tint original
+monochrome artwork instead of Windows WebP substitutes.
+Unit/browser integration still unverified; no new CI while
+previous run active. Inspect its results first, then verify
+exact head. Source slider geometry/track/thumb, Games View
+disabled gate and toolbar command composition remain pending.
+No filesystem/search changes, main, frozen source or releases
+changed. No screenshot parity claim.
+
+---
+
 ## 17 December 2026 — Shared View toolbar rollout across every theme
 
 Focused run 49993071689 at 2110ed2 finished FAILURE: 953 passed,
