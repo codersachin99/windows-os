@@ -35,6 +35,7 @@ test("source Explorer View/New hover does not lose submenu before clicking",asyn
   await logon(page,"win7");
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer=page.locator('[data-test-window="computer"]');
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   const area=explorer.locator(".explorer-content");
   const bounds=await area.boundingBox();
   if(!bounds)throw Error("Missing Explorer workspace");
@@ -71,6 +72,7 @@ test("source Desktop and Explorer submenus also open with ArrowRight",async({pag
   await page.keyboard.press("Escape");
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const explorer=page.locator('[data-test-window="computer"]');
+  await explorer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
   const content=explorer.locator(".explorer-content");
   const bounds=await content.boundingBox();
   if(!bounds)throw Error("Missing Explorer workspace");
