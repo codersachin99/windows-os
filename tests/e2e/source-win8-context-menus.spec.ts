@@ -60,7 +60,7 @@ for(const theme of cases){
     await expect(submenu).toHaveCSS("background-color",surface);
     await expect(submenu.getByRole("menuitemradio")).toHaveCount(8);
     await submenu.getByRole("menuitemradio",{name:"Details"}).click();
-    await expect(win.locator(".explorer-list")).toHaveClass(/has-details/);
+    await expect.poll(()=>win.locator(".explorer-list").evaluateAll(lists=>lists.length>0&&lists.every(list=>list.classList.contains("has-details")))).toBe(true);
   });
 
   test(theme+" taskbar background context adopts original Win8 menu skin",async({page})=>{
