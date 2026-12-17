@@ -54,7 +54,7 @@ test("Aero Noir Explorer uses original list selection across view changes",async
   await page.locator('[data-test-source-logon-avatar="aeroNoir"]').click({timeout:12000});
   await page.locator('[data-test-desktop-icon="computer"]').dblclick();
   const win=page.locator('[data-test-window="computer"]').first();
-  const desktop=win.getByRole("button",{name:"Desktop",exact:true});
+  const desktop=win.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true});
   await desktop.click();
   await expect(desktop).toHaveAttribute("aria-current","location");
   await expect(desktop).toHaveCSS("backdrop-filter","brightness(0.7)");
