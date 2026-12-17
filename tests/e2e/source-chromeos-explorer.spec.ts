@@ -9,7 +9,7 @@ test("ChromeOS Computer and Bin source surfaces, navigation and selection modes"
   await expect(win.locator(".explorer-navigation")).toHaveCSS("background-color","rgb(250, 250, 250)");
   await expect(win.locator(".explorer-content")).toHaveCSS("background-color","rgb(245, 245, 245)");
   await expect(win.locator(".explorer-command")).toHaveCSS("border-bottom-color","rgb(218, 220, 224)");
-  const desktop=win.getByRole("button",{name:"Desktop",exact:true});
+  const desktop=win.locator(".explorer-navigation").getByRole("button",{name:"Desktop",exact:true});
   await desktop.click();
   await expect(desktop).toHaveAttribute("aria-current","location");
   await expect(desktop).toHaveCSS("background-color","rgb(216, 223, 240)");
