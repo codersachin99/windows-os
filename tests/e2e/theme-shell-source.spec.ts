@@ -125,10 +125,11 @@ test("source Computer and Bin Explorer show original XP/Win11 folder, file and n
     await page.locator('[data-test-desktop-icon="computer"]').dblclick();
     const computer=page.locator('[data-test-window="computer"]').last();
     await expect(computer).toBeVisible();
-    await expect(computer.locator(".explorer-navigation__home img").first())
+    await expect(computer.locator(".explorer-navigation").getByRole("button",{name:"Computer",exact:true}).locator("img"))
       .toHaveAttribute("src",source("computer"));
     await expect(computer.locator(".explorer-navigation__home").filter({hasText:"Desktop"}).locator("img"))
       .toHaveAttribute("src",source("desktop"));
+    await computer.locator(".explorer-navigation").getByRole("button",{name:"Documents",exact:true}).click();
     await computer.getByRole("button",{name:"New folder"}).click();
     const dialog=computer.getByRole("dialog",{name:"New folder"});
     await dialog.getByRole("textbox",{name:"New folder name"}).fill(folderName);
