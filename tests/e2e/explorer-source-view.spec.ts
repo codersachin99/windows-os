@@ -71,3 +71,62 @@ test("XP Computer uses the source View popup and retains view selection", async 
   await popup.getByRole("menuitemradio",{name:"Tiles",exact:true}).click();
   await expect.poll(()=>computer.locator(".explorer-list").evaluateAll(lists=>lists.length>0&&lists.every(list=>list.classList.contains("has-tiles")))).toBe(true);
 });
+
+
+for(const theme of ["win7","winvista","aero-2","basic-1","winxp","winxpZ"] as const){
+  test(`${theme} View slider follows source 192px rotated range in LTR and RTL`,async({page})=>{
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await page.locator('[data-test-desktop-icon="computer"]').dblclick();
+    const win=page.locator('[data-test-window="computer"]');
+    const view=win.getByRole("button",{name:"View",exact:true});
+    const popup=win.getByRole("menu",{name:"View options"});
+    const slider=popup.getByRole("slider",{name:"View size"});
+    for(const dir of ["ltr","rtl"] as const){
+      await page.locator("html").evaluate((el,d)=>el.setAttribute("dir",d),dir);
+      await view.click();
+      await expect(slider).toHaveCSS("width","192px");
+      await expect(slider).toHaveCSS("writing-mode","horizontal-tb");
+      await expect(slider).toHaveCSS("direction",dir);
+      const metrics=await slider.evaluate(el=>{
+        const b=el.getBoundingClientRect(),style=getComputedStyle(el);
+        return {height:b.height,width:b.width,track:style.getPropertyValue("--slider-height").trim(),thumb:style.getPropertyValue("--slider-thumb-height").trim()};
+      });
+      expect(metrics.height).toBeCloseTo(192,0);
+      expect(metrics.width).toBeLessThan(28);
+      expect(metrics.track).toBe(theme.startsWith("winxp")?"2px":theme==="winvista"?"4px":"3px");
+      expect(metrics.thumb).toBe(theme.startsWith("winxp")?"21px":"19px");
+      await slider.press("Home");
+      await expect(slider).toHaveValue("0");
+      await expect(popup.getByRole("menuitemradio",{name:"Extra large icons",exact:true})).toHaveAttribute("aria-checked","true");
+      await slider.press("End");
+      await expect(slider).toHaveValue("7");
+      await expect(popup.getByRole("menuitemradio",{name:"Content",exact:true})).toHaveAttribute("aria-checked","true");
+      await page.keyboard.press("Escape");
+      await expect(view).toBeFocused();
+      await expect(popup).toHaveCount(0);
+    }
+  });
+}
+
+test("Onebit View uses original SVGs for every mode and trigger in both apps",async({page})=>{
+  await page.goto("/?theme=onebit");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  const files=["view-xl-onebit.045fa89d.svg","view-lg-onebit.911fe704.svg","view-md-onebit.31d2d421.svg","view-sm-onebit.bf5a8b40.svg","view-list-onebit.500434c4.svg","view-details-onebit.b2adff5a.svg","view-tiles-onebit.8249a42e.svg","view-content-onebit.cabd7aeb.svg"];
+  for(const app of ["computer","bin"] as const){
+    await page.locator(`[data-test-desktop-icon="${app}"]`).dblclick();
+    const win=page.locator(`[data-test-window="${app}"]`);
+    const view=win.getByRole("button",{name:"View",exact:true});
+    await view.click();
+    const popup=win.getByRole("menu",{name:"View options"});
+    const icons=popup.getByRole("menuitemradio").locator("img");
+    await expect(icons).toHaveCount(8);
+    for(let i=0;i<files.length;i++){
+      await expect(icons.nth(i)).toHaveAttribute("src","/assets/images/"+files[i]);
+    }
+    await expect.poll(()=>icons.evaluateAll(items=>items.every(el=>el instanceof HTMLImageElement&&el.complete&&el.naturalWidth>0))).toBe(true);
+    await popup.getByRole("menuitemradio",{name:"Details",exact:true}).click();
+    await expect(view.locator("img")).toHaveAttribute("src","/assets/images/"+files[5]);
+    await win.locator('[data-source-window-control="close"]').click();
+  }
+});
