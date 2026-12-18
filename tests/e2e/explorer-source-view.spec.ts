@@ -52,7 +52,13 @@ test("Win7 Bin inherits View popup and retains safe Recycle Bin actions", async 
   await expect(popup.getByRole("menuitemradio")).toHaveText(modes);
   await popup.getByRole("menuitemradio",{name:"Tiles"}).click();
   await expect(bin.locator(".explorer-list")).toHaveClass(/has-tiles/);
-  await expect(bin.getByRole("button",{name:"Empty Recycle Bin"})).toBeDisabled();
+  const content=bin.locator(".explorer-content");
+  const bounds=(await content.boundingBox())!;
+  await content.click({button:"right",position:{x:Math.max(10,bounds.width-12),y:Math.max(10,bounds.height-12)}});
+  const background=bin.locator('[data-test-explorer-context="background"]');
+  await expect(background.getByRole("menuitem",{name:"Empty Recycle Bin",exact:true})).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(background).toHaveCount(0);
   await view.click();
   await expect(popup).toBeVisible();
   await bin.getByRole("searchbox",{name:"Search files"}).click();
