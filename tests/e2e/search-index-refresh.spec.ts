@@ -14,7 +14,8 @@ test("Computer search index revalidates active virtual results after external Gu
   // not allow creating folders there. A real save from another app emits
   // the VFS event and must refresh the already-running search instead.
   await expect(explorer.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
-  await expect(explorer.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+  await expect(explorer.getByRole("button",{name:"Upload",exact:true})).toHaveCount(0);
+  await expect(explorer.locator('input[type="file"][aria-label="Upload files"]')).toBeDisabled();
   await page.getByRole("button",{name:"Open Start menu"}).click();
   await page.locator('[data-test-program="notepad"]').click();
   const note=page.locator('[data-test-window="notepad"]');
