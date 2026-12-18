@@ -142,7 +142,8 @@ test("Recycle Bin item right-click navigation skips disabled Properties and rest
   const folder=computer.locator('[data-test-explorer-item="Keyboard Bin Folder"]');
   await expect(folder).toBeVisible();
   await folder.click();
-  await computer.getByRole("button",{name:"Delete",exact:true}).click();
+  await computer.getByRole("button",{name:"Organize",exact:true}).click();
+  await computer.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Delete",exact:true}).click();
   await computer.getByRole("alertdialog",{name:"Confirm file operation"})
     .getByRole("button",{name:"Yes"}).click();
   await expect(folder).toHaveCount(0);
