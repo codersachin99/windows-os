@@ -90,7 +90,8 @@ for(const theme of ["win7","win8","win81","win10","win11","win11dark",
     await expect(win.getByText("1 found",{exact:true})).toBeVisible();
     await expect(crumbs.getByText("Search Results in Documents",{exact:true})).toBeVisible();
     await expect(win.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
-    await expect(win.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+    await expect(win.getByRole("button",{name:"Upload",exact:true})).toHaveCount(0);
+    await expect(win.locator('input[type="file"][aria-label="Upload files"]')).toBeDisabled();
     await expect(win.locator(".explorer-content")).not.toHaveAttribute("data-windows-os-drop-directory",/.+/);
     await expect(win.getByRole("button",{name:"Save search",exact:true})).toBeDisabled();
     await search.fill("NoSuchModernSearchProbe");
