@@ -68,7 +68,11 @@ test("Bin Organize Delete confirms permanent deletion and protects Restore/clipb
   await expect(confirm).toContainText("Permanently delete");
   await confirm.getByRole("button",{name:"No"}).click();
   await expect(recycled).toBeVisible();
-  await expect(bin.getByRole("button",{name:"Restore",exact:true})).toBeEnabled();
+  await recycled.click({button:"right"});
+  const itemMenu=bin.locator('[data-test-explorer-context="item"]');
+  await expect(itemMenu.getByRole("menuitem",{name:"Restore",exact:true})).toBeEnabled();
+  await page.keyboard.press("Escape");
+  await expect(itemMenu).toHaveCount(0);
 
   await trigger.click();
   await menu.getByRole("menuitem",{name:"Delete",exact:true}).click();
