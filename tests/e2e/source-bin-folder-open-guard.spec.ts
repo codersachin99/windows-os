@@ -30,7 +30,8 @@ async function makeRecycledTree(page:Page,theme:"win7"|"winxp"|"win11"){
   await computer.getByRole("button",{name:"Back"}).click();
   await expect(parent).toBeVisible();
   await parent.click();
-  await computer.getByRole("button",{name:"Delete",exact:true}).click();
+  await computer.getByRole("button",{name:"Organize",exact:true}).click();
+  await computer.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Delete",exact:true}).click();
   await computer.getByRole("alertdialog",{name:"Confirm file operation"})
     .getByRole("button",{name:"Yes"}).click();
   await expect(parent).toHaveCount(0);
