@@ -11,6 +11,9 @@ async function openComputer(page: import("@playwright/test").Page) {
 
 test("source Organize menu has original commands, separators, and selection gates", async ({page}) => {
   const explorer=await openComputer(page);
+  const toolbar=explorer.locator(".explorer-command");
+  for(const label of ["Cut","Copy","Rename","Delete"])
+    await expect(toolbar.getByRole("button",{name:label,exact:true})).toHaveCount(0);
   const trigger=explorer.getByRole("button",{name:"Organize",exact:true});
   await trigger.click();
   const menu=explorer.getByRole("menu",{name:"Organize"});
