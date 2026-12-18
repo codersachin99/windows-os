@@ -1478,10 +1478,10 @@ export function ExplorerApp({
         {/* Vista's Computer overview and virtual search are not writable
             destinations. Preserve existing behavior for unaudited themes. */}
         {canWriteCurrentFolder&&<button onClick={() => { setName(""); setPrompt("folder"); }}>New folder</button>}
-        {/* Vista uses the source-configured background Upload Files action.
+        {/* All themes use the source-configured background Upload Files action.
             Keep the shared input and write gate, including a fallback if
             the feature flag is disabled. */}
-        {(theme!=="winvista"||!SOURCE_FINAL_DESKTOP_MENU_FLAGS.showUploadFiles)&&
+        {!SOURCE_FINAL_DESKTOP_MENU_FLAGS.showUploadFiles&&
           <button type="button" disabled={!canWriteCurrentFolder} onClick={() => fileInput.current?.click()}>Upload</button>}
         <input ref={fileInput} aria-label="Upload files" type="file" multiple hidden disabled={!canWriteCurrentFolder}
           onChange={event => {
