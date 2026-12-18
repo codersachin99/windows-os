@@ -39,7 +39,7 @@ test("Explorer Cut/Copy/Paste uses the same persistent virtual files, never host
   await win.getByRole("button",{name:"Organize",exact:true}).click();
   await win.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Copy",exact:true}).click();
   await win.locator('[data-test-explorer-item="Copied"]').dblclick();
-  await win.getByRole("button", { name: "Paste", exact: true }).click();
+  await win.locator(".explorer-content").press("Control+v");
   await expect(win.locator('[data-test-explorer-item="source.txt"]')).toBeVisible();
   await win.getByRole("button", { name: "Back" }).click();
   await expect(win.locator('[data-test-explorer-item="source.txt"]')).toBeVisible();
@@ -48,7 +48,7 @@ test("Explorer Cut/Copy/Paste uses the same persistent virtual files, never host
   await win.getByRole("button",{name:"Organize",exact:true}).click();
   await win.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Cut",exact:true}).click();
   await win.locator('[data-test-explorer-item="Moved"]').dblclick();
-  await win.getByRole("button", { name: "Paste", exact: true }).click();
+  await win.locator(".explorer-content").press("Control+v");
   await expect(win.locator('[data-test-explorer-item="source.txt"]')).toBeVisible();
   await win.getByRole("button", { name: "Back" }).click();
   await expect(win.locator('[data-test-explorer-item="source.txt"]')).toHaveCount(0);
@@ -64,7 +64,7 @@ test("Explorer prevents overwriting existing files during paste", async ({ page 
   await win.locator('[data-test-explorer-item="A"]').click();
   await win.getByRole("button",{name:"Organize",exact:true}).click();
   await win.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Copy",exact:true}).click();
-  await win.getByRole("button", { name: "Paste", exact: true }).click();
+  await win.locator(".explorer-content").press("Control+v");
   await expect(win.getByRole("alert")).toContainText("Cannot paste into the same file");
   await expect(win.locator('[data-test-explorer-item="A"]')).toHaveCount(1);
 });
