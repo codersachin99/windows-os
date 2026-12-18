@@ -40,7 +40,8 @@ test("Bin Organize Delete confirms permanent deletion and protects Restore/clipb
   await create.getByRole("button",{name:"OK"}).click();
   const original=computer.locator('[data-test-explorer-item="BinMenuDeleteProbe"]');
   await original.click();
-  await computer.getByRole("button",{name:"Delete",exact:true}).click();
+  await computer.getByRole("button",{name:"Organize",exact:true}).click();
+  await computer.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Delete",exact:true}).click();
   await computer.getByRole("alertdialog",{name:"Confirm file operation"})
     .getByRole("button",{name:"Yes"}).click();
   await expect(original).toHaveCount(0);
