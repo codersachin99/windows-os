@@ -13,7 +13,8 @@ async function makeDeletedFolder(page:Page,theme:"win7"|"winxp"|"win11"){
   const entry=computer.locator('[data-test-explorer-item="Bin Source Context '+theme+'"]');
   await expect(entry).toBeVisible();
   await entry.click();
-  await computer.getByRole("button",{name:"Delete",exact:true}).click();
+  await computer.getByRole("button",{name:"Organize",exact:true}).click();
+  await computer.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Delete",exact:true}).click();
   await computer.getByRole("alertdialog",{name:"Confirm file operation"})
     .getByRole("button",{name:"Yes"}).click();
   await expect(entry).toHaveCount(0);
