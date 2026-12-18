@@ -111,6 +111,24 @@ for(const family of sliderFamilies)for(const theme of family.themes){
       await expect(slider).toHaveCSS("width","192px");
       await expect(slider).toHaveCSS("writing-mode","horizontal-tb");
       await expect(slider).toHaveCSS("direction",dir);
+      const rows=await popup.getByRole("menuitemradio").evaluateAll(items=>{
+        const rects=items.map(el=>el.getBoundingClientRect());
+        const lane=items[0]?.closest(".explorer-view__menu")
+          ?.querySelector(".explorer-view__slider-wrap")?.getBoundingClientRect();
+        return {
+          heights:items.map(el=>getComputedStyle(el).height),
+          offsets:rects.map(rect=>Math.round(rect.top-rects[0].top)),
+          laneWidth:Math.round(lane?.width??0),
+          laneHeight:Math.round(lane?.height??0),
+          laneBeforeRows:!!lane&&(getComputedStyle(items[0]).direction==="rtl"
+            ?lane.left>=rects[0].right-1:lane.right<=rects[0].left+1)
+        };
+      });
+      expect(rows).toEqual({
+        heights:Array(8).fill("26px"),
+        offsets:[0,26,52,78,104,130,156,182],
+        laneWidth:28,laneHeight:208,laneBeforeRows:true
+      });
       const metrics=await slider.evaluate(el=>{
         const b=el.getBoundingClientRect(),style=getComputedStyle(el);
         return {height:b.height,width:b.width,track:style.getPropertyValue("--slider-height").trim(),thumb:style.getPropertyValue("--slider-thumb-height").trim()};
