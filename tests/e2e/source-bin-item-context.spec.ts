@@ -54,3 +54,29 @@ test("source Bin item Delete uses real permanent-confirmation lifecycle",async({
   await confirmation.getByRole("button",{name:"Yes"}).click();
   await expect(recycled).toHaveCount(0);
 });
+
+test("Win11 Bin background Empty uses permanent confirmation and becomes disabled after clearing",async({page})=>{
+  const {bin,recycled}=await makeDeletedFolder(page,"win11");
+  const content=bin.locator(".explorer-content");
+  const background=async()=>{
+    const bounds=(await content.boundingBox())!;
+    await content.click({button:"right",position:{
+      x:Math.max(10,bounds.width-12),y:Math.max(10,bounds.height-12)
+    }});
+  };
+  const empty=bin.locator('[data-test-explorer-context="background"]')
+    .getByRole("menuitem",{name:"Empty Recycle Bin",exact:true});
+  await background();
+  await expect(empty).toBeEnabled();
+  await empty.click();
+  const confirm=bin.getByRole("alertdialog",{name:"Confirm file operation"});
+  await expect(confirm).toContainText("Permanently delete every item in the Recycle Bin?");
+  await confirm.getByRole("button",{name:"No",exact:true}).click();
+  await expect(recycled).toBeVisible();
+  await background();
+  await empty.click();
+  await confirm.getByRole("button",{name:"Yes",exact:true}).click();
+  await expect(recycled).toHaveCount(0);
+  await background();
+  await expect(empty).toBeDisabled();
+});
