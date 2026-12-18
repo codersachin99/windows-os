@@ -1,3 +1,30 @@
+## 18 December 2026 — Green Aero Noir repair; complete duplicate toolbar removal
+
+Exact-head focused CI 50320360537 at bfbafa7 SUCCESS:
+195 UI unit files / 994 tests, 1077 browser passed, 7 skipped
+(26.2m), zero failures. Aero Noir endpoint tests passed both
+desktop and mobile, including frame and actual hit assertions.
+All background toolbar changes through that head verified.
+Frozen bin.js module 030f simply hoists Computer to trashPath;
+Computer.toolbar() 2305–2379 has no direct Restore, Delete
+permanently or Empty Recycle Bin entries. 20e00b0 removes
+those last three compatibility duplicates from shared Explorer.
+10/10 identified duplicates now removed in normal source
+configuration, with flag-off Upload fallback retained.
+Restore/Delete item context, Organize Delete and background
+Empty handlers, confirmations and filesystem guards unchanged.
+08c8e2e checks no duplicates for populated Win7/XP/Win11 Bin;
+0cb9cb0 adds Win11 background Empty cancel/confirm/disabled
+regression. Seven prior selector-migration files and new
+changes postdate green run. Request exact-head [run-ci]
+[explorer-check] to verify all; no retries/skips added.
+Next inspect CI; then audit remaining toolbar composition
+and original View menu row/slider alignment and macOS inactive
+slider styling. Full suite selector audit and paired visual
+parity outstanding. Main, frozen source, releases unchanged.
+
+---
+
 ## 18 December 2026 — Stage remaining Bin command selector migration
 
 Aero Noir focused CI 50320360537 at bfbafa7 still in progress
