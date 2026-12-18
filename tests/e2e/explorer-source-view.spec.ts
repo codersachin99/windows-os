@@ -114,6 +114,22 @@ for(const family of sliderFamilies)for(const theme of family.themes){
       expect(metrics.track).toBe(family.track+"px");
       expect(metrics.thumb).toBe(family.thumb+"px");
       // A rotated horizontal range must still increase from top to bottom.
+      if(theme==="aeroNoir"){
+        const hitArea=await slider.evaluate(el=>{
+          const b=el.getBoundingClientRect();
+          const frame=el.closest(".windows-window")!.getBoundingClientRect();
+          const popup=el.closest(".explorer-view__menu")!.getBoundingClientRect();
+          return {
+            insideFrame:popup.left>=Math.max(0,frame.left)-1 &&
+              popup.right<=Math.min(innerWidth,frame.right)+1 &&
+              popup.top>=Math.max(0,frame.top)-1 &&
+              popup.bottom<=Math.min(innerHeight,frame.bottom)+1,
+            topHit:document.elementFromPoint(b.left+b.width/2,b.top+2)===el,
+            bottomHit:document.elementFromPoint(b.left+b.width/2,b.bottom-2)===el
+          };
+        });
+        expect(hitArea).toEqual({insideFrame:true,topHit:true,bottomHit:true});
+      }
       const bounds=(await slider.boundingBox())!;
       await page.mouse.click(bounds.x+bounds.width/2,bounds.y+2);
       await expect(slider).toHaveValue("0");
