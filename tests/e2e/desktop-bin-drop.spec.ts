@@ -38,8 +38,8 @@ test("drag a real Guest folder into desktop Bin and restore to original path", a
   const bin = page.locator('[data-test-window="bin"]');
   const recycled = bin.locator('[data-test-explorer-item="Recycle This"]');
   await expect(recycled).toBeVisible();
-  await recycled.click();
-  await bin.getByRole("button", { name: "Restore", exact: true }).click();
+  await recycled.click({button:"right"});
+  await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Restore",exact:true}).click();
   await expect(recycled).toHaveCount(0);
   await expect(file).toBeVisible();
 });
