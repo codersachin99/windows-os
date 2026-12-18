@@ -19,7 +19,8 @@ async function makeFolder(win:ReturnType<Page["locator"]>,name:string){
   return item;
 }
 async function deleteSelected(win:ReturnType<Page["locator"]>){
-  await win.getByRole("button",{name:"Delete",exact:true}).click();
+  await win.getByRole("button",{name:"Organize",exact:true}).click();
+  await win.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Delete",exact:true}).click();
   const dialog=win.getByRole("alertdialog",{name:"Confirm file operation"});
   await expect(dialog).toBeVisible();
   return dialog;
