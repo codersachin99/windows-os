@@ -46,6 +46,10 @@ async function makeRecycledTree(page:Page,theme:"win7"|"winxp"|"win11"){
 for(const theme of ["win7","winxp","win11"] as const){
   test("source "+theme+" Recycle Bin blocks opening deleted directories by pointer and Enter, but Restore preserves tree",async({page})=>{
     const {bin,deleted}=await makeRecycledTree(page,theme);
+    const toolbar=bin.locator(".explorer-command");
+    for(const name of ["Restore","Delete permanently","Empty Recycle Bin"]){
+      await expect(toolbar.getByRole("button",{name,exact:true})).toHaveCount(0);
+    }
     const address=bin.getByRole("textbox",{name:"Folder address"});
     await expect(address).toHaveValue("Recycle Bin");
     await deleted.dblclick();
