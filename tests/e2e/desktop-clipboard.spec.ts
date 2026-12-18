@@ -44,7 +44,7 @@ test("Desktop Ctrl+C copies a real folder into Explorer Documents using the shar
   await page.keyboard.press("Control+c");
   const explorer = await openExplorer(page);
   await explorer.getByRole("button", { name: "Documents", exact: true }).click();
-  await explorer.getByRole("button", { name: "Paste", exact: true }).click();
+  await explorer.locator(".explorer-content").press("Control+v");
   await expect(explorer.locator('[data-test-explorer-item="Desktop Project"]')).toBeVisible();
   await expect(icon).toBeVisible();
   await page.reload();
@@ -85,9 +85,9 @@ test("Desktop context Copy uses the shared clipboard and does not overwrite exis
   await page.locator("[data-test-desktop-menu]").getByRole("menuitem", { name: "Copy", exact: true }).click();
   const explorer = await openExplorer(page);
   await explorer.getByRole("button", { name: "Documents", exact: true }).click();
-  await explorer.getByRole("button", { name: "Paste", exact: true }).click();
+  await explorer.locator(".explorer-content").press("Control+v");
   await expect(explorer.locator('[data-test-explorer-item="Shared Reference"]')).toBeVisible();
-  await explorer.getByRole("button", { name: "Paste", exact: true }).click();
+  await explorer.locator(".explorer-content").press("Control+v");
   await expect(explorer.getByRole("alert")).toContainText("Destination already exists");
   await expect(explorer.locator('[data-test-explorer-item="Shared Reference"]')).toHaveCount(1);
 });
