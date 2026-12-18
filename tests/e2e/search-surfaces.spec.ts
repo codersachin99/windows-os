@@ -184,8 +184,8 @@ for(const theme of ["win31","winxp"] as const){
     await expect(bin.getByText("1 found",{exact:true})).toBeVisible();
     const trashed=bin.locator('[data-test-explorer-item="ClassicBinProbe"]');
     await expect(trashed).toBeVisible();
-    await trashed.click();
-    await bin.getByRole("button",{name:"Restore",exact:true}).click();
+    await trashed.click({button:"right"});
+    await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Restore",exact:true}).click();
     await expect(bin.getByText("0 found",{exact:true})).toBeVisible();
     await expect(trashed).toHaveCount(0);
     await bin.getByRole("button",{name:"Clear results",exact:true}).click();
@@ -234,8 +234,8 @@ for(const theme of ["win95","win98"] as const){
     await expect(results.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
     await expect(results.getByRole("button",{name:"Upload",exact:true})).toHaveCount(0);
     const item=results.locator('[data-test-explorer-item="ClassicFindBinProbe"]');
-    await item.click();
-    await results.getByRole("button",{name:"Restore",exact:true}).click();
+    await item.click({button:"right"});
+    await results.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Restore",exact:true}).click();
     await expect(results.getByText("0 found",{exact:true})).toBeVisible();
     await expect(item).toHaveCount(0);
     await results.getByRole("button",{name:"Clear results",exact:true}).click();
