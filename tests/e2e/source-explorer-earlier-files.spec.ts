@@ -32,11 +32,14 @@ test("mounted Computer exposes earlier saved files without moving or inventing d
   await expect(win.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
   const mount=win.locator('[data-test-explorer-item="EXTERNAL"]');
   await mount.click();
+  await win.getByRole("button",{name:"Organize",exact:true}).click();
   for(const label of ["Cut","Copy","Rename","Delete"])
-    await expect(win.getByRole("button",{name:label,exact:true})).toBeDisabled();
+    await expect(win.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:label,exact:true})).toBeDisabled();
+  await page.keyboard.press("Escape");
   const old=win.locator('[data-test-explorer-item="Earlier note.txt"]');
   await old.click();
-  await win.getByRole("button",{name:"Copy",exact:true}).click();
+  await win.getByRole("button",{name:"Organize",exact:true}).click();
+  await win.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Copy",exact:true}).click();
   await nav.getByRole("button",{name:"Documents",exact:true}).click();
   await win.getByRole("button",{name:"Paste",exact:true}).click();
   await expect(win.locator('[data-test-explorer-item="Earlier note.txt"]')).toBeVisible();
