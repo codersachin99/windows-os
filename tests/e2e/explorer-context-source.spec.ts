@@ -174,3 +174,44 @@ test("source Computer New side popup creates a real file; Bin lacks New",async({
     .toHaveAttribute("aria-label","View");
   await expect(binMenu.getByRole("menuitemradio")).toHaveCount(8);
 });
+
+
+test("source folder menu replaces duplicate Paste Upload and Refresh toolbar controls",async({page})=>{
+  const computer=await openFolder(page,"computer");
+  const toolbar=computer.locator(".explorer-command");
+  for(const label of ["Paste","Upload","Refresh"])
+    await expect(toolbar.getByRole("button",{name:label,exact:true})).toHaveCount(0);
+  await toolbar.getByRole("button",{name:"New folder",exact:true}).click();
+  const create=computer.getByRole("dialog",{name:"New folder"});
+  await create.getByRole("textbox",{name:"New folder name"}).fill("PasteDestination");
+  await create.getByRole("button",{name:"OK"}).click();
+  const destination=computer.locator('[data-test-explorer-item="PasteDestination"]');
+  await expect(destination).toBeVisible();
+  const uploadMenu=await openBackgroundMenu(computer);
+  await expect(uploadMenu.getByRole("menuitem",{name:"Paste",exact:true})).toBeDisabled();
+  await uploadMenu.getByRole("menuitem",{name:"Upload Files",exact:true}).click();
+  await computer.locator('input[type="file"][aria-label="Upload files"]').setInputFiles({
+    name:"SourcePaste.txt",mimeType:"text/plain",buffer:Buffer.from("Source clipboard persistence")
+  });
+  const original=computer.locator('[data-test-explorer-item="SourcePaste.txt"]');
+  await expect(original).toBeVisible();
+  await original.click();
+  await toolbar.getByRole("button",{name:"Organize",exact:true}).click();
+  await computer.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Copy",exact:true}).click();
+  await destination.dblclick();
+  const pasteMenu=await openBackgroundMenu(computer);
+  const paste=pasteMenu.getByRole("menuitem",{name:"Paste",exact:true});
+  await expect(paste).toBeEnabled();
+  await paste.click();
+  await expect(computer.locator('[data-test-explorer-item="SourcePaste.txt"]')).toBeVisible();
+  const refreshMenu=await openBackgroundMenu(computer);
+  await refreshMenu.getByRole("menuitem",{name:"Refresh",exact:true}).click();
+  await expect(computer.locator('[data-test-explorer-item="SourcePaste.txt"]')).toBeVisible();
+  await computer.getByRole("button",{name:"Back",exact:true}).click();
+  await expect(original).toBeVisible();
+  const copies=await page.evaluate(()=>{
+    const entries=JSON.parse(localStorage.getItem("windows-os:vfs:guest:v1")||"{}").entries as {uri:string;content?:string}[];
+    return entries.filter(e=>e.uri.endsWith("/SourcePaste.txt")).map(e=>e.content);
+  });
+  expect(copies).toEqual(["Source clipboard persistence","Source clipboard persistence"]);
+});
