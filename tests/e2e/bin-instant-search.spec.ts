@@ -54,8 +54,8 @@ test(theme+" Bin inherits Computer instant search and clearing preserves Restore
   await expect(bin.getByRole("navigation",{name:"Folder path"})
     .getByRole("button",{name:"Recycle Bin",exact:true})).toBeVisible();
   await expect(item).toBeVisible();
-  await item.click();
-  await bin.getByRole("button",{name:"Restore",exact:true}).click();
+  await item.click({button:"right"});
+  await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Restore",exact:true}).click();
   await expect(item).toHaveCount(0);
   await expect(original).toBeVisible();
 });
