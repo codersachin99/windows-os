@@ -1470,11 +1470,9 @@ export function ExplorerApp({
         <button type="button" disabled title="Original Save search is not implemented">
           Save search
         </button>}
-      {isBin ? theme!=="winvista"&&<>
-        <button disabled={!binRestoreAvailable} onClick={restoreSelection}>Restore</button>
-        <button disabled={!binDeleteAvailable} onClick={requestDelete}>Delete permanently</button>
-        <button disabled={!state.items.length} onClick={requestEmptyBin}>Empty Recycle Bin</button>
-      </> : <>
+      {/* Bin Restore/Delete live in the source item menu; Empty Recycle Bin
+          lives in the background menu. No duplicate toolbar commands. */}
+      {!isBin && <>
         {/* Vista's Computer overview and virtual search are not writable
             destinations. Preserve existing behavior for unaudited themes. */}
         {canWriteCurrentFolder&&<button onClick={() => { setName(""); setPrompt("folder"); }}>New folder</button>}
