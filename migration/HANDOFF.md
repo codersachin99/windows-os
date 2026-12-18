@@ -1,3 +1,29 @@
+## 18 December 2026 — Source View row geometry and macOS inactive slider
+
+Focused CI 50348898751 at 8d260e8 still running at initial
+inspection, all nonbrowser gates passed. No overlapping CI.
+Frozen computer.css 229–265 sets 192px range, 28px leading
+row inset, fixed 26px rows; computer.js 560–588 uses top-3
+absolute native slider. 2a8ec7b enforces 26px rows for all
+themes, including ChromeOS inherited 32px menu minimum,
+208px lane for eight rows and logical icon spacing. Preserves
+centered range adapter and existing outer menu bounds; exact
+source absolute origin, menu padding and visual parity remain
+unverified. Frozen macOS theme stylesheet 1209–1217 uses gray
+#949494 track when WindowMain inactive; e521b1b ports both
+browser pseudo rules scoped to inactive .windows-window,
+retaining blue active and pressed paint. 48cfadf adds eight
+row heights/offsets and 28px logical lane width/208px height
+to all 37 LTR/RTL desktop/mobile range cases, retaining actual
+endpoint input assertions. No direct inactive-track pixel test.
+New changes not executed. Inspect prior CI, fix any failures,
+then request one consolidated focused exact-head run. Source
+toolbar composition, full acceptance and paired screenshots
+remain pending. Main, frozen source, releases and filesystem
+handlers untouched.
+
+---
+
 ## 18 December 2026 — Green Aero Noir repair; complete duplicate toolbar removal
 
 Exact-head focused CI 50320360537 at bfbafa7 SUCCESS:
