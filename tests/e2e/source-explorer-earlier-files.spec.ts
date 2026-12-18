@@ -41,7 +41,7 @@ test("mounted Computer exposes earlier saved files without moving or inventing d
   await win.getByRole("button",{name:"Organize",exact:true}).click();
   await win.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Copy",exact:true}).click();
   await nav.getByRole("button",{name:"Documents",exact:true}).click();
-  await win.getByRole("button",{name:"Paste",exact:true}).click();
+  await win.locator(".explorer-content").press("Control+v");
   await expect(win.locator('[data-test-explorer-item="Earlier note.txt"]')).toBeVisible();
   const contents=await page.evaluate(({key,documents})=>{
     const entries=JSON.parse(localStorage.getItem(key)!).entries as {uri:string;content?:string}[];
