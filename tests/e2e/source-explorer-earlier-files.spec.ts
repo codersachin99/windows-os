@@ -29,7 +29,8 @@ test("mounted Computer exposes earlier saved files without moving or inventing d
   await expect(win.getByRole("textbox",{name:"Folder address"})).toHaveValue("Earlier saved files");
   await expect(win.locator("[data-test-computer-mounted-disk]")).toHaveCount(0);
   await expect(win.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
-  await expect(win.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+  await expect(win.getByRole("button",{name:"Upload",exact:true})).toHaveCount(0);
+  await expect(win.locator('input[type="file"][aria-label="Upload files"]')).toBeDisabled();
   const mount=win.locator('[data-test-explorer-item="EXTERNAL"]');
   await mount.click();
   await win.getByRole("button",{name:"Organize",exact:true}).click();
