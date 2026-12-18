@@ -53,7 +53,8 @@ test("source Details and Tiles share extra component while preserving selection 
   await expect(win.locator('[data-test-source-listview="tiles"]')).toHaveClass(/has-tiles/);
   await expect(row.locator(".listview__item-extra")).toHaveText(["File folder"]);
   await expect(row).toHaveClass(/is-selected/);
-  await win.getByRole("button",{name:"Delete",exact:true}).click();
+  await win.getByRole("button",{name:"Organize",exact:true}).click();
+  await win.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Delete",exact:true}).click();
   const confirm=win.getByRole("alertdialog",{name:"Confirm file operation"});
   await expect(confirm).toBeVisible();
   await confirm.getByRole("button",{name:"No",exact:true}).click();
