@@ -40,8 +40,9 @@ test("Bin shares source-provided trashPath with Computer and restores files with
   const item = explorer.locator('[data-test-explorer-item="recoverable.txt"]');
   await expect(item).toBeVisible();
   await item.click();
-  await expect(explorer.getByRole("button", { name: "Delete", exact: true })).toBeEnabled();
-  await explorer.getByRole("button", { name: "Delete", exact: true }).click();
+  await explorer.getByRole("button",{name:"Organize",exact:true}).click();
+  await expect(explorer.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Delete",exact:true})).toBeEnabled();
+  await explorer.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Delete",exact:true}).click();
   const confirm = explorer.getByRole("alertdialog", { name: "Confirm file operation" });
   await confirm.getByRole("button", { name: "Yes" }).click();
   await expect(item).toHaveCount(0);
