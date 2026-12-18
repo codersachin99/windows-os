@@ -1489,15 +1489,9 @@ export function ExplorerApp({
             event.currentTarget.value = "";
           }} />
         {/* Selection commands live in the original Organize and item menus. */}
-        {/* The background context action and Ctrl+V support empty
-            destinations without changing the source Organize selection gate. */}
-        {theme!=="winvista"&&<button disabled={!canWriteCurrentFolder||!clipboardState.paths.length} onClick={pasteSelection}>Paste</button>}
-
+        {/* Paste is available in the folder background menu and via Ctrl+V. */}
       </>}
-      {/* Frozen Vista Computer.toolbar() has no Refresh command. Its
-          address-bar refresh and background context action use the same
-          refreshFolder handler; keep both, without a duplicate menubar button. */}
-      {theme!=="winvista"&&<button onClick={refreshFolder}>Refresh</button>}
+      {/* Refresh remains in the folder background menu and source address bar. */}
       <SourceViewMenu theme={theme} value={state.viewMode} onChange={view => session.setViewMode(view)} />
     </div>
     <div className="explorer-workspace">
