@@ -1,3 +1,28 @@
+## 18 December 2026 — Aero Noir View endpoint regression repair
+
+Exact-head focused CI 50247741396 at 71b73c2 failed one
+browser case: Aero Noir desktop View slider, line 119, popup
+absent after upper endpoint click. TypeScript, unit, inventory,
+original artwork/Contacts and Vite passed. Previous 50239940691
+remains last green checkpoint. No new background command
+failure reported. SourceAeroNoirShell.css enables backdrop-filter
+on glass windows, like Vista, while SourceViewMenu previously
+clamped custom themes to viewport alone. 5fbded5 initializes
+Aero Noir popup in its measured coordinate space and clamps it
+to visible frame using existing Vista helper. 3c60326 adds
+explicit frame bounds and native elementFromPoint hit checks
+for both range endpoints in LTR/RTL on desktop/mobile, keeping
+actual mouse, keyboard and mode assertions unchanged.
+The clipping explanation is a hypothesis until CI verifies it.
+No retries or skips added. Request exact-head [run-ci]
+[explorer-check]. Next inspect result; only then remove remaining
+Bin Restore/Delete permanently/Empty duplicates after migrating
+dependent selectors. Full suite and paired screenshot parity
+remain pending. Main, frozen source, releases and filesystem
+operations unchanged.
+
+---
+
 ## 18 December 2026 — Green selection toolbar checkpoint; background command deduplication
 
 Focused CI 50239940691 at 4c189fe SUCCESS: 1065 browser cases
