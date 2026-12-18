@@ -1,3 +1,36 @@
+## 18 December 2026 — Green all-theme View checkpoint; selection command deduplication
+
+Focused CI 50038677723 at 7cde3e4 SUCCESS: 1053 browser
+cases passed, 7 skipped (18.3m), zero failures. All 37 View
+slider themes and Games toolbar restrictions passed desktop
+and mobile. Organize artwork batch b4ab195 postdates the run.
+Remove first four duplicate direct Computer toolbar commands
+(Cut, Copy, Rename, Delete) in 9bedd09, leaving original
+Organize and item context actions, keyboard handlers, same
+filesystem protections and confirmations intact. Audit targeted
+Explorer, Bin, clipboard, search, file-view, cross-app and theme
+specs. 11 regression files migrated to Organize: cde9c62
+bin-instant-search, ae9df44 bin-organize, fb45cfb bin,
+19750fc clipboard, 53fce0f source-bin-folder-open-guard,
+a4b0969 source-bin-item-context, 566c0be
+source-explorer-context-keyboard, 299f6ee source-message,
+bfdc76a listview-source-details-tiles, e560374 search-surfaces,
+f90c331 source-explorer-earlier-files. Protected mount root
+disabled assertions moved to menu, data/persistence and
+confirmation assertions retained. d604b53 asserts no duplicate
+direct buttons. All 11 specs are already in focused suite.
+Request exact-head [run-ci] [explorer-check] to verify these
+changes and pending Organize artwork. Other direct compatibility
+buttons (Paste, Upload, Refresh and Bin Restore/Delete
+permanently/Empty) deliberately retained for subsequent bounded
+migration; preserve Upload fallback if source flag disabled.
+No claim of exhaustive full-suite selector audit or paired visual
+parity. Next inspect result, migrate remaining tests and remove
+other duplicate buttons. Main, frozen legacy source, filesystem
+safeguards and releases unchanged.
+
+---
+
 ## 17 December 2026 — Organize artwork and command composition audit
 
 Focused run 50038677723 at 7cde3e4 remains in progress,
