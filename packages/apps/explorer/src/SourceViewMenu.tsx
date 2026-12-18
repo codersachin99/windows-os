@@ -24,18 +24,19 @@ export function SourceViewMenu({ value, onChange, theme = "win7", disabled = fal
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
 
-  // Vista glass creates a containing block for fixed descendants. Convert
+  // Vista and Aero Noir glass create a containing block for fixed descendants. Convert
   // viewport anchor coordinates into the popup's actual coordinate space
   // and keep its entire hit area inside the clipping window frame.
   useLayoutEffect(() => {
     const popup=menu.current, anchor=trigger.current;
     if (!open || !popup || !anchor) return;
     const vista=root.current?.closest(".is-source-vista");
+    const aeroNoir=root.current?.closest('[data-theme="aeroNoir"]');
     const custom=root.current?.closest('[data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="oxygen"],[data-theme="aeroNoir"],[data-theme="onebit"]');
     if (!vista && !custom) return;
     // Custom menu skins have distinct measured widths/heights, so avoid
     // assuming the default Win7 220×238 footprint or LTR alignment.
-    setPosition(measureVistaToolbarPosition(popup,anchor,vista?root.current?.closest(".windows-window")??null:null,"end"));
+    setPosition(measureVistaToolbarPosition(popup,anchor,(vista||aeroNoir)?root.current?.closest(".windows-window")??null:null,"end"));
   }, [open]);
 
   useEffect(() => {
@@ -68,7 +69,7 @@ export function SourceViewMenu({ value, onChange, theme = "win7", disabled = fal
     if (open) { setOpen(false); return; }
     const rect = trigger.current?.getBoundingClientRect();
     if (rect) {
-      if(root.current?.closest(".is-source-vista")) {
+      if(root.current?.closest('.is-source-vista,[data-theme="aeroNoir"]')) {
         // Measure the real fixed containing block after mounting the popup.
         setPosition({left:0,top:0});
       } else {
