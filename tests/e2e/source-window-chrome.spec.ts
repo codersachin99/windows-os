@@ -4829,7 +4829,8 @@ for(const theme of ["win10","win11","win11dark","aero-1","aero-2","aero-3","aero
       await expect(disk.getByRole("meter")).toHaveCSS("border-top-left-radius","0px");
     }
     await expect(toolbar.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
-    await expect(toolbar.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+    await expect(toolbar.getByRole("button",{name:"Upload",exact:true})).toHaveCount(0);
+    await expect(toolbar.locator('input[type="file"][aria-label="Upload files"]')).toBeDisabled();
     await expect(win.locator(".explorer-content")).not.toHaveAttribute("data-windows-os-drop-directory",/.+/);
     const group=win.locator('[data-test-vista-disk-group="Hard Disk Drives"]').getByRole("button",{name:/Hard Disk Drives/});
     if(theme==="win8"||theme==="win81"){
@@ -4903,7 +4904,8 @@ for(const [theme,accent] of [["winxp","#3d95ff"],["winxpE","#70b1eb"],["winxpG",
     await expect(optical).toBeDisabled();
     await expect(optical.locator("img")).toHaveAttribute("src","/assets/images/disk-cd-winxp.83ac2166.webp");
     await expect(win.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
-    await expect(win.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+    await expect(win.getByRole("button",{name:"Upload",exact:true})).toHaveCount(0);
+    await expect(win.locator('input[type="file"][aria-label="Upload files"]')).toBeDisabled();
     await group.click();
     await expect(disk).not.toBeVisible();
     await expect(optical).toBeVisible();
@@ -4981,7 +4983,8 @@ for(const [theme,fill] of [["win31","rgb(0, 0, 0)"],["win95","rgb(0, 0, 123)"],[
       await page.locator("html").evaluate(el=>el.setAttribute("dir","ltr"));
     }
     await expect(win.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
-    await expect(win.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+    await expect(win.getByRole("button",{name:"Upload",exact:true})).toHaveCount(0);
+    await expect(win.locator('input[type="file"][aria-label="Upload files"]')).toBeDisabled();
     await group.click();
     await expect(disk).not.toBeVisible();
     await expect(optical).toBeVisible();
@@ -5051,7 +5054,8 @@ for(const theme of ["winLS","winLP","winW"] as const){
       expect(await group.evaluate(el=>getComputedStyle(el,"::after").borderTopColor)).toBe("rgb(0, 0, 0)");
     }
     await expect(win.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
-    await expect(win.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+    await expect(win.getByRole("button",{name:"Upload",exact:true})).toHaveCount(0);
+    await expect(win.locator('input[type="file"][aria-label="Upload files"]')).toBeDisabled();
     await group.click();
     await expect(disk).not.toBeVisible();
     await expect(optical).toBeVisible();
@@ -5125,7 +5129,8 @@ for(const [theme,systemArt,opticalArt,desktopArt,docsArt,height,fill] of [["maco
       await expect(meter.locator("span")).toHaveCSS("background-color","rgb(53, 43, 48)");
     }
     await expect(win.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
-    await expect(win.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+    await expect(win.getByRole("button",{name:"Upload",exact:true})).toHaveCount(0);
+    await expect(win.locator('input[type="file"][aria-label="Upload files"]')).toBeDisabled();
     await group.click();
     await expect(disk).not.toBeVisible();
     await expect(optical).toBeVisible();
