@@ -52,8 +52,8 @@ test("Bin shares source-provided trashPath with Computer and restores files with
   await expect(bin.locator('[data-test-recycle-bin="unmounted"]')).toHaveCount(0);
   const recycled = bin.locator('[data-test-explorer-item="recoverable.txt"]');
   await expect(recycled).toBeVisible();
-  await recycled.click();
-  await bin.getByRole("button", { name: "Restore", exact: true }).click();
+  await recycled.click({button:"right"});
+  await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Restore",exact:true}).click();
   await expect(recycled).toHaveCount(0);
   await expect(item).toBeVisible();
 
@@ -84,7 +84,10 @@ test("first Guest login creates the actual source drive0 and Recycle Bin paths",
   const bin = page.locator('[data-test-window="bin"]');
   await expect(bin.locator('[data-test-recycle-bin="unmounted"]')).toHaveCount(0);
   await expect(bin).toContainText("Recycle Bin");
-  await expect(bin.getByRole("button", { name: "Empty Recycle Bin" })).toBeDisabled();
+  const content=bin.locator(".explorer-content");
+  const bounds=(await content.boundingBox())!;
+  await content.click({button:"right",position:{x:Math.max(10,bounds.width-12),y:Math.max(10,bounds.height-12)}});
+  await expect(bin.locator('[data-test-explorer-context="background"]').getByRole("menuitem",{name:"Empty Recycle Bin",exact:true})).toBeDisabled();
 
   await page.reload();
   await page.locator('[data-test-avatar="win7"]').click({ timeout: 12000 });
