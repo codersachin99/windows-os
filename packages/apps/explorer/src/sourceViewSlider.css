@@ -650,6 +650,13 @@
 .windows-desktop:is([data-theme="macos"]) .explorer-view__slider-wrap input[type=range]:active::-moz-range-track {
   background:#1d76e5
 }
+/* Frozen theme-macos-scss.js 1209–1217: inactive WindowMain track. */
+.windows-desktop[data-theme="macos"] .windows-window:not(.is-active) .explorer-view__slider-wrap input[type=range]::-webkit-slider-runnable-track{
+  background:#949494;
+}
+.windows-desktop[data-theme="macos"] .windows-window:not(.is-active) .explorer-view__slider-wrap input[type=range]::-moz-range-track{
+  background:#949494;
+}
 .windows-desktop:is([data-theme="chromeos"]) .explorer-view__slider-wrap input[type=range]::-webkit-slider-thumb {
   width:12px;
   height:12px
