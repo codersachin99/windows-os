@@ -904,3 +904,18 @@
   box-shadow:0 0 0 2px var(--onebit-explorer-light,#e6d4bf)
 }
 .windows-desktop:is([data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]{filter:brightness(0) saturate(100%) invert(16%) sepia(1%) saturate(5799%) hue-rotate(277deg) brightness(97%) contrast(94%)}
+
+/* Frozen computer.css 253–265: View rows are exactly 26px, with a
+ * separate 28px logical leading lane. Generic theme menu minimums (e.g.
+ * ChromeOS 32px) must not stretch the eight View choices.
+ * Retain the centered native range and existing outer menu bounds. */
+.windows-desktop[data-theme] .explorer-stage .explorer-command .explorer-view__menu .explorer-view__choices > button[role="menuitemradio"]{
+  box-sizing:border-box;flex:0 0 26px;height:26px;min-height:26px;max-height:26px;
+  padding-block:2px;text-align:start;
+}
+.windows-desktop[data-theme] .explorer-stage .explorer-view__menu .explorer-view__slider-wrap{
+  height:208px;align-self:start;
+}
+.windows-desktop[data-theme] .explorer-stage .explorer-view__choice-icon{
+  margin:0;margin-inline-end:6px;
+}
