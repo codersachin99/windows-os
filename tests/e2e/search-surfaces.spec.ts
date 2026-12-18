@@ -261,7 +261,8 @@ test("XP classic search retains submitted filters across Back and Forward and pr
   await expect(alpha).toBeVisible();
   await expect(beta).toHaveCount(0);
   await expect(computer.getByRole("button",{name:"New folder",exact:true})).toHaveCount(0);
-  await expect(computer.getByRole("button",{name:"Upload",exact:true})).toBeDisabled();
+  await expect(computer.getByRole("button",{name:"Upload",exact:true})).toHaveCount(0);
+  await expect(computer.locator('input[type="file"][aria-label="Upload files"]')).toBeDisabled();
   await field.fill("ClassicHistoryBeta");
   await companion.getByRole("button",{name:"Search",exact:true}).click();
   await expect(beta).toBeVisible();
