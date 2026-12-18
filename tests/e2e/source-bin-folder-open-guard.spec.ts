@@ -59,8 +59,8 @@ for(const theme of ["win7","winxp","win11"] as const){
     await expect(address).toHaveValue("Recycle Bin");
     await expect(deleted).toBeVisible();
 
-    await deleted.click();
-    await bin.getByRole("button",{name:"Restore",exact:true}).click();
+    await deleted.click({button:"right"});
+    await bin.locator('[data-test-explorer-context="item"]').getByRole("menuitem",{name:"Restore",exact:true}).click();
     await expect(deleted).toHaveCount(0);
     await bin.getByRole("button",{name:/^Close /}).click();
     await page.locator('[data-test-desktop-icon="computer"]').dblclick();
