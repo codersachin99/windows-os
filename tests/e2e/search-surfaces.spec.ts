@@ -157,7 +157,8 @@ for(const theme of ["win31","winxp"] as const){
     await newFolder(computer,"ClassicBinProbe");
     const item=computer.locator('[data-test-explorer-item="ClassicBinProbe"]');
     await item.click();
-    await computer.getByRole("button",{name:"Delete",exact:true}).click();
+    await computer.getByRole("button",{name:"Organize",exact:true}).click();
+    await computer.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Delete",exact:true}).click();
     await computer.getByRole("alertdialog",{name:"Confirm file operation"}).getByRole("button",{name:"Yes"}).click();
     await expect(item).toHaveCount(0);
     await nav.getByRole("button",{name:"Desktop",exact:true}).click();
@@ -205,7 +206,8 @@ for(const theme of ["win95","win98"] as const){
     await newFolder(computer,"ClassicFindBinProbe");
     const deleted=computer.locator('[data-test-explorer-item="ClassicFindBinProbe"]');
     await deleted.click();
-    await computer.getByRole("button",{name:"Delete",exact:true}).click();
+    await computer.getByRole("button",{name:"Organize",exact:true}).click();
+    await computer.getByRole("menu",{name:"Organize"}).getByRole("menuitem",{name:"Delete",exact:true}).click();
     await computer.getByRole("alertdialog",{name:"Confirm file operation"}).getByRole("button",{name:"Yes"}).click();
     await expect(deleted).toHaveCount(0);
     await nav.getByRole("button",{name:"Desktop",exact:true}).click();
