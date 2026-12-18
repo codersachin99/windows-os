@@ -1,3 +1,25 @@
+## 18 December 2026 — Stage remaining Bin command selector migration
+
+Aero Noir focused CI 50320360537 at bfbafa7 still in progress
+at inspection (TypeScript passed). No overlapping CI requested.
+5dce076, 3365147, 4b0543a, 471272f, 96b9d09, 110448e,
+0cd27fc migrate remaining identified Restore/Empty direct-button
+selectors in bin, bin-instant-search, source-bin-folder-open-guard,
+bin-organize, explorer-source-view, search-surfaces (including
+Win95/98 hoisted Bin Find results) and desktop-bin-drop to actual
+item/background context menus. Preserve data/persistence,
+search refresh, nested tree, cancellation, and disabled empty
+checks. 5ebeb10 adds desktop-bin-drop to focused suite; other
+six already included. Existing source-window-chrome tests cover
+permanent Delete and Empty confirmation/cancel/disable routes.
+No production button removal this increment; wait for Aero Noir
+CI result before completing bounded removal. Selector audit
+covers relevant files but not exhaustive full suite. New
+test changes not executed; no retries/skips added. Main, source
+pin, releases and filesystem handlers untouched.
+
+---
+
 ## 18 December 2026 — Aero Noir View endpoint regression repair
 
 Exact-head focused CI 50247741396 at 71b73c2 failed one
