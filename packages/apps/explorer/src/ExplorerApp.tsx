@@ -1488,18 +1488,11 @@ export function ExplorerApp({
             upload(event.currentTarget.files);
             event.currentTarget.value = "";
           }} />
-        {/* Vista exposes selection commands inside Organize. Keep the
-            duplicate direct buttons for other themes pending their audits. */}
-        {theme!=="winvista"&&<>
-          <button onClick={requestRename} disabled={inArchive||state.selected.length !== 1 || protectedSelection}>Rename</button>
-          <button disabled={inArchive||!state.selected.length || protectedSelection} onClick={() => copySelection("cut")}>Cut</button>
-          <button disabled={inArchive||!state.selected.length || protectedSelection} onClick={() => copySelection("copy")}>Copy</button>
-        </>}
+        {/* Selection commands live in the original Organize and item menus. */}
         {/* The background context action and Ctrl+V support empty
             destinations without changing the source Organize selection gate. */}
         {theme!=="winvista"&&<button disabled={!canWriteCurrentFolder||!clipboardState.paths.length} onClick={pasteSelection}>Paste</button>}
-        {theme!=="winvista"&&<button disabled={inArchive||!state.selected.length || !trashPath || protectedSelection} onClick={requestDelete}
-          title={trashPath ? "Move selected items to the Recycle Bin" : "Source trashPath not mounted"}>Delete</button>}
+
       </>}
       {/* Frozen Vista Computer.toolbar() has no Refresh command. Its
           address-bar refresh and background context action use the same
