@@ -1,3 +1,35 @@
+## 18 December 2026 — Green selection toolbar checkpoint; background command deduplication
+
+Focused CI 50239940691 at 4c189fe SUCCESS: 1065 browser cases
+passed, 7 skipped (26.4m), zero failures. Organize art across
+representative themes and all migrated selection command tests
+passed. 0c1bc73 removes direct Paste and Refresh from shared
+Computer/Bin toolbar. Existing background menu, Ctrl+V and
+source address refresh remain. 39ca204, bba744c and 6e5d204
+migrate clipboard, desktop-clipboard and earlier-files paste
+operations to focused content Ctrl+V; data and conflict
+assertions preserved. f08e9d8 removes direct Upload where
+SOURCE_FINAL_DESKTOP_MENU_FLAGS.showUploadFiles is enabled,
+keeping explicit flag-off fallback, hidden input and actual
+write gate. aeccd25, d9071de, 8cd3537, a0ea5f6 and bac01bb
+migrate disabled Upload assertions (instant search, earlier
+files, window chrome overview, search-surfaces, index refresh)
+to absence of direct button plus disabled actual input.
+78b1fbd adds real background Upload/Paste/Refresh route test,
+copy persistence and absent duplicate checks; 1787741 includes
+desktop-clipboard in focused suite (all other modified specs
+already included). 7 of 10 original duplicate commands removed
+in normal source config. Retain Bin Restore/Delete permanently/
+Empty Recycle Bin until their tests migrate to item/background
+context menus. New increment unverified; request one exact-head
+[run-ci] [explorer-check]. Next inspect result, finish Bin
+cleanup and command composition audit. Full suite selector
+coverage not exhaustive and paired screenshot parity pending.
+No filesystem protections or handlers changed, no test skips
+added, main, frozen source and releases unchanged.
+
+---
+
 ## 18 December 2026 — Green all-theme View checkpoint; selection command deduplication
 
 Focused CI 50038677723 at 7cde3e4 SUCCESS: 1053 browser
