@@ -148,6 +148,23 @@ for(const family of sliderFamilies)for(const theme of family.themes){
         const b=el.getBoundingClientRect(),style=getComputedStyle(el);
         return {height:b.height,width:b.width,track:style.getPropertyValue("--slider-height").trim(),thumb:style.getPropertyValue("--slider-thumb-height").trim()};
       });
+      if(["win7","aero-1","aero-2","aero-3","aero-4","basic-1","winvista"].includes(theme)){
+        const sourceBox=await slider.evaluate(el=>{
+          const menu=el.closest(".explorer-view__menu")!;
+          const style=getComputedStyle(menu);
+          const b=menu.getBoundingClientRect();
+          const range=el.getBoundingClientRect();
+          const expectedTop=parseFloat(style.borderTopWidth)+.75*parseFloat(getComputedStyle(document.documentElement).fontSize);
+          return {
+            padding:[style.paddingTop,style.paddingRight,style.paddingBottom,style.paddingLeft],
+            topError:Math.abs(range.top-b.top-expectedTop),
+            shadow:style.boxShadow
+          };
+        });
+        expect(sourceBox.padding).toEqual(Array(4).fill("2px"));
+        expect(sourceBox.topError).toBeLessThanOrEqual(1);
+        expect(sourceBox.shadow).toContain(dir==="rtl"?"-4px 4px 3px -2px":"4px 4px 3px -2px");
+      }
       expect(metrics.height).toBeCloseTo(192,0);
       expect(metrics.width).toBeLessThan(28);
       expect(metrics.track).toBe(family.track+"px");
