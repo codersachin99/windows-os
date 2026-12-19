@@ -153,6 +153,33 @@ for(const family of sliderFamilies)for(const theme of family.themes){
         expect(width.actual).toBeGreaterThanOrEqual(minimum-1);
       }
       expect(width.labelsFit).toBe(true);
+      const insets=await popup.getByRole("menuitemradio").evaluateAll(items=>items.map(row=>{
+        const icon=row.querySelector("img")!;
+        const b=row.getBoundingClientRect(),i=icon.getBoundingClientRect();
+        const style=getComputedStyle(row),iconStyle=getComputedStyle(icon);
+        const rtl=style.direction==="rtl";
+        const border=parseFloat(rtl?style.borderRightWidth:style.borderLeftWidth);
+        const text=Array.from(row.childNodes).find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent?.trim())!;
+        const range=document.createRange();range.selectNodeContents(text);
+        const label=range.getBoundingClientRect();
+        return {
+          padding:[style.paddingBlockStart,style.paddingInlineStart,style.paddingInlineEnd],
+          iconSize:[iconStyle.width,iconStyle.height],
+          iconOffset:Math.round((rtl?b.right-i.right:i.left-b.left)-border),
+          iconCentered:Math.abs((i.top+i.bottom-b.top-b.bottom)/2)<=1,
+          labelAfterIcon:rtl?label.right<=i.left+1:label.left>=i.right-1,
+          pointerEvents:iconStyle.pointerEvents
+        };
+      }));
+      // Source theme row insets (not inferred from the React styles).
+      const wideStart=["win7","aero-1","aero-2","aero-3","aero-4","basic-1","winvista","win11","win11dark"].includes(theme);
+      const tallPad=["win11","win11dark","macos","chromeos"].includes(theme);
+      const rowEnd=theme==="macos"?12:["win11","win11dark","chromeos"].includes(theme)?6:8;
+      expect(insets).toEqual(Array(8).fill({
+        padding:[tallPad?"6px":"4px",wideStart?"32px":"28px",rowEnd+"px"],
+        iconSize:["16px","16px"],iconOffset:6,iconCentered:true,
+        labelAfterIcon:true,pointerEvents:"none"
+      }));
       const rows=await popup.getByRole("menuitemradio").evaluateAll(items=>{
         const rects=items.map(el=>el.getBoundingClientRect());
         const lane=items[0]?.closest(".explorer-view__menu")
