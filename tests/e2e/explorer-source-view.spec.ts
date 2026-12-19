@@ -126,6 +126,31 @@ for(const family of sliderFamilies)for(const theme of family.themes){
       });
       expect(placement.error).toBeLessThanOrEqual(2);
       expect(placement.inViewport).toBe(true);
+      const width=await popup.evaluate(el=>{
+        const rect=el.getBoundingClientRect();
+        const style=getComputedStyle(el);
+        const rows=Array.from(el.querySelectorAll<HTMLButtonElement>('button[role="menuitemradio"]'));
+        return {
+          actual:rect.width,min:style.minWidth,
+          labelsFit:rows.every(row=>{
+            const text=Array.from(row.childNodes).find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent?.trim());
+            if(!text)return false;
+            const range=document.createRange();
+            range.selectNodeContents(text);
+            const label=range.getBoundingClientRect(),button=row.getBoundingClientRect();
+            return label.left>=button.left-1&&label.right<=button.right+1;
+          })
+        };
+      });
+      if(theme==="chromeos"){
+        expect(width.actual).toBeCloseTo(200,0);
+        expect(width.min).toBe("0px");
+      }else{
+        const minimum=theme==="macos"?220:180;
+        expect(width.min).toBe(minimum+"px");
+        expect(width.actual).toBeGreaterThanOrEqual(minimum-1);
+      }
+      expect(width.labelsFit).toBe(true);
       const rows=await popup.getByRole("menuitemradio").evaluateAll(items=>{
         const rects=items.map(el=>el.getBoundingClientRect());
         const lane=items[0]?.closest(".explorer-view__menu")
