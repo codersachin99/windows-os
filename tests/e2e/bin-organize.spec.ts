@@ -81,3 +81,43 @@ test("Bin Organize Delete confirms permanent deletion and protects Restore/clipb
   await trigger.click();
   await expect(menu.getByRole("menuitem",{name:"Delete",exact:true})).toBeDisabled();
 });
+
+for(const theme of ["win7","base","aero-1","winvista","aeroNoir","win11","chromeos","macos"]){
+  test(theme+" Bin Organize fits its frame and mirrors logical-start alignment",async({page})=>{
+    await page.goto("/?theme="+theme);
+    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await page.locator('[data-test-desktop-icon="bin"]').dblclick();
+    const bin=page.locator('[data-test-window="bin"]');
+    const trigger=bin.getByRole("button",{name:"Organize",exact:true});
+    const menu=bin.getByRole("menu",{name:"Organize"});
+    for(const dir of ["ltr","rtl"] as const){
+      await page.locator("html").evaluate((el,d)=>el.setAttribute("dir",d),dir);
+      await trigger.click();
+      await expect(menu.getByRole("menuitem")).toHaveText(sourceLabels);
+      await expect.poll(()=>menu.evaluate(el=>{
+        const b=el.getBoundingClientRect();
+        const anchor=el.parentElement!.querySelector("button")!.getBoundingClientRect();
+        const owner=el.closest(".windows-window")!;
+        const framed=getComputedStyle(owner).backdropFilter!=="none"||
+          !!el.closest('.is-source-vista,[data-theme="aeroNoir"]');
+        const frame=framed?owner.getBoundingClientRect():null;
+        const left=Math.max(0,frame?.left??0),right=Math.min(innerWidth,frame?.right??innerWidth);
+        const top=Math.max(0,frame?.top??0),bottom=Math.min(innerHeight,frame?.bottom??innerHeight);
+        const rtl=getComputedStyle(el).direction==="rtl";
+        const expected=Math.max(left+4,Math.min(rtl?anchor.right-b.width:anchor.left,right-4-b.width));
+        return b.left>=left-1&&b.right<=right+1&&b.top>=top-1&&b.bottom<=bottom+1&&Math.abs(b.left-expected)<=2;
+      })).toBe(true);
+      await expect(menu.getByRole("menuitem",{name:"Delete",exact:true})).toBeDisabled();
+      await expect(menu.getByRole("menuitem",{name:"Close",exact:true})).toBeEnabled();
+      if(dir==="ltr"){
+        await page.keyboard.press("Escape");
+        await expect(menu).toHaveCount(0);
+        await expect(trigger).toBeFocused();
+      }else{
+        // Real actionability check, including scroll-to-item in short frames.
+        await menu.getByRole("menuitem",{name:"Close",exact:true}).click();
+        await expect(bin).toHaveCount(0);
+      }
+    }
+  });
+}
