@@ -1,3 +1,27 @@
+## 19 December 2026 — Repair remaining Win8/8.1/10 Bin selectors and verify View geometry
+
+Focused CI 50348898751 at 8d260e8 FAILURE: 1077 passed,
+6 failed, 7 skipped (18.7m). All six failures are obsolete
+direct Restore/Empty button disabled assertions in Win8,
+Win8.1 and Win10 toolbar specs, both desktop and mobile.
+All nonbrowser gates passed. Other migrated Bin context
+tests, including new Win11 Empty cancel/confirm, passed.
+4e60b7e and 5a30591 replace stale selectors with explicit
+absence of all three direct buttons, empty item inventory,
+disabled Organize Delete, disabled background Empty and no
+background Restore. Real source routes and safety checks
+unchanged. Additional 19 related spec files scanned for
+same-line direct button selectors; no further matches.
+Not an exhaustive full-suite or dynamic-selector audit.
+Request exact-head [run-ci] [explorer-check] including
+2a8ec7b/48cfadf all-37 View row/lane geometry and e521b1b
+macOS inactive range CSS, not covered by preceding CI.
+No retries/skips added. Next inspect results, then continue
+source toolbar composition and popup geometry. Main, source
+pin, releases, filesystem handlers unchanged.
+
+---
+
 ## 18 December 2026 — Source View row geometry and macOS inactive slider
 
 Focused CI 50348898751 at 8d260e8 still running at initial
