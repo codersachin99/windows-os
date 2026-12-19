@@ -36,8 +36,17 @@ export function SourceViewMenu({ value, onChange, theme = "win7", disabled = fal
       setPosition(measureVistaToolbarPosition(popup,anchor,frame,"end"));
     };
     place();
-    window.addEventListener("resize",place);
-    return ()=>window.removeEventListener("resize",place);
+    // Wait for the shell's responsive layout to settle before remeasuring.
+    let pending=0;
+    const resize=()=>{
+      window.cancelAnimationFrame(pending);
+      pending=window.requestAnimationFrame(place);
+    };
+    window.addEventListener("resize",resize);
+    return ()=>{
+      window.removeEventListener("resize",resize);
+      window.cancelAnimationFrame(pending);
+    };
   }, [open,disabled,theme]);
 
   useEffect(() => {
