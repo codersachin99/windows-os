@@ -1,3 +1,30 @@
+## 19 December 2026 — Green all-theme geometry checkpoint; logical View popup placement
+
+Exact-head CI 50464600679 at aec77b3 SUCCESS: 195 UI unit
+files / 994 tests, 1083 browser passed, 7 skipped (22.4m),
+zero failures. Win8/8.1/10 empty Bin selector repairs and
+all-37 View 26px rows/28px lane checks passed. Complete
+identified duplicate toolbar removal verified in focused suite.
+Frozen computer.css 242–251 anchors View popup at logical
+end (right LTR, left RTL). Previously only Vista/custom themes
+measured real popup dimensions; others used hardcoded 220x238
+and physical-right positioning. 573f502 extends measured end
+placement to all themes, retaining existing Vista/Aero Noir
+frame clipping and viewport margins. 2e7f0c6 remeasures on
+viewport resize in an animation frame and cleans up listeners.
+a7ad9cb adds logical placement and viewport bounds assertions
+to all 37 LTR/RTL browser cases, plus Win7 open-menu resize
+and real keyboard mode selection. Existing slider/mouse/row
+assertions unchanged. Request exact-head [run-ci] [explorer-check].
+New code unverified; window-only movement, extremely short
+viewports, exact original popup padding/origin and paired
+screenshots remain outside this increment. No production
+filesystem changes or new skips. Main, frozen source and
+releases unchanged. Next inspect CI; then continue source
+toolbar composition and menu padding/slider origin audit.
+
+---
+
 ## 19 December 2026 — Repair remaining Win8/8.1/10 Bin selectors and verify View geometry
 
 Focused CI 50348898751 at 8d260e8 FAILURE: 1077 passed,
