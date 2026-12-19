@@ -1,3 +1,21 @@
+## 19 December 2026 — Longhorn and Whistler Organize paint
+
+CI 50496910366 still running at initial inspection. Frozen
+theme-winlonghorn-scss.js 813–839 and 3181–3209 distinguish
+winLP blue gradient and final winLS white override; Whistler
+907–936 uses #909090 border and #cdd3e1 hover.
+a1ebb52 ports separate palettes, mirrored shadows and
+hover borders to Organize; dfabd39 adds both-direction
+paint assertions. Whistler uses existing theme surface
+token; confirm exact palette visually. 21 theme IDs now
+updated in staged paint batches, not browser verified.
+No overlapping CI requested. Next inspect outstanding
+run, repair failures, then XP and custom menu paint.
+Divider renderer and full paired visual acceptance pending.
+Main, source pin, releases and filesystem handlers unchanged.
+
+---
+
 ## 19 December 2026 — Modern Organize surface and directional paint
 
 CI 50496910366 at c4d0c61 running at initial inspection.
