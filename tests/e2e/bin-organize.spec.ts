@@ -82,7 +82,15 @@ test("Bin Organize Delete confirms permanent deletion and protects Restore/clipb
   await expect(menu.getByRole("menuitem",{name:"Delete",exact:true})).toBeDisabled();
 });
 
-for(const theme of ["win7","base","aero-1","winvista","aeroNoir","win11","chromeos","macos"]){
+// Every selectable theme uses the same source command inventory.
+const organizeThemes=[
+  "win7","aero-1","aero-2","aero-3","aero-4","basic-1","winvista",
+  "winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ",
+  "basic-2","basic-3","basic-4","win95","win98","win2k","win31",
+  "winLS","winLP","winW","base","win8","win81","win10","win11","win11dark",
+  "macos","chromeos","ubuntu","kubuntu","oxygen","aeroNoir","onebit"
+];
+for(const theme of organizeThemes){
   test(theme+" Bin Organize fits its frame and mirrors logical-start alignment",async({page})=>{
     await page.goto("/?theme="+theme);
     await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
@@ -107,6 +115,47 @@ for(const theme of ["win7","base","aero-1","winvista","aeroNoir","win11","chrome
         const expected=Math.max(left+4,Math.min(rtl?anchor.right-b.width:anchor.left,right-4-b.width));
         return b.left>=left-1&&b.right<=right+1&&b.top>=top-1&&b.bottom<=bottom+1&&Math.abs(b.left-expected)<=2;
       })).toBe(true);
+      const geometry=await menu.evaluate(el=>{
+        const s=getComputedStyle(el),b=el.getBoundingClientRect();
+        const rows=Array.from(el.querySelectorAll<HTMLButtonElement>('button[role="menuitem"]'));
+        return {
+          width:b.width,min:s.minWidth,
+          padding:[s.paddingTop,s.paddingRight,s.paddingBottom,s.paddingLeft],
+          rows:rows.map(row=>{
+            const c=getComputedStyle(row);
+            return [c.paddingBlockStart,c.paddingInlineStart,c.paddingInlineEnd];
+          }),
+          icons:rows.flatMap(row=>{
+            const icon=row.querySelector("img");
+            if(!icon)return [];
+            const i=icon.getBoundingClientRect(),r=row.getBoundingClientRect(),c=getComputedStyle(row),style=getComputedStyle(icon);
+            const rtl=c.direction==="rtl";
+            return [{
+              width:style.width,height:style.height,
+              offset:Math.round((rtl?r.right-i.right:i.left-r.left)-parseFloat(rtl?c.borderRightWidth:c.borderLeftWidth)),
+              centered:Math.abs((i.top+i.bottom-r.top-r.bottom)/2)<=1,
+              pointerEvents:style.pointerEvents
+            }];
+          })
+        };
+      });
+      const pad=theme==="win31"?0:["winW","ubuntu"].includes(theme)?3:theme==="macos"?4:
+        ["win11","win11dark"].includes(theme)?6:theme==="chromeos"?8:2;
+      const inline=theme==="chromeos"?0:pad;
+      expect(geometry.padding).toEqual([pad,inline,pad,inline].map(x=>x+"px"));
+      if(theme==="chromeos"){
+        expect(geometry.width).toBeCloseTo(200,0);
+        expect(geometry.min).toBe("0px");
+      }else{
+        const minimum=theme==="macos"?220:180;
+        expect(geometry.min).toBe(minimum+"px");
+        expect(geometry.width).toBeGreaterThanOrEqual(minimum-1);
+      }
+      const wide=["win7","aero-1","aero-2","aero-3","aero-4","basic-1","winvista","win11","win11dark"].includes(theme);
+      const tall=["win11","win11dark","macos","chromeos"].includes(theme);
+      const end=theme==="macos"?12:["win11","win11dark","chromeos"].includes(theme)?6:8;
+      expect(geometry.rows).toEqual(Array(13).fill([tall?"6px":"4px",wide?"32px":"28px",end+"px"]));
+      for(const icon of geometry.icons)expect(icon).toEqual({width:"16px",height:"16px",offset:6,centered:true,pointerEvents:"none"});
       await expect(menu.getByRole("menuitem",{name:"Delete",exact:true})).toBeDisabled();
       await expect(menu.getByRole("menuitem",{name:"Close",exact:true})).toBeEnabled();
       if(dir==="ltr"){
