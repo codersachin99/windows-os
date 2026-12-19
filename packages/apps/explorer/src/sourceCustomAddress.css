@@ -1,0 +1,49 @@
+/* Frozen custom theme address styles; e4f8 arrow-family adapters. */
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"],[data-theme="onebit"]) .explorer-stage .explorer-address{flex:0 0 auto;min-height:38px;box-sizing:border-box}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"],[data-theme="onebit"]) .explorer-stage .explorer-address .explorer-address__source-crumbs{padding:0}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"],[data-theme="onebit"]) .explorer-stage .explorer-address .explorer-address__source-icon{width:16px;height:16px;flex-basis:16px}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"],[data-theme="onebit"]) .explorer-stage .explorer-address :is(.explorer-address__source-root-icon,.explorer-address__source-crumb,.explorer-address__source-dropdown){
+  color:inherit;background:transparent;border:1px solid transparent;box-shadow:none;
+}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"],[data-theme="onebit"]) .explorer-stage .explorer-address :is(.explorer-address__source-crumb,.explorer-address__source-dropdown):hover{background:rgba(255,255,255,.12);border-color:transparent}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"],[data-theme="onebit"]) .explorer-stage .explorer-address .explorer-address__source-static:hover{background:transparent}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"],[data-theme="onebit"]) .explorer-stage .explorer-address .explorer-address__source-disclosure{border-left-color:currentColor}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"],[data-theme="onebit"]) .explorer-stage .explorer-address .explorer-address__source-refresh{color:inherit;background:transparent;border:0;border-inline-start:1px solid rgba(255,255,255,.2);box-shadow:none}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"],[data-theme="onebit"]) .explorer-stage .explorer-address .explorer-address__source-refresh::before{display:none}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"],[data-theme="onebit"]) .explorer-stage .explorer-address .explorer-address__source-refresh:hover{background:rgba(255,255,255,.12)}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"],[data-theme="onebit"]) .explorer-stage .explorer-address:dir(rtl) .explorer-address__source-disclosure{transform:scaleX(-1)}
+.windows-desktop:is([data-theme="macos"],[data-theme="chromeos"],[data-theme="ubuntu"],[data-theme="kubuntu"],[data-theme="aeroNoir"],[data-theme="oxygen"],[data-theme="onebit"]) .explorer-stage .explorer-address:dir(rtl) .explorer-address__source-refresh:active>*{transform:translate(-1px,1px)}
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-address .explorer-address__modern-history{gap:0}
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-address .explorer-address__modern-history button{width:36px;height:28px;border-radius:6px;color:rgba(255,255,255,.6);background:transparent;box-shadow:none}
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-address .explorer-address__modern-history button:disabled{opacity:.4}
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-address .explorer-address__modern-history button:not(:disabled):hover{background:rgba(255,255,255,.0666666667)}
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-address .explorer-address__modern-history button:not(:disabled):active{color:#fff;background:rgba(255,255,255,.2)}
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-address .explorer-address__source-refresh-icon{filter:invert(1)}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-address .explorer-address__modern-history button{width:32px;height:32px;border-radius:99px;position:relative;color:inherit;background:transparent;box-shadow:none;border:0}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-address .explorer-address__modern-history svg{width:24px;height:24px}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-address .explorer-address__modern-history button:disabled{opacity:1}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-address .explorer-address__modern-history button:disabled svg{opacity:.4}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-address .explorer-address__modern-history button:not(:disabled):active{background:rgba(0,0,0,.1333333333)}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-address .explorer-address__source-root-icon{display:none}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-address .explorer-address__source-refresh-icon{filter:invert(0)}
+.windows-desktop[data-theme="chromeos"] .windows-window.is-active .explorer-stage .explorer-address__source-refresh-icon{filter:invert(1)}
+.windows-desktop[data-theme="ubuntu"] .explorer-stage .explorer-address .explorer-address__modern-history button{color:#fff}
+.windows-desktop[data-theme="ubuntu"] .explorer-stage .explorer-address .explorer-address__modern-history button:disabled{opacity:.5}
+.windows-desktop[data-theme="ubuntu"] .explorer-stage .explorer-address .explorer-address__source-crumb{color:#f7f7f7}
+.windows-desktop[data-theme="ubuntu"] .explorer-stage .explorer-address .explorer-address__source-refresh-icon{filter:invert(1)}
+.windows-desktop[data-theme="kubuntu"] .explorer-stage .explorer-address .explorer-address__modern-history button{color:#fff}
+.windows-desktop[data-theme="kubuntu"] .explorer-stage .explorer-address .explorer-address__modern-history button:disabled{color:rgba(255,255,255,.3333333333);opacity:.5}
+.windows-desktop[data-theme="kubuntu"] .explorer-stage .explorer-address .explorer-address__source-refresh-icon{filter:invert(1)}
+.windows-desktop[data-theme="aeroNoir"] .explorer-stage .explorer-address{color:#fff}
+.windows-desktop[data-theme="aeroNoir"] .explorer-stage .explorer-address .explorer-address__location-wrapper{background:rgba(0,0,0,.3333333333);border:1px solid;border-color:#000 rgba(255,255,255,.3333333333) rgba(255,255,255,.3333333333) #000;border-radius:4px;box-shadow:none}
+.windows-desktop[data-theme="aeroNoir"] .explorer-stage .explorer-address:dir(rtl) .explorer-address__location-wrapper{border-color:#000 #000 rgba(255,255,255,.3333333333) rgba(255,255,255,.3333333333)}
+.windows-desktop[data-theme="aeroNoir"] .explorer-stage .explorer-address .explorer-address__location-wrapper:hover{background:rgba(0,0,0,.2)}
+.windows-desktop[data-theme="aeroNoir"] .explorer-stage .explorer-address .explorer-address__modern-history button{color:rgba(255,255,255,.8)}
+.windows-desktop[data-theme="aeroNoir"] .explorer-stage .explorer-address .explorer-address__modern-history button:disabled{color:rgba(255,255,255,.2);opacity:1}
+.windows-desktop[data-theme="oxygen"] .explorer-stage .explorer-address .explorer-address__modern-history button{color:#fff}
+.windows-desktop[data-theme="oxygen"] .explorer-stage .explorer-address .explorer-address__modern-history button:disabled{color:#fff;opacity:.5}
+.windows-desktop[data-theme="onebit"] .explorer-stage .explorer-address .explorer-address__modern-history button{color:var(--onebit-explorer-light);border:0;border-radius:0;background:transparent;box-shadow:0 0 0 2px var(--onebit-explorer-light),0 4px var(--onebit-explorer-light)}
+.windows-desktop[data-theme="onebit"] .explorer-stage .explorer-address .explorer-address__modern-history svg{width:28px;height:28px;max-width:100%;max-height:100%;shape-rendering:crispEdges}
+.windows-desktop[data-theme="onebit"] .explorer-stage .explorer-address .explorer-address__modern-history button:disabled{opacity:.4}
+.windows-desktop[data-theme="onebit"] .explorer-stage .explorer-address .explorer-address__modern-history button:not(:disabled):active{color:var(--onebit-explorer-dark);background:var(--onebit-explorer-light);box-shadow:0 0 0 2px var(--onebit-explorer-light),inset 0 0 0 2px var(--onebit-explorer-dark);transform:translateY(2px)}
+.windows-desktop[data-theme="onebit"] .explorer-stage .explorer-address .explorer-address__source-refresh{border-inline-start:2px solid var(--onebit-explorer-light)}

@@ -1,0 +1,52 @@
+/* Frozen theme-onebit-scss.js: WindowAddressbar, Sidepane, Statusbar,
+ * WinUI Listview and Treeview. Keep source file actions and drop targets. */
+.windows-desktop[data-theme="onebit"] .explorer-stage{
+  --onebit-explorer-dark:#352b30;
+  --onebit-explorer-light:#e6d4bf;
+  --onebit-explorer-invert:brightness(0) saturate(100%) invert(16%) sepia(1%) saturate(5799%) hue-rotate(277deg) brightness(97%) contrast(94%);
+  background:var(--onebit-explorer-dark);color:var(--onebit-explorer-light);
+}
+.windows-desktop[data-theme="onebit"] :is(.explorer-address,.explorer-command,.explorer-status,.explorer-content:not(.is-drop-target),.explorer-columns){
+  background:var(--onebit-explorer-dark);color:var(--onebit-explorer-light);border:0;
+}
+.windows-desktop[data-theme="onebit"] .explorer-address{
+  gap:8px;margin-bottom:2px;padding:6px 6px 8px;box-sizing:border-box;
+}
+.windows-desktop[data-theme="onebit"] .explorer-address__location-wrapper{
+  background:none;border:0;border-radius:0;box-shadow:0 0 0 2px var(--onebit-explorer-light);
+}
+.windows-desktop[data-theme="onebit"] .explorer-address__location-wrapper input{color:inherit}
+.windows-desktop[data-theme="onebit"] :is(.explorer-address__search,.explorer-address button,.explorer-command button){
+  background:var(--onebit-explorer-dark);color:var(--onebit-explorer-light);
+  border:2px solid var(--onebit-explorer-light);border-radius:0;box-shadow:none;
+}
+.windows-desktop[data-theme="onebit"] .explorer-navigation{
+  background:none;border:0;border-inline-end:2px solid var(--onebit-explorer-light);
+}
+.windows-desktop[data-theme="onebit"] :is(.explorer-navigation__home,.explorer-navigation small,.explorer-empty){color:inherit}
+.windows-desktop[data-theme="onebit"] .explorer-navigation__home[aria-current="location"]{
+  background:var(--onebit-explorer-light);color:var(--onebit-explorer-dark);
+}
+.windows-desktop[data-theme="onebit"] .explorer-navigation__home[aria-current="location"] img{filter:var(--onebit-explorer-invert)}
+.windows-desktop[data-theme="onebit"] .explorer-columns{border:2px solid var(--onebit-explorer-light)}
+.windows-desktop[data-theme="onebit"] .explorer-columns .listview__header-column{
+  border:0;border-inline-end:2px solid var(--onebit-explorer-light);color:inherit;
+}
+.windows-desktop[data-theme="onebit"] .explorer-list .explorer-item:not(.is-drop-target){
+  color:var(--onebit-explorer-light);background:none;border-color:transparent;border-radius:0;
+}
+.windows-desktop[data-theme="onebit"] .explorer-list .explorer-item:not(.is-drop-target):hover{
+  box-shadow:0 0 0 2px var(--onebit-explorer-light);
+}
+.windows-desktop[data-theme="onebit"] .explorer-list .explorer-item:not(.is-drop-target):is(:focus,.is-selected){
+  background:var(--onebit-explorer-light);color:var(--onebit-explorer-dark);
+  box-shadow:0 0 0 2px var(--onebit-explorer-light),inset 0 0 0 2px var(--onebit-explorer-dark);
+}
+.windows-desktop[data-theme="onebit"] .explorer-list .explorer-item:not(.is-drop-target):is(:focus,.is-selected) .listview__item-iconbox{filter:var(--onebit-explorer-invert)}
+.windows-desktop[data-theme="onebit"] .explorer-list.has-details .explorer-item{padding-inline-start:2px}
+.windows-desktop[data-theme="onebit"] .explorer-status{margin-top:2px}
+@media(max-width:580px){
+  .windows-desktop[data-theme="onebit"] .explorer-navigation{
+    border:0;border-bottom:2px solid var(--onebit-explorer-light);
+  }
+}

@@ -1,0 +1,80 @@
+/* Exact pinned legacy font blobs; system families still depend on platform. */
+@font-face { font-family:"dos-vga"; src:url("/assets/fonts/dos-vga.ttf") format("truetype"); font-display:swap; }
+@font-face { font-family:"lucidacons"; src:url("/assets/fonts/lucidacons.ttf") format("truetype"); font-display:swap; }
+@font-face { font-family:"segoepr"; src:url("/assets/fonts/segoepr.ttf") format("truetype"); font-display:swap; }
+/* Frozen src/styles/apps/wordpad.css paper geometry. Scroll backdrop and
+ * outer gutter remain adapter styling pending paired theme comparison. */
+.wordpad__editor-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  background: #dce5ee;
+  padding: 16px;
+}
+.wordpad__editor {
+  box-sizing: border-box;
+  width: min(100%, 816px);
+  min-height: 100%;
+  margin: auto;
+  padding: 12px 16px;
+  background: white;
+  color: black;
+  box-shadow: 0 0 4px rgba(0,0,0,.2);
+  outline: none;
+  font: 11pt/1.15 Arial, sans-serif;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  user-select: text;
+  -webkit-user-select: text;
+}
+.wordpad__editor p { margin: 0 0 10pt; }
+.wordpad__editor ol, .wordpad__editor ul { padding-inline-start: 2em; }
+.wordpad__editor ol { list-style: decimal; }
+.wordpad__editor ul { list-style: disc; }
+.wordpad__editor li p { margin-bottom: 0; }
+
+/* A resized picture retains its explicit display dimensions. Oversized
+ * pictures scroll rather than distorting the preserved aspect ratio. */
+.wordpad__editor img { object-fit:contain; }
+.wordpad__paper-host { position:relative; min-height:100%; }
+/* Grid stretches a short document to the available paper height while
+ * keeping its source maximum width and allowing long documents to grow. */
+.wordpad__paper-host { display:grid; grid-template-columns:minmax(0,1fr); }
+.wordpad__editor { align-self:stretch; margin-block:0; }
+.wordpad__editor .wordpad__editor-list { padding-inline-start:32px; }
+.wordpad-picture-resize {
+  position:absolute; box-sizing:border-box; outline:1px solid #000;
+  pointer-events:none; z-index:1;
+}
+.wordpad-picture-resize__preview {
+  position:absolute; left:0; top:0; box-sizing:border-box;
+  border:1px dashed #356aa0; background:rgba(100,150,200,.12);
+  pointer-events:none;
+}
+/* Frozen wordpad.css: black outline, transparent hit area and white
+ * 4px marks. The control frame may expand for very small images. */
+.wordpad-picture-resize__controls { position:absolute; pointer-events:none; }
+.wordpad-picture-resize__handle {
+  position:absolute; box-sizing:border-box;
+  padding:0; min-width:0; min-height:0; border:0;
+  background:none; border-radius:0; pointer-events:auto;
+  touch-action:none; transform:translate(-50%,-50%);
+  display:grid; place-items:center;
+}
+.wordpad-picture-resize__mark {
+  box-sizing:border-box; background:#fff; border:1px solid #000;
+  pointer-events:none;
+}
+.wordpad-picture-resize__handle:focus-visible {
+  outline:1px dashed #356aa0; outline-offset:-1px;
+}
+.wordpad-picture-resize__handle--top { left:50%; top:0; cursor:ns-resize; }
+.wordpad-picture-resize__handle--bottom { left:50%; top:100%; cursor:ns-resize; }
+.wordpad-picture-resize__handle--left { left:0; top:50%; cursor:ew-resize; }
+.wordpad-picture-resize__handle--right { left:100%; top:50%; cursor:ew-resize; }
+.wordpad-picture-resize__handle--top-left { left:0; top:0; cursor:nwse-resize; }
+.wordpad-picture-resize__handle--top-right { left:100%; top:0; cursor:nesw-resize; }
+.wordpad-picture-resize__handle--bottom-left { left:0; top:100%; cursor:nesw-resize; }
+.wordpad-picture-resize__handle--bottom-right { left:100%; top:100%; cursor:nwse-resize; }
+
