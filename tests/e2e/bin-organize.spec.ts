@@ -237,6 +237,21 @@ for(const theme of organizeThemes){
           expect(gutter).toEqual({width:"1px",start:"28px",background:"rgb(215, 215, 215)",pointer:"none"});
         }
       }
+      if(["winLP","winLS","winW"].includes(theme)){
+        const border=theme==="winLP"?"rgb(65, 101, 159)":theme==="winLS"?"rgb(124, 124, 124)":"rgb(144, 144, 144)";
+        await expect(menu).toHaveCSS("border-top-color",border);
+        const close=menu.getByRole("menuitem",{name:"Close",exact:true});
+        if(theme==="winLP"){
+          await expect(menu).toHaveCSS("background-image","linear-gradient(rgb(99, 163, 224), rgb(56, 91, 126))");
+          await expect(close).toHaveCSS("text-shadow",dir==="rtl"?/-1px 1px 0px/:/ 1px 1px 0px/);
+        }else{
+          if(theme==="winLS")await expect(menu).toHaveCSS("background-color","rgb(255, 255, 255)");
+          await expect(menu).toHaveCSS("box-shadow",theme==="winLS"?(dir==="rtl"?/-3px 5px 2px/:/ 3px 5px 2px/):(dir==="rtl"?/-2px 2px 3px/:/ 2px 2px 3px/));
+        }
+        await close.hover();
+        await expect(close).toHaveCSS("border-top-color",theme==="winLP"?"rgb(44, 104, 161)":theme==="winLS"?"rgb(201, 200, 203)":"rgb(56, 101, 154)");
+        if(theme==="winW")await expect(close).toHaveCSS("background-color","rgb(205, 211, 225)");
+      }
       await expect(menu.getByRole("menuitem",{name:"Delete",exact:true})).toBeDisabled();
       await expect(menu.getByRole("menuitem",{name:"Close",exact:true})).toBeEnabled();
       if(dir==="ltr"){
