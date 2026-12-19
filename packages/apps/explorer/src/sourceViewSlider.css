@@ -931,7 +931,7 @@
  * Theme exceptions: win31 973, winW 907, Ubuntu 632, macOS 918,
  * win11 1026, ChromeOS 823. Other audited theme menus inherit 2px.
  * Computer.js 588 uses top-3 (.75rem, vue-app.css 664).
- * Use source width policies and retain the centered horizontal hit lane;
+ * Use source width policies and retain the 28px leading hit lane;
  * translate the original vertical origin into the native range adapter. */
 .windows-desktop[data-theme] .explorer-stage .explorer-view__menu{
   --source-view-pad-block:2px;
@@ -959,8 +959,16 @@
   --source-view-pad-block:8px;--source-view-pad-inline:0px;
   width:min(200px,calc(100vw - 8px));min-width:0;
 }
+/* Frozen computer.css 229–240 uses the logical top corner, not the
+ * range center. Anchor the source transform at the leading edge of
+ * the existing slider lane so the whole native hit box remains there. */
 .windows-desktop[data-theme] .explorer-stage .explorer-view__slider-wrap input[type=range]{
-  top:calc(.75rem - var(--source-view-pad-block,2px) + 96px);
+  left:auto;right:auto;inset-inline-start:0;
+  top:calc(.75rem - var(--source-view-pad-block,2px));
+  transform:rotate(90deg) scaleY(-1);transform-origin:top left;
+}
+.windows-desktop[data-theme] .explorer-stage .explorer-view__slider-wrap input[type=range]:dir(rtl){
+  transform:rotate(-90deg) scaleY(-1);transform-origin:top right;
 }
 /* Frozen theme-win7-scss.js 1240–1246. Vista already mirrors its shadow. */
 .windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-view__menu:dir(rtl){
