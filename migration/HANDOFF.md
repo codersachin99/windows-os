@@ -1,3 +1,29 @@
+## 19 December 2026 — Repair glass-frame View clipping and verify accumulated geometry
+
+CI 50485590612 at 5b4d8e4 FAILURE: 1079 passed, 6 failed,
+7 skipped (22.6m). All six failures were desktop upper range
+endpoint clicks dismissing the popup in Win7, Aero1–4 and Base.
+Nonbrowser gates passed. SourceWindowChrome.css enables glass
+backdrop-filter in Win7/Aero; windows7.css base frame has a
+backdrop-filter and overflow:hidden. Prior placement clamped
+only Vista/Aero Noir to the frame, despite other glass frames
+also creating fixed containing blocks. 286e839 detects actual
+computed backdrop-filter at placement/resize and clamps to
+the window frame while preserving Vista/Aero Noir behavior.
+Clipping explanation supported by CSS and failure pattern;
+repair requires browser confirmation. 15a30d3 extends frame
+bounds and actual endpoint elementFromPoint checks to all
+37 themes, updates resize expectation to glass-frame bounds,
+retains real mouse and keyboard assertions. Request exact-head
+[run-ci] [explorer-check], including previously staged padding,
+width policies and logical top-corner slider geometry, which
+were not in failed run. No retries/skips introduced. Defer
+icon/label insets until consolidated verification; exact
+source visual parity/full suite remain pending. Main, frozen
+source, releases and filesystem handlers unchanged.
+
+---
+
 ## 19 December 2026 — Original logical View slider corner
 
 CI 50485590612 at 5b4d8e4 was running at initial inspection.
