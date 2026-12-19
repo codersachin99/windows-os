@@ -927,15 +927,35 @@
   margin:0;margin-inline-end:6px;
 }
 
-/* Frozen vue-app.css 5965/7427 and computer.js View slider top-3.
- * Win7/Aero/Basic1 and Vista inherit 2px menu padding. Preserve the
- * measured width and centered horizontal hit lane; translate the source
- * absolute .75rem top into the lane's centered rotation coordinates. */
-.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"],[data-theme="winvista"]) .explorer-stage .explorer-view__menu{
-  padding:2px;min-height:0;
+/* Frozen vue-app.css 5965/7427: shared 2px menu padding.
+ * Theme exceptions: win31 973, winW 907, Ubuntu 632, macOS 918,
+ * win11 1026, ChromeOS 823. Other audited theme menus inherit 2px.
+ * Computer.js 588 uses top-3 (.75rem, vue-app.css 664).
+ * Retain the measured popup width and centered horizontal hit lane;
+ * translate the original vertical origin into the native range adapter. */
+.windows-desktop[data-theme] .explorer-stage .explorer-view__menu{
+  --source-view-pad-block:2px;
+  --source-view-pad-inline:2px;
+  padding:var(--source-view-pad-block) var(--source-view-pad-inline);
+  min-height:0;
 }
-.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"],[data-theme="winvista"]) .explorer-stage .explorer-view__slider-wrap input[type=range]{
-  top:calc(.75rem - 2px + 96px);
+.windows-desktop[data-theme="win31"] .explorer-stage .explorer-view__menu{
+  --source-view-pad-block:0px;--source-view-pad-inline:0px;
+}
+.windows-desktop:is([data-theme="winW"],[data-theme="ubuntu"]) .explorer-stage .explorer-view__menu{
+  --source-view-pad-block:3px;--source-view-pad-inline:3px;
+}
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-view__menu{
+  --source-view-pad-block:4px;--source-view-pad-inline:4px;
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-view__menu{
+  --source-view-pad-block:6px;--source-view-pad-inline:6px;
+}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-view__menu{
+  --source-view-pad-block:8px;--source-view-pad-inline:0px;
+}
+.windows-desktop[data-theme] .explorer-stage .explorer-view__slider-wrap input[type=range]{
+  top:calc(.75rem - var(--source-view-pad-block,2px) + 96px);
 }
 /* Frozen theme-win7-scss.js 1240–1246. Vista already mirrors its shadow. */
 .windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-view__menu:dir(rtl){
