@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from
 import { sourceExplorerViewArt } from "@windows-os/assets";
 import type { ExplorerViewMode } from "./model";
 import { SOURCE_VIEW_MODES, sourceViewModeAt, sourceViewModeIndex } from "./sourceViewModes";
-import { measureVistaToolbarPosition } from "./sourceVistaToolbarPosition";
+import { measureVistaToolbarPosition, sourceToolbarClippingFrame } from "./sourceVistaToolbarPosition";
 
 interface SourceViewMenuProps {
   value: ExplorerViewMode;
@@ -30,15 +30,8 @@ export function SourceViewMenu({ value, onChange, theme = "win7", disabled = fal
   useLayoutEffect(() => {
     const popup=menu.current, anchor=trigger.current;
     if (!open || disabled || !popup || !anchor) return;
-    const windowFrame=root.current?.closest(".windows-window")??null;
     const place=()=>{
-      // A backdrop-filter creates a fixed-position containing block and
-      // the window's overflow clips its descendants. Inspect the actual
-      // frame paint: Win7/Aero and Base can also enable glass.
-      const glass=windowFrame&&getComputedStyle(windowFrame).backdropFilter!=="none";
-      const frame=glass||root.current?.closest('.is-source-vista,[data-theme="aeroNoir"]')
-        ?windowFrame:null;
-      setPosition(measureVistaToolbarPosition(popup,anchor,frame,"end"));
+      setPosition(measureVistaToolbarPosition(popup,anchor,sourceToolbarClippingFrame(anchor),"end"));
     };
     place();
     // Wait for the shell's responsive layout to settle before remeasuring.
