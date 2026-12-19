@@ -178,10 +178,14 @@ for(const family of sliderFamilies)for(const theme of family.themes){
         const style=getComputedStyle(menu);
         const b=menu.getBoundingClientRect();
         const range=el.getBoundingClientRect();
+        const lane=el.parentElement!.getBoundingClientRect();
+        const rtl=getComputedStyle(el).direction==="rtl";
         const expectedTop=parseFloat(style.borderTopWidth)+.75*parseFloat(getComputedStyle(document.documentElement).fontSize);
         return {
           padding:[style.paddingTop,style.paddingRight,style.paddingBottom,style.paddingLeft],
           topError:Math.abs(range.top-b.top-expectedTop),
+          leadingError:Math.abs(rtl?range.right-lane.right:range.left-lane.left),
+          inLane:range.left>=lane.left-1&&range.right<=lane.right+1,
           shadow:style.boxShadow
         };
       });
@@ -194,6 +198,8 @@ for(const family of sliderFamilies)for(const theme of family.themes){
       const inlinePad=theme==="chromeos"?0:pad;
       expect(sourceBox.padding).toEqual([pad,inlinePad,pad,inlinePad].map(value=>value+"px"));
       expect(sourceBox.topError).toBeLessThanOrEqual(1);
+      expect(sourceBox.leadingError).toBeLessThanOrEqual(1);
+      expect(sourceBox.inLane).toBe(true);
       if(["win7","aero-1","aero-2","aero-3","aero-4","basic-1","winvista"].includes(theme)){
         expect(sourceBox.shadow).toContain(dir==="rtl"?"-4px 4px 3px -2px":"4px 4px 3px -2px");
       }
