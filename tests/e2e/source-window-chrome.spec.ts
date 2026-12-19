@@ -1271,7 +1271,7 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
         const r=el.getBoundingClientRect();
         const lane=el.parentElement!.getBoundingClientRect();
         return {
-          centerOffset:Math.abs((r.left+r.right-lane.left-lane.right)/2),
+          leadingOffset:Math.abs(getComputedStyle(el).direction==="rtl"?r.right-lane.right:r.left-lane.left),
           inLane:r.left>=lane.left&&r.right<=lane.right,
           upperHit:document.elementFromPoint((r.left+r.right)/2,r.top+2)===el,
           lowerHit:document.elementFromPoint((r.left+r.right)/2,r.bottom-2)===el,
@@ -1279,7 +1279,7 @@ test("Vista Computer and Bin inherit original menubar paint and actionable View"
           lowerTarget:document.elementFromPoint((r.left+r.right)/2,r.bottom-2)?.outerHTML.slice(0,180)
         };
       });
-      expect(bounds.centerOffset).toBeLessThan(1);
+      expect(bounds.leadingOffset).toBeLessThan(1);
       expect(bounds).toMatchObject({inLane:true,upperHit:true,lowerHit:true});
     };
     await assertSliderHit();
