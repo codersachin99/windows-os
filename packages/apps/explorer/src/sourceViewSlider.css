@@ -931,13 +931,16 @@
  * Theme exceptions: win31 973, winW 907, Ubuntu 632, macOS 918,
  * win11 1026, ChromeOS 823. Other audited theme menus inherit 2px.
  * Computer.js 588 uses top-3 (.75rem, vue-app.css 664).
- * Retain the measured popup width and centered horizontal hit lane;
+ * Use source width policies and retain the centered horizontal hit lane;
  * translate the original vertical origin into the native range adapter. */
 .windows-desktop[data-theme] .explorer-stage .explorer-view__menu{
   --source-view-pad-block:2px;
   --source-view-pad-inline:2px;
   padding:var(--source-view-pad-block) var(--source-view-pad-inline);
   min-height:0;
+  /* Frozen vue-app.css 5959: intrinsic width with a 180px minimum.
+   * Keep the viewport clamp as a responsive React safety adapter. */
+  width:max-content;min-width:min(180px,calc(100vw - 8px));max-width:calc(100vw - 8px);
 }
 .windows-desktop[data-theme="win31"] .explorer-stage .explorer-view__menu{
   --source-view-pad-block:0px;--source-view-pad-inline:0px;
@@ -947,12 +950,14 @@
 }
 .windows-desktop[data-theme="macos"] .explorer-stage .explorer-view__menu{
   --source-view-pad-block:4px;--source-view-pad-inline:4px;
+  min-width:min(220px,calc(100vw - 8px));
 }
 .windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-view__menu{
   --source-view-pad-block:6px;--source-view-pad-inline:6px;
 }
 .windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-view__menu{
   --source-view-pad-block:8px;--source-view-pad-inline:0px;
+  width:min(200px,calc(100vw - 8px));min-width:0;
 }
 .windows-desktop[data-theme] .explorer-stage .explorer-view__slider-wrap input[type=range]{
   top:calc(.75rem - var(--source-view-pad-block,2px) + 96px);
