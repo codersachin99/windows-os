@@ -912,19 +912,39 @@
 }
 .windows-desktop:is([data-theme="onebit"]) .explorer-view__slider-wrap input[type=range]{filter:brightness(0) saturate(100%) invert(16%) sepia(1%) saturate(5799%) hue-rotate(277deg) brightness(97%) contrast(94%)}
 
-/* Frozen computer.css 253–265: View rows are exactly 26px, with a
- * separate 28px logical leading lane. Generic theme menu minimums (e.g.
- * ChromeOS 32px) must not stretch the eight View choices.
- * Retain the centered native range and existing outer menu bounds. */
+/* Frozen computer.css 253–265: 26px rows and a separate 28px
+ * logical leading slider lane. vue-app.css 6003–6052 places each
+ * 16px icon at menu-offset/2 - 8px and pads the text by menu-offset.
+ * Keep that icon column inside the row, separate from the slider. */
 .windows-desktop[data-theme] .explorer-stage .explorer-command .explorer-view__menu .explorer-view__choices > button[role="menuitemradio"]{
   box-sizing:border-box;flex:0 0 26px;height:26px;min-height:26px;max-height:26px;
-  padding-block:2px;text-align:start;
+  position:relative;justify-content:flex-start;gap:0;
+  padding-block:var(--source-view-row-pad-block,4px);
+  padding-inline:var(--source-view-row-pad-start,28px) var(--source-view-row-pad-end,8px);
+  line-height:1.25rem;text-align:start;
 }
 .windows-desktop[data-theme] .explorer-stage .explorer-view__menu .explorer-view__slider-wrap{
   height:208px;align-self:start;
 }
-.windows-desktop[data-theme] .explorer-stage .explorer-view__choice-icon{
-  margin:0;margin-inline-end:6px;
+.windows-desktop[data-theme] .explorer-stage .explorer-view__menu .explorer-view__choices > button[role="menuitemradio"] > .explorer-view__choice-icon{
+  position:absolute;inset-inline-start:6px;top:50%;
+  width:16px;height:16px;margin:0;transform:translateY(-50%);
+  pointer-events:none;z-index:1;
+}
+/* Win7 1272 and Vista 1297 add 4px to the shared label inset.
+ * Win11 1039, macOS 929 and ChromeOS 833 override row padding.
+ * Ubuntu/Kubuntu/Oxygen/Aero Noir explicitly retain menu-offset. */
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"],[data-theme="winvista"]) .explorer-stage .explorer-view__menu{
+  --source-view-row-pad-start:32px;
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-view__menu{
+  --source-view-row-pad-start:32px;--source-view-row-pad-end:6px;--source-view-row-pad-block:6px;
+}
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-view__menu{
+  --source-view-row-pad-end:12px;--source-view-row-pad-block:6px;
+}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-view__menu{
+  --source-view-row-pad-end:6px;--source-view-row-pad-block:6px;
 }
 
 /* Frozen vue-app.css 5965/7427: shared 2px menu padding.
