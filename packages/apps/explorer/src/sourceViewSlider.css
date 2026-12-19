@@ -926,3 +926,18 @@
 .windows-desktop[data-theme] .explorer-stage .explorer-view__choice-icon{
   margin:0;margin-inline-end:6px;
 }
+
+/* Frozen vue-app.css 5965/7427 and computer.js View slider top-3.
+ * Win7/Aero/Basic1 and Vista inherit 2px menu padding. Preserve the
+ * measured width and centered horizontal hit lane; translate the source
+ * absolute .75rem top into the lane's centered rotation coordinates. */
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"],[data-theme="winvista"]) .explorer-stage .explorer-view__menu{
+  padding:2px;min-height:0;
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"],[data-theme="winvista"]) .explorer-stage .explorer-view__slider-wrap input[type=range]{
+  top:calc(.75rem - 2px + 96px);
+}
+/* Frozen theme-win7-scss.js 1240–1246. Vista already mirrors its shadow. */
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-view__menu:dir(rtl){
+  box-shadow:-4px 4px 3px -2px rgba(0,0,0,.5019607843),inset 0 0 0 2px #f5f5f5;
+}
