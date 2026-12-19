@@ -1,3 +1,26 @@
+## 19 December 2026 — Source View popup width policies
+
+CI 50485590612 at 5b4d8e4 running at initial inspection;
+all nonbrowser gates passed. Frozen vue-app.css 5959 sets
+min-width 180px, global box-sizing border-box at 302–307;
+macOS theme 913 sets 220px minimum and ChromeOS 819 sets
+fixed 200px. 93b30b7 replaces fixed shared 220px View width
+with intrinsic max-content sizing, source minima and ChromeOS
+fixed width, preserving 8px viewport allowance. This is a
+React intrinsic-sizing adapter rather than a certified
+pixel-exact reproduction of original absolute shrink-to-fit
+menu layout. 82c25ba checks width policies and text bounds
+for all 37 themes in LTR/RTL and both browser profiles.
+Existing slider endpoints, row and padding assertions retained.
+New changes not executed. Prior run inspected again before
+requesting consolidated CI; no overlap requested in this
+increment. Exact horizontal slider origin and icon/label
+insets, remaining toolbar composition, full browser and
+paired screenshot acceptance remain pending. Main, source
+pin, releases and filesystem operations unchanged.
+
+---
+
 ## 19 December 2026 — Extend View padding and vertical origin to all 37 themes
 
 CI 50485590612 at 5b4d8e4 still running Explorer browser checks
