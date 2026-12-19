@@ -1,3 +1,31 @@
+## 19 December 2026 — Green consolidated View geometry; source icon and label insets
+
+Exact-head CI 50491283945 at 55944b9 SUCCESS: 195 unit
+files / 994 tests, 1085 browser passed, 7 skipped (22.0m),
+zero failures. Glass clipping regressions resolved; all
+37 themes' source padding, width policies, logical slider
+corners, viewport placement, native endpoint hit tests and
+resize verified in focused suite.
+Frozen vue-app.css 6003–6052 uses 16px absolute icons at
+menu-offset/2 - 8px (6px), pointer-events none, centered
+vertically; label start padding 28px, end 8px, block 4px.
+Win7 1272/Vista 1297 use 32px leading inset; Win11 1039
+uses 32/6/6; macOS 929 uses 28/12/6; ChromeOS 833 uses
+28/6/6 (start/end/block). Ubuntu/Kubuntu/Oxygen/Aero Noir
+explicitly retain menu-offset. f1f7891 ports these insets
+in View-only CSS, keeping 26px row heights and separate
+28px slider lane; 4d17642 tests all eight icons, logical
+inset values, label separation and pointer behavior across
+37 themes in both directions/profiles. Request exact-head
+[run-ci] [explorer-check]. New icon/label layout unverified;
+source translated label sizing and pixel parity remain
+pending. Next inspect CI, then remaining toolbar composition,
+View selected-state behavior and paired visual acceptance.
+Main, frozen source, releases and filesystem handlers
+unchanged. No added skips/retries.
+
+---
+
 ## 19 December 2026 — Repair glass-frame View clipping and verify accumulated geometry
 
 CI 50485590612 at 5b4d8e4 FAILURE: 1079 passed, 6 failed,
