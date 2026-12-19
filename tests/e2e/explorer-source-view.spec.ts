@@ -116,8 +116,10 @@ for(const family of sliderFamilies)for(const theme of family.themes){
       const placement=await popup.evaluate(el=>{
         const box=el.getBoundingClientRect();
         const anchor=el.parentElement!.querySelector(".explorer-view__trigger")!.getBoundingClientRect();
-        const framed=!!el.closest('.is-source-vista,[data-theme="aeroNoir"]');
-        const frame=framed?el.closest(".windows-window")!.getBoundingClientRect():null;
+        const owner=el.closest(".windows-window")!;
+        const framed=getComputedStyle(owner).backdropFilter!=="none"||
+          !!el.closest('.is-source-vista,[data-theme="aeroNoir"]');
+        const frame=framed?owner.getBoundingClientRect():null;
         const minX=Math.max(0,frame?.left??0)+4;
         const maxX=Math.min(innerWidth,frame?.right??innerWidth)-4-box.width;
         const rtl=getComputedStyle(el).direction==="rtl";
@@ -208,22 +210,23 @@ for(const family of sliderFamilies)for(const theme of family.themes){
       expect(metrics.track).toBe(family.track+"px");
       expect(metrics.thumb).toBe(family.thumb+"px");
       // A rotated horizontal range must still increase from top to bottom.
-      if(theme==="aeroNoir"){
-        const hitArea=await slider.evaluate(el=>{
-          const b=el.getBoundingClientRect();
-          const frame=el.closest(".windows-window")!.getBoundingClientRect();
-          const popup=el.closest(".explorer-view__menu")!.getBoundingClientRect();
-          return {
-            insideFrame:popup.left>=Math.max(0,frame.left)-1 &&
-              popup.right<=Math.min(innerWidth,frame.right)+1 &&
-              popup.top>=Math.max(0,frame.top)-1 &&
-              popup.bottom<=Math.min(innerHeight,frame.bottom)+1,
-            topHit:document.elementFromPoint(b.left+b.width/2,b.top+2)===el,
-            bottomHit:document.elementFromPoint(b.left+b.width/2,b.bottom-2)===el
-          };
-        });
-        expect(hitArea).toEqual({insideFrame:true,topHit:true,bottomHit:true});
-      }
+      const hitArea=await slider.evaluate(el=>{
+        const b=el.getBoundingClientRect();
+        const owner=el.closest(".windows-window")!;
+        const frame=owner.getBoundingClientRect();
+        const framed=getComputedStyle(owner).backdropFilter!=="none"||
+          !!el.closest('.is-source-vista,[data-theme="aeroNoir"]');
+        const popup=el.closest(".explorer-view__menu")!.getBoundingClientRect();
+        return {
+          insideFrame:!framed||(popup.left>=Math.max(0,frame.left)-1 &&
+            popup.right<=Math.min(innerWidth,frame.right)+1 &&
+            popup.top>=Math.max(0,frame.top)-1 &&
+            popup.bottom<=Math.min(innerHeight,frame.bottom)+1),
+          topHit:document.elementFromPoint(b.left+b.width/2,b.top+2)===el,
+          bottomHit:document.elementFromPoint(b.left+b.width/2,b.bottom-2)===el
+        };
+      });
+      expect(hitArea).toEqual({insideFrame:true,topHit:true,bottomHit:true});
       const bounds=(await slider.boundingBox())!;
       await page.mouse.click(bounds.x+bounds.width/2,bounds.y+2);
       await expect(slider).toHaveValue("0");
@@ -275,8 +278,12 @@ test("Win7 open View popup remeasures when viewport narrows",async({page})=>{
   await expect.poll(()=>popup.evaluate(el=>{
     const box=el.getBoundingClientRect();
     const anchor=el.parentElement!.querySelector(".explorer-view__trigger")!.getBoundingClientRect();
-    const expected=Math.max(4,Math.min(anchor.right-box.width,innerWidth-4-box.width));
-    return box.left>=0&&box.right<=innerWidth&&box.top>=0&&box.bottom<=innerHeight&&Math.abs(box.left-expected)<=2;
+    const owner=el.closest(".windows-window")!;
+    const frame=getComputedStyle(owner).backdropFilter!=="none"?owner.getBoundingClientRect():null;
+    const left=Math.max(0,frame?.left??0),right=Math.min(innerWidth,frame?.right??innerWidth);
+    const top=Math.max(0,frame?.top??0),bottom=Math.min(innerHeight,frame?.bottom??innerHeight);
+    const expected=Math.max(left+4,Math.min(anchor.right-box.width,right-4-box.width));
+    return box.left>=left-1&&box.right<=right+1&&box.top>=top-1&&box.bottom<=bottom+1&&Math.abs(box.left-expected)<=2;
   })).toBe(true);
   const slider=popup.getByRole("slider",{name:"View size"});
   await slider.press("End");
