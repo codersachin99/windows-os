@@ -209,6 +209,34 @@ for(const theme of organizeThemes){
         await expect(close).toHaveCSS("background-color",skin.accent);
         await expect(close).toHaveCSS("color","rgb(255, 255, 255)");
       }
+      if(["win11","win11dark"].includes(theme)){
+        const dark=theme==="win11dark";
+        await expect(menu).toHaveCSS("background-color",dark?"rgb(36, 36, 36)":"rgb(249, 249, 249)");
+        await expect(menu).toHaveCSS("border-top-color",dark?"rgba(255, 255, 255, 0.067)":"rgba(0, 0, 0, 0.067)");
+        await expect(menu).toHaveCSS("border-top-left-radius","6px");
+        await expect(menu).toHaveCSS("box-shadow","rgba(0, 0, 0, 0.2) 0px 4px 6px 0px");
+        const disabled=menu.getByRole("menuitem",{name:"Delete",exact:true});
+        await expect(disabled).toHaveCSS("opacity","0.5");
+        await expect(disabled).toHaveCSS("filter","grayscale(1)");
+        const close=menu.getByRole("menuitem",{name:"Close",exact:true});
+        await close.hover();
+        await expect(close).toHaveCSS("background-color",dark?"rgba(255, 255, 255, 0.067)":"rgb(240, 240, 240)");
+        await expect(close).toHaveCSS("border-top-left-radius","3px");
+      }
+      if(["win8","win81","win10"].includes(theme)){
+        await expect(menu).toHaveCSS("box-shadow",dir==="rtl"?/-4px 4px 3px -2px/:/ 4px 4px 3px -2px/);
+        if(theme==="win10"){
+          const close=menu.getByRole("menuitem",{name:"Close",exact:true});
+          await close.hover();
+          await expect(close).toHaveCSS("background-color","rgb(255, 255, 255)");
+        }else{
+          const gutter=await menu.evaluate(el=>{
+            const style=getComputedStyle(el,"::before");
+            return {width:style.width,start:style.insetInlineStart,background:style.backgroundColor,pointer:style.pointerEvents};
+          });
+          expect(gutter).toEqual({width:"1px",start:"28px",background:"rgb(215, 215, 215)",pointer:"none"});
+        }
+      }
       await expect(menu.getByRole("menuitem",{name:"Delete",exact:true})).toBeDisabled();
       await expect(menu.getByRole("menuitem",{name:"Close",exact:true})).toBeEnabled();
       if(dir==="ltr"){
