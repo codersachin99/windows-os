@@ -1,3 +1,28 @@
+## 19 December 2026 — Green View insets; all-theme Organize geometry
+
+Exact-head CI 50493773094 at 88924a6 SUCCESS: 195 unit
+files / 994 tests, 1085 browser passed, 7 skipped (18.5m),
+zero failures. All-theme View icon/label inset checks passed.
+Following Organize shared placement commits ad47f6b/e41ad4c/
+4817a20/f325f61/19e2ae0 were outside that run.
+60136bf ports frozen shared menu width minima (180px default,
+220px macOS, 200px fixed ChromeOS), theme padding exceptions,
+28/32px logical label start, 8/6/12px end, 4/6px block
+padding, 16px icons at 6px and centered vertically to Organize
+only. Keep existing row minimums, theme paint and measured
+scrollable placement, rather than impose View's fixed rows.
+4801113 extends Bin Organize from eight to all 37 themes,
+asserting both directions, frame/viewport placement, actual
+Close, disabled Delete, width/padding and icon geometry.
+Request consolidated [run-ci] [explorer-check]. New Organize
+placement and geometry not yet executed. Next inspect CI,
+then source menu surface/disabled paint/dividers and View
+selected-state parity. Remaining toolbar composition and full
+paired screenshot acceptance pending. Main, frozen source,
+releases and filesystem handlers unchanged.
+
+---
+
 ## 19 December 2026 — Shared Organize logical placement
 
 CI 50493773094 at 88924a6 running at initial inspection,
