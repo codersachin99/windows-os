@@ -1,3 +1,27 @@
+## 19 December 2026 — Shared Organize logical placement
+
+CI 50493773094 at 88924a6 running at initial inspection,
+all nonbrowser gates passed. Frozen vue-app.css 5976–5990
+opens top-level menus at logical start. SourceOrganizeMenu
+still used hard-coded viewport coordinates except Vista,
+unlike verified View placement. ad47f6b extracts shared
+sourceToolbarClippingFrame detector; e41ad4c reuses it for
+View. 4817a20 extends measured logical-start placement,
+actual glass frame clipping, scrollable height bounds and
+viewport resize remeasurement to Organize across themes.
+f325f61 adds Win7, Base, Aero1, Vista, Aero Noir, Win11,
+ChromeOS and macOS Bin Organize tests for both directions
+and browser profiles, real Close action and disabled Delete.
+Existing handlers/command inventory unchanged. New changes
+not executed. Inspect preceding icon/inset CI before
+requesting consolidated exact-head focused verification.
+No overlapping CI requested. Selected-state View paint,
+remaining toolbar composition and Organize styling remain
+pending, as do full browser and paired screenshot acceptance.
+Main, frozen source, releases and filesystem handlers unchanged.
+
+---
+
 ## 19 December 2026 — Green consolidated View geometry; source icon and label insets
 
 Exact-head CI 50491283945 at 55944b9 SUCCESS: 195 unit
