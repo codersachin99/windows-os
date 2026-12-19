@@ -1,6 +1,6 @@
-/** Vista glass establishes a fixed containing block on the window frame.
- * Translate the desired screen location into actual popup CSS coordinates.
- * Keep both toolbar menus inside the visible frame, with optional scrolling.
+/** Glass-backed window frames establish a fixed containing block.
+ * Translate screen placement into actual popup CSS coordinates and keep
+ * toolbar menus inside the visible frame, with optional scrolling.
  */
 type Rect = Pick<DOMRect,"left"|"top"|"right"|"bottom"|"width"|"height">;
 type Position = {left:number;top:number};
@@ -18,6 +18,15 @@ export function sourceVistaToolbarPosition({anchor,popup,frame,viewport,offset,s
   const x=Math.max(minX,Math.min(alignRight?anchor.right-popup.width:anchor.left,maxX));
   const y=Math.max(minY,Math.min(anchor.bottom+2,maxY));
   return {left:offset.left+(x-popup.left)/scale.x,top:offset.top+(y-popup.top)/scale.y};
+}
+
+/** Detect the actual glass containing block, including Base and Aero.
+ * Preserve the existing Vista/Aero Noir frame policy when glass is off. */
+export function sourceToolbarClippingFrame(anchor:HTMLElement):Element|null{
+  const frame=anchor.closest(".windows-window");
+  if(!frame)return null;
+  const glass=getComputedStyle(frame).backdropFilter;
+  return (glass&&glass!=="none")||anchor.closest('.is-source-vista,[data-theme="aeroNoir"]')?frame:null;
 }
 
 export function measureVistaToolbarPosition(
