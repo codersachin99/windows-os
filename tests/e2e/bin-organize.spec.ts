@@ -176,6 +176,39 @@ for(const theme of organizeThemes){
         await close.hover();
         await expect(close).toHaveCSS("border-top-color","rgb(170, 221, 250)");
       }
+      if(["basic-2","basic-3","basic-4","win95","win98","win2k","win31"].includes(theme)){
+        const skin=await menu.evaluate(el=>{
+          const s=getComputedStyle(el);
+          const probe=document.createElement("span");
+          el.appendChild(probe);
+          probe.style.color="var(--theme-surface)";
+          const surface=getComputedStyle(probe).color;
+          probe.style.color="var(--theme-accent)";
+          const accent=getComputedStyle(probe).color;
+          probe.style.color="var(--text-color--disabled,#7b7b7b)";
+          const disabledColor=getComputedStyle(probe).color;
+          probe.remove();
+          return {surface,accent,disabledColor,shadow:s.boxShadow};
+        });
+        const disabled=menu.getByRole("menuitem",{name:"Delete",exact:true});
+        await expect(menu).toHaveCSS("background-color",theme==="win31"?"rgb(255, 255, 255)":skin.surface);
+        await expect(menu).toHaveCSS("border-top-width",theme==="win31"?"1px":"0px");
+        await expect(menu).toHaveCSS("border-top-left-radius","0px");
+        if(theme==="win31"){
+          expect(skin.shadow).toContain(dir==="rtl"?"-1px 1px 0px 0px":"1px 1px 0px 0px");
+          await expect(disabled).toHaveCSS("opacity","0.5");
+          await expect(disabled).toHaveCSS("font-weight","700");
+        }else{
+          expect(skin.shadow).toContain(dir==="rtl"?"1px -1px 0px 0px inset":"-1px -1px 0px 0px inset");
+          await expect(disabled).toHaveCSS("color",skin.disabledColor);
+          await expect(disabled).toHaveCSS("opacity","1");
+          await expect(disabled).toHaveCSS("text-shadow",dir==="rtl"?/-1px 1px 0px/:/ 1px 1px 0px/);
+        }
+        const close=menu.getByRole("menuitem",{name:"Close",exact:true});
+        await close.hover();
+        await expect(close).toHaveCSS("background-color",skin.accent);
+        await expect(close).toHaveCSS("color","rgb(255, 255, 255)");
+      }
       await expect(menu.getByRole("menuitem",{name:"Delete",exact:true})).toBeDisabled();
       await expect(menu.getByRole("menuitem",{name:"Close",exact:true})).toBeEnabled();
       if(dir==="ltr"){
