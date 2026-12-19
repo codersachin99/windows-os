@@ -590,6 +590,6 @@
   content:"";position:absolute;pointer-events:none;
   inset-inline-start:28px;top:2px;bottom:2px;width:1px;background:#d7d7d7;
 }
-.windows-desktop[data-theme="win10"] .explorer-stage .explorer-command .explorer-organize__menu button[role="menuitem"]:not(:disabled):is(:hover,:focus-visible){
+.windows-desktop[data-theme="win10"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]:not(:disabled):is(:hover,:focus-visible){
   background:#fff;color:#000;border-color:transparent;
 }
