@@ -1,3 +1,30 @@
+## 19 December 2026 — Original logical View slider corner
+
+CI 50485590612 at 5b4d8e4 was running at initial inspection.
+Frozen computer.css 229–240 uses rotate(90deg) scaleY(-1)
+around top left for LTR and rotate(-90deg) scaleY(-1)
+around top right for RTL. 2c5f792 replaces center-origin
+translation with source corner transforms at the logical
+start of the existing 28px slider lane. Retains original
+192px native range, .75rem vertical origin, skin dimensions,
+and accessible value/keyboard interaction. Explicit leading
+lane anchor is a React adapter for the source absolute
+static-position layout. 6055f0e updates Vista's obsolete
+center-offset assertion to source leading edge, retains
+native endpoint hits and bounds. 5ab6700 adds leading-edge
+and in-lane checks to all 37 themes LTR/RTL and both browser
+profiles. New changes not executed. Check preceding CI
+before requesting consolidated exact-head verification; no
+overlap requested here. Frozen shared icon/label rules
+vue-app.css 6003–6052 and custom View inset overrides
+Ubuntu 679, Kubuntu 884, Oxygen 725, Aero Noir 686 inspected;
+actual row icon/label migration remains next. Exact visual
+parity and full browser acceptance pending. No filesystem
+changes or added skips/retries. Main, source pin and releases
+unchanged.
+
+---
+
 ## 19 December 2026 — Source View popup width policies
 
 CI 50485590612 at 5b4d8e4 running at initial inspection;
