@@ -559,3 +559,37 @@
   color:inherit;opacity:.5;filter:grayscale(100%);
 }
 .windows-desktop[data-theme="win31"] .explorer-stage .explorer-command .explorer-organize__menu button:disabled .explorer-organize__icon{opacity:1}
+
+/* Frozen theme-win11-scss.js 1026–1049, 2226–2279:
+ * reuse the already verified light/dark View palette for Organize.
+ * Source generic disabled state remains grayscale at half opacity. */
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-command .explorer-organize__menu{
+  background:var(--explorer-view-surface);color:var(--explorer-view-text);
+  border:1px solid var(--explorer-view-border);border-radius:6px;
+  box-shadow:0 4px 6px #0003;
+  font:12px "Segoe UI",Tahoma,sans-serif;
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-command .explorer-organize__menu button[role="menuitem"]{
+  color:inherit;background:transparent;border:0;border-radius:3px;
+  box-shadow:none;transition:background-color .1s;
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-command .explorer-organize__menu button[role="menuitem"]:not(:disabled):is(:hover,:focus-visible){
+  background:var(--explorer-view-hover);
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-command .explorer-organize__menu button[role="menuitem"]:disabled{
+  color:inherit;opacity:.5;filter:grayscale(100%);
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-command .explorer-organize__menu button:disabled .explorer-organize__icon{opacity:1}
+
+/* Frozen Win8 984–1025 and Win10 1330–1349: mirrored shadow;
+ * Win8 has a 1px gutter at menu-offset, Win10 hover is white. */
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"],[data-theme="win10"]) .explorer-stage .explorer-command .explorer-organize__menu:dir(rtl){
+  box-shadow:-4px 4px 3px -2px rgba(0,0,0,.5333333333);
+}
+.windows-desktop:is([data-theme="win8"],[data-theme="win81"]) .explorer-stage .explorer-command .explorer-organize__menu::before{
+  content:"";position:absolute;pointer-events:none;
+  inset-inline-start:28px;top:2px;bottom:2px;width:1px;background:#d7d7d7;
+}
+.windows-desktop[data-theme="win10"] .explorer-stage .explorer-command .explorer-organize__menu button[role="menuitem"]:not(:disabled):is(:hover,:focus-visible){
+  background:#fff;color:#000;border-color:transparent;
+}
