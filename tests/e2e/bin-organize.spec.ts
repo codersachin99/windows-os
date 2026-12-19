@@ -156,6 +156,26 @@ for(const theme of organizeThemes){
       const end=theme==="macos"?12:["win11","win11dark","chromeos"].includes(theme)?6:8;
       expect(geometry.rows).toEqual(Array(13).fill([tall?"6px":"4px",wide?"32px":"28px",end+"px"]));
       for(const icon of geometry.icons)expect(icon).toEqual({width:"16px",height:"16px",offset:6,centered:true,pointerEvents:"none"});
+      // Win7/Aero/Basic1 share the original gray WinUI menu skin.
+      if(["win7","aero-1","aero-2","aero-3","aero-4","basic-1"].includes(theme)){
+        await expect(menu).toHaveCSS("background-color","rgb(241, 241, 241)");
+        await expect(menu).toHaveCSS("border-top-color","rgb(151, 151, 151)");
+        await expect(menu).toHaveCSS("border-top-left-radius","0px");
+        await expect(menu).toHaveCSS("box-shadow",dir==="rtl"?/-4px 4px 3px -2px/:/ 4px 4px 3px -2px/);
+        const gutter=await menu.evaluate(el=>{
+          const style=getComputedStyle(el,"::before");
+          return {width:style.width,start:style.insetInlineStart,pointer:style.pointerEvents};
+        });
+        expect(gutter).toEqual({width:"2px",start:"30px",pointer:"none"});
+        const disabled=menu.getByRole("menuitem",{name:"Delete",exact:true});
+        await expect(disabled).toHaveCSS("color","rgb(109, 109, 109)");
+        await expect(disabled).toHaveCSS("opacity","1");
+        await disabled.hover();
+        await expect(disabled).toHaveCSS("border-top-color","rgb(212, 211, 211)");
+        const close=menu.getByRole("menuitem",{name:"Close",exact:true});
+        await close.hover();
+        await expect(close).toHaveCSS("border-top-color","rgb(170, 221, 250)");
+      }
       await expect(menu.getByRole("menuitem",{name:"Delete",exact:true})).toBeDisabled();
       await expect(menu.getByRole("menuitem",{name:"Close",exact:true})).toBeEnabled();
       if(dir==="ltr"){
