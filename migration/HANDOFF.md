@@ -1,3 +1,29 @@
+## 19 December 2026 — Win7-family Organize surface and disabled paint
+
+CI 50496910366 at c4d0c61 running at initial inspection;
+TypeScript, unit, inventory and artwork gates passed.
+Frozen theme-win7-scss.js 1235–1283, 1330–1358 gives gray
+#f1f1f1 surface, #979797 border, mirrored shadow, 2px
+gutter at 30px, 3px row radius, enabled hover #aaddfa,
+disabled #6d6d6d text/full opacity and #d4d3d3 hover.
+0c95ac7 ports these to Organize for Win7, Aero1–4,
+Basic1 only; dedicated Vista rules remain unchanged.
+c00ccbd adds actual computed surface/gutter/directional
+shadow, disabled hover and enabled hover assertions to
+the six themes in existing LTR/RTL desktop/mobile tests.
+Native disabled behavior and command handlers unchanged.
+Divider work deliberately deferred: frozen generic
+vue-app.css 5887–5899 uses has-divider::after (1px,
+4px block margin, #ddd), distinct from hr rules. Need
+verify exact WindowMenubar renderer before choosing
+separator geometry. Classic/9x/Win31 surfaces audited
+but not yet ported; continue after current CI result.
+New changes unverified; no overlapping run requested.
+Main, frozen source, releases and filesystem operations
+unchanged; full visual acceptance remains pending.
+
+---
+
 ## 19 December 2026 — Green View insets; all-theme Organize geometry
 
 Exact-head CI 50493773094 at 88924a6 SUCCESS: 195 unit
