@@ -1,3 +1,30 @@
+## 19 December 2026 — Classic, 9x and Win31 Organize paint
+
+CI 50496910366 at c4d0c61 running Explorer browser checks at
+initial and final inspection; no overlapping CI requested.
+Frozen theme-win7-classic-scss.js 704–754 and theme-win9x-scss.js
+1093–1139 use inset raised edges, mirrored RTL shadows,
+source palette hover and embossed disabled text. Win31
+969–1004 gives white surface, black square border, hard
+directional shadow, bold labels and accent hover; shared
+vue-app.css 5880 supplies grayscale/half opacity disabled
+paint. 1bdbf6b ports these to Organize for Basic2–4, Win95,
+Win98, Win2k and Win31. Native disabled behavior unchanged.
+ea0cbce adds source surface, directional shadows, disabled
+text/opacity and enabled hover checks in both directions
+and profiles. All new styling unverified. Combined with
+previous Win7 family changes, 13 newly styled theme IDs
+plus existing Vista. Do not claim full menu paint parity.
+Source hasDivider renderer search returned no results;
+generic has-divider::after differs from hr rules. Defer
+separator changes until renderer located. Next inspect
+running CI, repair failures if any, then consolidate
+verification and continue modern/custom Organize paint.
+Main, frozen source, releases and filesystem handlers
+unchanged. Full visual acceptance pending.
+
+---
+
 ## 19 December 2026 — Win7-family Organize surface and disabled paint
 
 CI 50496910366 at c4d0c61 running at initial inspection;
