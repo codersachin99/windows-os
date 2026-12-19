@@ -1,3 +1,26 @@
+## 19 December 2026 — Win7/Vista View padding, slider origin and RTL shadow
+
+CI 50485590612 at 5b4d8e4 running at initial inspection,
+all nonbrowser gates passed. Frozen vue-app.css 5965/7427
+sets menu padding 2px; computer.js 588 uses top-3 slider,
+vue-app.css 664 defines .75rem. Frozen Win7 theme 1240–1246
+mirrors horizontal menu shadow in RTL. 4465747 ports these
+to Win7, Aero1–4, Basic1 and Vista View only, preserving
+existing measured 220px width, logical 28px lane and native
+centered rotation translated to original vertical origin.
+Vista already has mirrored shadow. 51684ca adds padding,
+range top and directional shadow assertions to seven themes
+in existing LTR/RTL desktop/mobile matrix; endpoint and
+mode assertions retained. New changes not executed. No
+overlapping CI requested. Next inspect positioning run,
+then verify this increment and audit remaining theme menu
+padding/origin and source toolbar composition. Exact source
+horizontal slider origin and popup width, full visual parity
+and complete browser suite remain pending. No filesystem
+changes, test retries or skips. Main, pin, releases unchanged.
+
+---
+
 ## 19 December 2026 — Green all-theme geometry checkpoint; logical View popup placement
 
 Exact-head CI 50464600679 at aec77b3 SUCCESS: 195 UI unit
