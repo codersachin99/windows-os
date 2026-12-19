@@ -1,3 +1,26 @@
+## 19 December 2026 — Modern Organize surface and directional paint
+
+CI 50496910366 at c4d0c61 running at initial inspection.
+Frozen theme-win11-scss.js 1026–1049 and 2226–2279:
+light/dark surfaces #f9f9f9/#242424, bright borders,
+6px menu and 3px row radii, 0 4px 6px #0003 shadow,
+source hover palette and shared grayscale/half-opacity
+disabled state. 962ffe5 applies these to Organize and
+restores Win8/8.1 one-pixel gutter and mirrored Win8/10
+shadow, original Win10 white hover (source Win8 984–1025,
+Win10 1330–1349). b0831df ensures Win10 hover overrides
+the later toolbar fallback. 616e6a9 extends modern theme
+computed paint checks in the existing all-theme tests.
+Scope is Organize only; verified View paint unchanged.
+All new changes await verification; no overlapping CI
+requested. Next inspect CI result and consolidate any
+repairs before continuing Whistler/Longhorn/custom paint,
+source divider renderer, selected-state parity and paired
+visual acceptance. Main, source pin, releases and
+filesystem handlers unchanged.
+
+---
+
 ## 19 December 2026 — Classic, 9x and Win31 Organize paint
 
 CI 50496910366 at c4d0c61 running Explorer browser checks at
