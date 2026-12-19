@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import { measureVistaToolbarPosition } from "./sourceVistaToolbarPosition";
+import { measureVistaToolbarPosition, sourceToolbarClippingFrame } from "./sourceVistaToolbarPosition";
 import type { SourceOrganizeCommand, SourceOrganizeItem } from "./sourceOrganizeMenu";
 
 interface SourceOrganizeMenuProps {
@@ -19,11 +19,26 @@ export function SourceOrganizeMenu({ items, onCommand, artwork, disabled = false
   const trigger = useRef<HTMLButtonElement>(null);
   const menu = useRef<HTMLDivElement>(null);
 
+  // Original menus open at logical start. Measure the real skin and
+  // clamp the scrollable command list to the visible glass frame/viewport.
   useLayoutEffect(() => {
     const popup=menu.current,anchor=trigger.current;
-    if(!open||!popup||!anchor||!root.current?.closest(".is-source-vista"))return;
-    setPosition(measureVistaToolbarPosition(popup,anchor,root.current.closest(".windows-window"),"start",true));
-  },[open]);
+    if(!open||disabled||!popup||!anchor)return;
+    const place=()=>{
+      setPosition(measureVistaToolbarPosition(popup,anchor,sourceToolbarClippingFrame(anchor),"start",true));
+    };
+    place();
+    let pending=0;
+    const resize=()=>{
+      window.cancelAnimationFrame(pending);
+      pending=window.requestAnimationFrame(place);
+    };
+    window.addEventListener("resize",resize);
+    return ()=>{
+      window.removeEventListener("resize",resize);
+      window.cancelAnimationFrame(pending);
+    };
+  },[open,disabled]);
 
   useEffect(() => {
     if (!open) return;
@@ -54,14 +69,7 @@ export function SourceOrganizeMenu({ items, onCommand, artwork, disabled = false
   const show = () => {
     if (disabled) return;
     if (open) { setOpen(false); return; }
-    const rect = trigger.current?.getBoundingClientRect();
-    if (rect) {
-      if(root.current?.closest(".is-source-vista"))setPosition({left:0,top:0});
-      else setPosition({
-        left: Math.max(4, Math.min(rect.left, window.innerWidth - 235)),
-        top: Math.max(4, Math.min(rect.bottom + 2, window.innerHeight - 360))
-      });
-    }
+    setPosition({left:0,top:0});
     setOpen(true);
   };
   const keydown = (event: KeyboardEvent<HTMLDivElement>) => {
