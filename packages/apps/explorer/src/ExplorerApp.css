@@ -1807,3 +1807,48 @@
   filter:var(--onebit-explorer-invert); 
 }
 .windows-desktop[data-theme="onebit"] .explorer-stage .explorer-organize__menu button:not(:disabled):is(:hover,:focus-visible) .explorer-organize__icon{filter:none}
+
+/* Source Organize geometry: frozen vue-app.css 5959–6052, 7426–7427.
+ * Share the original menu minima/padding and absolute icon gutter without
+ * borrowing the View-only fixed 26px rows or its slider lane.
+ * Keep measured placement and scrollable height for narrow windows. */
+.windows-desktop[data-theme] .explorer-stage .explorer-command .explorer-organize__menu{
+  --source-organize-pad-block:2px;--source-organize-pad-inline:2px;
+  --source-organize-row-start:28px;--source-organize-row-end:8px;
+  --source-organize-row-block:4px;
+  width:max-content;min-width:min(180px,calc(100vw - 8px));max-width:calc(100vw - 8px);
+  padding:var(--source-organize-pad-block) var(--source-organize-pad-inline);
+}
+.windows-desktop[data-theme="win31"] .explorer-stage .explorer-command .explorer-organize__menu{
+  --source-organize-pad-block:0px;--source-organize-pad-inline:0px;
+}
+.windows-desktop:is([data-theme="winW"],[data-theme="ubuntu"]) .explorer-stage .explorer-command .explorer-organize__menu{
+  --source-organize-pad-block:3px;--source-organize-pad-inline:3px;
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"],[data-theme="winvista"]) .explorer-stage .explorer-command .explorer-organize__menu{
+  --source-organize-row-start:32px;
+}
+.windows-desktop:is([data-theme="win11"],[data-theme="win11dark"]) .explorer-stage .explorer-command .explorer-organize__menu{
+  --source-organize-pad-block:6px;--source-organize-pad-inline:6px;
+  --source-organize-row-start:32px;--source-organize-row-end:6px;--source-organize-row-block:6px;
+}
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-command .explorer-organize__menu{
+  --source-organize-pad-block:4px;--source-organize-pad-inline:4px;
+  --source-organize-row-end:12px;--source-organize-row-block:6px;
+  min-width:min(220px,calc(100vw - 8px));
+}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-command .explorer-organize__menu{
+  --source-organize-pad-block:8px;--source-organize-pad-inline:0px;
+  --source-organize-row-end:6px;--source-organize-row-block:6px;
+  width:min(200px,calc(100vw - 8px));min-width:0;
+}
+.windows-desktop[data-theme] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]{
+  box-sizing:border-box;position:relative;text-align:start;white-space:nowrap;
+  padding-block:var(--source-organize-row-block);
+  padding-inline:var(--source-organize-row-start) var(--source-organize-row-end);
+  line-height:1.25rem;
+}
+.windows-desktop[data-theme] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"] > .explorer-organize__icon{
+  position:absolute;inset-inline-start:6px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;margin:0;object-fit:contain;pointer-events:none;
+}
