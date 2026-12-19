@@ -26,13 +26,18 @@ export function SourceViewMenu({ value, onChange, theme = "win7", disabled = fal
 
   // Frozen computer.css aligns the View popup to the logical end of its
   // trigger. Measure every theme's real footprint, including RTL.
-  // Vista and Aero Noir glass also need the clipping window frame bounds.
+  // Glass-backed frames also need their clipping window bounds.
   useLayoutEffect(() => {
     const popup=menu.current, anchor=trigger.current;
     if (!open || disabled || !popup || !anchor) return;
-    const frame=root.current?.closest('.is-source-vista,[data-theme="aeroNoir"]')
-      ?root.current?.closest(".windows-window")??null:null;
+    const windowFrame=root.current?.closest(".windows-window")??null;
     const place=()=>{
+      // A backdrop-filter creates a fixed-position containing block and
+      // the window's overflow clips its descendants. Inspect the actual
+      // frame paint: Win7/Aero and Base can also enable glass.
+      const glass=windowFrame&&getComputedStyle(windowFrame).backdropFilter!=="none";
+      const frame=glass||root.current?.closest('.is-source-vista,[data-theme="aeroNoir"]')
+        ?windowFrame:null;
       setPosition(measureVistaToolbarPosition(popup,anchor,frame,"end"));
     };
     place();
