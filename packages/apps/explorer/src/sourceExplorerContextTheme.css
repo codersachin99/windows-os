@@ -513,3 +513,49 @@
 .windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-command .explorer-organize__menu button:disabled .explorer-organize__icon{
   filter:grayscale(100%);opacity:1;
 }
+
+/* Frozen theme-win7-classic-scss.js 704–754 and theme-win9x-scss.js
+ * 1093–1139: the raised menu frame is painted by inset shadows, not
+ * a separate border. The disabled label has a mirrored embossed edge.
+ * Keep native disabled controls; only their source paint changes. */
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"],[data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-command .explorer-organize__menu{
+  color:var(--text-color,#000);background:var(--theme-surface);border:0;border-radius:0;
+  box-shadow:inset -1px -1px var(--border-color,#393c39),inset 1px 1px var(--border-color--contrast,#fff),inset -2px -2px var(--text-color--disabled,#7b7b7b);
+}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"],[data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-command .explorer-organize__menu:dir(rtl){
+  box-shadow:inset 1px -1px var(--border-color,#393c39),inset -1px 1px var(--border-color--contrast,#fff),inset 2px -2px var(--text-color--disabled,#7b7b7b);
+}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"],[data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-command .explorer-organize__menu button[role="menuitem"]{
+  color:inherit;background:none;border:0;border-radius:0;box-shadow:none;font:inherit;
+}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"],[data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-command .explorer-organize__menu button[role="menuitem"]:not(:disabled):is(:hover,:focus-visible){
+  color:#fff;background:var(--theme-accent);box-shadow:none;text-shadow:none;
+}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"],[data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-command .explorer-organize__menu button[role="menuitem"]:disabled{
+  color:var(--text-color--disabled,#7b7b7b);opacity:1;
+  text-shadow:1px 1px var(--border-color--contrast,#fff);
+}
+.windows-desktop:is([data-theme="basic-2"],[data-theme="basic-3"],[data-theme="basic-4"],[data-theme="win95"],[data-theme="win98"],[data-theme="win2k"]) .explorer-stage .explorer-command .explorer-organize__menu:dir(rtl) button[role="menuitem"]:disabled{
+  text-shadow:-1px 1px var(--border-color--contrast,#fff);
+}
+/* Frozen theme-win31-scss.js 969–1004: monochrome menu frame,
+ * bold commands, accent hover and a direction-dependent hard shadow.
+ * Disabled commands inherit the shared source grayscale/half opacity. */
+.windows-desktop[data-theme="win31"] .explorer-stage .explorer-command .explorer-organize__menu{
+  color:#000;background:#fff;border:1px solid #000;border-radius:0;
+  box-shadow:1px 1px 0 0 var(--shade-color--dark,#808080);
+  font:700 12px "MS Sans Serif",Tahoma,sans-serif;
+}
+.windows-desktop[data-theme="win31"] .explorer-stage .explorer-command .explorer-organize__menu:dir(rtl){
+  box-shadow:-1px 1px 0 0 var(--shade-color--dark,#808080);
+}
+.windows-desktop[data-theme="win31"] .explorer-stage .explorer-command .explorer-organize__menu button[role="menuitem"]{
+  color:inherit;background:none;border:0;border-radius:0;box-shadow:none;font:inherit;
+}
+.windows-desktop[data-theme="win31"] .explorer-stage .explorer-command .explorer-organize__menu button[role="menuitem"]:not(:disabled):is(:hover,:focus-visible){
+  color:#fff;background:var(--theme-accent);box-shadow:none;
+}
+.windows-desktop[data-theme="win31"] .explorer-stage .explorer-command .explorer-organize__menu button[role="menuitem"]:disabled{
+  color:inherit;opacity:.5;filter:grayscale(100%);
+}
+.windows-desktop[data-theme="win31"] .explorer-stage .explorer-command .explorer-organize__menu button:disabled .explorer-organize__icon{opacity:1}
