@@ -111,6 +111,21 @@ for(const family of sliderFamilies)for(const theme of family.themes){
       await expect(slider).toHaveCSS("width","192px");
       await expect(slider).toHaveCSS("writing-mode","horizontal-tb");
       await expect(slider).toHaveCSS("direction",dir);
+      // Source View attaches at logical end; clamp using the actual skin
+      // dimensions, not the old hard-coded 220x238 popup.
+      const placement=await popup.evaluate(el=>{
+        const box=el.getBoundingClientRect();
+        const anchor=el.parentElement!.querySelector(".explorer-view__trigger")!.getBoundingClientRect();
+        const framed=!!el.closest('.is-source-vista,[data-theme="aeroNoir"]');
+        const frame=framed?el.closest(".windows-window")!.getBoundingClientRect():null;
+        const minX=Math.max(0,frame?.left??0)+4;
+        const maxX=Math.min(innerWidth,frame?.right??innerWidth)-4-box.width;
+        const rtl=getComputedStyle(el).direction==="rtl";
+        const expected=Math.max(minX,Math.min(rtl?anchor.left:anchor.right-box.width,maxX));
+        return {error:Math.abs(box.left-expected),inViewport:box.left>=-1&&box.right<=innerWidth+1&&box.top>=-1&&box.bottom<=innerHeight+1};
+      });
+      expect(placement.error).toBeLessThanOrEqual(2);
+      expect(placement.inViewport).toBe(true);
       const rows=await popup.getByRole("menuitemradio").evaluateAll(items=>{
         const rects=items.map(el=>el.getBoundingClientRect());
         const lane=items[0]?.closest(".explorer-view__menu")
@@ -192,4 +207,25 @@ test("Onebit View uses original SVGs for every mode and trigger in both apps",as
     await expect(view.locator("img")).toHaveAttribute("src","/assets/images/"+files[5]);
     await win.locator('[data-source-window-control="close"]').click();
   }
+});
+
+test("Win7 open View popup remeasures when viewport narrows",async({page})=>{
+  await page.setViewportSize({width:1280,height:900});
+  const win=await openSourceExplorer(page,"computer");
+  const view=win.getByRole("button",{name:"View",exact:true});
+  await view.click();
+  const popup=win.getByRole("menu",{name:"View options"});
+  await expect(popup).toBeVisible();
+  await page.setViewportSize({width:640,height:600});
+  await expect.poll(()=>popup.evaluate(el=>{
+    const box=el.getBoundingClientRect();
+    const anchor=el.parentElement!.querySelector(".explorer-view__trigger")!.getBoundingClientRect();
+    const expected=Math.max(4,Math.min(anchor.right-box.width,innerWidth-4-box.width));
+    return box.left>=0&&box.right<=innerWidth&&box.top>=0&&box.bottom<=innerHeight&&Math.abs(box.left-expected)<=2;
+  })).toBe(true);
+  const slider=popup.getByRole("slider",{name:"View size"});
+  await slider.press("End");
+  await expect(slider).toHaveValue("7");
+  await page.keyboard.press("Escape");
+  await expect(popup).toHaveCount(0);
 });
