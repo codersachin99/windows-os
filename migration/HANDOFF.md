@@ -1,3 +1,29 @@
+## 19 December 2026 — Extend View padding and vertical origin to all 37 themes
+
+CI 50485590612 at 5b4d8e4 still running Explorer browser checks
+at latest inspection; all nonbrowser gates passed. No overlap.
+Frozen vue-app.css 5965/7427 sets 2px menu padding, with theme
+exceptions: win31 973 (0), winW 907 and Ubuntu 632 (3px),
+macOS 918 (4px), Win11 1026 (6px), ChromeOS 823 (8px 0).
+Audited XP, Win9x, Classic, Longhorn, Win8/10, Kubuntu, Oxygen,
+Aero Noir and Onebit menu declarations; shared 2px remains.
+Base uses shared default (no independent base theme stylesheet).
+81b8e98 consolidates padding via scoped View-only variables,
+removes inherited 224px minimum, and maps frozen computer.js
+top-3 to .75rem vertical origin for all themes. Existing width,
+208px row lane, 192px centered native range and logical placement
+adapter retained. 6c267dd extends original-padding and vertical
+origin assertions to all 37 theme IDs in both directions and
+both browser profiles, retains previous seven shadow assertions.
+New changes unverified. Inspect preceding CI before requesting
+consolidated exact-head focused run. Exact source horizontal
+range origin, source popup widths and custom-theme icon/label
+insets, remaining toolbar composition and paired visual parity
+still pending. No filesystem changes, skips or retries added.
+Main, frozen source and releases unchanged.
+
+---
+
 ## 19 December 2026 — Win7/Vista View padding, slider origin and RTL shadow
 
 CI 50485590612 at 5b4d8e4 running at initial inspection,
