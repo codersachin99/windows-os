@@ -82,8 +82,22 @@ test("Win10 Bin inherits identical Computer toolbar, real view actions and safe 
   const bin=await openExplorer(page,"bin");
   await expect(bin.locator(".explorer-stage")).toHaveClass(/is-source-win10/);
   await expectMenuSourceSkin(bin,page);
-  await expect(bin.getByRole("button",{name:"Empty Recycle Bin"})).toBeDisabled();
-  await expect(bin.getByRole("button",{name:"Restore",exact:true})).toBeDisabled();
+  const toolbar=bin.locator(".explorer-command");
+  for(const name of ["Restore","Delete permanently","Empty Recycle Bin"]){
+    await expect(toolbar.getByRole("button",{name,exact:true})).toHaveCount(0);
+  }
+  await expect(bin.locator("[data-test-explorer-item]")).toHaveCount(0);
+  await toolbar.getByRole("button",{name:"Organize",exact:true}).click();
+  const organize=bin.getByRole("menu",{name:"Organize"});
+  await expect(organize.getByRole("menuitem",{name:"Delete",exact:true})).toBeDisabled();
+  await page.keyboard.press("Escape");
+  await expect(organize).toHaveCount(0);
+  const content=bin.locator(".explorer-content");
+  const bounds=(await content.boundingBox())!;
+  await content.click({button:"right",position:{x:Math.max(10,bounds.width-12),y:Math.max(10,bounds.height-12)}});
+  const background=bin.locator('[data-test-explorer-context="background"]');
+  await expect(background.getByRole("menuitem",{name:"Empty Recycle Bin",exact:true})).toBeDisabled();
+  await expect(background.getByRole("menuitem",{name:"Restore",exact:true})).toHaveCount(0);
 });
 
 test("XP Computer uses its own source-specific View behavior",async({page})=>{
