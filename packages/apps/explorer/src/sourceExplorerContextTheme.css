@@ -474,3 +474,42 @@
 }
 .windows-desktop[data-theme="onebit"] .explorer-stage .explorer-command .explorer-view__choices button:is(:hover,:focus,.is-selected) img{filter:none}
 .windows-desktop[data-theme="onebit"] .explorer-view__slider-wrap input[type="range"]{accent-color:var(--onebit-explorer-dark,#352b30)}
+
+/* Frozen theme-win7-scss.js 1235–1283, 1330–1358.
+ * Organize uses the same WinUI surface as View, but keeps its own
+ * icon gutter, native disabled commands and source hover treatment.
+ * Vista already has a dedicated equivalent in ExplorerApp.css. */
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-command .explorer-organize__menu{
+  color:#1b3956;background:#f1f1f1;border:1px solid #979797;border-radius:0;
+  box-shadow:4px 4px 3px -2px rgba(0,0,0,.5019607843),inset 0 0 0 2px #f5f5f5;
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-command .explorer-organize__menu:dir(rtl){
+  box-shadow:-4px 4px 3px -2px rgba(0,0,0,.5019607843),inset 0 0 0 2px #f5f5f5;
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-command .explorer-organize__menu::before{
+  content:"";position:absolute;pointer-events:none;z-index:0;
+  inset-inline-start:30px;top:2px;bottom:2px;width:2px;
+  box-shadow:inset 1px 0 rgba(0,0,0,.1490196078),inset -1px 0 #fff;
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-command .explorer-organize__menu:dir(rtl)::before{
+  box-shadow:inset -1px 0 rgba(0,0,0,.1490196078),inset 1px 0 #fff;
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-command .explorer-organize__menu button[role="menuitem"]{
+  position:relative;z-index:1;color:inherit;background:none;
+  border:1px solid transparent;border-radius:3px;box-shadow:none;
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-command .explorer-organize__menu button[role="menuitem"]:not(:disabled):is(:hover,:focus-visible){
+  border-color:#aaddfa;
+  background:linear-gradient(rgba(255,255,255,.6),rgba(230,236,245,.8) 90%,rgba(255,255,255,.8));
+  outline:none;
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-command .explorer-organize__menu button[role="menuitem"]:disabled{
+  color:#6d6d6d;opacity:1;
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item:hover button[role="menuitem"]:disabled{
+  border-color:#d4d3d3;
+  background:linear-gradient(rgba(255,255,255,.0705882353),rgba(0,0,0,.0705882353));
+}
+.windows-desktop:is([data-theme="win7"],[data-theme="aero-1"],[data-theme="aero-2"],[data-theme="aero-3"],[data-theme="aero-4"],[data-theme="basic-1"]) .explorer-stage .explorer-command .explorer-organize__menu button:disabled .explorer-organize__icon{
+  filter:grayscale(100%);opacity:1;
+}
