@@ -313,6 +313,45 @@ for(const theme of organizeThemes){
         await expect(close).toHaveCSS("background-color",mac?"rgb(4, 81, 208)":"rgba(0, 0, 0, 0.067)");
         await expect(close).toHaveCSS("box-shadow","none");
       }
+      if(["win7","aero-1","aero-2","aero-3","aero-4","basic-1","win8","win81","win10","win11","win11dark","onebit"].includes(theme)){
+        const separators=menu.locator(".explorer-organize__separator");
+        expect(await separators.count()).toBeGreaterThan(0);
+        const embossed=["win7","aero-1","aero-2","aero-3","aero-4","basic-1"].includes(theme);
+        const flat=theme==="win8"||theme==="win81";
+        for(const separator of await separators.all()){
+          await expect(separator).toHaveCSS("height",theme==="onebit"?"2px":"1px");
+          await expect(separator).toHaveCSS("border-top-width","0px");
+          await expect(separator).toHaveCSS("margin-top","4px");
+          await expect(separator).toHaveCSS("margin-bottom","4px");
+          if(embossed||flat){
+            const offset=await separator.evaluate(el=>parseFloat(getComputedStyle(el).getPropertyValue("--menu-offset"))||28);
+            await expect(separator).toHaveCSS("margin-inline-start",(offset+(embossed?2:1))+"px");
+            await expect(separator).toHaveCSS("margin-inline-end","0px");
+          }
+          if(embossed){
+            await expect(separator).toHaveCSS("background-color","rgba(0, 0, 0, 0)");
+            await expect(separator).toHaveCSS("box-shadow",/inset/);
+          }else{
+            await expect(separator).toHaveCSS("box-shadow","none");
+            if(flat)await expect(separator).toHaveCSS("background-color","rgb(215, 215, 215)");
+            else if(theme==="win10"){
+              await expect(separator).toHaveCSS("background-color","rgb(145, 145, 145)");
+              await expect(separator).toHaveCSS("margin-inline-start","8px");
+              await expect(separator).toHaveCSS("margin-inline-end","8px");
+            }else{
+              const color=await separator.evaluate((el,onebit)=>{
+                const probe=document.createElement("span");
+                el.appendChild(probe);
+                probe.style.color=onebit?"var(--theme-accent,var(--onebit-explorer-dark,#352b30))":"var(--border-color--bright,#ddd)";
+                const color=getComputedStyle(probe).color;
+                probe.remove();
+                return color;
+              },theme==="onebit");
+              await expect(separator).toHaveCSS("background-color",color);
+            }
+          }
+        }
+      }
       if(["kubuntu","oxygen","aeroNoir"].includes(theme)){
         const separators=menu.locator(".explorer-organize__separator");
         expect(await separators.count()).toBeGreaterThan(0);
