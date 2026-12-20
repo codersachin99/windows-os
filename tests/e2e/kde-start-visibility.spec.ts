@@ -3,7 +3,7 @@ import {test,expect} from "@playwright/test";
 for(const theme of ["kubuntu","oxygen"]){
   test(theme+" Start launcher is visible, reachable and launches an app",async({page})=>{
     await page.goto("/?theme="+theme);
-    await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+    await page.locator('[data-test-source-logon-avatar="'+theme+'"]').click({timeout:12000});
     const desktop=page.locator('[data-test-main-screen]');
     await expect(desktop).toHaveAttribute("data-theme",theme);
     const trigger=desktop.locator('[data-test-start-button]');
