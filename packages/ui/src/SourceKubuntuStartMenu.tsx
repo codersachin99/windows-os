@@ -105,12 +105,12 @@ export function SourceKubuntuStartMenu({theme="kubuntu",rootRef,items,recentIds,
       </div>}
     </div>
     <footer>
-      <button type="button" onClick={()=>onLaunch("computer")}><span aria-hidden="true">▤</span>Documents</button>
-      <button type="button" data-test-startmenu-link="games" onClick={()=>onLaunch("games")}><span aria-hidden="true">♧</span>Games</button>
-      <button type="button" onClick={()=>onLaunch("cpanel")}><span aria-hidden="true">⚙</span>Settings</button>
-      <button type="button" onClick={()=>dispatch({type:"RESTART"})}><span aria-hidden="true">↻</span>Restart</button>
-      <button type="button" onClick={()=>dispatch({type:"SHUTDOWN"})}><span aria-hidden="true">⏻</span>Shutdown</button>
-      <button type="button" aria-label="Log off" title="Log off" onClick={()=>dispatch({type:"LOG_OFF"})}><span aria-hidden="true">⇥</span></button>
+      <button type="button" onClick={()=>onLaunch("computer")}><svg aria-hidden="true" data-source-icon="la:file" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><path d="M6 3h8l4 4v14H6z M14 3v5h4"/></svg>Documents</button>
+      <button type="button" data-test-startmenu-link="games" onClick={()=>onLaunch("games")}><svg aria-hidden="true" data-source-icon="la:gamepad" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><path d="M7 8h10c3 0 4 3 5 7s-2 5-4 3l-3-3H9l-3 3c-2 2-5 1-4-3s2-7 5-7z M7 10v5 M4.5 12.5h5 M16 11h.1 M19 14h.1"/></svg>Games</button>
+      <button type="button" onClick={()=>onLaunch("cpanel")}><svg aria-hidden="true" data-source-icon="la:cog" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><path d="M10 3h4l1 3 3-1 2 3-2 3v2l2 3-2 3-3-1-1 3h-4l-1-3-3 1-2-3 2-3v-2L4 8l2-3 3 1z M15 12a3 3 0 1 0-6 0 3 3 0 1 0 6 0"/></svg>Settings</button>
+      <button type="button" onClick={()=>dispatch({type:"RESTART"})}><svg aria-hidden="true" data-source-icon="la:redo-alt" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><path d="M20 4v6h-6 M20 10a8 8 0 1 0 0 6"/></svg>Restart</button>
+      <button type="button" onClick={()=>dispatch({type:"SHUTDOWN"})}><svg aria-hidden="true" data-source-icon="la:power-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><path d="M12 2v10 M7 5a9 9 0 1 0 10 0"/></svg>Shutdown</button>
+      <button type="button" aria-label="Log off" title="Log off" onClick={()=>dispatch({type:"LOG_OFF"})}><svg aria-hidden="true" data-source-icon="la:sign-out-alt" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" style={{flexShrink:0}}><path d="M10 4H4v16h6 M9 12h12 M16 7l5 5-5 5"/></svg></button>
     </footer>
   </nav>;
 }
