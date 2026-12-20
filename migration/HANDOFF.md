@@ -1,3 +1,7 @@
+## 20 December — KDE footer and search refinement
+
+Frozen src/modules/shell/startmenu-kubuntu.js 8753 confirms footer order la:file, la:gamepad, la:cog, la:redo-alt, la:power-off, la:sign-out-alt. 5b2b530 replaces Unicode placeholders with local hand-drawn SVG approximations (not original Line Awesome paths); 1726e7e adds icon order, size and accessibility browser assertions; 9b7cea5 aligns bfe9 search headings and logical result indentation. Request focused verification of these changes. Prior direct/live visibility passed, user report remains unreproduced. Two mobile Explorer context failures remain; do not waive. Exact artwork and all-theme launcher audit pending.
+
 ## 20 December — KDE live theme switching verified
 
 Run 50633287890 at 8b75d00: 95 passed, 2 failed, 1 skipped. Both new live Personalize switching cases passed. Direct and live launcher visibility work in tested Chromium configurations; user-reported issue remains unreproduced, not fixed. Same mobile Explorer background context failures persist. Next audit original KDE launcher footer artwork and behavior, then all theme Start renderers. Do not repeat identical CI without changes. Explorer paint paused.
