@@ -693,3 +693,6 @@
 .windows-desktop[data-theme="win31"] .explorer-stage .explorer-command .explorer-organize__separator{height:1px;border:0;background:#000;margin:4px 0;box-shadow:none}
 .windows-desktop[data-theme="winW"] .explorer-stage .explorer-command .explorer-organize__separator{height:1px;border:0;background:#909090;margin:4px 0;box-shadow:none}
 .windows-desktop:is([data-theme="winxp"],[data-theme="winxpE"],[data-theme="winxpG"],[data-theme="winxpN"],[data-theme="winxpR"],[data-theme="winxpS"],[data-theme="winxpZ"]) .explorer-stage .explorer-command .explorer-organize__separator{height:1px;border:0;background:var(--text-color--disabled,#aca899);margin:4px 0;box-shadow:none}
+
+/* Longhorn has no menu hr override in theme-winlonghorn-scss.js; inherit shared source hr paint. */
+.windows-desktop:is([data-theme="winLS"],[data-theme="winLP"]) .explorer-stage .explorer-command .explorer-organize__separator{height:1px;border:0;background:#0002;margin:4px 0;box-shadow:none}
