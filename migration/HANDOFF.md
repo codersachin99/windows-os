@@ -1,3 +1,18 @@
+## 20 December 2026 — XP Organize cascade
+
+CI 50496910366 at c4d0c61 completed successfully, including
+Explorer compatibility browser checks; full acceptance and
+visual capture skipped. Subsequent paint batches not covered.
+c868e3d strengthens existing frozen XP menu palette for all
+seven XP IDs against toolbar styles, with mirrored shadow,
+accent hover and disabled text. View and geometry unchanged.
+No new browser verification or workflow dispatch performed.
+Next add XP computed paint assertions, audit custom skins,
+and verify exact head. Divider renderer and paired visual
+acceptance pending. Main, source pin and releases unchanged.
+
+---
+
 ## 19 December 2026 — Longhorn and Whistler Organize paint
 
 CI 50496910366 still running at initial inspection. Frozen
