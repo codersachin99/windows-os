@@ -237,6 +237,29 @@ for(const theme of organizeThemes){
           expect(gutter).toEqual({width:"1px",start:"28px",background:"rgb(215, 215, 215)",pointer:"none"});
         }
       }
+      if(["winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ"].includes(theme)){
+        await expect(menu).toHaveCSS("background-color","rgb(255, 255, 255)");
+        await expect(menu).toHaveCSS("border-top-color","rgb(172, 168, 153)");
+        await expect(menu).toHaveCSS("border-top-left-radius","0px");
+        await expect(menu).toHaveCSS("box-shadow",dir==="rtl"?/-4px 4px 2px -2px/:/ 4px 4px 2px -2px/);
+        const disabled=menu.getByRole("menuitem",{name:"Delete",exact:true});
+        await expect(disabled).toHaveCSS("color","rgb(172, 168, 153)");
+        await expect(disabled).toHaveCSS("opacity","1");
+        const close=menu.getByRole("menuitem",{name:"Close",exact:true});
+        const accent=await close.evaluate(el=>{
+          const probe=document.createElement("span");
+          el.appendChild(probe);
+          probe.style.color="var(--source-accent,#316ac5)";
+          const color=getComputedStyle(probe).color;
+          probe.remove();
+          return color;
+        });
+        await close.hover();
+        await expect(close).toHaveCSS("background-color",accent);
+        await expect(close).toHaveCSS("color","rgb(255, 255, 255)");
+        await expect(close).toHaveCSS("box-shadow","none");
+        await expect(close).toHaveCSS("text-shadow","none");
+      }
       if(["winLP","winLS","winW"].includes(theme)){
         const border=theme==="winLP"?"rgb(65, 101, 159)":theme==="winLS"?"rgb(124, 124, 124)":"rgb(144, 144, 144)";
         await expect(menu).toHaveCSS("border-top-color",border);
