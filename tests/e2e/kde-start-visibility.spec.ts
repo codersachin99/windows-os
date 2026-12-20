@@ -29,3 +29,26 @@ for(const theme of ["kubuntu","oxygen"]){
     await expect(trigger).toBeFocused();
   });
 }
+
+test("KDE Start remains reachable after switching themes in Personalize",async({page})=>{
+  await page.goto("/?theme=win7");
+  await page.locator('[data-test-avatar="win7"]').click({timeout:12000});
+  await page.locator("#desktop-icons").click({button:"right",position:{x:260,y:200}});
+  await page.locator("[data-test-desktop-personalize]").click();
+  const personalize=page.locator('[data-test-window="personalize"]');
+  const desktop=page.locator('[data-test-main-screen]');
+  for(const theme of ["kubuntu","oxygen","kubuntu"]){
+    await personalize.locator('[data-test-personalize-theme="'+theme+'"]').click();
+    await expect(desktop).toHaveAttribute("data-theme",theme);
+    const trigger=desktop.locator('[data-test-start-button]');
+    await expect(trigger).toBeVisible();
+    await trigger.click();
+    const menu=desktop.locator('[data-test-start-menu]');
+    await expect(menu).toBeVisible();
+    await expect(menu).toBeInViewport();
+    await expect(menu).toHaveAttribute("data-source-start-theme",theme);
+    await menu.getByRole("searchbox").click();
+    await trigger.click();
+    await expect(menu).toHaveCount(0);
+  }
+});
