@@ -1,3 +1,7 @@
+## 20 December — Start and Explorer joint priority
+
+User explicitly requests complete polish of both Start menu and Explorer; Explorer paint is resumed (not MS Paint). Run 50635108947: 95 passed, 2 failed, 1 skipped; KDE footer assertions passed. 3b210bb and 055d62e replace fixed bottom-right Explorer background click with visible blank-space hit testing, retaining real mouse clicks and all assertions. This is a test targeting hypothesis, not a confirmed production fix. Request focused CI. Continue all 37 theme source parity for both components; exact KDE icon paths and consolidated Explorer Organize paint verification pending.
+
 ## 20 December — KDE footer and search refinement
 
 Frozen src/modules/shell/startmenu-kubuntu.js 8753 confirms footer order la:file, la:gamepad, la:cog, la:redo-alt, la:power-off, la:sign-out-alt. 5b2b530 replaces Unicode placeholders with local hand-drawn SVG approximations (not original Line Awesome paths); 1726e7e adds icon order, size and accessibility browser assertions; 9b7cea5 aligns bfe9 search headings and logical result indentation. Request focused verification of these changes. Prior direct/live visibility passed, user report remains unreproduced. Two mobile Explorer context failures remain; do not waive. Exact artwork and all-theme launcher audit pending.
