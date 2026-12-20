@@ -260,6 +260,28 @@ for(const theme of organizeThemes){
         await expect(close).toHaveCSS("box-shadow","none");
         await expect(close).toHaveCSS("text-shadow","none");
       }
+      if(theme==="onebit"){
+        const palette=await menu.evaluate(el=>{
+          const probe=document.createElement("span");
+          el.appendChild(probe);
+          probe.style.color="var(--onebit-explorer-light,#e6d4bf)";
+          const light=getComputedStyle(probe).color;
+          probe.style.color="var(--onebit-explorer-dark,#352b30)";
+          const dark=getComputedStyle(probe).color;
+          probe.remove();
+          return {light,dark};
+        });
+        await expect(menu).toHaveCSS("background-color",palette.light);
+        await expect(menu).toHaveCSS("color",palette.dark);
+        await expect(menu).toHaveCSS("border-top-width","0px");
+        await expect(menu).toHaveCSS("border-top-left-radius","0px");
+        await expect(menu).toHaveCSS("box-shadow",/0px 0px 0px 2px.*0px 0px 0px 2px inset/);
+        const close=menu.getByRole("menuitem",{name:"Close",exact:true});
+        await close.hover();
+        await expect(close).toHaveCSS("background-color",palette.dark);
+        await expect(close).toHaveCSS("color",palette.light);
+        await expect(close).toHaveCSS("box-shadow","none");
+      }
       if(["winLP","winLS","winW"].includes(theme)){
         const border=theme==="winLP"?"rgb(65, 101, 159)":theme==="winLS"?"rgb(124, 124, 124)":"rgb(144, 144, 144)";
         await expect(menu).toHaveCSS("border-top-color",border);
