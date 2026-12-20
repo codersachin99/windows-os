@@ -301,6 +301,17 @@ for(const theme of organizeThemes){
           expect(await close.evaluate(el=>getComputedStyle(el,"::before").filter)).toBe("brightness(0.7)");
         }
       }
+      if(theme==="macos" || theme==="chromeos"){
+        const mac=theme==="macos";
+        await expect(menu).toHaveCSS("background-color",mac?"rgb(45, 45, 45)":"rgb(255, 255, 255)");
+        await expect(menu).toHaveCSS("border-top-left-radius",mac?"8px":"2px");
+        await expect(menu.getByRole("menuitem",{name:"Delete",exact:true})).toHaveCSS("opacity","0.5");
+        const close=menu.getByRole("menuitem",{name:"Close",exact:true});
+        await expect(close).toHaveCSS("border-top-left-radius",mac?"3px":"0px");
+        await close.hover();
+        await expect(close).toHaveCSS("background-color",mac?"rgb(4, 81, 208)":"rgba(0, 0, 0, 0.067)");
+        await expect(close).toHaveCSS("box-shadow","none");
+      }
       if(theme==="onebit"){
         const palette=await menu.evaluate(el=>{
           const probe=document.createElement("span");
