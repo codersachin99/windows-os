@@ -672,3 +672,9 @@
 .windows-desktop[data-theme="ubuntu"] .explorer-stage .explorer-command .explorer-organize__separator{height:1px;border:0;background:#4b4b4b;margin:4px 0;box-shadow:none}
 .windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-command .explorer-organize__separator{height:1px;border:0;background:#dbdbdb;margin:4px 0;box-shadow:none}
 .windows-desktop[data-theme="macos"] .explorer-stage .explorer-command .explorer-organize__separator{height:1px;width:calc(100% - 28px);border:0;background:rgba(255,255,255,.2);margin:4px auto;box-shadow:none}
+
+
+/* Frozen KDE/Aero Noir hr treatment, adapted to Organize separators. */
+.windows-desktop:is([data-theme="kubuntu"],[data-theme="aeroNoir"]) .explorer-stage .explorer-command .explorer-organize__separator{height:1px;border:0;background:#0002;margin:4px 0;box-shadow:0 1px 0 var(--border-color)}
+.windows-desktop[data-theme="oxygen"] .explorer-stage .explorer-command .explorer-organize__separator{width:100%;height:2px;border:0;margin:0;background-color:transparent;background-position:50% 100%,50% 0%;background-size:100% 1px;background-repeat:no-repeat;box-shadow:none;background-image:linear-gradient(to right,transparent,#4a5158,transparent),linear-gradient(to right,transparent,#0003,transparent)}
+.windows-desktop[data-theme="oxygen"] .explorer-stage .explorer-command .explorer-organize__separator:dir(rtl){background-image:linear-gradient(to left,transparent,#4a5158,transparent),linear-gradient(to left,transparent,#0003,transparent)}
