@@ -312,6 +312,19 @@ for(const theme of organizeThemes){
         await expect(close).toHaveCSS("background-color",mac?"rgb(4, 81, 208)":"rgba(0, 0, 0, 0.067)");
         await expect(close).toHaveCSS("box-shadow","none");
       }
+      if(["base","ubuntu","macos","chromeos"].includes(theme)){
+        const separators=menu.locator(".explorer-organize__separator");
+        expect(await separators.count()).toBeGreaterThan(0);
+        const color=theme==="base"?"rgb(221, 221, 221)":theme==="ubuntu"?"rgb(75, 75, 75)":theme==="macos"?"rgba(255, 255, 255, 0.2)":"rgb(219, 219, 219)";
+        for(const separator of await separators.all()){
+          await expect(separator).toHaveCSS("background-color",color);
+          await expect(separator).toHaveCSS("height","1px");
+          await expect(separator).toHaveCSS("border-top-width","0px");
+          await expect(separator).toHaveCSS("box-shadow","none");
+          await expect(separator).toHaveCSS("margin-top","4px");
+          await expect(separator).toHaveCSS("margin-bottom","4px");
+        }
+      }
       if(theme==="base"){
         await expect(menu).toHaveCSS("background-color","rgb(255, 255, 255)");
         await expect(menu).toHaveCSS("border-top-width","0px");
