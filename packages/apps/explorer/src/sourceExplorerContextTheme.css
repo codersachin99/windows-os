@@ -646,3 +646,14 @@
 .windows-desktop[data-theme="aeroNoir"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]{position:relative;isolation:isolate;color:#fff;background:none;border:1px solid transparent;box-shadow:none;text-shadow:none}
 .windows-desktop[data-theme="aeroNoir"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]:not(:disabled):is(:hover,:focus-visible){background:none;border-color:var(--theme-color,#6bc35b)}
 .windows-desktop[data-theme="aeroNoir"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]:not(:disabled):is(:hover,:focus-visible)::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:var(--theme-color,#6bc35b);filter:brightness(.7);opacity:.6}
+
+/* macOS and ChromeOS frozen menu paint; ChromeOS inherits the white
+ * vue-app base and neutral hover. Keep existing measured geometry. */
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-command .explorer-organize__menu{background:#2d2d2d;color:#fff;border:1px solid #000;border-radius:8px;box-shadow:0 1px 20px #0003}
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]{color:#fff;background:none;border:1px solid transparent;border-radius:3px;box-shadow:none;text-shadow:none}
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]:not(:disabled):is(:hover,:focus-visible){background:#0451d0;color:#fff;border-color:transparent}
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]:disabled{opacity:.5}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-command .explorer-organize__menu{background:#fff;color:var(--text-color,#202124);border:0;border-radius:2px;box-shadow:0 0 6px #0006}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]{color:var(--text-color,#202124);background:none;border:1px solid transparent;border-radius:0;box-shadow:none;text-shadow:none}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]:not(:disabled):is(:hover,:focus-visible){background:#0001;border-color:transparent}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]:disabled{opacity:.5}
