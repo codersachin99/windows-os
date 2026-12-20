@@ -285,6 +285,22 @@ for(const theme of organizeThemes){
           await expect(close).toHaveCSS("border-top-color",accent);
         }
       }
+      if(theme==="oxygen" || theme==="aeroNoir"){
+        const oxygen=theme==="oxygen";
+        await expect(menu).toHaveCSS("border-top-left-radius","4px");
+        await expect(menu).toHaveCSS("background-image",oxygen?/rgb\(64, 70, 77\).*rgb\(47, 52, 56\)/:/rgb\(85, 85, 85\).*rgb\(51, 51, 51\)/);
+        const close=menu.getByRole("menuitem",{name:"Close",exact:true});
+        await close.hover();
+        await expect(close).toHaveCSS("color","rgb(255, 255, 255)");
+        if(oxygen){
+          await expect(menu.getByRole("menuitem",{name:"Delete",exact:true})).toHaveCSS("opacity","0.3");
+          await expect(close).toHaveCSS("box-shadow",/inset.*inset/);
+        }else{
+          await expect(menu).toHaveCSS("box-shadow",dir==="rtl"?/-1px 1px 3px/:/ 1px 1px 3px/);
+          expect(await close.evaluate(el=>getComputedStyle(el,"::before").opacity)).toBe("0.6");
+          expect(await close.evaluate(el=>getComputedStyle(el,"::before").filter)).toBe("brightness(0.7)");
+        }
+      }
       if(theme==="onebit"){
         const palette=await menu.evaluate(el=>{
           const probe=document.createElement("span");
