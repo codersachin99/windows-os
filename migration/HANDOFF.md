@@ -1,3 +1,7 @@
+## 20 December — KDE live theme switching verified
+
+Run 50633287890 at 8b75d00: 95 passed, 2 failed, 1 skipped. Both new live Personalize switching cases passed. Direct and live launcher visibility work in tested Chromium configurations; user-reported issue remains unreproduced, not fixed. Same mobile Explorer background context failures persist. Next audit original KDE launcher footer artwork and behavior, then all theme Start renderers. Do not repeat identical CI without changes. Explorer paint paused.
+
 ## 20 December — KDE direct launch verification
 
 Run 50632814305 at 0422853: all nonbrowser gates passed; 93 browser passed, 2 failed, 1 skipped. Direct KDE visibility/search/launch/Escape regressions passed both projects. Failures are mobile source-kubuntu-context and source-oxygen-context Explorer background menu not found; no production root cause confirmed. Live Personalize switching test 28ff6df was not included in this run. Shared search helper already filters unavailable apps. Request next focused CI to reproduce live switching; do not claim user issue fixed. Explorer paint remains paused.
