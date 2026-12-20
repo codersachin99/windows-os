@@ -1,3 +1,7 @@
+## 20 December — KDE direct launch verification
+
+Run 50632814305 at 0422853: all nonbrowser gates passed; 93 browser passed, 2 failed, 1 skipped. Direct KDE visibility/search/launch/Escape regressions passed both projects. Failures are mobile source-kubuntu-context and source-oxygen-context Explorer background menu not found; no production root cause confirmed. Live Personalize switching test 28ff6df was not included in this run. Shared search helper already filters unavailable apps. Request next focused CI to reproduce live switching; do not claim user issue fixed. Explorer paint remains paused.
+
 # 20 December 2026 — Start menu priority switch
 
 User reports Oxygen and Kubuntu Start menus not visible; pause Explorer paint at 8ad20f2 (37 initial theme skins staged, unverified). DesktopShell renders shared Start button and state.startOpen conditional; StartMenu routes both KDE themes to SourceKubuntuStartMenu. Prior November CI is historical, not evidence of current visibility. Added tests/e2e/kde-start-visibility.spec.ts at 362690c: real trigger click, viewport, search, Notepad launch, reopen and Escape focus. No production fix yet; reproduce on current head, inspect CSS cascade, hit testing and magnify-target stacking before changing production. Include new spec in focused CI, then complete original launcher functions and audit all 37 themes. No new CI dispatched in this batch. Main and frozen source unchanged.
