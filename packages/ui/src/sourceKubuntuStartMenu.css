@@ -34,7 +34,7 @@
 .source-kubuntu-results h3::after{content:"";flex:1;height:1px;background:#fff3}
 .source-kubuntu-results section{margin-bottom:8px}
 .source-kubuntu-results section>button{width:calc(100% - 8px);margin-inline-start:8px;gap:8px;padding:4px}
-.source-kubuntu-results button small{display:block;overflow:hidden;text-overflow:ellipsis;opacity:.7}
+.source-kubuntu-results button small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.7;font-size:12px;line-height:16px}
 .source-kubuntu-start>footer{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px;padding:8px;border-top:1px solid #fff3;border-bottom:1px solid #fff3;flex:none}
 .source-kubuntu-start>footer button{display:flex;align-items:center;gap:6px;padding:6px}
 .source-kubuntu-start>footer button svg{flex:none;width:16px;height:16px}
@@ -54,4 +54,10 @@
 }
 .windows-desktop[data-theme="oxygen"] .source-kubuntu-start>header input{
   background:#2a2e32dd;border-color:var(--border-color);
+}
+
+/* Source 8753 opens in 100ms; respect reduced-motion preferences. */
+@keyframes source-kubuntu-start-enter{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@media(prefers-reduced-motion:no-preference){
+  .windows-desktop:is([data-theme="kubuntu"],[data-theme="oxygen"]) .source-kubuntu-start{animation:source-kubuntu-start-enter 100ms ease-out both}
 }
