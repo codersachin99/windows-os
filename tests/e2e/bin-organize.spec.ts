@@ -260,6 +260,31 @@ for(const theme of organizeThemes){
         await expect(close).toHaveCSS("box-shadow","none");
         await expect(close).toHaveCSS("text-shadow","none");
       }
+      if(theme==="ubuntu" || theme==="kubuntu"){
+        const ubuntu=theme==="ubuntu";
+        await expect(menu).toHaveCSS("background-color",ubuntu?"rgb(29, 29, 29)":"rgba(42, 46, 50, 0.867)");
+        await expect(menu).toHaveCSS("border-top-left-radius",ubuntu?"10px":"3px");
+        const close=menu.getByRole("menuitem",{name:"Close",exact:true});
+        const disabled=menu.getByRole("menuitem",{name:"Delete",exact:true});
+        await expect(close).toHaveCSS("border-top-left-radius",ubuntu?"6px":"3px");
+        await expect(disabled).toHaveCSS("color",ubuntu?"rgb(255, 255, 255)":"rgb(119, 119, 119)");
+        if(ubuntu) await expect(disabled).toHaveCSS("opacity","0.5");
+        await close.hover();
+        await expect(close).toHaveCSS("color","rgb(255, 255, 255)");
+        if(ubuntu){
+          await expect(close).toHaveCSS("background-color","rgb(62, 62, 62)");
+        }else{
+          const accent=await close.evaluate(el=>{
+            const probe=document.createElement("span");
+            el.appendChild(probe);
+            probe.style.color="var(--kubuntu-menu-accent,var(--theme-color,#5986ca))";
+            const color=getComputedStyle(probe).color;
+            probe.remove();
+            return color;
+          });
+          await expect(close).toHaveCSS("border-top-color",accent);
+        }
+      }
       if(theme==="onebit"){
         const palette=await menu.evaluate(el=>{
           const probe=document.createElement("span");
