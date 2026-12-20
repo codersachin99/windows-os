@@ -657,3 +657,10 @@
 .windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]{color:var(--text-color,#202124);background:none;border:1px solid transparent;border-radius:0;box-shadow:none;text-shadow:none}
 .windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]:not(:disabled):is(:hover,:focus-visible){background:#0001;border-color:transparent}
 .windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]:disabled{opacity:.5}
+
+/* Base fallback: shared frozen vue-app.css menu surface and interaction.
+ * No standalone theme-base-scss.js was found at the source pin. */
+.windows-desktop[data-theme="base"] .explorer-stage .explorer-command .explorer-organize__menu{background:#fff;color:var(--text-color,#000);border:0;border-radius:0;box-shadow:0 1px 20px #0003}
+.windows-desktop[data-theme="base"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]{color:inherit;background:none;border:1px solid transparent;border-radius:0;box-shadow:none;text-shadow:none}
+.windows-desktop[data-theme="base"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]:not(:disabled):is(:hover,:focus-visible){background:#0001;border-color:transparent}
+.windows-desktop[data-theme="base"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]:disabled{opacity:.5;filter:grayscale(1)}
