@@ -14,6 +14,20 @@ for(const theme of ["kubuntu","oxygen"]){
     await expect(menu).toBeVisible();
     await expect(menu).toBeInViewport();
     await expect(menu).toHaveAttribute("data-source-start-theme",theme);
+    const footer=menu.locator("footer");
+    const icons=footer.locator("button svg[data-source-icon]");
+    await expect(icons).toHaveCount(6);
+    expect(await icons.evaluateAll(nodes=>nodes.map(node=>node.getAttribute("data-source-icon")))).toEqual([
+      "la:file","la:gamepad","la:cog","la:redo-alt","la:power-off","la:sign-out-alt"
+    ]);
+    for(const name of ["Documents","Games","Settings","Restart","Shutdown","Log off"]){
+      const button=footer.getByRole("button",{name,exact:true});
+      await expect(button).toBeVisible();
+      await expect(button).toBeEnabled();
+      await expect(button.locator("svg")).toHaveAttribute("aria-hidden","true");
+      await expect(button.locator("svg")).toHaveCSS("width","16px");
+      await expect(button.locator("svg")).toHaveCSS("height","16px");
+    }
     const search=menu.getByRole("searchbox");
     await search.click();
     await search.fill("Notepad");
