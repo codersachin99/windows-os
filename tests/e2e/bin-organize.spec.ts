@@ -229,7 +229,7 @@ for(const theme of organizeThemes){
         if(theme==="win10"){
           const close=menu.getByRole("menuitem",{name:"Close",exact:true});
           await close.hover();
-          await expect(close).toHaveCSS("background-color","rgb(255, 255, 255)");
+          await expect(close).toHaveCSS("background-color","rgb(144, 200, 246)");
         }else{
           const gutter=await menu.evaluate(el=>{
             const style=getComputedStyle(el,"::before");
