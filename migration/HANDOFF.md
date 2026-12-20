@@ -1,3 +1,7 @@
+# 20 December 2026 — Start menu priority switch
+
+User reports Oxygen and Kubuntu Start menus not visible; pause Explorer paint at 8ad20f2 (37 initial theme skins staged, unverified). DesktopShell renders shared Start button and state.startOpen conditional; StartMenu routes both KDE themes to SourceKubuntuStartMenu. Prior November CI is historical, not evidence of current visibility. Added tests/e2e/kde-start-visibility.spec.ts at 362690c: real trigger click, viewport, search, Notepad launch, reopen and Escape focus. No production fix yet; reproduce on current head, inspect CSS cascade, hit testing and magnify-target stacking before changing production. Include new spec in focused CI, then complete original launcher functions and audit all 37 themes. No new CI dispatched in this batch. Main and frozen source unchanged.
+
 ## 20 December 2026 — XP Organize cascade
 
 CI 50496910366 at c4d0c61 completed successfully, including
