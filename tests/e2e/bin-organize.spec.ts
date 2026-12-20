@@ -313,6 +313,25 @@ for(const theme of organizeThemes){
         await expect(close).toHaveCSS("background-color",mac?"rgb(4, 81, 208)":"rgba(0, 0, 0, 0.067)");
         await expect(close).toHaveCSS("box-shadow","none");
       }
+      if(["kubuntu","oxygen","aeroNoir"].includes(theme)){
+        const separators=menu.locator(".explorer-organize__separator");
+        expect(await separators.count()).toBeGreaterThan(0);
+        for(const separator of await separators.all()){
+          await expect(separator).toHaveCSS("border-top-width","0px");
+          if(theme==="oxygen"){
+            await expect(separator).toHaveCSS("height","2px");
+            await expect(separator).toHaveCSS("margin-top","0px");
+            await expect(separator).toHaveCSS("box-shadow","none");
+            await expect(separator).toHaveCSS("background-image",dir==="rtl"?/linear-gradient\\(to left.*rgb\\(74, 81, 88\\).*linear-gradient\\(to left/:/linear-gradient\\(to right.*rgb\\(74, 81, 88\\).*linear-gradient\\(to right/);
+            await expect(separator).toHaveCSS("background-size","100% 1px, 100% 1px");
+          }else{
+            await expect(separator).toHaveCSS("height","1px");
+            await expect(separator).toHaveCSS("background-color","rgba(0, 0, 0, 0.133)");
+            await expect(separator).toHaveCSS("margin-top","4px");
+            await expect(separator).toHaveCSS("box-shadow",/0px 1px 0px 0px/);
+          }
+        }
+      }
       if(["base","ubuntu","macos","chromeos"].includes(theme)){
         const separators=menu.locator(".explorer-organize__separator");
         expect(await separators.count()).toBeGreaterThan(0);
