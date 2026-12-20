@@ -313,6 +313,18 @@ for(const theme of organizeThemes){
         await expect(close).toHaveCSS("background-color",mac?"rgb(4, 81, 208)":"rgba(0, 0, 0, 0.067)");
         await expect(close).toHaveCSS("box-shadow","none");
       }
+      if(theme==="winLS"||theme==="winLP"){
+        const separators=menu.locator(".explorer-organize__separator");
+        expect(await separators.count()).toBeGreaterThan(0);
+        for(const separator of await separators.all()){
+          await expect(separator).toHaveCSS("height","1px");
+          await expect(separator).toHaveCSS("background-color","rgba(0, 0, 0, 0.133)");
+          await expect(separator).toHaveCSS("border-top-width","0px");
+          await expect(separator).toHaveCSS("margin-top","4px");
+          await expect(separator).toHaveCSS("margin-bottom","4px");
+          await expect(separator).toHaveCSS("box-shadow","none");
+        }
+      }
       if(["win95","win98","win2k","basic-2","basic-3","basic-4","win31","winW","winxp","winxpE","winxpG","winxpN","winxpR","winxpS","winxpZ"].includes(theme)){
         const classic=["win95","win98","win2k","basic-2","basic-3","basic-4"].includes(theme);
         const separators=menu.locator(".explorer-organize__separator");
