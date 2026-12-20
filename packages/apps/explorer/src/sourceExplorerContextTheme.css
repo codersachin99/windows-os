@@ -664,3 +664,11 @@
 .windows-desktop[data-theme="base"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]{color:inherit;background:none;border:1px solid transparent;border-radius:0;box-shadow:none;text-shadow:none}
 .windows-desktop[data-theme="base"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]:not(:disabled):is(:hover,:focus-visible){background:#0001;border-color:transparent}
 .windows-desktop[data-theme="base"] .explorer-stage .explorer-command .explorer-organize__menu .explorer-organize__item > button[role="menuitem"]:disabled{opacity:.5;filter:grayscale(1)}
+
+
+/* Organize uses explicit separator elements rather than WinUI has-divider
+ * pseudo-elements. Adapt frozen menu divider colors to that markup. */
+.windows-desktop[data-theme="base"] .explorer-stage .explorer-command .explorer-organize__separator{height:1px;border:0;background:#ddd;margin:4px 0;box-shadow:none}
+.windows-desktop[data-theme="ubuntu"] .explorer-stage .explorer-command .explorer-organize__separator{height:1px;border:0;background:#4b4b4b;margin:4px 0;box-shadow:none}
+.windows-desktop[data-theme="chromeos"] .explorer-stage .explorer-command .explorer-organize__separator{height:1px;border:0;background:#dbdbdb;margin:4px 0;box-shadow:none}
+.windows-desktop[data-theme="macos"] .explorer-stage .explorer-command .explorer-organize__separator{height:1px;width:calc(100% - 28px);border:0;background:rgba(255,255,255,.2);margin:4px auto;box-shadow:none}
